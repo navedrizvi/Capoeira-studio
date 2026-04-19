@@ -6,9 +6,9 @@ The Capoeira Sequencia MVP is a local-first polyglot application that lets capoe
 
 The system is organized as a polyglot monorepo with three language workspaces:
 
-- **Rust core** — deterministic motion engine, rhythm engine, schema source of truth, WASM adapter, and engine-focused CLI tools
-- **React/TypeScript frontend** — Canvas-based multi-view renderer, Web Audio synthesis, sequence editor, playback controls, glossary, and notes UI
-- **Python backend** — FastAPI service for parsing (Instructor + Pydantic + Ollama), library CRUD, eval harness, and parser/library CLI tools
+- **Rust core** — deterministic motion engine, rhythm engine, schema source of truth, and engine-focused CLI tools. Rust structs are the schema source of truth, generating TypeScript types via `ts-rs` and JSON Schema via `schemars`. No Pydantic layer.
+- **React/TypeScript frontend** — Canvas-based multi-view renderer, Web Audio synthesis, sequence editor, playback controls, glossary, notes UI, and **TypeScript engine ports** (motion-core and rhythm-core ported to TS, golden-tested against Rust CLI output). No WASM in the MVP browser hot path — the TS engine ports run natively in the browser. WASM is deferred to Phase 4.
+- **TypeScript backend (Hono)** — Lightweight Hono service for parsing (Ollama HTTP + zod validation), library CRUD, storage, and parser/library CLI tools. No Python, FastAPI, Pydantic, or Instructor in the backend.
 
 The MVP success criterion: a practitioner types a sequencia, sees a parsed structured sequence within 3 seconds, hears it played to the right toque across multiple angles with the first frame rendering within 1 second of pressing play, iterates to correct misreads with live animated previews, saves to library with notes, retrieves it later, and exports a 30-second mp4 clip within 60 seconds.
 
@@ -42,7 +42,7 @@ The MVP success criterion: a practitioner types a sequencia, sees a parsed struc
 
 ```mermaid
 graph TB
-    subgraph "Browser (React + WASM)"
+    subgraph "Browser (React + TS Engine Ports)"
         UI[React UI Layer]
         SE[Sequence Editor]
         VG[View Grid]
@@ -50,7 +50,7 @@ graph TB
         CR[Carybé Renderer]
         AL[Audio Layer - Web Audio]
         PE[Playback Engine]
-        WASM[WASM Boundary]
+        TSE[TS Engine Port<br/>motion-core + rhythm-core]
         
         UI --> SE
         UI --> VG
@@ -59,13 +59,13 @@ graph TB
         PE --> VG
         PE --> AL
         PE --> SE
-        SE --> WASM
-        VG --> WASM
+        SE --> TSE
+        VG --> TSE
     end
 
-    subgraph "Python Backend (FastAPI)"
-        API[REST API]
-        Parser[Parser - Instructor/Ollama]
+    subgraph "TypeScript Backend (Hono)"
+        API[REST API - Hono Routes]
+        Parser[Parser - Ollama HTTP + zod]
         LibAPI[Library API]
         SB[Storage Backend]
         
@@ -74,7 +74,7 @@ graph TB
         LibAPI --> SB
     end
 
-    subgraph "Rust Core (Native + WASM)"
+    subgraph "Rust Core (Native CLI)"
         ME[Motion Engine]
         RE[Rhythm Engine]
         Schema[Schema Types]
@@ -87,7 +87,7 @@ graph TB
 
     subgraph "CLI Toolkit"
         RCLI[Rust CLIs: validate, timeline, project]
-        PCLI[Python CLIs: parse, eval, library]
+        TSCLI[TS CLIs: parse, eval, library]
         
         RCLI --> ME
         RCLI --> RE
@@ -100,8 +100,7 @@ graph TB
         LIB[Sequence Library]
     end
 
-    WASM --> ME
-    WASM --> RE
+    TSE -.->|golden-tested against| RCLI
     UI --> API
     SB --> LIB
     SB --> ONT
@@ -122,9 +121,9 @@ graph TB
 
 The system has six major component boundaries, each with a defined contract:
 
-1. **WASM Boundary** — Rust core ↔ Browser. Thin adapter exposing validation, timeline computation, and pose projection to the frontend via JSON-serializable types.
+1. **REST API Boundary** — Frontend ↔ Hono TS Backend. Hono routes for parsing, library CRUD, and export orchestration.
 
-2. **REST API Boundary** — Frontend ↔ Python Backend. FastAPI endpoints for parsing, library CRUD, and export orchestration.
+2. **Golden Test Boundary** — Rust CLI output ↔ TS Engine Port. The TypeScript motion-core and rhythm-core ports in the browser are golden-tested against Rust CLI output to ensure identical math. This is the correctness contract between the Rust reference implementation and the TS browser implementation.
 
 3. **Renderer Interface** — Playback Engine ↔ Renderers. A shared contract that both Stick_Figure_Renderer and Carybé_Renderer implement, accepting projected pose streams and producing Canvas frames.
 
@@ -134,26 +133,41 @@ The system has six major component boundaries, each with a defined contract:
 
 6. **CLI JSON Contract** — All CLI tools accept JSON in, produce JSON out, with stable exit codes and machine-readable errors.
 
+7. **WASM Boundary (Phase 4 Deferred)** — Rust core ↔ Browser via WASM. Not in MVP. When Phase 4 comes and WASM is needed for performance, delete the TS engine ports and plug in Rust via WASM. The golden test boundary ensures the TS ports are correct until then.
+
 ### Repository Layout
 
 ```text
 capoeira/
 ├── Cargo.toml                    # Rust workspace root
-├── package.json                  # Node workspace root
-├── pyproject.toml                # Python project root
+├── package.json                  # Node workspace root (includes apps/api)
 ├── justfile                      # Task runner
-├── docker-compose.yml            # Local deployment
+├── docker-compose.yml            # Optional for CI/deployment (run native for MVP dev)
 ├── crates/
 │   ├── motion-core/              # Pure Rust motion engine library
 │   ├── rhythm-core/              # Pure Rust rhythm engine library
 │   ├── schema-types/             # Core Rust type definitions
-│   ├── schema-gen/               # TypeScript + JSON Schema generation
-│   ├── motion-wasm/              # WASM adapter for browser
+│   ├── schema-gen/               # TypeScript (ts-rs) + JSON Schema (schemars) generation
 │   ├── cli-validate/             # Schema validation CLI
 │   ├── cli-timeline/             # Beat-event generation CLI
 │   ├── cli-project/              # Pose projection CLI
 │   ├── cli-render-plan/          # Frame generation plan CLI
 │   └── cli-export-plan/          # Export composition plan CLI
+├── apps/
+│   └── api/                      # TypeScript Hono backend
+│       ├── package.json
+│       ├── tsconfig.json
+│       ├── src/
+│       │   ├── index.ts          # Hono app entry point
+│       │   ├── routes/           # Hono route handlers
+│       │   │   ├── parse.ts      # Parser route (Ollama HTTP + zod)
+│       │   │   ├── library.ts    # Library CRUD routes
+│       │   │   └── export.ts     # Export orchestration route
+│       │   ├── parser/           # Parser logic (Ollama HTTP, zod schemas)
+│       │   ├── storage/          # Storage backend abstraction
+│       │   ├── suggestion/       # Suggestion engine
+│       │   └── types/            # Generated TypeScript types (from ts-rs)
+│       └── tests/
 ├── packages/
 │   └── web/                      # React + TypeScript frontend
 │       ├── src/
@@ -163,26 +177,22 @@ capoeira/
 │       │   │   ├── MoveGlossary/
 │       │   │   ├── NotesMode/
 │       │   │   ├── PlaybackControls/
+│       │   │   ├── SystemStatus/  # WarningsPanel + zustand store
 │       │   │   └── ExportDialog/
 │       │   ├── renderers/        # Renderer implementations
 │       │   │   ├── types.ts      # Renderer interface
 │       │   │   ├── StickFigureRenderer.ts
 │       │   │   └── CarybeRenderer.ts
 │       │   ├── audio/            # Web Audio synthesis
-│       │   ├── engine/           # Playback engine + Beat clock
-│       │   ├── wasm/             # WASM bindings
-│       │   └── types/            # Generated TypeScript types
+│       │   ├── engine/           # TS engine ports + Playback engine + Beat clock
+│       │   │   ├── motionEngine.ts   # TS port of motion-core (golden-tested)
+│       │   │   ├── rhythmEngine.ts   # TS port of rhythm-core (golden-tested)
+│       │   │   ├── playbackEngine.ts
+│       │   │   └── beatClock.ts
+│       │   ├── stores/           # Zustand stores (including systemStatus)
+│       │   ├── mocks/            # Mock data for frontend-first development
+│       │   └── types/            # Generated TypeScript types (from ts-rs)
 │       └── public/
-├── services/
-│   └── backend/                  # Python FastAPI backend
-│       ├── app/
-│       │   ├── api/              # REST endpoints
-│       │   ├── parser/           # Instructor + Pydantic parser
-│       │   ├── storage/          # Storage backend abstraction
-│       │   ├── suggestion/       # Suggestion engine
-│       │   └── schemas/          # Pydantic models
-│       ├── cli/                  # Python CLI commands
-│       └── tests/
 ├── content/
 │   ├── ontology/                 # Move vocabulary JSON files
 │   ├── moves/                    # Move keyframe data JSON files
@@ -201,11 +211,11 @@ The MVP runs two services plus the user's browser:
 
 | Service | Technology | Responsibility |
 |---------|-----------|----------------|
-| `web` | React dev server / static build | Frontend SPA |
-| `backend` | Python FastAPI + Uvicorn | Parser API, Library API, Export orchestration |
-| (optional) `ollama` | Ollama container | Local LLM runtime for parser |
+| `web` | React dev server / static build | Frontend SPA with TS engine ports (motion + rhythm) running natively in the browser |
+| `api` | TypeScript Hono (Node.js) | Parser API (Ollama HTTP + zod), Library CRUD API, Storage |
+| (optional) `ollama` | Ollama (native on Mac) | Local LLM runtime for parser |
 
-Docker Compose manages all services for local deployment. The frontend loads WASM modules directly; no separate WASM service is needed.
+Docker is optional for MVP development — run services natively for fastest iteration. Docker Compose is available for CI and deployment environments. The frontend runs TS engine ports directly; no WASM module loading is needed in MVP.
 
 ## Components and Interfaces
 
@@ -347,7 +357,8 @@ pub enum BerimbauNote {
 #[derive(Serialize, Deserialize, JsonSchema, TS)]
 pub struct BeatEvent {
     pub beat: f64,
-    pub note: String,       // instrument-specific note identifier
+    pub note: String,       // instrument-specific note identifier (e.g., "dobrao", "solta", "presa" for berimbau)
+    pub stroke_type: Option<String>,  // drum stroke type (e.g., "open", "slap", "bass", "muted" for atabaque)
     pub accent: bool,
     pub velocity: f64,      // 0.0-1.0
 }
@@ -511,16 +522,19 @@ flowchart LR
     RS -->|schemars| JSON_SCHEMA[JSON Schema<br/>artifacts]
     RS -->|ts-rs| TS_TYPES[TypeScript<br/>type definitions]
     
-    JSON_SCHEMA --> PY_VAL[Python Pydantic<br/>validation]
+    JSON_SCHEMA --> FE_VAL[Frontend + Backend<br/>zod validation]
     TS_TYPES --> FE[Frontend<br/>type safety]
+    TS_TYPES --> BE[Hono Backend<br/>type safety]
     JSON_SER --> CLI[CLI JSON I/O]
 ```
+
+Schema chain: **Rust structs → schemars → JSON Schema** and **Rust structs → ts-rs → TypeScript types**. No Pydantic layer. The TypeScript types generated by `ts-rs` are consumed by both the frontend and the Hono backend. Runtime validation in the backend uses zod schemas aligned with the generated types.
 
 All schema types carry a `schema_version` field. On load, consumers check the version and apply migrations if needed. The migration registry maps `(type, old_version, new_version)` to a transform function.
 
 ### 2. Motion Engine (`crates/motion-core`)
 
-Pure Rust library. No I/O, no side effects, no external runtime dependencies. Compilable to native and WASM.
+Pure Rust library. No I/O, no side effects, no external runtime dependencies. Compilable to native (and to WASM in Phase 4). The reference implementation; a TypeScript port runs in the browser and is golden-tested against Rust CLI output.
 
 **Interface:**
 
@@ -626,45 +640,40 @@ pub struct BeatClock {
 
 The BeatClock is the single authoritative timing source. All subscribers (renderers, audio, timeline UI, editor) read from this clock. The clock translates between beat positions and wall-clock milliseconds using the formula: `ms = (beat / tempo_bpm) * 60_000`.
 
-### 4. WASM Boundary (`crates/motion-wasm`)
+### 4. WASM Boundary — Phase 4 Deferred (`crates/motion-wasm`)
 
-Thin adapter layer. No business logic. Delegates to `motion-core` and `rhythm-core`.
+> **Phase 4 Deferred.** The MVP does not use WASM in the browser hot path. Instead, TypeScript engine ports (`packages/web/src/engine/motionEngine.ts` and `rhythmEngine.ts`) implement the same math as the Rust core and are golden-tested against Rust CLI output to ensure identical results. When Phase 4 comes and WASM is needed for performance (e.g., complex sequences exceeding the TS engine's performance budget), delete the TS engine ports and plug in Rust via WASM through this boundary.
 
-**Exposed functions (via `wasm-bindgen`):**
+**Deferred WASM functions (for reference — not built in MVP):**
 
 ```rust
-#[wasm_bindgen]
-pub fn validate_sequence(json: &str) -> Result<JsValue, JsValue>;
-
-#[wasm_bindgen]
-pub fn compute_timeline(
-    sequence_json: &str,
-    toque_json: &str,
-    tempo_bpm: u32,
-) -> Result<JsValue, JsValue>;
-
-#[wasm_bindgen]
-pub fn project_pose(
-    pose_json: &str,
-    camera_angle: &str,
-) -> Result<JsValue, JsValue>;
-
-#[wasm_bindgen]
-pub fn pose_at_beat(
-    move_json: &str,
-    beat_offset: f64,
-) -> Result<JsValue, JsValue>;
-
-#[wasm_bindgen]
-pub fn sequence_poses_for_range(
-    moves_json: &str,
-    beat_start: f64,
-    beat_end: f64,
-    samples_per_beat: f64,
-) -> Result<JsValue, JsValue>;
+// These will be exposed via wasm-bindgen in Phase 4
+// fn validate_sequence(json: &str) -> Result<JsValue, JsValue>;
+// fn compute_timeline(sequence_json: &str, toque_json: &str, tempo_bpm: u32) -> Result<JsValue, JsValue>;
+// fn project_pose(pose_json: &str, camera_angle: &str) -> Result<JsValue, JsValue>;
+// fn pose_at_beat(move_json: &str, beat_offset: f64) -> Result<JsValue, JsValue>;
+// fn sequence_poses_for_range(moves_json: &str, beat_start: f64, beat_end: f64, samples_per_beat: f64) -> Result<JsValue, JsValue>;
 ```
 
-All inputs and outputs are JSON strings. The WASM layer parses JSON into Rust types, calls the core library, and serializes results back to JSON. TypeScript wrapper functions in `packages/web/src/wasm/` provide typed interfaces over these raw bindings.
+**MVP replacement — TS Engine Ports:**
+
+```typescript
+// packages/web/src/engine/motionEngine.ts
+// Golden-tested against: cargo run --bin cli-project, cargo run --bin cli-timeline
+
+export function poseAt(moveData: Move, beatOffset: number): Pose { /* ... */ }
+export function sequencePoses(moves: Move[], beatRange: [number, number], sampleRate: number): Array<[number, Pose]> { /* ... */ }
+export function jogoPoses(p1Moves: Move[], p2Moves: Move[], syncBlocks: SyncBlock[], beatRange: [number, number], sampleRate: number): Array<[number, Pose, Pose]> { /* ... */ }
+export function project(pose: Pose, camera: CameraAngle): ProjectedPose { /* ... */ }
+
+// packages/web/src/engine/rhythmEngine.ts
+// Golden-tested against: cargo run --bin cli-timeline
+
+export function beatEvents(toque: Toque, tempoBpm: number, beatRange: [number, number]): TimedBeatEvent[] { /* ... */ }
+export function createBeatClock(toque: Toque, tempoBpm: number): BeatClock { /* ... */ }
+```
+
+**Golden test contract:** For each Rust CLI command that produces deterministic output (cli-timeline, cli-project), there is a corresponding set of golden test fixtures. The TS engine port tests load the same input fixtures, run the TS implementation, and assert output matches the Rust CLI golden output exactly (within floating-point tolerance of 1e-9).
 
 ### 5. Renderer Interface (TypeScript)
 
@@ -757,16 +766,41 @@ interface BeatClockConfig {
 }
 ```
 
-**Synthesis approach per instrument:**
+**Drum sounds are the deepest domain concern in the audio layer.** The atabaque is the rhythmic spine of individual move practice — it drives energy and timing the way a mestre's drum drives a class. The berimbau leads during full sequence/jogo playback. Both must feel authentic.
 
-| Instrument | Synthesis Method |
-|-----------|-----------------|
-| Berimbau dobrão | Sine oscillator (220 Hz) + bandpass filter + exponential decay |
-| Berimbau solta | Sine oscillator (330 Hz) + bandpass filter + shorter decay |
-| Berimbau presa | Sine oscillator (440 Hz) + bandpass filter + very short decay, muted |
-| Caxixi | White noise burst + highpass filter + very short decay |
-| Atabaque | Low sine (80 Hz) + noise burst + lowpass filter + medium decay |
-| Pandeiro | Noise burst + bandpass filter (mid-range) + short decay + slight ring |
+**Two playback contexts:**
+- **Drill/move mode:** Atabaque is the primary rhythmic driver (louder, more prominent) for individual move practice and Move_Preview animations
+- **Sequence/jogo mode:** Berimbau leads the full bateria as it does in a roda
+
+**Sample-based playback is strongly preferred for drums.** The timbral complexity of hand-struck skin drums (atabaque, pandeiro) is extremely difficult to synthesize convincingly. The audio backend interface supports both synthesis and sample-based playback behind the same contract. If real samples are not available at MVP, synthesis is acceptable as a placeholder.
+
+**Synthesis fallback approach per instrument (used when samples are not available):**
+
+| Instrument | Stroke Types | Synthesis Method |
+|-----------|-------------|-----------------|
+| Atabaque open tone | Open (resonant) | Low sine (110 Hz) + noise burst + bandpass filter + medium decay |
+| Atabaque slap | Slap (sharp) | Mid sine (200 Hz) + noise burst + highpass filter + short decay |
+| Atabaque bass | Bass (deep) | Low sine (60 Hz) + lowpass filter + long decay |
+| Atabaque muted | Muted (dead) | Low sine (80 Hz) + noise burst + lowpass filter + very short decay |
+| Berimbau dobrão | — | Sine oscillator (220 Hz) + bandpass filter + exponential decay |
+| Berimbau solta | — | Sine oscillator (330 Hz) + bandpass filter + shorter decay |
+| Berimbau presa | — | Sine oscillator (440 Hz) + bandpass filter + very short decay, muted |
+| Caxixi | — | White noise burst + highpass filter + very short decay |
+| Pandeiro open | Open (ring) | Noise burst + bandpass filter (mid-range) + short decay + ring |
+| Pandeiro slap | Slap (sharp) | Noise burst + highpass filter + very short decay |
+| Pandeiro thumb | Thumb roll | Rapid noise bursts + bandpass filter + tremolo |
+
+**Sample-based approach (preferred when samples are available):**
+
+```typescript
+interface SampleBank {
+  instrument: string;
+  strokes: Map<string, AudioBuffer>;  // stroke_type -> decoded audio sample
+  // e.g., atabaque: { "open": AudioBuffer, "slap": AudioBuffer, "bass": AudioBuffer, "muted": AudioBuffer }
+}
+```
+
+When sample banks are loaded, the Audio_Layer uses `AudioBufferSourceNode` instead of oscillators. The scheduling logic remains identical — only the sound source changes. This is the audio backend seam in action.
 
 Each instrument has its own `GainNode` for independent mute/volume control. Audio scheduling uses `AudioContext.currentTime` with pre-scheduling (events scheduled 100ms ahead) to maintain <10ms sync with the Beat_Clock.
 
@@ -812,7 +846,7 @@ The Playback Engine drives a `requestAnimationFrame` loop during playback. Each 
 
 Target: 30 fps rendering, <10ms audio-visual sync tolerance.
 
-### 8. Parser (Python — FastAPI + Instructor)
+### 8. Parser (TypeScript — Hono + Ollama HTTP + zod)
 
 **API Contract:**
 
@@ -868,79 +902,125 @@ Response:
 }
 ```
 
-**Parser internals:**
+**Parser internals (TypeScript/Hono):**
 1. **Pre-processing** — normalize whitespace, split on common delimiters (commas, slashes, dashes, "then", "→")
 2. **Alias resolution** — fuzzy match each token against the ontology using Levenshtein distance + phonetic matching
-3. **LLM structured output** — Instructor + Pydantic model with the ontology vocabulary as context, producing structured sequence with confidence scores
-4. **Post-processing** — validate against Sequence schema, flag low-confidence tokens, preserve unresolved spans
+3. **LLM structured output** — Ollama HTTP API call with the ontology vocabulary as context, response validated with zod schemas to produce structured sequence with confidence scores
+4. **Post-processing** — validate against Sequence schema (zod), flag low-confidence tokens, preserve unresolved spans
 
-The parser presents a provider-agnostic interface via an abstract `LLMProvider` class. The default implementation uses Ollama; alternatives (OpenAI, Anthropic, etc.) can be swapped via environment configuration.
+The parser presents a provider-agnostic interface via an abstract `LLMProvider` TypeScript interface. The default implementation uses Ollama HTTP; alternatives (OpenAI, Anthropic, etc.) can be swapped via environment configuration.
 
-### 9. Storage Backend (Python)
+```typescript
+// apps/api/src/parser/llmProvider.ts
+interface LLMProvider {
+  complete(prompt: string, schema: z.ZodSchema): Promise<LLMResponse>;
+}
 
-```python
-class StorageBackend(ABC):
-    @abstractmethod
-    async def save(self, entry_type: str, id: str, data: dict) -> None: ...
-    
-    @abstractmethod
-    async def load(self, entry_type: str, id: str) -> dict: ...
-    
-    @abstractmethod
-    async def list(self, entry_type: str, filters: dict = None) -> list[dict]: ...
-    
-    @abstractmethod
-    async def delete(self, entry_type: str, id: str) -> None: ...
-    
-    @abstractmethod
-    async def search(self, entry_type: str, query: str) -> list[dict]: ...
-    
-    @abstractmethod
-    async def export_all(self, entry_type: str) -> bytes: ...  # zip archive
-    
-    @abstractmethod
-    async def import_archive(self, entry_type: str, archive: bytes) -> int: ...
+// apps/api/src/parser/ollamaProvider.ts
+class OllamaProvider implements LLMProvider {
+  constructor(private baseUrl: string, private model: string) {}
+  async complete(prompt: string, schema: z.ZodSchema): Promise<LLMResponse> {
+    // POST to ${baseUrl}/api/generate with JSON mode
+    // Validate response against zod schema
+    // Return structured LLMResponse
+  }
+}
 
+// apps/api/src/routes/parse.ts
+import { Hono } from 'hono';
+import { z } from 'zod';
 
-class LocalJsonStorageBackend(StorageBackend):
-    """Flat JSON files on disk. One file per entry."""
-    
-    def __init__(self, base_path: Path):
-        self.base_path = base_path
-    
-    async def save(self, entry_type: str, id: str, data: dict) -> None:
-        # Atomic write: write to temp file, then rename
-        path = self.base_path / entry_type / f"{id}.json"
-        tmp_path = path.with_suffix('.json.tmp')
-        tmp_path.write_text(json.dumps(data, indent=2))
-        tmp_path.rename(path)
+const parseRequestSchema = z.object({
+  prompt: z.string().min(1),
+  mode: z.enum(['solo', 'jogo']).default('solo'),
+  context: z.object({
+    preferred_toque: z.string().optional(),
+    school: z.string().default('default'),
+  }).optional(),
+});
+
+const app = new Hono();
+app.post('/parse', async (c) => {
+  const body = parseRequestSchema.parse(await c.req.json());
+  // Pre-process → alias resolve → LLM call → post-process → validate
+  // Return structured Sequence with confidence scores
+});
+```
+
+### 9. Storage Backend (TypeScript)
+
+```typescript
+// apps/api/src/storage/storageBackend.ts
+
+interface StorageBackend {
+  save(entryType: string, id: string, data: Record<string, unknown>): Promise<void>;
+  load(entryType: string, id: string): Promise<Record<string, unknown>>;
+  list(entryType: string, filters?: Record<string, unknown>): Promise<Array<Record<string, unknown>>>;
+  delete(entryType: string, id: string): Promise<void>;
+  search(entryType: string, query: string): Promise<Array<Record<string, unknown>>>;
+  exportAll(entryType: string): Promise<Buffer>;  // zip archive
+  importArchive(entryType: string, archive: Buffer): Promise<number>;
+}
+
+// apps/api/src/storage/localJsonStorage.ts
+import { writeFile, readFile, rename, readdir, unlink } from 'node:fs/promises';
+import { join } from 'node:path';
+
+class LocalJsonStorageBackend implements StorageBackend {
+  constructor(private basePath: string) {}
+
+  async save(entryType: string, id: string, data: Record<string, unknown>): Promise<void> {
+    // Atomic write: write to temp file, then rename
+    const path = join(this.basePath, entryType, `${id}.json`);
+    const tmpPath = `${path}.tmp`;
+    await writeFile(tmpPath, JSON.stringify(data, null, 2));
+    await rename(tmpPath, path);
+  }
+
+  async load(entryType: string, id: string): Promise<Record<string, unknown>> {
+    const path = join(this.basePath, entryType, `${id}.json`);
+    const content = await readFile(path, 'utf-8');
+    return JSON.parse(content);
+  }
+
+  // ... list, delete, search, exportAll, importArchive
+}
 ```
 
 Entry types: `"sequences"`, `"ontology"`, `"moves"`, `"toques"`, `"session_notes"`.
 
-### 10. Suggestion Engine (Python)
+### 10. Suggestion Engine (TypeScript)
 
 MVP ships a heuristic implementation behind a stable interface.
 
-```python
-class SuggestionEngine(ABC):
-    @abstractmethod
-    async def suggest(
-        self,
-        preceding_moves: list[str],  # canonical IDs
-        ontology: dict,
-        library_corpus: list[dict],
-        max_suggestions: int = 5,
-    ) -> list[SuggestionPayload]: ...
+```typescript
+// apps/api/src/suggestion/suggestionEngine.ts
 
+interface SuggestionEngine {
+  suggest(
+    precedingMoves: string[],  // canonical IDs
+    ontology: Record<string, OntologyEntry>,
+    libraryCorpus: LibraryEntry[],
+    maxSuggestions?: number,  // default: 5
+  ): Promise<SuggestionPayload[]>;
+}
 
-class HeuristicSuggestionEngine(SuggestionEngine):
-    """
-    MVP heuristic: 
-    1. Filter by exit-pose → entry-pose compatibility
-    2. Rank by category transition rules (e.g., ataque → esquiva is common)
-    3. Boost moves frequently seen after the preceding move in the library corpus
-    """
+class HeuristicSuggestionEngine implements SuggestionEngine {
+  /**
+   * MVP heuristic:
+   * 1. Filter by exit-pose → entry-pose compatibility
+   * 2. Rank by category transition rules (e.g., ataque → esquiva is common)
+   * 3. Boost moves frequently seen after the preceding move in the library corpus
+   */
+  async suggest(
+    precedingMoves: string[],
+    ontology: Record<string, OntologyEntry>,
+    libraryCorpus: LibraryEntry[],
+    maxSuggestions = 5,
+  ): Promise<SuggestionPayload[]> {
+    // ... heuristic implementation
+  }
+}
 ```
 
 ### 11. Exporter
@@ -987,7 +1067,7 @@ Export formats: mp4 (video + audio), gif (frames only, with separate audio file 
 | `cli-render-plan` | Sequence + views | Frame-by-frame render plan | Export preparation |
 | `cli-export-plan` | Render plan + format | ffmpeg command plan | Export composition |
 
-**Python CLIs:**
+**TypeScript CLIs (via commander in apps/api):**
 
 | Command | Input | Output | Purpose |
 |---------|-------|--------|---------|
@@ -1068,7 +1148,7 @@ Every content file carries `schema_version: N`. On load:
 3. If version is older, apply registered migrations in sequence
 4. If version is newer (unrecognized), reject with descriptive error
 
-Migrations are registered as functions: `migrate_move_v1_to_v2(data: dict) -> dict`. The migration registry is maintained in the schema-gen crate and exposed to Python via JSON Schema annotations.
+Migrations are registered as functions: `migrateMove_v1_to_v2(data: Record<string, unknown>): Record<string, unknown>`. The migration registry is maintained in the schema-gen crate and exposed to TypeScript via generated migration maps.
 
 ## Correctness Properties
 
@@ -1184,11 +1264,11 @@ The following properties are derived from the acceptance criteria across all 33 
 
 **Validates: Requirements 18.6, 30.2, 30.3**
 
-### Property 19: WASM-Native Equivalence
+### Property 19: TS Engine Port — Rust CLI Golden Equivalence
 
-*For any* valid input to a WASM-exported function (validate_sequence, compute_timeline, project_pose, pose_at_beat), the WASM output SHALL be identical to the output of calling the same underlying Rust core function natively with the same input. The WASM boundary introduces no behavioral differences.
+*For any* valid input to a TS engine port function (poseAt, sequencePoses, jogoPoses, project, beatEvents), the TS output SHALL be identical to the output of running the corresponding Rust CLI command (cli-project, cli-timeline) with the same input, within floating-point tolerance of 1e-9. The TS engine ports introduce no behavioral differences from the Rust reference implementation.
 
-**Validates: Requirements 27.1**
+**Validates: Requirements 3.9, 4.6 (golden-tested TS ports against Rust CLI output)**
 
 ## Error Handling
 
@@ -1199,8 +1279,8 @@ The system uses a layered error handling strategy with structured error types at
 | Layer | Error Type | Handling Strategy |
 |-------|-----------|-------------------|
 | Rust Core | `MotionError`, `RhythmError`, `SchemaError` | Return `Result<T, E>` — no panics, no unwraps in library code |
-| WASM Boundary | JSON error objects | Catch Rust errors, serialize to JSON error objects returned to JS |
-| Python Backend | Pydantic validation errors, HTTP error responses | FastAPI exception handlers return structured JSON errors with status codes |
+| TS Engine Ports | TypeScript error types | Try/catch mirroring Rust error semantics; golden tests verify error cases match |
+| Hono Backend | zod validation errors, HTTP error responses | Hono error handlers return structured JSON errors with status codes |
 | Frontend | TypeScript error types | Try/catch at API boundaries, user-facing error messages in UI |
 | CLI | Exit codes + JSON error output | Exit 1 for validation errors, exit 2 for runtime errors, structured JSON on stderr |
 
@@ -1209,7 +1289,7 @@ The system uses a layered error handling strategy with structured error types at
 **Parser errors:**
 - Empty/whitespace prompt → 400 with `{"error": "empty_prompt", "message": "Prompt cannot be empty or whitespace-only"}`
 - LLM backend unavailable → 503 within 5 seconds with `{"error": "llm_unavailable", "message": "Parser model is not responding"}`
-- LLM returns invalid structure → Retry up to 3 times (Instructor behavior), then 500 with parse failure details
+- LLM returns invalid structure → Retry up to 3 times, then 500 with parse failure details
 
 **Schema validation errors:**
 - Invalid content file → Reject with list of all validation errors (field path, expected type, actual value)
@@ -1262,9 +1342,9 @@ graph TB
     style UNIT fill:#fbb,stroke:#333
 ```
 
-### Layer 1: Property-Based Tests (Rust + Python)
+### Layer 1: Property-Based Tests (Rust + TypeScript)
 
-**Library:** `proptest` for Rust, `hypothesis` for Python
+**Library:** `proptest` for Rust, `fast-check` for TypeScript (via vitest)
 
 Each of the 19 correctness properties above is implemented as a property-based test with a minimum of 100 iterations. Each test is tagged with its property reference:
 
@@ -1294,19 +1374,20 @@ fn prop_pose_round_trip() {
 | `schema-types` | 1 (round-trip), 4 (validation rejection) | `proptest` |
 | `motion-core` | 5, 6, 7, 8, 9, 10 | `proptest` |
 | `rhythm-core` | 7, 11 | `proptest` |
-| `motion-wasm` | 19 (WASM-native equivalence) | `proptest` + `wasm-bindgen-test` |
-| `services/backend/parser` | 12, 13, 14 | `hypothesis` |
-| `services/backend/storage` | 16, 17 | `hypothesis` |
-| `services/backend/suggestion` | 15 | `hypothesis` |
-| `services/backend/schemas` | 1 (Python-side round-trip), 18 | `hypothesis` |
+| `apps/api/parser` | 12, 13, 14 | `fast-check` (vitest) |
+| `apps/api/storage` | 16, 17 | `fast-check` (vitest) |
+| `apps/api/suggestion` | 15 | `fast-check` (vitest) |
+| `apps/api/schemas` | 1 (TS-side round-trip), 18 | `fast-check` (vitest) |
+| `packages/web/engine` | 19 (TS-Rust golden equivalence) | `vitest` + golden fixtures |
 
 ### Layer 2: Unit Tests + Golden Output Tests
 
 **Unit tests** cover specific examples, edge cases, and error conditions:
 
 - Rust core: specific interpolation cases, known bone-length violations, specific camera projections
-- Python parser: specific prompt → sequence mappings, known alias resolutions, specific error cases
+- TypeScript backend (parser): specific prompt → sequence mappings, known alias resolutions, specific error cases
 - TypeScript: renderer initialization, audio scheduling for known beat patterns, playback state transitions
+- TS engine ports: golden output comparison against Rust CLI for specific inputs
 
 **Golden output tests** for CLI commands:
 
@@ -1331,8 +1412,8 @@ tests/golden/
 
 - **Parser integration:** Submit real prompts to the parser with a running Ollama instance, verify structured output
 - **Storage integration:** Full save/load/list/search/delete cycle against the local filesystem
-- **Export integration:** Generate a short clip (2-3 seconds) and verify the output file is a valid mp4/gif
-- **WASM integration:** Load WASM module in a headless browser, call exported functions, verify results match native
+- **Export integration:** Generate a short clip (2-3 seconds) and verify the output file is a valid webm/mp4/gif
+- **TS engine golden integration:** Load golden fixtures (same inputs used by Rust CLI tests), run TS engine ports, verify results match Rust CLI output
 
 ### Layer 4: End-to-End Smoke Tests
 
@@ -1359,15 +1440,168 @@ The eval harness (Requirement 17) is a specialized testing layer for parser accu
 | Language | Runner | Config |
 |----------|--------|--------|
 | Rust | `cargo test` | `Cargo.toml` per crate, `proptest.toml` for iteration count |
-| Python | `pytest` | `pyproject.toml`, `hypothesis` profiles for CI vs. local |
-| TypeScript | `vitest` | `vitest.config.ts`, `--run` flag for CI (no watch mode) |
-| E2E | `pytest` + subprocess | Custom test harness invoking CLI commands and HTTP endpoints |
+| TypeScript (backend) | `vitest` | `apps/api/vitest.config.ts`, `fast-check` for property tests |
+| TypeScript (frontend) | `vitest` | `packages/web/vitest.config.ts`, `--run` flag for CI (no watch mode) |
+| E2E | `vitest` + subprocess | Custom test harness invoking CLI commands and HTTP endpoints |
 
 ### Dual Testing Balance
 
 - **Property tests** handle comprehensive input coverage through randomization — they are the primary correctness mechanism for the Rust core and parser logic
 - **Unit tests** handle specific examples, integration points, and edge cases — they complement property tests without duplicating coverage
 - **Avoid over-testing:** If a property test covers a behavior (e.g., round-trip for all valid Poses), do not also write 20 unit tests for specific Pose round-trips. Write 2-3 unit tests for documentation/readability, not coverage.
+
+## Performance Budget
+
+Target frame rate: **30 fps = 33ms per frame budget**. Every frame must complete within this budget for smooth playback.
+
+| Phase | Budget | Notes |
+|-------|--------|-------|
+| JS event handler (input, state) | <2ms | React state updates, subscriber dispatch |
+| TS engine `pose_at` | <5ms | Per-move interpolation + bone-length correction |
+| TS engine `project` | <3ms | 3D → 2D projection per camera angle |
+| Canvas draw (stick figure) | <8ms | Line drawing, joint markers, ground plane |
+| Browser overhead (layout, GC, compositor) | <15ms | Uncontrollable — budget must leave room |
+| **Total** | **<33ms** | **30 fps target** |
+
+**Non-frame-loop budgets:**
+
+| Operation | Budget | Notes |
+|-----------|--------|-------|
+| Audio pre-scheduling lookahead | 100ms | Beat events scheduled 100ms ahead via Web Audio API |
+| Parser response (end-to-end) | <3s | From prompt submit to structured Sequence displayed |
+| Export (30s clip) | <60s | MediaRecorder capture + optional ffmpeg mux |
+
+**Monitoring:** If any frame exceeds 33ms, the Playback_Engine logs a frame-drop warning to the SystemStatus store. Sustained frame drops (>10% of frames in a 5-second window) trigger a visible warning in the WarningsPanel suggesting the user reduce view count or switch to stick-figure renderer.
+
+**Phase 4 escape hatch:** If the TS engine ports cannot meet the 5ms pose_at + 3ms project budget for complex sequences (>20 moves, two players), that is the trigger to bring in WASM. The golden test boundary ensures the swap is safe.
+
+## SystemStatus and WarningsPanel Pattern
+
+A single unified warning surface that aggregates all active warnings from all subsystems. One mental model, not five scattered patterns.
+
+**Architecture:**
+
+```typescript
+// packages/web/src/stores/systemStatus.ts
+import { create } from 'zustand';
+
+interface SystemWarning {
+  id: string;
+  source: 'parser' | 'engine' | 'audio' | 'storage' | 'renderer' | 'export';
+  severity: 'info' | 'warning' | 'error';
+  message: string;
+  detail?: string;
+  timestamp: number;
+  dismissible: boolean;
+}
+
+interface SystemStatusStore {
+  warnings: SystemWarning[];
+  pushWarning: (warning: Omit<SystemWarning, 'id' | 'timestamp'>) => void;
+  dismissWarning: (id: string) => void;
+  clearSource: (source: SystemWarning['source']) => void;
+  clearAll: () => void;
+}
+
+export const useSystemStatus = create<SystemStatusStore>((set) => ({
+  warnings: [],
+  pushWarning: (warning) => set((state) => ({
+    warnings: [...state.warnings, {
+      ...warning,
+      id: crypto.randomUUID(),
+      timestamp: Date.now(),
+    }],
+  })),
+  dismissWarning: (id) => set((state) => ({
+    warnings: state.warnings.filter((w) => w.id !== id),
+  })),
+  clearSource: (source) => set((state) => ({
+    warnings: state.warnings.filter((w) => w.source !== source),
+  })),
+  clearAll: () => set({ warnings: [] }),
+}));
+```
+
+**Warning sources and examples:**
+
+| Source | Warning Examples |
+|--------|----------------|
+| `parser` | Low-confidence parse (<0.5), unresolved spans, LLM timeout |
+| `engine` | Frame drop detected, pose_at exceeded budget, missing move data |
+| `audio` | Incomplete toque pattern, AudioContext creation failure, sample bank missing |
+| `storage` | Corrupt entry skipped on load, save failure, schema validation error |
+| `renderer` | Unanimated move placeholder rendered, Carybé model inference slow |
+| `export` | MediaRecorder unsupported, codec unavailable, ffmpeg not found |
+
+**WarningsPanel component:** Renders in a fixed position (bottom-right or top banner depending on severity). Groups warnings by source. Dismissible warnings fade after user action. Error-severity warnings persist until resolved. The panel is always visible when warnings exist — no hidden state.
+
+## Frontend Mock-First Development Pattern
+
+UI components are developed against mock data and stable interfaces. The frontend never blocks on backend availability.
+
+**Principles:**
+1. Every API call has a corresponding mock implementation that returns realistic data
+2. Mock data is preserved as vitest fixtures and UX scenario states (loading, empty, error, ambiguous, full)
+3. Components are developed and visually tested against mocks before backend integration
+4. The mock/real switch is controlled by environment configuration (`VITE_USE_MOCKS=true`)
+
+**Mock data structure:**
+
+```text
+packages/web/src/mocks/
+├── sequences/           # Mock parsed sequences at various confidence levels
+│   ├── highConfidence.ts
+│   ├── lowConfidence.ts
+│   ├── mixedConfidence.ts
+│   └── jogoSequence.ts
+├── ontology/            # Mock ontology entries
+├── library/             # Mock library entries with notes and history
+├── suggestions/         # Mock suggestion payloads
+├── parseResponses/      # Mock parser API responses (success, error, timeout)
+└── index.ts             # Mock provider that switches on VITE_USE_MOCKS
+```
+
+**Benefits:**
+- Frontend development proceeds in parallel with backend and Rust core
+- UX states (loading, empty, error, ambiguous) are testable without reproducing backend conditions
+- Mocks serve as vitest fixtures — the same data used for visual development is used for automated tests
+- New contributors can run the frontend immediately without Ollama, Hono, or Rust toolchain
+
+## Multi-Agent Parallel Execution
+
+Multiple local agents work on separate packages/repos simultaneously. This section defines the coordination model.
+
+**Execution model:**
+- Each agent works in an isolated git worktree on a separate package or crate
+- Agents can run in parallel when their task packets touch non-overlapping file boundaries
+- The task ledger tracks which worktrees are active and which file boundaries they own
+
+**Parallel lanes:**
+
+| Lane | Scope | Agent |
+|------|-------|-------|
+| Rust core | `crates/*` | Local agent (Kiro or Codex) |
+| TS backend | `apps/api/*` | Local agent (Kiro or Codex) |
+| Frontend | `packages/web/*` | Local agent (Kiro or Codex) |
+| Content authoring | `content/*`, `data/*` | Builder (manual) |
+
+**Gemini auto-approve for small PRs:** PRs that touch a single package, pass all local checks, and are classified as "small isolated change" can be auto-approved by Gemini bulk review without human checkpoint. This keeps the pipeline flowing for commodity work.
+
+**Feature branch pattern with human review:** PRs that cross package boundaries, touch schemas, or affect user-facing surfaces require human review. The PR template's review routing checkboxes enforce this.
+
+**WhatsApp alerts for human CRs:** When a PR requires human review, the CI pipeline sends a WhatsApp message to the builder with:
+- PR title and link
+- Which review checkpoints are needed (semantic, UX, rendering)
+- A one-line summary of what changed
+- Suggested review focus areas from the automated review lanes
+
+This ensures the builder is notified promptly without needing to poll GitHub, and the review guidance reduces context-switching cost.
+
+**Coordination rules:**
+- Schema changes (`crates/schema-types`) block all downstream lanes until the generated types are updated
+- Golden test fixture updates require both Rust CLI and TS engine port lanes to coordinate
+- The task ledger is the single source of truth for active worktrees and their file boundaries
+- If two agents need to touch the same file, one waits — no merge conflict resolution by agents
 
 ## Book Ingestion Pipeline Design (MVP Stretch)
 
@@ -1618,7 +1852,7 @@ Google reviews bundles, not tiny diffs. This is the cost-optimal strategy: Googl
 
 ### Style Doctrine
 
-The codebase follows a consistent style doctrine aligned with the deterministic Rust core, pluggable providers, thin WASM boundary, and CLI composition architecture:
+The codebase follows a consistent style doctrine aligned with the deterministic Rust core, pluggable providers, golden-tested TS engine ports, and CLI composition architecture:
 
 - **Functional-first** — prefer pure functions over stateful service objects
 - **Pragmatic** — avoid speculative abstractions; build what is needed now
@@ -1630,7 +1864,7 @@ The codebase follows a consistent style doctrine aligned with the deterministic 
 
 **Specific rules:**
 - Prefer data transformations over inheritance
-- Keep the WASM boundary thin and logic-free
+- Keep the TS engine ports thin and math-only — no UI logic, no side effects
 - Do not hide provider-specific behavior in business logic
 - Keep orchestration thin — the backend is a thin coordinator, not a framework
 
@@ -1656,10 +1890,10 @@ repo/
       human_checkpoint.md
   apps/                          # Application runtimes
     web/                         # React + TypeScript frontend
-    parser/                      # Python FastAPI backend
+    api/                         # TypeScript Hono backend (parser, library, storage)
   crates/                        # Rust workspace
     core/                        # Motion engine, rhythm engine
-    schema/                      # Schema types + generation
+    schema/                      # Schema types + generation (ts-rs + schemars)
     cli/                         # CLI toolkit binaries
   data/                          # Content files (flat JSON)
     ontology/
@@ -1673,7 +1907,7 @@ repo/
     pull_request_template.md     # PR template with review lane routing
 ```
 
-This structure maps to the design's component boundaries: `crates/` holds the Rust core and schema source of truth, `apps/web/` holds the frontend (renderer, audio, editor, playback), `apps/parser/` holds the Python backend (parser, library API, storage), and `data/` holds all content files consumed by both runtimes.
+This structure maps to the design's component boundaries: `crates/` holds the Rust core and schema source of truth, `apps/web/` holds the frontend (renderer, audio, editor, playback, TS engine ports), `apps/api/` holds the TypeScript Hono backend (parser, library API, storage, suggestion engine), and `data/` holds all content files consumed by both runtimes.
 
 ### .env and Secrets Management
 
@@ -1693,6 +1927,8 @@ This structure maps to the design's component boundaries: `crates/` holds the Ru
 | `LOCAL_REVIEW_MODEL` | Model name for local review |
 | `OPENAI_API_KEY` | Optional: API-based review automation |
 | `GEMINI_API_KEY` | Optional: Gemini API automation (separate from AI Pro subscription) |
+| `WHATSAPP_WEBHOOK_URL` | Optional: WhatsApp alerts for human CRs |
+| `WHATSAPP_RECIPIENT` | Optional: WhatsApp recipient for CR alerts |
 | `DATA_DIR` | Path to content data directory |
 | `LIBRARY_DIR` | Path to user's sequence library |
 | `ONTOLOGY_DIR` | Path to ontology content files |
@@ -1700,6 +1936,9 @@ This structure maps to the design's component boundaries: `crates/` holds the Ru
 | `DEFAULT_TOQUE` | Default toque for new sequences |
 | `DEFAULT_RENDERER` | Default renderer (stick / carybe) |
 | `APP_ENV` | Runtime environment (development / production) |
+| `API_PORT` | Hono API server port (default: 8000) |
+| `PARSER_MODEL` | Ollama model for parser (default: llama3.1:8b) |
+| `PARSER_TIMEOUT_MS` | Parser LLM call timeout (default: 5000) |
 
 **Secrets policy:**
 - `.env` in `.gitignore` from day one
@@ -1770,15 +2009,14 @@ This section contains the exact files, commands, and scripts needed to set up th
 
 ```bash
 # Required tools
-rustup                    # Rust toolchain (stable + wasm32-unknown-unknown target)
-node >= 20                # Node.js for frontend
-python >= 3.11            # Python for backend
-uv                        # Python package manager (fast pip replacement)
+rustup                    # Rust toolchain (stable)
+node >= 20                # Node.js for frontend + Hono backend
 ollama                    # Local LLM runtime
-docker + docker-compose   # Container orchestration
 ffmpeg                    # Media packaging
 just                      # Task runner (cargo install just)
-wasm-pack                 # WASM build tool (cargo install wasm-pack)
+
+# Optional (for CI/deployment, not required for MVP dev)
+docker + docker-compose   # Container orchestration (optional for MVP dev — run native)
 ```
 
 ### Step 1: Clone and Bootstrap
@@ -1787,14 +2025,8 @@ wasm-pack                 # WASM build tool (cargo install wasm-pack)
 git clone <repo-url> capoeira
 cd capoeira
 
-# Install Rust targets
-rustup target add wasm32-unknown-unknown
-
-# Install Node dependencies
+# Install Node dependencies (frontend + Hono backend)
 npm install
-
-# Install Python dependencies
-uv sync
 
 # Copy environment template
 cp .env.example .env
@@ -1824,6 +2056,10 @@ REVIEW_USE_GOOGLE=true
 REVIEW_USE_CODEX=true
 REVIEW_BULK_MODE=true
 
+# === WhatsApp alerts for human CRs ===
+WHATSAPP_WEBHOOK_URL=
+WHATSAPP_RECIPIENT=
+
 # === Data paths ===
 DATA_DIR=./data
 LIBRARY_DIR=./data/library
@@ -1841,6 +2077,10 @@ LOG_LEVEL=info
 PARSER_MODEL=llama3.1:8b
 PARSER_TIMEOUT_MS=5000
 PARSER_MAX_RETRIES=3
+
+# === Hono API config ===
+API_PORT=8000
+API_HOST=0.0.0.0
 ```
 
 ### Step 3: .gitignore (exact content for day one)
@@ -1855,14 +2095,10 @@ target/
 node_modules/
 dist/
 pkg/
-__pycache__/
-*.pyc
-.pytest_cache/
-.mypy_cache/
 
-# Generated schemas (regenerated from Rust source)
+# Generated schemas (regenerated from Rust source via ts-rs + schemars)
 packages/web/src/types/generated/
-services/backend/app/schemas/generated/
+apps/api/src/types/generated/
 
 # Export artifacts
 exports/
@@ -1886,16 +2122,16 @@ Thumbs.db
 build-rust:
     cargo build --workspace
 
-build-wasm:
-    wasm-pack build crates/motion-wasm --target web --out-dir ../../packages/web/src/wasm/pkg
-
 build-web:
     npm run build --workspace=packages/web
+
+build-api:
+    npm run build --workspace=apps/api
 
 build-schemas:
     cargo run --bin schema-gen
 
-build-all: build-rust build-schemas build-wasm build-web
+build-all: build-rust build-schemas build-api build-web
 
 # === Test commands ===
 test-rust:
@@ -1904,8 +2140,8 @@ test-rust:
 test-rust-props:
     PROPTEST_CASES=200 cargo test --workspace -- --test-threads=1
 
-test-python:
-    cd services/backend && uv run pytest
+test-api:
+    npm run test --workspace=apps/api -- --run
 
 test-web:
     npm run test --workspace=packages/web -- --run
@@ -1913,21 +2149,22 @@ test-web:
 test-golden:
     cargo test --workspace -- golden
 
-test-all: test-rust test-python test-web
+test-all: test-rust test-api test-web
 
 # === Lint / format ===
 lint-rust:
     cargo clippy --workspace -- -D warnings
     cargo fmt --check
 
-lint-python:
-    cd services/backend && uv run ruff check . && uv run mypy .
+lint-api:
+    npm run lint --workspace=apps/api
+    npm run typecheck --workspace=apps/api
 
 lint-web:
     npm run lint --workspace=packages/web
     npm run typecheck --workspace=packages/web
 
-lint-all: lint-rust lint-python lint-web
+lint-all: lint-rust lint-api lint-web
 
 # === Full local verification gate (run before PR) ===
 check-all: lint-all test-all build-all
@@ -1936,11 +2173,11 @@ check-all: lint-all test-all build-all
 # === Schema generation ===
 schema-gen:
     cargo run --bin schema-gen
-    @echo "TypeScript types and JSON Schema generated."
+    @echo "TypeScript types (ts-rs) and JSON Schema (schemars) generated."
 
 # === Dev servers ===
-dev-backend:
-    cd services/backend && uv run uvicorn app.main:app --reload --port 8000
+dev-api:
+    npm run dev --workspace=apps/api
 
 dev-web:
     npm run dev --workspace=packages/web
@@ -1948,7 +2185,12 @@ dev-web:
 dev-ollama:
     ollama serve
 
-# === Docker ===
+# === Mock data generation ===
+mock-data:
+    npm run mock-data --workspace=packages/web
+    @echo "Mock data generated for frontend development."
+
+# === Docker (optional for MVP dev — run native) ===
 up:
     docker-compose up -d
 
@@ -1977,7 +2219,7 @@ artifact-pack SLICE_NAME:
 
 # === Parser eval ===
 eval-parse:
-    cd services/backend && uv run python -m cli.eval_parse
+    npm run eval-parse --workspace=apps/api
 
 # === CLI toolkit ===
 cli-validate FILE:
@@ -1995,12 +2237,14 @@ keep-awake:
 ### Step 5: docker-compose.yml
 
 ```yaml
+# Docker is OPTIONAL for MVP development — run services natively for fastest iteration.
+# This compose file is for CI/deployment environments.
 version: '3.8'
 
 services:
-  backend:
+  api:
     build:
-      context: ./services/backend
+      context: ./apps/api
       dockerfile: Dockerfile
     ports:
       - "8000:8000"
@@ -2019,7 +2263,7 @@ services:
     ports:
       - "3000:3000"
     depends_on:
-      - backend
+      - api
 
   ollama:
     image: ollama/ollama:latest
@@ -2104,21 +2348,21 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
-        with:
-          targets: wasm32-unknown-unknown
       - run: cargo test --workspace
       - run: cargo clippy --workspace -- -D warnings
       - run: cargo fmt --check
 
-  python:
+  api:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: astral-sh/setup-uv@v4
-      - run: cd services/backend && uv sync
-      - run: cd services/backend && uv run ruff check .
-      - run: cd services/backend && uv run mypy .
-      - run: cd services/backend && uv run pytest
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm ci
+      - run: npm run lint --workspace=apps/api
+      - run: npm run typecheck --workspace=apps/api
+      - run: npm run test --workspace=apps/api -- --run
 
   web:
     runs-on: ubuntu-latest
