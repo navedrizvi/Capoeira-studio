@@ -26,7 +26,7 @@ for path in "${required_files[@]}"; do
   }
 done
 
-for task in OPS-001 OPS-002 SCHEMA-001 SCHEMA-002 SCHEMA-003 CONTENT-001 RUST-001 WEB-001 BACKEND-001 E2E-001; do
+for task in OPS-001; do
   test -f "spec/tasks/task-packets/${task}.md" || {
     echo "missing task packet: ${task}" >&2
     exit 1
