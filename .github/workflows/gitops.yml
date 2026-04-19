@@ -1,0 +1,19 @@
+name: gitops
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+
+jobs:
+  gitops-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check GitOps scaffold
+        run: ./scripts/check_gitops.sh
+
+      - name: Show review queue status
+        run: python3 scripts/review_queue_status.py
