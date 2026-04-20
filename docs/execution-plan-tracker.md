@@ -1,4 +1,4 @@
-# Execution Plan Tracker — Capoeira Sequencia MVP
+# Execution Plan Tracker — Capoeira Sequencia MVP (v2)
 
 Status: active
 Owner: builder
@@ -8,11 +8,11 @@ Started: ____-__-__
 
 ## Summary
 
-~70–100h of your focused work across 8 calendar weeks. The primary coding lane handles implementation. You handle domain truth, move authoring, UX review, and integration decisions. The pacing constraint is human gates, not code generation.
+~25–40 builder-days across 8 calendar weeks. TypeScript-only MVP. Zod schemas as source of truth. Deterministic parser. 18-joint skeleton. No Rust, no WASM, no LLM dependency.
 
-**Total estimated builder hours: 70–100h**
+**Total estimated builder hours: 55–80h**
 
-**Your schedule reality:** Weekdays you're available late (~10pm onwards), max ~6h total across Mon–Fri. Weekends are your bulk sessions, ~12h total across Sat–Sun. That gives you roughly **18h per calendar week max**. Most weeks you'll use 10–16h. Plan accordingly.
+**Your schedule:** Weekdays ~6h total (Mon–Fri, late evenings). Weekends ~12h total (Sat–Sun). ~18h/week max.
 
 **Weeknight strategy:** Use weeknight sessions (1–1.5h each) for agent supervision and merge-conveyor movement: kick off one scoped task in the primary coding lane, review diffs, approve/deny gates, and unblock dependency CRs. Save deep work (keyframe authoring, corpus semantics, UX trust review, movement verification) for weekends when you have uninterrupted blocks.
 
@@ -26,231 +26,234 @@ Started: ____-__-__
 
 | Lane | Default role |
 |------|-------------|
-| **Primary coding lane** | Main implementation lane for contracts, engines, adapters, API, UI, refactors, and risky slices |
-| **Google bulk review lane** | Batched review of screenshots, clips, logs, UX states, requirement drift, and feature-level breakage |
-| **Codex targeted review lane** | Code-centric review for schema/contracts, parser/storage/runtime changes, risky PRs, simplification, and integration/acceptance-test hardening |
-| **Human gate** | Ontology semantics, movement truth, UX trust, rendering usefulness, tone |
-| **Optional local lab lane** | Cheap boilerplate, experiments, offline learning, or non-critical scaffolds; never a shipping dependency |
-
-**Routing rule:** Small isolated PRs may stop after local checks plus builder-controlled merge. Risky or cross-boundary PRs follow the task packet's reviewer routing. Do not require Google and Codex on every PR; require the lanes that the task packet routes.
-
-**Default first-ship posture:** strongest hosted coding lane does the implementation; Google reviews slice artifacts in batch; Codex is pulled in for code-risky slices; local models are optional.
+| **Primary coding lane** | Main implementation lane for schemas, engines, parser, API, UI, and risky slices |
+| **Google bulk review lane** | Batched review of screenshots, clips, UX states, requirement drift |
+| **Codex targeted review lane** | Code-centric review for schema contracts, parser edge cases, risky PRs |
+| **Human gate** | Ontology semantics, movement truth, UX trust, rendering usefulness |
+| **Optional local lab lane** | Cheap boilerplate, experiments; never a shipping dependency |
 
 ---
 
-## Week 1 — Foundation + Contract Spine Start
+## Week 1 — Scaffold + Zod Schemas
 **Capacity: 18h (6h weeknights + 12h weekend)**
 
-### OPS-001: Monorepo scaffold (YOU do this, don't delegate)
-- [ ] Create Cargo workspace, npm workspaces, justfile, .env.example, .gitignore, docker-compose.yml, full directory tree, ADRs, task-ledger shell
-- [ ] Verify: `cargo build --workspace` passes, `npm install` passes, `just build-rust` runs
-- **Your hours: 3–4h** (weekend block)
-- **Why you:** Every agent task depends on this being right. Copy from design §24. It's transcription, not invention.
+### 1.1 Initialize npm workspaces monorepo (YOU)
+- [ ] package.json with workspaces, packages/shared, packages/web, apps/api
+- [ ] justfile, .env.example, .gitignore, empty content directories
+- [ ] Verify: `npm install` succeeds
+- **Your hours: 2–3h** (weekend)
 
-### OPS-002: CI + PR template + reviewer prompts
-- [ ] Primary coding lane creates .github/workflows/ci.yml, PR template, 3 reviewer prompt files
-- [ ] You verify CI YAML is valid and content matches design §24
-- **Your hours: 0.5h** (weeknight — review only)
+### 1.2 CI workflow + PR template (primary coding lane)
+- [ ] .github/workflows/ci.yml, PR template
+- **Your hours: 0.5h** (weeknight review)
 
-### SCHEMA-001: Rust schema types (primary coding lane)
-- [ ] Implement all structs from design §3 + LLD-1 in `crates/schema-types`
-- [ ] Handle `[Joint; 17]` serde/schemars/ts-rs fixed-array edge case
-- [ ] Write proptest round-trip tests for Pose, Move, Toque, Sequence, OntologyEntry, LibraryEntry
-- [ ] Write schema-gen binary, verify TS + JSON Schema output
-- [ ] Test invalid fixtures: wrong joint count, future schema version, bad toque notes
-- **Your hours: 4–6h** (weekend block — pair with primary lane, review generated types, debug ts-rs edge cases)
+### 2.1 Zod schemas for all v1 types (primary coding lane)
+- [ ] skeleton.ts (18-joint Pose), rhythm.ts (typed strokes via discriminated union), sequence.ts, library.ts, ontology.ts
+- [ ] Round-trip tests, invalid data rejection tests
+- **Your hours: 3–4h** (weekend — pair with primary lane, verify schema contracts)
 
-**Week 1 spend: ~8–11h of your 18h. Remaining buffer for overruns.**
+### 2.1a Rhythm schema typed beat events (primary coding lane)
+- [ ] Instrument-specific BeatEvent schemas via z.discriminatedUnion
+- [ ] Tests: invalid strokes fail at Zod parse time per instrument
+- **Your hours: 0.5h** (weeknight review — this is part of 2.1 but verify separately)
+
+**Week 1 spend: ~6–8h**
 
 ---
 
-## Week 2 — Engines + Golden Vectors
+## Week 2 — TS Engines + Deterministic Parser
 **Capacity: 18h (6h weeknights + 12h weekend)**
 
-### RUST-001: Motion + rhythm engines (primary coding lane; optional lab lane only for trivial wrappers or fixture generation)
-- [ ] motion-core: `pose_at`, `sequence_poses`, `enforce_bone_lengths`, `project_pose` (BackFollow)
-- [ ] rhythm-core: `BeatClock`, `beat_events`, `load_toque` with note validation
-- [ ] CLIs: cli-validate, cli-timeline, cli-pose-at-beat, cli-project
-- [ ] Property tests: determinism, bone-length invariant, BeatClock round-trip
-- [ ] Generate golden vectors under tests/golden/
-- **Your hours: 6–8h** (weekend block for motion-core review, weeknight sessions for rhythm-core + CLI review)
+### 2.2 Skeleton constants + bone topology (primary coding lane)
+- [ ] JOINT_NAMES (18 with Chest), BONE_CONNECTIONS (17), CANONICAL_BONE_LENGTHS
+- **Your hours: 0.5h** (weeknight review)
 
-### WASM-001: Browser WASM adapters (primary coding lane — integration-risky)
-- [ ] wasm-pack build for motion-wasm and rhythm-wasm
-- [ ] TypeScript adapters: motionWasm.ts, rhythmWasm.ts, BeatClock.ts
-- [ ] Golden-vector comparison tests in vitest
-- [ ] Tolerance-based f64 comparison, not bit-identical
-- **Your hours: 4–6h** (weekend block — debug wasm-bindgen issues, verify golden tests pass)
+### 2.3 Interpolation module (primary coding lane)
+- [ ] cubicHermiteInterpolate, linearInterpolate, epsilon guard
+- **Your hours: 1h** (weeknight — verify math)
 
-**Week 2 spend: ~10–14h of your 18h. Tight but doable if SCHEMA-001 is clean.**
+### 2.4 Bone-length enforcement (primary coding lane)
+- [ ] BFS from Hip, canonical length correction
+- **Your hours: 1h** (weeknight — verify invariant test)
+
+### 2.5 BackFollow projection (primary coding lane)
+- [ ] Stable normalization box (not per-frame), 10% padding
+- [ ] Tests: 18 pairs, 17 connections, [0,1] coords, stable across frames
+- **Your hours: 1h** (weeknight review)
+
+### 2.6 Motion engine — poseAt + sequencePoses (primary coding lane)
+- [ ] Hermite interpolation, bone enforcement, boundary blending
+- [ ] Tests: determinism (fast-check), known beats, out-of-range error
+- **Your hours: 2–3h** (weekend — verify math correctness)
+
+### 2.7 Rhythm engine — BeatClock + generateBeatEvents (primary coding lane)
+- [ ] beatToMs = beat * msPerBeat, validateToque, deterministic events
+- **Your hours: 1h** (weeknight review)
+
+### 2.8 Deterministic fuzzy parser (primary coding lane)
+- [ ] aliasResolver.ts + fuzzyParser.ts
+- [ ] Longest-match alias resolution before fuzzy fallback
+- [ ] Tests: messy prompt → 7 moves, multi-word aliases, hyphenated aliases not fragmented, empty → error
+- **Your hours: 2–3h** (weekend — verify alias resolution for all 7 moves)
+
+**Week 2 spend: ~9–11h**
 
 ---
 
-## Week 3 — Terminal Proof + Corpus + Early UI Shell
+## Week 3 — Ginga-in-Browser Proof + Corpus
 **Capacity: 18h (6h weeknights + 12h weekend)**
 
-### CHECK-001: Ginga-in-terminal proof (YOU — human gate, non-delegable)
-- [ ] Run `just ginga-terminal`
-- [ ] Verify beat events print at correct tempo intervals
-- [ ] Verify `cli-pose-at-beat` returns valid 17-joint poses at representative beats
-- [ ] Eyeball the numbers: do joint positions look like a ginga stance?
-- [ ] Write spec/gates/approved/CHECK-001.md
-- **Your hours: 1–2h** (weeknight)
+### 3. Ginga-in-browser proof (primary coding lane builds, YOU judge)
+- [ ] Minimal page: load ginga Move JSON → poseAt → project → render one Canvas frame
+- [ ] Log beat events for São Bento Grande Regional
+- [ ] Builder verifies: stick figure looks like a ginga, beat events at correct times
+- **Your hours: 1–2h** (weeknight — run it, judge it)
 
-### UI-000: Static shell + warning states + mock Back-Follow screens
-- [ ] Mocked loading / empty / ambiguous / provider-unavailable / no-animation / export-failure states
-- [ ] Initial SystemStatus + WarningsPanel shell
-- [ ] Static Back-Follow layout with mock controls and placeholder sequence chips
-- [ ] Screenshot bundle for UX-0 / UX-1 review
-- **Your hours: 2–3h** (weeknight reviews of primary lane output)
-- **Why now:** Surfaces UX trust issues before parser/content/UI integration gets expensive. Design says "mock-first after generated types exist."
+### 4.1 Reference-corpus notes for 7 moves (YOU)
+- [ ] 7 markdown files under content/reference-corpus/first-ship/
+- [ ] Each: canonical id, aliases, mechanics summary, source pointers, keyframe plan
+- **Your hours: 8–12h** (full weekend — domain work, reading books)
 
-### CORPUS-001: Reference-corpus notes for 7 moves (mostly YOU)
-- [ ] Write 7 markdown files under content/reference-corpus/first-ship/
-- [ ] For each move: canonical id, aliases, mechanics summary in your words, source pointers, keyframe plan, illustration refs
-- [ ] Use Capoeira 100 as primary spine, LCB as normalizer, Capoeira Conditioning for body mechanics
-- [ ] Do NOT paste long book excerpts — summarize in your own words
-- [ ] Write spec/gates/approved/CORPUS-001.md
-- **Your hours: 8–12h** (full weekend — this is domain work: reading books, writing mechanics, planning keyframes)
-
-**Week 3 spend: ~11–17h. CORPUS-001 is deep domain work — protect the weekend for it.**
+**Week 3 spend: ~9–14h**
 
 ---
 
-## Weeks 4–5 — Content Authoring (the hard part, split across 2 weekends)
-**Capacity: 36h across 2 weeks (12h weeknights + 24h weekends)**
+## Weeks 4–5 — Content Authoring (7 Moves)
+**Capacity: 36h across 2 weeks**
 
-### CONTENT-001: Seven-move ontology, Move JSON, and Gold Regional Standard review
-- [ ] Create 7 ontology JSON files with aliases, mechanics_summary, source_refs
-- [ ] Create 7 Move JSON files with keyframe poses (17 joints × 3 coords per keyframe)
-- [ ] Create São Bento Grande Regional toque JSON
-- [ ] Validate every file through cli-validate
-- [ ] Render each move through cli-pose-at-beat + cli-project --camera back-follow
-- [ ] 🔴 HUMAN GATE: Review each move in Back-Follow View against Gold Regional Standard
-- [ ] Iterate keyframes until form, guard, weight transfer, rhythm read correctly
-- [ ] Update golden vectors
-- [ ] Write spec/gates/approved/CONTENT-001.md
-- **Your hours: 20–30h** (split across 2 full weekends + weeknight iteration sessions)
+### 4.2 Ontology JSON for 7 moves (primary coding lane drafts, YOU correct)
+- [ ] 7 ontology JSON files with aliases, mechanics_summary, source_refs
+- **Your hours: 2–3h** (weeknight reviews)
 
-**Batch strategy:** Weekend 4 — ginga + armada + queixada (base + first kicks). Weeknights — iterate fixes from CLI output. Weekend 5 — bênção + martelo + meia-lua de compasso + meia-lua de frente. This is the most time-intensive task. Don't rush it.
+### 4.3 Move JSON for 7 moves (primary coding lane proposes coords, YOU iterate)
+- [ ] 18-joint poses, ≥ 2 keyframes per move, entry/exit poses
+- [ ] Each move rendered in BackFollow, reviewed against Gold Regional Standard (8 checkpoints)
+- **Your hours: 15–22h** (2 weekends — this is the hardest task)
 
-**Weeks 4–5 spend: ~20–30h of your 36h. The rest is buffer for iteration.**
+### 4.4 São Bento Grande Regional toque JSON (primary coding lane)
+- [ ] Typed strokes per instrument, validates against ToqueSchema
+- **Your hours: 0.5h** (weeknight review)
 
----
+### 4.5 Eval corpus seed (primary coding lane)
+- [ ] Messy prompt resolves all 7 moves
+- **Your hours: 0.5h** (weeknight review)
 
-## Weeks 6–7 — Parser + UI Loop (split across 2 weekends)
-**Capacity: 36h across 2 weeks (12h weeknights + 24h weekends)**
-
-### PARSER-001: Provider-agnostic parser (primary coding lane + review)
-- [ ] Hono route + LLMProvider interface + OllamaProvider + HostedProvider
-- [ ] Alias resolver with Levenshtein fuzzy matching against ontology
-- [ ] zod validation, confidence scoring, unresolved span preservation
-- [ ] Deterministic post-processing tests (no LLM needed for these)
-- [ ] Provider timeout → 503, empty prompt → 400
-- **Your hours: 3–4h** (weeknight reviews — kick off task, review next evening)
-
-### UI-001: Back-Follow parse-edit-play-save-export loop (primary coding lane + your UX gates)
-- [ ] PromptInput → ChipStrip → MovePreview → BackFollow playback
-- [ ] StickFigureRenderer with earth-tone palette + phosphor accent
-- [ ] PlaybackEngine with rAF loop + BeatClock
-- [ ] Save/load with one notes textarea
-- [ ] Chrome webm/GIF export via MediaRecorder
-- [ ] WarningsPanel wired to real SystemStatus store
-- [ ] 🔴 UX-1: Static state review (loading, empty, ambiguous, no-animation, provider-unavailable)
-- [ ] 🔴 UX-2: First interactive review (parse → chip → preview → swap → replay → save → load)
-- [ ] 🔴 UX-3: Back-Follow visual trust review (camera distance, beat visibility, footwork readability)
-- [ ] 🔴 UX-4: Full correction workflow (messy prompt through export)
-- **Your hours: 10–15h** (weekend blocks for UX gates — 4 human gates need uninterrupted testing time)
-
-**Strategy:** Weeknights of week 6 — kick off parser task, review output. Weekend 6 — review parser, kick off UI tasks for PlaybackEngine + Renderer. Weeknights of week 7 — review UI components as they land. Weekend 7 — run all 4 UX gates back-to-back.
-
-**Weeks 6–7 spend: ~13–19h of your 36h.**
+**Weeks 4–5 spend: ~18–26h**
 
 ---
 
-## Week 8 — Polish + Export + Hardening
+## Weeks 6–7 — UI Loop
+**Capacity: 36h across 2 weeks**
+
+### 5.1 Hono API routes (primary coding lane)
+- [ ] POST /parse, GET/POST/PUT/DELETE /library/*, GET /ontology, GET /health
+- **Your hours: 1–2h** (weeknight reviews)
+
+### 5.2 Storage backend (primary coding lane)
+- [ ] Atomic save via temp + rename. Save/load/list/delete tests.
+- **Your hours: 1h** (weeknight review)
+
+### 5.3 SystemStatus store + WarningsPanel (primary coding lane)
+- [ ] 4 warning kinds, zustand store, single panel
+- **Your hours: 0.5h** (weeknight review)
+
+### 5.4 StickFigureRenderer (primary coding lane)
+- [ ] Canvas 2D, earth-tone palette, phosphor accent, body-region line widths
+- **Your hours: 2–3h** (weekend — judge aesthetics)
+
+### 5.5 PlaybackEngine (primary coding lane)
+- [ ] rAF loop, BeatClock, subscriber pattern, play/pause/scrub
+- **Your hours: 1–2h** (weekend — verify timing)
+
+### 5.6 PromptInput + Parse flow (primary coding lane)
+- [ ] Type → Parse → chip strip. Confidence `<= 0.70` → warning styling. Unresolved spans → SystemStatus.
+- **Your hours: 1–2h** (weeknight review)
+
+### 5.7 SequenceEditor — chip correction (primary coding lane)
+- [ ] Swap, reorder, insert, delete. Inline move preview. Edit history.
+- **Your hours: 2–3h** (weeknight reviews)
+
+### 5.8 BackFollow playback view (primary coding lane)
+- [ ] Canvas driven by PlaybackEngine. Controls. Beat indicator. First frame < 1s.
+- **Your hours: 1–2h** (weekend — verify playback)
+
+### 5.9 Save/Load with notes (primary coding lane)
+- [ ] Save with name + tags + notes string. Load from library. Persists across restarts.
+- **Your hours: 1h** (weeknight review)
+
+### 5.10 GIF + WebM export (primary coding lane)
+- [ ] GIF within 60s for 30s sequence. WebM via MediaRecorder. Silent. Download triggers.
+- **Your hours: 1–2h** (weeknight review)
+
+### 5.11 Human UX review (YOU)
+- [ ] Full loop: messy prompt → correct chips → play → save → reload → export
+- [ ] Perf checks: parser-core < 10ms, end-to-end parse UX < 500ms
+- **Your hours: 3–4h** (weekend — uninterrupted testing)
+
+**Weeks 6–7 spend: ~15–22h**
+
+---
+
+## Week 8 — Hardening
 **Capacity: 18h (6h weeknights + 12h weekend)**
 
-### Integration testing + bug fixes
-- [ ] Run the full CLI pipeline: parse | cli-validate | cli-timeline
-- [ ] E2E smoke tests: parse → save → load → verify identical
-- [ ] Export a 30-second clip, verify it's under 60 seconds
-- [ ] Fix whatever broke during integration
-- **Your hours: 6–8h** (weekend block)
+### Integration testing + bug fixes (primary coding lane + you)
+- [ ] E2E smoke: parse → save → load → verify identical
+- [ ] CLI pipeline: parse route returns valid sequences
+- [ ] Export: non-empty GIF/webm produced
+- **Your hours: 4–6h** (weekend)
 
-### Final human review pass
-- [ ] Run the full messy-prompt-through-export loop yourself
-- [ ] Check every warning state renders correctly
-- [ ] Verify the aesthetic: warm earth tones, phosphor accent only for machine state, no decorative elements
-- [ ] Verify the tone: coach, not enterprise software
-- **Your hours: 3–4h** (weekend)
+### Final human review (YOU)
+- [ ] Full messy-prompt-through-export loop
+- [ ] Every warning state renders correctly
+- [ ] Aesthetic: earth tones, phosphor accent machine-state only
+- [ ] Tone: coach, not enterprise software
+- **Your hours: 2–3h** (weekend)
 
-**Week 8 spend: ~9–12h of your 18h.**
+**Week 8 spend: ~6–9h**
 
 ---
 
-## Assignment Table
+## Hour Summary
 
-| Week | Task | Your Hours | When | Primary implementation lane | Routed review lanes | Why |
-|------|------|-----------|------|---------------------------|--------------------|----|
-| 1 | OPS-001 scaffold | 3–4h | Weekend | **You** | n/a | Foundation. Copy from design §24. Don't delegate. |
-| 1 | OPS-002 CI/PR/prompts | 0.5h | Weeknight | **Primary coding lane** | **Builder quick glance** | Pure template copy. If the YAML is valid, ship it. |
-| 1 | SCHEMA-001 types | 4–6h | Weekend | **Primary coding lane** | **You pair** | `[Joint; 17]` + serde/schemars/ts-rs is genuinely hard. Primary lane gets it right in one pass. |
-| 2 | RUST-001 motion-core | 4–5h | Weekend | **Primary coding lane** | **You verify math** | Hermite interpolation, BFS bone enforcement, projection. Wrong math = wrong product. |
-| 2 | RUST-001 rhythm-core | 2–3h | Weeknight | **Primary coding lane** | **Builder verifies math; optional Codex targeted review** | BeatClock and beat-event generation. LLD-3 is explicit. Codex reviews if edge-casey. |
-| 2 | RUST-001 CLIs | 1h | Weeknight | **Primary coding lane or optional local lab lane** | **Builder quick glance** | Thin clap wrappers. LLD-4 spells out every arg and exit code. |
-| 2 | WASM-001 adapters | 4–6h | Weekend | **Primary coding lane** | **You debug** | wasm-pack + wasm-bindgen + TypeScript adapter is cross-language plumbing. Integration-risky. |
-| 3 | CHECK-001 terminal proof | 1–2h | Weeknight | **You** | n/a | Human gate. You run `just ginga-terminal` and judge the output. |
-| 3 | UI-000 static shell + mocks | 2–3h | Weeknight | **Primary coding lane** | **You review screenshots** | Early UX trust surface. Catches layout/state issues before integration. |
-| 3 | CORPUS-001 notes | 8–12h | Weekend | **You** | n/a | Domain knowledge from books + your school. Non-delegable. |
-| 4 | CONTENT-001 ontology JSON | 3–4h | Weekend | **Primary coding lane drafts structure** | **You correct all semantic values** | Structure is mechanical; content is yours. |
-| 4–5 | CONTENT-001 Move keyframes | 15–24h | 2 weekends | **Primary coding lane proposes rough coords** | **You iterate every pose** | Primary lane reads your mechanics description and proposes initial joint positions. You iterate to Gold Regional Standard. |
-| 4 | CONTENT-001 toque JSON | 1h | Weeknight | **Primary coding lane or optional local lab lane** | **Builder quick glance** | Single file, exact format in LLD-13.3. Mechanical. |
-| 5 | CONTENT-001 golden vectors | 1–2h | Weeknight | **Deterministic tooling / script run** | **Builder quick glance** | Run CLIs, capture output. No judgment needed. |
-| 6 | PARSER-001 LLMProvider + route | 1–2h | Weeknight | **Primary coding lane** | **Codex targeted review if needed** | Hono route + zod. LLD-10 is explicit. Codex reviews error handling edge cases. |
-| 6 | PARSER-001 alias resolver | 1–2h | Weeknight | **Primary coding lane** | **Codex targeted review if needed** | Levenshtein + ontology lookup. Codex reviews for multi-word alias matching. |
-| 6 | UI-001 PlaybackEngine | 2–3h | Weekend | **Primary coding lane** | **You verify timing** | rAF loop + BeatClock + subscriber error isolation. One timing bug breaks all playback. |
-| 6 | UI-001 StickFigureRenderer | 2–3h | Weekend | **Primary coding lane** | **You judge aesthetics** | Canvas 2D with body-region color mapping. The aesthetic is load-bearing. |
-| 7 | UI-001 SequenceEditor + chips | 2–3h | Weeknight | **Primary coding lane** | **Codex targeted review if edit-history or correction flow is risky** | React + zustand. Standard frontend. |
-| 7 | UI-001 PromptInput + save/load | 1–2h | Weeknight | **Primary coding lane** | **Builder quick glance** | Form + fetch + file persistence. |
-| 7 | UI-001 ExportDialog | 1–2h | Weeknight | **Primary coding lane** | **Codex targeted review if MediaRecorder edge cases appear** | Browser API integration. |
-| 7 | UI-001 WarningsPanel | 1h | Weeknight | **Primary coding lane** | **Builder quick glance** | Zustand store already in LLD-12. Component is a list renderer. |
-| 7 | UI-001 UX gates (×4) | 4–6h | Weekend | **You** | n/a | Human gates. You test the full loop end-to-end. |
-| 8 | Integration testing | 3–4h | Weekend | **Primary coding lane writes tests** | **You run them** | E2E smoke tests need cross-module understanding. |
-| 8 | Bug fixes | 3–4h | Weekend | **Primary coding lane** | **You verify** | Triage: cross-module bugs get primary lane + Codex review. Isolated bugs get primary lane only. |
-| 8 | Final review pass | 3–4h | Weekend | **You** | n/a | Full loop, aesthetic, tone. Non-delegable. |
+| Week | Focus | Your Hours |
+|------|-------|-----------|
+| 1 | Scaffold + Zod schemas | 6–8h |
+| 2 | TS engines + parser | 9–11h |
+| 3 | Ginga proof + corpus | 9–14h |
+| 4–5 | Content authoring (7 moves) | 18–26h |
+| 6–7 | UI loop | 15–22h |
+| 8 | Hardening | 6–9h |
+| **Total** | | **55–80h** |
 
 ---
 
 ## Rules While Executing
 
-1. **Serial through Week 3.** No more than 1 task active at a time until CHECK-001 passes. The contract spine must be solid before fanning out.
-2. **Max 2 parallel tasks in Weeks 4–7.** One on parser/API, one on frontend. They touch different directories.
-3. **Every human gate is a hard stop.** Don't let agents proceed past a 🔴 checkpoint. Write the gate file.
-4. **Merge dependency-first.** Schema → engines → WASM → golden vectors → API/web. Never merge a consumer before its dependency.
-5. **Content is calendar time, not agent time.** CONTENT-001 is 20–30h of your focused work. Plan for it. It's the soul of the product.
-6. **If a task fails twice with the same approach, stop and rethink.** Don't burn cycles on a broken approach.
-7. **End each day with one artifact.** Screenshot, clip, terminal output, golden vector diff — something tangible that proves progress.
-8. **All task-packet-routed review lanes must complete before merge.** Small isolated PRs need only local checks + builder merge. Risky PRs follow the routing.
+1. **Serial through Week 3.** One task active at a time until ginga-in-browser proof passes.
+2. **Max 2 parallel tasks in Weeks 4–7.** Parser/API and frontend touch different directories.
+3. **Every human gate is a hard stop.** Content review, UX review — don't skip them.
+4. **Merge dependency-first.** Schemas → engines → parser → API → UI. Never merge a consumer before its dependency.
+5. **Content is calendar time, not agent time.** Move keyframes are 15–22h of your focused work.
+6. **If a task fails twice, stop and rethink.** Don't burn cycles on a broken approach.
+7. **End each day with one artifact.** Screenshot, terminal output, test result — something tangible.
 
 ---
 
 ## Tracking
 
-Use this section to mark progress as you go.
-
-| Week | Task | Status | Started | Completed | Gate Approved | Notes |
-|------|------|--------|---------|-----------|---------------|-------|
-| 1 | OPS-001 | not started | | | n/a | |
-| 1 | OPS-002 | not started | | | n/a | |
-| 1 | SCHEMA-001 | not started | | | n/a | |
-| 2 | RUST-001 | not started | | | n/a | |
-| 2 | WASM-001 | not started | | | n/a | |
-| 3 | CHECK-001 | not started | | | pending | |
-| 3 | UI-000 | not started | | | n/a | |
-| 3 | CORPUS-001 | not started | | | pending | |
-| 4–5 | CONTENT-001 | not started | | | pending | |
-| 6 | PARSER-001 | not started | | | n/a | |
-| 6–7 | UI-001 | not started | | | pending (×4) | |
-| 8 | Integration | not started | | | n/a | |
-| 8 | Final review | not started | | | n/a | |
+| Week | Task | Status | Started | Completed | Notes |
+|------|------|--------|---------|-----------|-------|
+| 1 | 1.1 Scaffold | not started | | | |
+| 1 | 1.2 CI/PR | not started | | | |
+| 1 | 2.1 Zod schemas | not started | | | |
+| 1 | 2.1a Typed strokes | not started | | | |
+| 2 | 2.2–2.5 Engine modules | not started | | | |
+| 2 | 2.6 Motion engine | not started | | | |
+| 2 | 2.7 Rhythm engine | not started | | | |
+| 2 | 2.8 Parser | not started | | | |
+| 3 | 3. Ginga proof | not started | | | |
+| 3 | 4.1 Corpus notes | not started | | | |
+| 4–5 | 4.2–4.5 Content | not started | | | |
+| 6–7 | 5.1–5.11 UI loop | not started | | | |
+| 8 | Hardening | not started | | | |

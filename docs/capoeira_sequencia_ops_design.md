@@ -21,7 +21,7 @@ It is not the product requirements. It is the **execution/ops design** that tell
 - how secrets and provider credentials are handled
 - how to keep the codebase **functional-first, pragmatic, minimal, and contract-driven**
 
-This ops model is built to fit the latest requirements, which define a **combined product + technical contract**, a **polyglot monorepo**, **thin vertical slices**, **Rust-sourced schemas**, **golden-tested TypeScript engine ports**, and the rule that the shortest path is a working **parse → edit → visual play → visual export** loop rather than trying to build everything at once. A minimal drum cue may support Phase 1 playback, but full sound is a separate Phase 2 lane.
+This ops model is built to fit the latest requirements, which define a **combined product + technical contract**, a **TypeScript monorepo**, **thin vertical slices**, **Zod-sourced schemas**, and the rule that the shortest path is a working **parse → edit → visual play → visual export** loop rather than trying to build everything at once.
 
 ---
 
@@ -30,15 +30,14 @@ This ops model is built to fit the latest requirements, which define a **combine
 These are the invariants every agent, reviewer, and human should know.
 
 1. **One canonical repo.** No separate long-lived repos for parallel work.
-2. **Use short-lived worktrees/branches per task.**
-3. **Rust types are the source of truth** for shared schemas. fileciteturn27file0
-4. **Beat_Clock is the single authoritative timing source** for animation, optional drum cue, Phase 2 audio, export, and editor preview. fileciteturn27file0
-5. **Builder is the semantic authority** for ontology; books are enrichment only. fileciteturn27file0
-6. **No silent fallback.** Missing coverage and uncertainty must be surfaced, not hidden. fileciteturn27file0
-7. **Stylization is visual only, not semantic.** Carybé sits on top of canonical pose/timing truth. fileciteturn27file0
-8. **All core capability should be reachable through CLI + UI parity.** fileciteturn27file1
-9. **Providers must be swappable by configuration**, not code rewrite. fileciteturn27file0
-10. **Thin vertical slices beat broad parallel chaos.** The shortest path is parse → edit → visual play → visual export with minimal content. fileciteturn27file0
+2. **Use short-lived branches per slice.**
+3. **Zod schemas are the single source of truth** for shared data contracts. Types via `z.infer`. No Rust, no WASM, no generated files in v1.
+4. **Beat_Clock is the single authoritative timing source** for animation, export, and editor preview.
+5. **Builder is the semantic authority** for ontology; books are enrichment only.
+6. **No silent fallback.** Missing coverage and uncertainty must be surfaced, not hidden.
+7. **Stylization is visual only, not semantic.**
+8. **Thin vertical slices beat broad parallel chaos.** The shortest path is parse → edit → visual play → visual export with minimal content.
+9. **TypeScript-only for v1.** Rust/WASM engines are Phase 3 roadmap. No compiled-language boundary in first ship.
 
 ---
 
@@ -50,7 +49,7 @@ For MVP execution, use this simplified loop. The longer sections below are refer
 
 1. **Select one task packet from the source-of-truth requirements/design/tasks stack.** Confirm task ID, allowed paths, required checks, and whether a human gate exists.
 2. **Work in one branch/worktree.** One task, one branch, one coherent PR/CR. No unrelated cleanup.
-3. **Run the local gate.** Run the smallest complete check set for the touched layer: Rust tests for Rust, TS lint/typecheck/vitest for TS, schema generation checks for contracts, golden tests when engines/CLIs move.
+3. **Run the local gate.** `npm test` for the touched workspace. Lint and typecheck pass.
 4. **Route review by risk.** Small isolated changes need local checks and a concise PR note. User-facing, schema, parser, storage, playback/audio/rendering, export, ontology, or cross-boundary changes need artifact evidence and the routed review lane.
 5. **Stop at human gates.** Write `spec/gates/pending/{task_id}.md`; proceed only when `spec/gates/approved/{task_id}.md` exists. WhatsApp/email/desktop alerts are optional convenience, not authority.
 
@@ -59,27 +58,20 @@ For MVP execution, use this simplified loop. The longer sections below are refer
 | Change type | Required before merge |
 |---|---|
 | Small isolated helper / scaffold | local checks + PR note |
-| Schema / generated contracts | local checks + generated diff clean + Codex targeted review |
-| Parser / ontology / aliases | local checks + eval subset + human semantic gate |
-| Playback / audio / rendering / export | local checks + artifact clip/screenshot + human trust gate |
+| Schema contracts | local checks + Codex targeted review |
+| Parser / ontology / aliases | local checks + human semantic gate |
+| Playback / rendering / export | local checks + artifact clip/screenshot + human trust gate |
 | UX workflow | mock states + screenshot/clip + human UX gate |
-| Cross-boundary feature slice | local checks + artifact pack + Google bulk review + Codex if code-risky |
+| Cross-boundary feature slice | local checks + artifact pack + Google bulk review |
 
 ### MVP Build Order
 
-1. Foundation scaffold
-2. Contracts spine
-3. Motion/rhythm reference engines
-4. Ginga-in-terminal proof
-5. Minimal visual playback loop with optional drum cue
-6. Minimal parser loop
-7. Editor correction loop
-8. Persistence + notes
-9. Multiview + visual export
-10. Sound MVP lane
-11. Glossary + suggestions
-12. Eval/content baseline
-13. Ops hardening and stretch systems
+1. Foundation scaffold (npm workspaces)
+2. Zod schemas + TS engines + deterministic parser
+3. Ginga-in-browser proof
+4. Content authoring (7 moves)
+5. UI loop (parse → edit → play → save → export)
+6. Hardening
 
 ### Human Gate Files
 
@@ -110,34 +102,26 @@ The goal is not to run as many agents as possible. The goal is to keep the criti
 flowchart LR
     Specs["Requirements / design / tasks"] --> Packets["Task packets<br/>allowed paths + tests + gates"]
 
-    Packets --> SchemaCR["Schema CRs<br/>crates/schema-types"]
-    SchemaCR --> Gen["Generated contracts<br/>TS types + JSON Schema"]
+    Packets --> Schemas["Zod schemas<br/>packages/shared/schemas"]
+    Schemas --> TSEngines["TS engines<br/>motion / rhythm / parser"]
+    Schemas --> API["Hono API<br/>parse / library"]
+    Schemas --> Web["React app<br/>editor / playback / renderer"]
+    Schemas --> Content["Content JSON<br/>ontology / moves / toques"]
 
-    Gen --> RustMotion["Rust motion core<br/>pose / project / jogo"]
-    Gen --> RustRhythm["Rust rhythm core<br/>toques / BeatClock"]
-    Gen --> API["Hono API<br/>parse / library / suggest / export"]
-    Gen --> Web["React app<br/>editor / playback / renderer"]
-    Gen --> Content["Content JSON<br/>ontology / moves / toques / eval"]
-
-    RustMotion --> RustCLI["Rust CLIs<br/>validate / timeline / pose-at-beat / project"]
-    RustRhythm --> RustCLI
-    RustCLI --> Golden["Golden vectors<br/>tests/golden"]
-    Golden --> TSEngine["TS engine ports<br/>motion.ts / rhythm.ts"]
-
+    TSEngines --> Web
+    TSEngines --> API
     Content --> API
     Content --> Web
     API --> Web
-    TSEngine --> Web
 
     Web --> Artifacts["Artifacts<br/>screenshots / clips / logs"]
     API --> Artifacts
-    RustCLI --> Artifacts
 
-    Artifacts --> Google["Google bulk review<br/>feature/integration"]
-    Artifacts --> Codex["Codex targeted review<br/>contracts/code/tests"]
-    Artifacts --> Human["Human gate<br/>semantics / UX / rhythm / rendering"]
+    Artifacts --> Google["Google bulk review"]
+    Artifacts --> Codex["Codex targeted review"]
+    Artifacts --> Human["Human gate"]
 
-    Human --> Gate["spec/gates/approved<br/>or rejected"]
+    Human --> Gate["Approved or rejected"]
     Google --> Followups["Follow-up task packets"]
     Codex --> Followups
     Gate --> Merge["Merge CR"]
@@ -148,13 +132,12 @@ flowchart LR
 
 | Stream | Owns | Can parallelize with | Blocks |
 |---|---|---|---|
-| Contracts | `crates/schema-types`, `crates/schema-gen`, generated schemas/types | little at first | everything downstream when schema changes |
-| Rust engines | `crates/motion-core`, `crates/rhythm-core`, Rust CLIs, golden fixtures | API/web mocks/content once schemas exist | TS engine equivalence, terminal proof |
-| TS runtime/web | `packages/web`, TS engine ports, renderer, audio, editor | API/content/ops after generated types exist | user-facing artifacts and UX gates |
-| API/parser/storage | `apps/api`, parser, storage, library, suggestion, export routes | web mocks/content/Rust engines | parse/edit/library/export integration |
-| Content | `content/*`, `library/sequences`, eval corpus | most code streams after schemas exist | parser eval, glossary, human semantic gates |
-| Ops/review | `scripts/*`, `.github/*`, `ops/*`, `spec/gates/*` | almost everything | human-gate reliability and review throughput |
-| Review/QA | artifact packs, acceptance tests, PR review notes | implementation streams after first artifacts | merge of risky/user-facing CRs |
+| Schemas | `packages/shared/schemas` | little at first | everything downstream when schemas change |
+| TS engines | `packages/shared/engine` | API/web/content once schemas exist | playback, rendering |
+| API/parser/storage | `apps/api` | web/content after schemas exist | parse/edit/library integration |
+| TS runtime/web | `packages/web`, renderer, editor | API/content after engines exist | user-facing artifacts and UX gates |
+| Content | `content/*`, `library/sequences` | most code streams after schemas exist | parser eval, human semantic gates |
+| Ops/review | `.github/*`, `ops/*` | almost everything | review throughput |
 
 ### Parallel Waves
 
@@ -163,19 +146,19 @@ flowchart LR
 - One CR creates the workspace shape, commands, CI shell, env template, gate folders, and PR template.
 - Parallel work before this is noise.
 
-**Wave 1: Contract spine**
-- Mostly serial around `crates/schema-types`.
-- Parallel sidecars can prepare docs, empty package scaffolds, mock UX fixtures, and ops scripts, but they must not invent schemas.
-- Merge order: schema types → schema generation → generated artifacts check.
+**Wave 1: Schema spine**
+- Serial around `packages/shared/schemas`.
+- Zod schemas must be solid before engines or parser depend on them.
+- Merge order: schemas → engine modules → parser.
 
-**Wave 2: Engine/API/Web/content split**
-- After the first generated contracts exist, split into independent CR lanes:
-- Rust motion lane: interpolation, projection, `cli-pose-at-beat`.
-- Rust rhythm lane: toque loading, BeatClock, `cli-timeline`.
-- API lane: Hono health/parse stubs, zod validation, storage interface.
-- Web lane: Vite shell, mock data, SystemStatus, static editor/view-grid states.
-- Content lane: minimal ontology, ginga move, first toque, eval seed.
-- Ops lane: gate script, review pack helper, worktree helper.
+**Wave 2: Engine/Parser/Content split**
+- After schemas exist, split into independent lanes:
+- TS motion engine: interpolation, projection, bone enforcement.
+- TS rhythm engine: BeatClock, beat events, toque validation.
+- Deterministic parser: alias resolver, fuzzy matcher.
+- API lane: Hono routes, storage backend.
+- Web lane: Vite shell, mock data, SystemStatus, static states.
+- Content lane: ontology, ginga move, first toque.
 
 **Wave 3: Integration proof**
 - Join motion + rhythm + content through `just ginga-terminal`.
@@ -203,12 +186,11 @@ Each CR must have one owner and one primary write area.
 
 | CR type | Good scope | Bad scope |
 |---|---|---|
-| Contract CR | one schema family + generated artifacts + round-trip tests | schema changes plus UI rewrite |
-| Rust engine CR | one deterministic function family + property tests + CLI/golden update if needed | motion + rhythm + parser together |
+| Schema CR | one schema family + round-trip tests | schema changes plus UI rewrite |
+| Engine CR | one deterministic function family + unit tests | motion + rhythm + parser together |
 | API CR | one route family or backend interface + vitest tests | API route plus frontend redesign |
 | Web CR | one component/workflow state + mock fixtures + visual artifact | component changes plus storage migration |
-| Content CR | one content batch + validation + human gate if semantic | generated content mixed with code refactor |
-| Ops CR | one tool/workflow improvement + smoke check | changing gates, CI, and task policy together |
+| Content CR | one content batch + validation | generated content mixed with code refactor |
 
 Default CR size target:
 - small scaffold/helper: under 150 changed lines
@@ -218,13 +200,12 @@ Default CR size target:
 
 ### File Ownership and Collision Rules
 
-- `crates/schema-types/**` is exclusive. Only one active schema CR at a time.
-- Generated files are owned by the schema CR that changes them.
-- `packages/web/src/engine/**` belongs to TS engine equivalence work; UI CRs consume it, not rewrite it.
-- `packages/web/src/stores/systemStatus.ts` is shared infrastructure; changes require coordination note in the PR.
+- `packages/shared/schemas/**` is exclusive. Only one active schema CR at a time.
+- `packages/shared/engine/**` belongs to engine work; UI CRs consume it, not rewrite it.
+- `packages/web/src/stores/systemStatus.ts` is shared infrastructure; changes require coordination note.
 - `apps/api/src/parser/**` and `content/ontology/**` must coordinate when alias semantics change.
-- `content/moves/**` and glossary UI can parallelize, but every animated move requires its own human gate before shipping.
-- If two tasks need the same file, one waits or the task packet is rewritten. Agents do not resolve ownership by racing.
+- `content/moves/**` requires human review before shipping.
+- If two tasks need the same file, one waits or the task is rewritten. Agents do not resolve ownership by racing.
 
 ### Merge Conveyor
 
@@ -238,14 +219,12 @@ Use four queues in the task ledger:
 | `blocked` | waiting schema, gate, artifact, or merge | name the blocker and next unblock action |
 
 Merge order is dependency-first, not completion-first:
-1. contract/schema CRs
-2. generated types/schemas
-3. deterministic Rust reference and CLIs
-4. golden vectors
-5. TS engine equivalence
-6. API/web consumers
-7. user-facing integration
-8. content expansion and polish
+1. Zod schema CRs
+2. TS engine modules
+3. Deterministic parser
+4. API routes + storage
+5. Web UI components
+6. Content expansion and polish
 
 ### Review Topography
 
@@ -351,7 +330,7 @@ Rationale:
 **Implementation lane + deterministic tooling**
 - generate code in the routed implementation lane
 - run unit tests
-- run lint / typecheck / golden tests
+- run lint / typecheck / vitest tests
 - run schema round-trip tests
 - run deterministic engine checks
 - run fast smoke tests where appropriate
@@ -377,49 +356,28 @@ Rationale:
 
 ```text
 repo/
-  spec/
+  .kiro/specs/capoeira-sequencia-mvp/
     requirements.md
-    adrs/
-    slices/
-    gates/
-    tasks/
-      task-ledger.md
-      task-packets/
-  ops/
-    review-policy.md
-    reviewer-prompts/
-      google_bulk_review.md
-      codex_pr_review.md
-      human_checkpoint.md
+    design.md
+    lld-module-contracts.md
+    tasks.md
+  docs/
+    execution-plan-tracker.md
+    capoeira_sequencia_ops_design.md
   apps/
     api/
   packages/
     web/
-    shared/
-  cli/
-  crates/
-    schema-types/
-    schema-gen/
-    motion-core/
-    rhythm-core/
-    motion-wasm/        # Active MVP browser adapter
-    rhythm-wasm/        # Active MVP browser adapter
-    cli-validate/
-    cli-timeline/
-    cli-project/
-    cli-pose-at-beat/
-    cli-render-plan/
-    cli-export-plan/
+    shared/              # Zod schemas + TS engine modules
   content/
     ontology/
     moves/
-    poses/
     toques/
+    reference-corpus/first-ship/
     eval/
   library/
     sequences/
   exports/
-  scripts/
   .github/
     workflows/
     pull_request_template.md
@@ -543,20 +501,12 @@ A task packet must contain:
 
 ### Task classes
 
-- `SCHEMA-*`
-- `RUST-*`
-- `PARSER-*`
-- `PLAYBACK-*`
-- `UI-*`
-- `EXPORT-*`
-- `STORAGE-*`
-- `EVAL-*`
-- `UX-*`
+Tasks are numbered sequentially per the tasks.md implementation plan. No class prefixes needed for a solo builder.
 
 ### Example rule
 
 A local agent should **never** get: “build the MVP.”  
-It should get: “Implement `SCHEMA-004`: add versioned `Sequence` schema field generation, update TS + JSON Schema artifacts, add round-trip tests, touch only `crates/schema/*` and generated artifacts.”
+It should get: "Implement task 2.6: TS motion engine with poseAt and sequencePoses, add determinism and bone-length tests, touch only `packages/shared/src/engine/motion.ts`."
 
 ---
 
@@ -564,19 +514,12 @@ It should get: “Implement `SCHEMA-004`: add versioned `Sequence` schema field 
 
 Default build order (must match §3 MVP Build Order):
 
-1. contracts spine
-2. motion/rhythm reference engines
-3. ginga-in-terminal proof
-4. minimal visual playback loop with optional drum cue
-5. minimal parser loop
-6. editor correction loop
-7. persistence + notes
-8. multiview + visual export
-9. sound MVP lane
-10. glossary + suggestions
-11. eval/content baseline
-12. ops hardening
-13. stretch systems (ingestion, Carybé, deeper authoring)
+1. scaffold (npm workspaces)
+2. Zod schemas + TS engines + deterministic parser
+3. ginga-in-browser proof
+4. content authoring (7 moves)
+5. UI loop (parse → edit → play → save → export)
+6. hardening
 
 This follows the requirements directly: thin slices, “one move / one toque / one view,” and the shortest path being parse → edit → visual play → visual export rather than ingestion or full sound first. fileciteturn27file0
 
@@ -604,7 +547,7 @@ Rules:
 Local agent responsibilities:
 - write code
 - add/update unit tests
-- update fixtures/golden files when required
+- update fixtures when required
 - keep changes small and scoped
 - respect task packet file boundaries
 - prefer pure functions and thin adapters
@@ -627,10 +570,10 @@ The codebase should stay:
 - prefer data transformations over inheritance / framework cleverness
 - avoid speculative abstractions
 - keep orchestration thin
-- keep the TS engine ports math-only and golden-tested against the Rust CLI reference
+- keep the TS engine modules math-only and well-tested
 - do not hide provider-specific behavior in business logic
 
-This style is aligned with the requirements: deterministic Rust core, pluggable providers, golden-tested TypeScript runtime ports, and CLI composition.
+This style is aligned with the requirements: TypeScript-only engines, Zod-sourced schemas, deterministic parser, and pluggable providers.
 
 ---
 
@@ -644,9 +587,7 @@ Every task must pass local checks before PR creation.
 - lint / format
 - typecheck
 - schema round-trip tests where relevant
-- CLI golden tests where relevant
-- deterministic property tests for core math where relevant
-- parser JSON round-trip where relevant
+- deterministic engine checks where relevant
 - fast local integration smoke tests where relevant
 
 ### Rule
@@ -764,7 +705,7 @@ Use Codex only when the review needs to be **code-centric**.
 - parser contracts changed
 - storage / migration changed
 - cross-file refactor happened
-- Rust core logic changed
+- Engine math changed (motion, rhythm, projection)
 - Google bulk review found a high-level issue that now needs code surgery
 - you want simplification / cleanup / better functional style
 
@@ -1063,7 +1004,7 @@ Review goals:
 5. Catch UX/rendering issues from screenshots/clips
 6. Verify Bahia-minimalist aesthetic (terreiro clay / berimbau wood / smoke charcoal / aged paper + phosphor accent)
 7. Verify Beat_Clock is the single timing source (no parallel clocks)
-8. Verify TS runtime engine didn't diverge from Rust reference (check golden vector test results)
+8. Verify engine tests pass for affected modules
 
 Inputs: requirements excerpt, PR summaries, screenshots, short clips, failing logs, known limitations, engine equivalence test results.
 
@@ -1142,7 +1083,7 @@ Run this checklist:
 ## Tests
 - [ ] unit tests pass (`just test-all`)
 - [ ] lint / typecheck pass (`just lint-all`)
-- [ ] golden outputs updated if needed
+- [ ] unit tests updated if needed
 - [ ] property tests pass for affected core
 - [ ] engine-equivalence tests pass if engine touched
 - [ ] artifact pack attached (if user-facing)

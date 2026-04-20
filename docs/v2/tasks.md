@@ -4,7 +4,7 @@
 
 TypeScript-only MVP. Zod schemas as source of truth. Deterministic parser. 18-joint skeleton. No Rust, no WASM, no LLM dependency.
 
-**Build order:** scaffold → Zod schemas + TS engines → ginga-in-browser proof → content authoring (7 moves) → deterministic parser → UI loop (parse → edit → play → save → export) → hardening.
+**Build order:** scaffold → Zod schemas + TS engines + deterministic parser → ginga-in-browser proof → content authoring (7 moves) → UI loop (parse → edit → play → save → export) → hardening.
 
 **Ops:** One branch per slice. `npm test` before merge. Human review on content and UX changes.
 
@@ -45,6 +45,11 @@ TypeScript-only MVP. Zod schemas as source of truth. Deterministic parser. 18-jo
     **Done when:** `npm test -w packages/shared` passes.
     **DO NOT:** Add InteractionWindow, SyncBlock, p2_moves, NoteType, TimestampedNote, SessionNote, SuggestionPayload.
 
+  - [ ] 2.1a Rhythm schema refactor for typed beat events
+    Update `packages/shared/src/schemas/rhythm.ts` to use instrument-specific beat-event note types and a schema-validated `ToqueSchema`.
+    **Tests:** Invalid strokes fail at Zod parse time for each instrument, not only in engine validation tests.
+    **Done when:** Zod rejects invalid stroke values for atabaque, berimbau, and pandeiro.
+
   - [ ] 2.2 Skeleton constants and bone topology
     **LLD Reference:** LLD-2.1
     **File:** `packages/shared/src/engine/constants.ts`
@@ -64,7 +69,7 @@ TypeScript-only MVP. Zod schemas as source of truth. Deterministic parser. 18-jo
   - [ ] 2.5 BackFollow projection
     **LLD Reference:** LLD-2.4
     **File:** `packages/shared/src/engine/project.ts`
-    **Tests:** 18 joint pairs, 17 connections, all coords in [0,1].
+    **Tests:** 18 joint pairs, 17 connections, all coords in [0,1], and stable normalization box across a loaded move/sequence so repeated frame projection does not change apparent scale/camera framing when pose extents stay within the precomputed box.
 
   - [ ] 2.6 Motion engine (poseAt + sequencePoses)
     **LLD Reference:** LLD-2.5
@@ -79,7 +84,7 @@ TypeScript-only MVP. Zod schemas as source of truth. Deterministic parser. 18-jo
   - [ ] 2.8 Deterministic fuzzy parser
     **LLD Reference:** LLD-4.1, LLD-4.2
     **Files:** `apps/api/src/parser/aliasResolver.ts`, `apps/api/src/parser/fuzzyParser.ts`
-    **Tests:** Messy prompt resolves all 7 moves. Empty → error. Unknown → unresolved span. No network, no async, < 10ms.
+    **Tests:** Messy prompt resolves all 7 moves. Multi-word aliases resolve. Hyphenated aliases are not fragmented incorrectly. Empty → error. Unknown → unresolved span. No network, no async, parser core < 10ms.
 
 ---
 
@@ -152,7 +157,7 @@ TypeScript-only MVP. Zod schemas as source of truth. Deterministic parser. 18-jo
     **Done when:** play/pause/scrub work. Subscribers notified. rAF loop.
 
   - [ ] 5.6 PromptInput + Parse flow
-    **Done when:** Type prompt → Parse → chip strip with confidence indicators.
+    **Done when:** Type prompt → Parse → chip strip with confidence indicators. Chips with confidence `<= 0.70` render with warning styling; unresolved spans produce warnings through `SystemStatus`.
 
   - [ ] 5.7 SequenceEditor (chip correction)
     **Done when:** Swap, reorder, insert, delete. Inline move preview. Edit history.
@@ -168,6 +173,7 @@ TypeScript-only MVP. Zod schemas as source of truth. Deterministic parser. 18-jo
 
   - [ ] 5.11 Human UX review
     **Human review:** Builder tests full loop: messy prompt → correct chips → play → save → reload → export.
+    **Perf checks:** parser-core benchmark (< 10ms), end-to-end parse UX benchmark (< 500ms).
     **Done when:** Builder confirms loop works and feels trustworthy.
 
 ---

@@ -30,6 +30,8 @@ The Capoeira Sequencia MVP is a local-first TypeScript application that takes a 
 
 A practitioner types a solo sequencia → sees parsed sequence within 500ms → plays back-follow stick-figure animation with first frame < 1s → corrects chip-by-chip → saves with notes → reopens a week later → exports 30s silent GIF in Chrome within 60s.
 
+This is an end-to-end UX target. Parser-core execution remains budgeted separately under `< 10ms`.
+
 ---
 
 ## 1. System Topology
@@ -198,12 +200,39 @@ export const AtabaqueStrokeSchema = z.enum(['open', 'slap', 'bass', 'muted']);
 export const BerimbauStrokeSchema = z.enum(['dobrao', 'solta', 'presa', 'caxixi']);
 export const PandeiroStrokeSchema = z.enum(['open', 'slap', 'thumb_roll']);
 
-export const BeatEventSchema = z.object({
+export const AtabaqueBeatEventSchema = z.object({
   beat: z.number().nonnegative(),
-  instrument: z.string(),
-  note: z.string(),
+  instrument: z.literal('atabaque'),
+  note: AtabaqueStrokeSchema,
   accent: z.boolean(),
   velocity: z.number().min(0).max(1),
+});
+
+export const BerimbauBeatEventSchema = z.object({
+  beat: z.number().nonnegative(),
+  instrument: z.literal('berimbau'),
+  note: BerimbauStrokeSchema,
+  accent: z.boolean(),
+  velocity: z.number().min(0).max(1),
+});
+
+export const PandeiroBeatEventSchema = z.object({
+  beat: z.number().nonnegative(),
+  instrument: z.literal('pandeiro'),
+  note: PandeiroStrokeSchema,
+  accent: z.boolean(),
+  velocity: z.number().min(0).max(1),
+});
+
+export const BeatEventSchema = z.discriminatedUnion('instrument', [
+  AtabaqueBeatEventSchema,
+  BerimbauBeatEventSchema,
+  PandeiroBeatEventSchema,
+]);
+
+export const ToqueInstrumentPatternSchema = z.object({
+  bar_length: z.number().int().positive(),
+  events: z.array(BeatEventSchema),
 });
 
 export const ToqueSchema = z.object({
@@ -211,9 +240,20 @@ export const ToqueSchema = z.object({
   id: z.string().min(1),
   display_name: z.string(),
   lineage: z.string(),
-  tempo: z.object({ min_bpm: z.number().int().positive(), default_bpm: z.number().int().positive(), max_bpm: z.number().int().positive() }),
-  meter: z.object({ beats_per_bar: z.number().int().positive(), subdivisions: z.number().int().positive() }),
-  instruments: z.record(z.string(), z.object({ bar_length: z.number().int().positive(), events: z.array(BeatEventSchema) })),
+  tempo: z.object({
+    min_bpm: z.number().int().positive(),
+    default_bpm: z.number().int().positive(),
+    max_bpm: z.number().int().positive(),
+  }),
+  meter: z.object({
+    beats_per_bar: z.number().int().positive(),
+    subdivisions: z.number().int().positive(),
+  }),
+  instruments: z.object({
+    atabaque: ToqueInstrumentPatternSchema,
+    berimbau: ToqueInstrumentPatternSchema,
+    pandeiro: ToqueInstrumentPatternSchema,
+  }),
   cultural_notes: z.string().nullable(),
 });
 ```
@@ -326,7 +366,7 @@ BFS from Hip outward. Normalize direction, set child = parent + direction × can
 
 ### BackFollow Projection
 
-`X: joint.x + 0.15 * joint.z`, `Y: 1.0 - joint.y`. Normalize to [0,1] with 10% padding.
+`X: joint.x + 0.15 * joint.z`, `Y: 1.0 - joint.y`. Normalize to [0,1] with 10% padding using a stable bounding box computed once for the loaded move preview or loaded sequence playback/export session. Do not recompute normalization independently per frame.
 
 ---
 
@@ -347,7 +387,9 @@ export class BeatClock {
 
 ## 6. Deterministic Parser
 
-Normalize → split on delimiters → fuzzy-match against aliases. No LLM, no network, no async. See LLD for exact algorithm.
+Normalize whitespace and punctuation, preserve valid intra-alias hyphens/spaces, resolve longest matching alias spans first, then fuzzy-match unmatched spans against aliases. The parser must not fragment valid move aliases such as multi-word or hyphenated names before matching. No LLM, no network, no async. See LLD for exact algorithm.
+
+Hyphen is not treated as a blind split delimiter when it is part of a known alias form.
 
 ---
 

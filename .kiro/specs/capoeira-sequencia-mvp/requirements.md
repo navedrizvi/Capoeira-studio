@@ -8,7 +8,7 @@ The first shippable MVP is intentionally small: **solo mode only, one-player bac
 
 **Architecture:** TypeScript monorepo. React/Vite frontend with Canvas rendering, TypeScript motion and rhythm engines (~200–400 lines each), Hono backend for parsing and library management, Zod schemas as the single source of truth for all data contracts. No Rust, no WASM, no compiled-language boundary in v1. Rust/WASM engines are Phase 3 when cross-client determinism or headless rendering demands a compiled core.
 
-**Parser:** Deterministic fuzzy matcher. Normalize input → split on delimiters → fuzzy-match each token against seven canonical moves and their aliases using Levenshtein distance (≤ 2). No LLM, no provider dependency, no timeout, no network latency. Parse completes in ~0ms. LLM-based parser is Phase 2 when vocabulary grows past what fuzzy matching handles.
+**Parser:** Deterministic alias resolver. Normalize whitespace and punctuation, preserve valid intra-alias hyphens/spaces, resolve the longest matching alias spans first, then fuzzy-match remaining unmatched spans against canonical move aliases using Levenshtein distance (≤ 2). No LLM, no provider dependency, no timeout, no network latency. Parser-core execution is budgeted separately from end-to-end UX latency.
 
 **ML is assistive, never authoritative.** The stick-figure renderer and first-ship editing work without any trained model. LLMs may help summarize book mechanics and propose rough keyframes during content authoring. Later, the MovementCritiqueModel may critique rendered movement locally. In every phase, builder review decides canonical content.
 
@@ -46,10 +46,12 @@ The primary implementation lane is the builder plus a high-capability coding/rev
 **Performance budget:**
 | Metric | Target | Notes |
 |--------|--------|-------|
-| Parse latency | < 10ms | Deterministic fuzzy match, no network |
+| Parser core latency | < 10ms | Deterministic alias resolution only, no network |
 | First frame after Play | < 1s | TS engine, no WASM cold start |
 | 30s GIF export | < 60s | Browser MediaRecorder + GIF encoder |
 | Frame rate | 30 fps | Canvas 2D stick figure |
+
+End-to-end perceived parse time, including frontend request/response and render/update, should remain under 500ms for first-ship inputs.
 
 ---
 
@@ -131,7 +133,7 @@ The primary implementation lane is the builder plus a high-capability coding/rev
 3. Bone-length enforcement: after correction, every bone matches canonical length within 0.001.
 4. Deterministic: identical inputs → identical output. No randomness, no mutable state.
 5. Sequence boundary blending: linear interpolation over 0.25 beats at move boundaries.
-6. BackFollow projection produces 18 normalized [0,1] 2D coordinate pairs.
+6. BackFollow projection produces 18 normalized [0,1] 2D coordinate pairs using a stable normalization box computed for the loaded move preview or loaded sequence playback/export session, not per-frame normalization.
 
 ### Req 4: Rhythm Engine
 
@@ -155,25 +157,29 @@ The primary implementation lane is the builder plus a high-capability coding/rev
 
 ### Req 6: Deterministic Parser
 
-**Effort: S.** No LLM. Normalize → split → fuzzy-match against aliases.
+**Effort: S.** No LLM. Normalize input, preserve valid alias shapes, resolve longest alias spans first, then fuzzy-match unmatched spans against aliases.
 
 **Acceptance Criteria:**
 1. Exact alias match → confidence 1.0.
 2. Fuzzy match (Levenshtein ≤ 2) → confidence based on edit distance.
-3. No match → unresolved span preserved in output.
-4. No timeout, no retries, no network dependency.
-5. Parse completes synchronously (< 10ms).
-6. `"jinga armada quesada bencao martelo mi-lua compasso mia lua frent"` resolves all 7 moves.
+3. Multi-word and hyphenated aliases remain matchable after normalization.
+4. No match → unresolved span preserved in output.
+5. No timeout, no retries, no network dependency.
+6. Parser-core execution completes synchronously in < 10ms.
+7. `"jinga armada quesada bencao martelo mi-lua compasso mia lua frent"` resolves all 7 moves.
 
 ### Req 7: Typed Beat Event Strokes
 
 **Effort: S.** Replace `note: string` with typed stroke enums per instrument.
+
+Beat events are schema-validated using instrument-specific note types; invalid strokes are rejected by Zod validation before runtime generation.
 
 **Acceptance Criteria:**
 1. `AtabaqueStroke = 'open' | 'slap' | 'bass' | 'muted'`
 2. `BerimbauStroke = 'dobrao' | 'solta' | 'presa' | 'caxixi'`
 3. `PandeiroStroke = 'open' | 'slap' | 'thumb_roll'`
 4. Invalid strokes rejected at schema validation, not at runtime.
+5. `ToqueSchema` uses instrument-specific event schemas, not a generic `note: string` field.
 
 ### Req 8: Zod Schema Pipeline
 
@@ -191,7 +197,7 @@ The primary implementation lane is the builder plus a high-capability coding/rev
 
 **Acceptance Criteria:**
 1. Each MoveChip shows canonical name and confidence indicator.
-2. Low-confidence chips (< 0.7) have warning-color border.
+2. Low-confidence chips (`<= 0.70`) have warning-color border.
 3. Clicking a chip shows inline animated move preview.
 4. Swap, reorder, insert, delete operations update the sequence.
 5. Edit history tracked.

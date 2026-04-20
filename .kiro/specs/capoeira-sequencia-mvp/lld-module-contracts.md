@@ -68,12 +68,39 @@ export const AtabaqueStrokeSchema = z.enum(['open', 'slap', 'bass', 'muted']);
 export const BerimbauStrokeSchema = z.enum(['dobrao', 'solta', 'presa', 'caxixi']);
 export const PandeiroStrokeSchema = z.enum(['open', 'slap', 'thumb_roll']);
 
-export const BeatEventSchema = z.object({
+export const AtabaqueBeatEventSchema = z.object({
   beat: z.number().nonnegative(),
-  instrument: z.string(),
-  note: z.string(),
+  instrument: z.literal('atabaque'),
+  note: AtabaqueStrokeSchema,
   accent: z.boolean(),
   velocity: z.number().min(0).max(1),
+});
+
+export const BerimbauBeatEventSchema = z.object({
+  beat: z.number().nonnegative(),
+  instrument: z.literal('berimbau'),
+  note: BerimbauStrokeSchema,
+  accent: z.boolean(),
+  velocity: z.number().min(0).max(1),
+});
+
+export const PandeiroBeatEventSchema = z.object({
+  beat: z.number().nonnegative(),
+  instrument: z.literal('pandeiro'),
+  note: PandeiroStrokeSchema,
+  accent: z.boolean(),
+  velocity: z.number().min(0).max(1),
+});
+
+export const BeatEventSchema = z.discriminatedUnion('instrument', [
+  AtabaqueBeatEventSchema,
+  BerimbauBeatEventSchema,
+  PandeiroBeatEventSchema,
+]);
+
+export const ToqueInstrumentPatternSchema = z.object({
+  bar_length: z.number().int().positive(),
+  events: z.array(BeatEventSchema),
 });
 
 export const ToqueSchema = z.object({
@@ -83,15 +110,22 @@ export const ToqueSchema = z.object({
   lineage: z.string(),
   tempo: z.object({ min_bpm: z.number().int().positive(), default_bpm: z.number().int().positive(), max_bpm: z.number().int().positive() }),
   meter: z.object({ beats_per_bar: z.number().int().positive(), subdivisions: z.number().int().positive() }),
-  instruments: z.record(z.string(), z.object({ bar_length: z.number().int().positive(), events: z.array(BeatEventSchema) })),
+  instruments: z.object({
+    atabaque: ToqueInstrumentPatternSchema,
+    berimbau: ToqueInstrumentPatternSchema,
+    pandeiro: ToqueInstrumentPatternSchema,
+  }),
   cultural_notes: z.string().nullable(),
 });
 
+export type AtabaqueStroke = z.infer<typeof AtabaqueStrokeSchema>;
+export type BerimbauStroke = z.infer<typeof BerimbauStrokeSchema>;
+export type PandeiroStroke = z.infer<typeof PandeiroStrokeSchema>;
 export type BeatEvent = z.infer<typeof BeatEventSchema>;
 export type Toque = z.infer<typeof ToqueSchema>;
 ```
 
-**Stroke validation:** `BeatEvent.note` is string in schema. Rhythm engine MUST validate per-instrument at load time. Unknown notes → throw. Do not silently skip.
+**Stroke validation:** Beat event note types are enforced by Zod at schema validation time via instrument-specific event schemas. Runtime `validateToque` still checks structural and semantic consistency, but stroke legality is not deferred to runtime.
 
 ### LLD-1.3: `packages/shared/src/schemas/sequence.ts`
 
@@ -239,9 +273,9 @@ export interface ProjectedPose {
 export function projectPose(pose: Pose, camera: CameraAngle): ProjectedPose;
 ```
 
-**BackFollow:** X = `joint.x + 0.15 * joint.z`, Y = `1.0 - joint.y`. Normalize to [0,1] with 10% padding.
+**BackFollow:** X = `joint.x + 0.15 * joint.z`, Y = `1.0 - joint.y`. Normalize to [0,1] with 10% padding using a stable normalization box computed once per move preview or once per loaded sequence playback/export session.
 
-**DO NOT:** Use full 3D projection matrix. Return pixel coordinates.
+**DO NOT:** Use full 3D projection matrix. Return pixel coordinates. Normalize independently per frame.
 
 ### LLD-2.5: `packages/shared/src/engine/motion.ts`
 
@@ -276,7 +310,7 @@ export interface TimedBeatEvent {
   beat: number;
   wallClockMs: number;
   instrument: string;
-  note: string;
+  note: AtabaqueStroke | BerimbauStroke | PandeiroStroke;
   accent: boolean;
   velocity: number;
   isDownbeat: boolean;
@@ -329,6 +363,8 @@ export function resolveAlias(token: string, ontology: Map<string, OntologyEntry>
 3. If no exact: compute Levenshtein to each alias. Best distance ≤ 2 → confidence `1.0 - (distance * 0.15)`.
 4. No match → return null.
 
+UI warning styling treats confidence `<= 0.70` as low-confidence so the weakest accepted fuzzy matches are surfaced.
+
 ### LLD-4.2: `apps/api/src/parser/fuzzyParser.ts`
 
 ```typescript
@@ -344,8 +380,11 @@ export function parsePrompt(prompt: string, ontology: Map<string, OntologyEntry>
 **Step by step:**
 1. Empty/whitespace → throw `{ code: 'empty_prompt', status: 400 }`.
 2. Normalize: collapse whitespace, trim.
-3. Split on: `,`, `/`, `-`, `→`, `then`, newlines.
+3. Normalize separators (comma, slash, arrow words, newlines) into boundary candidates, but preserve hyphens/spaces that may belong to valid aliases. Resolve the longest alias spans first across the normalized token stream before fuzzy fallback on unmatched spans.
 4. For each token: `resolveAlias`. Matched → MoveRef. Unmatched → unresolvedSpan.
+
+**DO NOT:** Blindly split on `-` before alias matching.
+**DO NOT:** Reduce parsing to one-token-at-a-time matching when a multi-token alias exists.
 5. Assemble Sequence: `mode: 'solo'`, `toque_id: 'sao_bento_grande_regional'`, `tempo_bpm: 80`.
 6. Return. No timeout, no retries, no network. Synchronous.
 
@@ -360,6 +399,8 @@ parseRoute.post('/parse', async (c) => {
   // 3. Return 200 with ParseResult
   // empty_prompt → 400
 });
+
+Returned `ParseResult` must preserve unresolved spans and per-move confidence so the frontend can surface low-confidence and unresolved-parse warnings via the single warning path.
 ```
 
 ---
@@ -391,7 +432,9 @@ export class PlaybackEngine {
 
 **`tick()`:** `now = performance.now()`. `elapsedMs = now - startWallMs`. `currentBeat = startBeat + clock.msToBeat(elapsedMs)`. If done → stop. For each subscriber: try onBeatUpdate, catch and continue. `requestAnimationFrame(tick)`.
 
-**DO NOT:** Use setInterval/setTimeout. Create multiple instances. Store subscriber state.
+**DO NOT:** Use setInterval/setTimeout. Create multiple competing engine instances for one playback surface. Store renderer-specific or component/UI state inside PlaybackEngine.
+
+PlaybackEngine may maintain the minimal subscriber registry and playback state required to run the rAF loop.
 
 ---
 
