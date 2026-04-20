@@ -1,9 +1,11 @@
 # Low-Level Design — Module Contracts for Implementation Agents
 
-> **Audience:** Local LLM agents (Ollama) implementing task packets.
+> **Audience:** Implementation agents working from task packets.
 > **Purpose:** Iron-clad file-by-file contracts so every module connects correctly.
 > **Authority:** This document is subordinate to design.md and requirements.md. If conflict, those win.
 > **Reference:** #[[file:.kiro/specs/capoeira-sequencia-mvp/design.md]]
+
+> **No information loss rule:** This LLD narrows first-ship contracts without deleting roadmap contracts. Sections marked post-MVP must remain visible for future task packets, but first-ship agents must not implement them unless their task explicitly says so.
 
 ---
 
@@ -93,6 +95,7 @@ cargo test -p schema-types
 use serde::{Serialize, Deserialize};
 use schemars::JsonSchema;
 use ts_rs::TS;
+use crate::errors::SchemaError;
 
 /// 3D vector. Hip-centered, body-normalized coordinate system.
 /// X = right, Y = up, Z = forward (toward opponent in jogo).
@@ -131,7 +134,16 @@ pub struct Joint {
 #[derive(Serialize, Deserialize, JsonSchema, TS, Clone, PartialEq, Debug)]
 pub struct Pose {
     pub schema_version: u32,
-    pub joints: Vec<Joint>, // MUST be exactly 17 elements
+    pub joints: [Joint; 17],
+}
+
+impl Pose {
+    /// Construct a Pose from exactly 17 joints.
+    /// Validators must additionally ensure one joint per JointId, in enum order.
+    pub fn new(schema_version: u32, joints: [Joint; 17]) -> Result<Self, SchemaError> {
+        // validate_joint_order(&joints)?;
+        Ok(Self { schema_version, joints })
+    }
 }
 
 /// A pose at a specific beat offset within a move.
@@ -165,6 +177,11 @@ pub struct Move {
     pub is_interactive: bool,
 }
 ```
+
+**Pose enforcement contract:**
+- Do not expose unchecked `Vec<Joint>` as a valid Pose representation.
+- If JSON Schema generation for fixed arrays needs helper annotations, keep the Rust type fixed and adapt schema generation; do not weaken the domain type.
+- `validate_joint_order` must reject duplicated, missing, or out-of-order `JointId`s with a descriptive validation error.
 
 **Canonical bone connections (16 segments):**
 These define which joints are connected. Used by motion-core for bone-length enforcement and by renderers for drawing lines.
@@ -315,6 +332,7 @@ pub enum MotionError {
     MoveNotFound { move_id: String },
     EmptyKeyframes { move_id: String },
     BeatOutOfRange { move_id: String, beat: f64, max_beat: f64 },
+    InvalidKeyframeSpacing { move_id: String, index: usize, before: f64, after: f64 },
     InvalidCameraAngle { angle: String },
 }
 
@@ -352,6 +370,8 @@ pub fn linear_interpolate(a: &Vec3, b: &Vec3, t: f64) -> Vec3
 - If `i == 0` (first): tangent = `(kf[1].position - kf[0].position) / (kf[1].beat_offset - kf[0].beat_offset)`
 - If `i == last`: tangent = `(kf[last].position - kf[last-1].position) / (kf[last].beat_offset - kf[last-1].beat_offset)`
 - Otherwise: tangent = `(kf[i+1].position - kf[i-1].position) / (kf[i+1].beat_offset - kf[i-1].beat_offset)`
+
+**Epsilon guard:** Before any tangent division, compute `denom = ...beat_offset difference...`. If `abs(denom) < 1e-9`, do not divide. Return `MotionError::InvalidKeyframeSpacing { index, before, after }` or use a documented linear fallback selected by the caller. First-ship engine code should prefer validation error during move load so invalid dense/duplicate keyframes fail early.
 
 **DO NOT:**
 - Use any randomness
@@ -434,7 +454,7 @@ impl DefaultMotionEngine {
 3. At move boundaries (last 0.25 beats of move N, first 0.25 beats of move N+1): blend exit pose of N with entry pose of N+1 using `linear_interpolate`, then `enforce_bone_lengths`.
 4. Return `Vec<(global_beat, Pose)>`.
 
-**DETERMINISM INVARIANT:** `DefaultMotionEngine` has NO mutable state, NO randomness, NO system clock reads. Given identical inputs, output is bit-identical.
+**DETERMINISM INVARIANT:** `DefaultMotionEngine` has NO mutable state, NO randomness, NO system clock reads. Given identical inputs in the same Rust runtime, output is identical. Cross-runtime CLI/WASM comparisons use the golden-vector tolerance.
 
 
 ### LLD-2.6: `crates/motion-core/src/project.rs`
@@ -543,7 +563,7 @@ impl BeatClock {
 }
 ```
 
-**CRITICAL:** This is the ONLY timing math in the system. The TypeScript port in `packages/web/src/engine/BeatClock.ts` MUST implement identical math. Golden-vector tests enforce this.
+**CRITICAL:** This is the ONLY timing math in the system. The browser `BeatClock` in `packages/web/src/engine/BeatClock.ts` MUST implement this simple conversion identically, while beat-event generation remains in Rust/WASM. Golden-vector tests enforce event output equivalence.
 
 ### LLD-3.3: `crates/rhythm-core/src/engine.rs`
 
@@ -595,6 +615,15 @@ pub struct ValidatedToque {
 
 **DETERMINISM INVARIANT:** Same toque + tempo + beat_range = identical output. No randomness, no system state.
 
+**Note/stroke validation contract:**
+- `BeatEvent.note` remains a string for schema flexibility, but `load_toque` MUST validate note/stroke values before producing `ValidatedToque`.
+- First-ship allowed minimum:
+  - `atabaque`: `open`, `slap`, `bass`, `muted`
+  - `berimbau`: `dobrao`, `solta`, `presa`, `caxixi`
+  - `pandeiro`: `open`, `slap`, `thumb_roll`
+- Unknown instruments or unknown notes/strokes return `RhythmError::InvalidBeatEvent { instrument, note, stroke_type }`.
+- Do not silently skip typoed beat events.
+
 ---
 
 ## LLD-4: Rust CLI Commands
@@ -639,7 +668,7 @@ Every Rust CLI follows this exact contract:
 3. Call `DefaultMotionEngine::pose_at(move, beat)`.
 4. Output: the Pose as JSON.
 
-**This is the CLI that generates golden vectors for the TS engine port.**
+**This is the CLI that generates golden vectors for the browser WASM adapter.**
 
 ### LLD-4.4: `crates/cli-timeline/src/main.rs`
 
@@ -728,16 +757,16 @@ fn approx_eq(a: f64, b: f64) -> bool {
    ```bash
    cargo run --bin cli-pose-at-beat -- --move content/moves/ginga_basic.json --beat 0.5 > tests/golden/motion/ginga_basic_beat_0.5.expected.json
    ```
-2. **TS port must match.** The TS test loads the same input, runs the TS engine, compares against the expected file.
+2. **WASM adapter must match.** The web test loads the same input, runs the WASM adapter, compares against the expected file within tolerance.
 3. **Never update golden vectors from TS output.** If TS diverges, fix the TS code, not the golden vectors.
 
 ---
 
-## LLD-6: TypeScript Engine Ports
+## LLD-6: Browser WASM Engine Adapters
 
-### LLD-6.1: `packages/web/src/engine/motion.ts`
+### LLD-6.1: `packages/web/src/engine/motionWasm.ts`
 
-**File path:** `packages/web/src/engine/motion.ts`
+**File path:** `packages/web/src/engine/motionWasm.ts`
 
 **Imports:**
 ```typescript
@@ -767,21 +796,23 @@ export interface ProjectedPose {
 export function createMotionEngine(): MotionEngine;
 ```
 
-**Implementation contract:** The math in this file MUST be identical to `crates/motion-core`. Specifically:
-- `cubicHermiteInterpolate` must match `crates/motion-core/src/interpolate.rs::cubic_hermite_interpolate`
-- `enforceBoneLengths` must match `crates/motion-core/src/bones.rs::enforce_bone_lengths`
-- `projectPose` must match `crates/motion-core/src/project.rs::project_pose`
-- Bone connections and canonical lengths must match `schema-types/src/skeleton.rs`
+**Implementation contract:** This file is an adapter, not an engine port. It MUST:
+- Load the compiled Rust WASM package from `crates/motion-wasm`
+- Convert generated TypeScript schema types to the WASM binding input shape
+- Convert WASM outputs back to generated TypeScript schema types
+- Map Rust errors into typed frontend errors
+- Support first-ship `sideProfile` projection
+- Preserve post-MVP API shape for `jogoPoses`, but it may throw a typed `not_implemented_for_first_ship` error until the jogo task activates
 
 **DO NOT:**
-- Add any feature not in the Rust reference
+- Re-implement Hermite interpolation, bone-length enforcement, projection, or sequence math in TypeScript
 - Use `Math.random()` or `Date.now()` anywhere
 - Import from `apps/api` — this is a browser-only module
-- Use classes with mutable state — use pure functions
+- Patch around Rust output with browser-only math behavior
 
-### LLD-6.2: `packages/web/src/engine/rhythm.ts`
+### LLD-6.2: `packages/web/src/engine/rhythmWasm.ts`
 
-**File path:** `packages/web/src/engine/rhythm.ts`
+**File path:** `packages/web/src/engine/rhythmWasm.ts`
 
 **Exports:**
 ```typescript
@@ -803,6 +834,10 @@ export interface RhythmEngine {
 
 export function createRhythmEngine(): RhythmEngine;
 ```
+
+**Implementation contract:** This file is an adapter, not an engine port. It MUST load the Rust WASM package from `crates/rhythm-wasm`, call Rust rhythm functions, and return generated TypeScript-compatible values. It must not calculate beat events independently in TypeScript.
+
+**Golden-vector verification:** `packages/web` tests compare `motionWasm` and `rhythmWasm` outputs to Rust CLI golden vectors within 1e-6 absolute / 1e-9 relative tolerance. Do not use bit-identical f64 assertions across CLI/WASM/browser serialization paths.
 
 ### LLD-6.3: `packages/web/src/engine/BeatClock.ts`
 
@@ -1072,6 +1107,8 @@ const P2_DEFAULT: ColorScheme = {
 
 ## LLD-9: Audio Layer
 
+**Phase:** Post-MVP sound release. First ship may implement only a tiny optional `DrumCue` PlaybackSubscriber tied to BeatClock. Do not implement the full AudioBackend in first-ship tasks unless explicitly assigned.
+
 ### LLD-9.1: `packages/web/src/audio/types.ts`
 
 ```typescript
@@ -1143,6 +1180,9 @@ One `InstrumentGainNode` per instrument (berimbau, atabaque, pandeiro). One `Mas
 import { z } from 'zod';
 
 export interface LLMProvider {
+  readonly id: string;
+  readonly model: string;
+
   generateStructured<T extends z.ZodType>(
     prompt: string,
     schema: T,
@@ -1158,9 +1198,11 @@ import type { LLMProvider } from './provider';
 import { z } from 'zod';
 
 export class OllamaProvider implements LLMProvider {
+  readonly id = 'ollama';
+
   constructor(
     private baseUrl: string,  // from OLLAMA_BASE_URL env
-    private model: string,    // from PARSER_MODEL env
+    public readonly model: string,    // from PARSER_MODEL env
   ) {}
 
   async generateStructured<T extends z.ZodType>(
@@ -1178,6 +1220,36 @@ export class OllamaProvider implements LLMProvider {
 }
 ```
 
+### LLD-10.2b: `apps/api/src/parser/HostedProvider.ts`
+
+```typescript
+import type { LLMProvider } from './provider';
+import { z } from 'zod';
+
+export class HostedProvider implements LLMProvider {
+  readonly id = 'hosted';
+
+  constructor(
+    public readonly model: string,   // from HOSTED_LLM_MODEL env
+    private apiKey: string,          // from HOSTED_LLM_API_KEY env
+  ) {}
+
+  async generateStructured<T extends z.ZodType>(
+    prompt: string,
+    schema: T,
+    options?: { maxRetries?: number; timeoutMs?: number },
+  ): Promise<z.infer<T>> {
+    // 1. Call the configured hosted provider using provider-native structured output when available.
+    // 2. Validate with schema.parse().
+    // 3. Retry only on transient provider/validation failures up to maxRetries.
+    // 4. If timeout exceeded: throw with code 'llm_timeout'.
+    // 5. If all retries exhausted: throw with code 'parse_failed'.
+  }
+}
+```
+
+**Provider selection contract:** `PARSER_PRIMARY_PROVIDER` selects `hosted` or `ollama`. Hosted providers may be first-ship primary for quality/latency. Ollama remains supported for local/offline parsing but is not assumed to satisfy first-ship accuracy or latency.
+
 ### LLD-10.3: `apps/api/src/parser/parser.ts`
 
 **The main parse function. This is the core of the parser module.**
@@ -1190,6 +1262,7 @@ export interface ParseResult {
   sequence: Sequence;
   unresolvedSpans: Array<{ text: string; startIndex: number; endIndex: number }>;
   parseMetadata: {
+    provider: string;
     model: string;
     latencyMs: number;
     promptTokens: number | null;
@@ -1216,14 +1289,16 @@ export async function parsePrompt(
 3. **LLM structured output:**
    a. Construct prompt with: original text, pre-processing results, ontology move list, zod schema for Sequence.
    b. Call `provider.generateStructured` with the Sequence zod schema.
-   c. If provider throws timeout: throw `{ code: 'llm_unavailable', status: 503 }`.
+   c. If provider throws timeout/unavailable: throw `{ code: 'llm_unavailable', status: 503 }`.
    d. If provider throws after retries: throw `{ code: 'parse_failed', status: 500 }`.
 4. **Post-process:**
    a. For each MoveRef in the LLM output: validate move_id exists in ontology.
    b. Merge pre-processing confidence with LLM confidence (take minimum).
    c. Flag any move with confidence < 0.7 as ambiguous.
    d. Collect unresolved spans (tokens that neither pre-processing nor LLM could match).
-5. **Return** `ParseResult` with the validated Sequence, unresolved spans, and metadata.
+5. **Return** `ParseResult` with the validated Sequence, unresolved spans, provider id, and metadata.
+
+**First-ship scope:** Parser returns solo sequences for the initial vocabulary. If the provider emits `mode: 'jogo'`, post-process must reject or downgrade with a visible warning rather than silently accepting unsupported UI behavior.
 
 ### LLD-10.4: `apps/api/src/routes/parse.ts`
 
@@ -1525,7 +1600,7 @@ These are step-by-step traces of the critical user flows, showing exactly which 
       - "esquiva" → partial match → esquiva_lateral (confidence 0.8, fuzzy)
       - "lat" → no match → unresolved span
       - "au" → exact match → au (confidence 1.0)
-   c. LLM call: send pre-processed tokens + ontology to Ollama
+   c. LLM call: send pre-processed tokens + ontology to the configured `LLMProvider`
    d. LLM returns structured Sequence JSON
    e. Post-process: merge confidences, flag "esquiva" as ambiguous (0.8 < threshold? no, 0.8 >= 0.7)
    f. Return ParseResult

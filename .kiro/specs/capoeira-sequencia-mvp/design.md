@@ -2,46 +2,50 @@
 
 ## 0. Overview
 
-The Capoeira Sequencia MVP is a local-first polyglot application that takes a capoeirista's messy freeform class notes, parses them into structured move sequences, renders them as synchronized multi-angle animation anchored to authentic berimbau/toque timing, lets the user iterate chip-by-chip until the rendering matches what the instructor showed, saves to a personal library with notes, and exports shareable clips. It ships in two phases: Phase 1 proves the graphics-first loop with visual playback/export and may include a minimal optional drum cue for beat illustration; Phase 2 adds a serviceable sound layer and audio-bearing export on top of the same Beat_Clock. Berimbau, atabaque, pandeiro, and caxixi remain named domain objects in the sound model; alternate palettes, including deliberately nontraditional ones, are presentation layers rather than core-domain rewrites.
+The Capoeira Sequencia MVP is a local-first polyglot application that takes a capoeirista's messy freeform class notes, parses them into structured move sequences, renders them as beat-correct stick-figure animation, lets the user iterate chip-by-chip until the rendering matches what the instructor showed, saves to a personal library with notes, and exports shareable clips.
+
+The **first shippable MVP** is deliberately narrow: solo mode, side-profile camera, São Bento Grande Regional only, three animated moves (ginga, armada, esquiva lateral), graphics-only playback, local save/load, one notes field, visible warnings, and Chrome-tested visual export. The larger product roadmap remains designed here as phased work: multi-angle rendering, jogo/P2/SyncBlocks, fuller glossary and suggestions, audio, book ingestion, authoring UI, eval harness, and Carybé. Scope reduction means phase sequencing, not deletion.
+
+**No information loss rule:** first-ship design sections must identify the smallest implementation path while preserving the larger design contracts as post-MVP subsections. Agent-facing contracts should say what is active now and what is deferred; they should not remove future capabilities unless the requirements explicitly reject them.
 
 ### Language split (load-bearing architectural decision)
 
-- **Rust (`crates/`)** — pure deterministic core. `schema-types` is the source of truth for all data contracts and generates TypeScript types (`ts-rs`) and JSON Schema (`schemars`). `motion-core` and `rhythm-core` are the reference implementations of all engine math, invoked at the command line via a suite of CLIs (`cli-validate`, `cli-timeline`, `cli-project`, `cli-pose-at-beat`, `cli-render-plan`, `cli-export-plan`). Rust does **not** ship to the browser as WASM in MVP — `motion-wasm` exists as a Phase 4 seam, not an artifact.
-- **TypeScript (`packages/web`, `apps/api`, `cli/`)** — everything the user interacts with. React frontend, Canvas-based renderers (stick figure core; Carybé via ONNX Runtime Web / WebGPU), Playback Engine, Sequence Editor, Authoring Tool, Phase 2 Web Audio synthesis, and a small Hono backend providing `/parse`, `/library/*`, `/suggest`, `/export`, `/eval`. Parser uses `zod` structured output against Ollama over HTTP. A TypeScript implementation of the motion/rhythm engines runs in the browser and is **golden-vector-tested against the Rust CLI reference** so the two cannot diverge.
-- **Offline pipelines (`pipelines/`, MVP stretch)** — Carybé model training (outputs ONNX) and book ingestion. May use Python. Never in user runtime.
+- **Rust (`crates/`)** — pure deterministic core. `schema-types` is the source of truth for all data contracts and generates TypeScript types (`ts-rs`) and JSON Schema (`schemars`). `motion-core` and `rhythm-core` own all engine math, invoked at the command line via CLIs (`cli-validate`, `cli-timeline`, `cli-project`, `cli-pose-at-beat`, `cli-render-plan`, `cli-export-plan`) and compiled to WASM for browser use. The earlier separate hand-written TypeScript engine-port plan is retired to avoid permanent dual maintenance.
+- **TypeScript (`packages/web`, `apps/api`, `cli/`)** — everything the user interacts with plus thin engine adapters. React frontend, Canvas-based renderers (stick figure first; Carybé via ONNX Runtime Web / WebGPU post-MVP), Playback Engine, Sequence Editor, post-MVP Authoring Tool, post-MVP Web Audio synthesis, and a small Hono backend providing `/parse`, `/library/*`, and first-ship routes. Parser uses `zod` structured validation through an `LLMProvider` interface; hosted providers and Ollama are adapters, with provider selection via env config.
+- **Offline pipelines (`pipelines/`, post-MVP)** — Carybé model training (outputs ONNX) and book ingestion. May use Python. Never in user runtime.
 
 ### Success criterion
 
-Phase 1 Graphics MVP: a practitioner types a sequencia → sees a parsed structured sequence within **3 seconds** → visually plays it to the right beat/toque timing across the required angle(s), with optional minimal drum cue and first frame rendering within **1 second** of pressing play → iterates chip-by-chip → saves with notes → reopens a week later → exports a 30-second visual clip or GIF within **60 seconds**. Phase 1 export may be silent.
+First shippable MVP: a practitioner types a solo sequencia using the initial three-move vocabulary → sees a parsed structured sequence within **3 seconds** when the configured LLM provider is available → visually plays it in side profile to São Bento Grande Regional timing, with optional minimal drum cue and first frame rendering within **1 second** of pressing play → iterates chip-by-chip → saves with one notes field → reopens a week later → exports a 30-second silent visual clip or GIF in Chrome within **60 seconds**.
 
-Phase 2 Sound MVP: the same flow also plays a serviceable sound palette to the selected toque, maintains audio-visual sync, exposes sound controls and missing-audio warnings, and exports clips with synchronized audio. The default palette should point toward capoeira bateria where useful; authentic recorded berimbau/bateria and experimental palettes are later sound packs.
+Post-MVP sound release: the same flow also plays a serviceable sound palette to the selected toque, maintains audio-visual sync, exposes sound controls and missing-audio warnings, and exports clips with synchronized audio. The default palette should point toward capoeira bateria where useful; authentic recorded berimbau/bateria and experimental palettes are later sound packs.
 
 ### Design principles
 
 1. **Shortest path to proving the product.** One move, one toque, one view, graphics-first end-to-end, then scale. A Phase 0.5 ginga-in-terminal checkpoint (console logs of beat events and poses at correct timestamps) precedes *any* UI work.
-2. **Strong core, flexible shell.** Rust reference engines survive later phases without rewrites. The TS runtime is a port that WASM can replace in Phase 4 without consumer change.
+2. **Strong core, flexible shell.** Rust engines survive later phases without rewrites. Browser code consumes them through WASM adapters so engine math has one implementation.
 3. **Local-first, offline-first.** No cloud dependency. Three terminal tabs (api, web, ollama) are the dev setup. Docker is optional, for CI/Linux only.
 4. **Composable toolkit.** Every core capability is a CLI tool with JSON I/O. The UI is a presentation layer.
-5. **ML is additive.** Stick-figure renderer and heuristic suggester work without any trained model. Carybé is core but has an explicit fallback.
+5. **ML is additive.** Stick-figure renderer and first-ship editing work without any trained model. Carybé remains a preserved roadmap target with an explicit fallback.
 6. **No silent fallback.** Every uncertainty surfaces through a single `SystemStatus` store rendered by a single `WarningsPanel` — not five scattered warning patterns.
 7. **Builder is the semantic authority.** Books enrich, never override.
-8. **Beat_Clock is the single timing source.** One clock per playback session. Animation, visual beat indicators, optional DrumCue, export, editor preview, and Phase 2 audio all read from it.
-9. **Rust is reference; TS is runtime; WASM is the future.** Golden-vector CI tests enforce that the browser's TS engine cannot diverge from the Rust reference.
-10. **Human review is load-bearing.** Every user-facing surface passes UX checkpoints. Every animated move is verified from every available camera angle before it ships to the glossary.
+8. **Beat_Clock is the single timing source.** One clock per playback session. Animation, visual beat indicators, optional DrumCue, export, editor preview, and post-MVP audio all read from it.
+9. **Rust is the engine implementation; WASM is the browser bridge.** Golden-vector CI tests enforce that browser adapters match Rust CLI output within tolerance.
+10. **Human review is load-bearing.** User-facing surfaces pass batched UX checkpoints. Animated move verification happens in batches and from every camera angle available in the current phase.
 
 ### MVP core vs. stretch
 
-| Phase 1 Graphics MVP Core | Stretch / Later |
+| First Shippable MVP Core | Preserved Roadmap / Later |
 |---|---|
 | Stick-figure renderer | Book ingestion pipeline |
-| Carybé renderer interface + disabled/fallback state | Carybé ML model training and interactive renderer |
-| Parse → edit → visual play → visual export loop | Alias candidate extraction from corrections |
+| Parse → edit → side-profile visual play → visual export loop | Carybé renderer interface, disabled/fallback state, ML model training, and interactive renderer |
+| Correction-data capture | Alias candidate extraction from corrections |
 | Sequence library with notes + timestamps | Cross-reference ingestion (LCB, Assunção, Lewis, Downey) |
-| Move library glossary (animated previews) | Lineage diff / provenance lens |
-| Authoring tool (manual draggable joints + beat offsets) | Browser-native pose estimation (MoveNet / MediaPipe), trace mode, mandinga view, street roda mode |
-| Eval harness + 20+ labeled prompts | Drum sample banks replacing synthesis |
-| CLI toolkit (Rust + TS) | Trained ML suggestion model |
-| 4 visual-timing toques, optional minimal drum cue, 10–15 animated moves, ~100–150 ontology entries | Phase 2 sound layer, authentic sample packs, techno/experimental sound palettes, and audio-bearing export |
+| One freeform notes field | Jogo/timestamped/session notes |
+| Three hand-authored moves and one toque | Move library glossary, 10–15 animated moves, 4 toques, 100–150 ontology entries |
+| CLI toolkit needed for Phase 0.5 and first loop | Full CLI parity, headless export, eval CLI |
+| Optional minimal drum cue | Post-MVP sound layer, authentic sample packs, techno/experimental sound palettes, and audio-bearing export |
+| WarningsPanel from day 1 | Trained ML suggestion model, provenance lens, trace mode, mandinga view, street roda mode |
 
 ---
 
@@ -52,17 +56,17 @@ graph TB
     subgraph Browser["Browser (React + TypeScript)"]
         UI[React UI Layer]
         SE[Sequence Editor]
-        VG[View Grid]
+        VG[Side View first<br/>View Grid post-MVP]
         SFR[StickFigureRenderer]
-        CR[CarybeRenderer<br/>ONNX Runtime Web / WebGPU]
-        AL[Audio Layer<br/>Phase 2 Web Audio API]
+        CR[CarybeRenderer<br/>post-MVP ONNX Runtime Web / WebGPU]
+        AL[Audio Layer<br/>post-MVP Web Audio API]
         PE[Playback Engine]
-        ME_TS[Motion Engine - TS runtime<br/>golden-tested vs Rust CLI]
-        RE_TS[Rhythm Engine - TS runtime<br/>golden-tested vs Rust CLI]
+        ME_WASM[Motion Engine WASM adapter<br/>golden-tested vs Rust CLI]
+        RE_WASM[Rhythm Engine WASM adapter<br/>golden-tested vs Rust CLI]
         SS[SystemStatus store]
         WP[WarningsPanel]
-        AT[Authoring Tool<br/>manual draggable joints]
-        GL[Move Library Glossary]
+        AT[Authoring Tool<br/>post-MVP manual draggable joints]
+        GL[Move Library Glossary<br/>post-MVP]
 
         UI --> SE
         UI --> VG
@@ -74,10 +78,10 @@ graph TB
         PE --> VG
         PE --> AL
         PE --> SE
-        SE --> ME_TS
-        VG --> ME_TS
-        AL --> RE_TS
-        PE --> RE_TS
+        SE --> ME_WASM
+        VG --> ME_WASM
+        AL --> RE_WASM
+        PE --> RE_WASM
         SE --> SS
         AL --> SS
         VG --> SS
@@ -85,13 +89,13 @@ graph TB
         SS --> WP
     end
 
-    subgraph Backend["Node Backend (Hono + zod + Ollama HTTP)"]
+    subgraph Backend["Node Backend (Hono + zod + LLMProvider)"]
         API[Hono routes]
         Parser[Parser module<br/>LLMProvider + zod]
         LibAPI[Library API]
-        SugAPI[Suggestion API]
-        EvalAPI[Eval API]
-        ExpAPI[Export API]
+        SugAPI[Suggestion API<br/>post-MVP]
+        EvalAPI[Eval API<br/>post-MVP]
+        ExpAPI[Export API<br/>post-MVP reproducible path]
         SB[Storage Backend<br/>LocalJsonStorageBackend]
 
         API --> Parser
@@ -107,16 +111,18 @@ graph TB
         SG[schema-gen binary]
         ME_RS[motion-core<br/>reference impl]
         RE_RS[rhythm-core<br/>reference impl]
-        WASM[motion-wasm<br/>⛔ DEFERRED Phase 4]
+        WASM[motion-wasm/rhythm-wasm<br/>browser adapters]
 
         ME_RS --> Schema
         RE_RS --> Schema
+        WASM --> ME_RS
+        WASM --> RE_RS
         SG --> Schema
     end
 
     subgraph CLI["CLI Toolkit"]
-        RCLI[Rust CLIs<br/>validate · timeline · project<br/>pose-at-beat · render-plan · export-plan]
-        TCLI[TS CLIs<br/>parse · eval-parse<br/>library-* · suggest]
+        RCLI[Rust CLIs<br/>validate · timeline · project<br/>pose-at-beat<br/>render/export plan post-MVP]
+        TCLI[TS CLIs<br/>parse · library-*<br/>eval/suggest post-MVP]
 
         RCLI --> ME_RS
         RCLI --> RE_RS
@@ -133,7 +139,7 @@ graph TB
         ILL[Illustrations stretch]
     end
 
-    subgraph Pipelines["Offline Pipelines (pipelines/) — STRETCH"]
+    subgraph Pipelines["Offline Pipelines (pipelines/) — POST-MVP"]
         BIP[Book Ingestion<br/>may use Python]
         CT[Carybé Training<br/>may use Python<br/>exports ONNX]
         BIP --> ONT
@@ -149,11 +155,11 @@ graph TB
     SB --> LIB
     SB --> ONT
     Parser --> ONT
-    ME_TS --> MOV
-    RE_TS --> TQ
+    ME_WASM --> MOV
+    RE_WASM --> TQ
 
-    RCLI -.golden vectors.-> ME_TS
-    RCLI -.golden vectors.-> RE_TS
+    RCLI -.golden vectors.-> ME_WASM
+    RCLI -.golden vectors.-> RE_WASM
 
     subgraph Export["Export Pipeline"]
         MR[MediaRecorder<br/>browser quick path]
@@ -169,10 +175,10 @@ graph TB
 | # | Boundary | Contract |
 |---|---|---|
 | 1 | Schema Contract | Rust `schema-types` → `ts-rs` TS + `schemars` JSON Schema → `json-schema-to-zod` adapter for Hono validation. CI: `git diff --exit-code` on generated files. |
-| 2 | Engine Duality | Rust CLIs = reference. TS `engine/motion.ts` + `engine/rhythm.ts` = runtime. Golden-vector tests in `tests/golden/` enforce equivalence within 1e-6 absolute / 1e-9 relative tolerance. |
+| 2 | Engine Runtime | Rust CLIs and Rust libraries own engine math. WASM adapters in `packages/web/src/engine/` are the browser runtime. Golden-vector tests in `tests/golden/` enforce browser adapter equivalence within 1e-6 absolute / 1e-9 relative tolerance. |
 | 3 | REST API | Hono endpoints: `POST /parse`, `GET /library`, `POST /library`, `GET /library/:id`, `PUT /library/:id`, `DELETE /library/:id`, `POST /suggest`, `POST /export`, `POST /eval-parse`, `GET /ontology`, `GET /health`. |
 | 4 | Renderer Interface | `Renderer.init/renderFrame/resize/dispose`. StickFigure and Carybé implement identically. |
-| 5 | Audio Backend Interface | Beat events in, scheduled audio out. Minimal drum cue, synthesis, sample-based backends, and future sound palettes are drop-in replaceable. |
+| 5 | Audio Backend Interface | Post-MVP: beat events in, scheduled audio out. First ship only allows a tiny optional DrumCue subscriber; synthesis, sample-based backends, and future sound palettes are drop-in replaceable later. |
 | 6 | Storage Backend Interface | `save/load/list/delete/search/exportAll/importArchive`. Local JSON now; cloud later by config swap. |
 | 7 | CLI JSON Contract | All tools: JSON in, JSON out; exit 0/1/2; machine-readable errors on stderr; optional `--pretty`. |
 
@@ -202,9 +208,10 @@ capoeira/
 ├── crates/
 │   ├── schema-types/                 # Source of truth
 │   ├── schema-gen/                   # Binary: TS + JSON Schema generation
-│   ├── motion-core/                  # Reference motion engine
-│   ├── rhythm-core/                  # Reference rhythm engine
-│   ├── motion-wasm/                  # ⛔ Phase 4 stub, not built
+│   ├── motion-core/                  # Motion engine source of truth
+│   ├── rhythm-core/                  # Rhythm engine source of truth
+│   ├── motion-wasm/                  # Browser adapter for motion-core
+│   ├── rhythm-wasm/                  # Browser adapter for rhythm-core (or combined with motion-wasm)
 │   ├── cli-validate/
 │   ├── cli-timeline/
 │   ├── cli-project/
@@ -216,26 +223,26 @@ capoeira/
 │   │   ├── src/
 │   │   │   ├── components/
 │   │   │   │   ├── SequenceEditor/   # MoveChip, ChipStrip, MovePreview, AlternativesDropdown
-│   │   │   │   ├── ViewGrid/
-│   │   │   │   ├── MoveGlossary/
-│   │   │   │   ├── NotesMode/
+│   │   │   │   ├── ViewGrid/         # Side profile first; multi-angle post-MVP
+│   │   │   │   ├── MoveGlossary/     # Post-MVP
+│   │   │   │   ├── NotesMode/        # Single textarea first; richer notes post-MVP
 │   │   │   │   ├── PlaybackControls/
 │   │   │   │   ├── ExportDialog/
-│   │   │   │   ├── AuthoringTool/
+│   │   │   │   ├── AuthoringTool/    # Post-MVP
 │   │   │   │   ├── PromptInput/
 │   │   │   │   └── WarningsPanel/
 │   │   │   ├── renderers/
 │   │   │   │   ├── types.ts          # Renderer interface
 │   │   │   │   ├── StickFigureRenderer.ts
-│   │   │   │   └── CarybeRenderer.ts
-│   │   │   ├── audio/
+│   │   │   │   └── CarybeRenderer.ts # Post-MVP
+│   │   │   ├── audio/                # Post-MVP full audio; first ship only optional DrumCue
 │   │   │   │   ├── types.ts          # AudioBackend interface
 │   │   │   │   ├── SynthAudioBackend.ts
 │   │   │   │   ├── SampleAudioBackend.ts
 │   │   │   │   └── SampleBank.ts
-│   │   │   ├── engine/               # TS runtime engines
-│   │   │   │   ├── motion.ts
-│   │   │   │   ├── rhythm.ts
+│   │   │   ├── engine/               # WASM adapters, no independent TS engine math
+│   │   │   │   ├── motionWasm.ts
+│   │   │   │   ├── rhythmWasm.ts
 │   │   │   │   └── BeatClock.ts
 │   │   │   ├── playback/
 │   │   │   │   └── PlaybackEngine.ts
@@ -253,24 +260,25 @@ capoeira/
 │       │   ├── routes/
 │       │   │   ├── parse.ts
 │       │   │   ├── library.ts
-│       │   │   ├── suggest.ts
-│       │   │   ├── eval.ts
-│       │   │   ├── export.ts
+│       │   │   ├── suggest.ts        # Post-MVP
+│       │   │   ├── eval.ts           # Post-MVP
+│       │   │   ├── export.ts         # Post-MVP reproducible path
 │       │   │   ├── ontology.ts
 │       │   │   └── health.ts
 │       │   ├── parser/
 │       │   │   ├── LLMProvider.ts
 │       │   │   ├── OllamaProvider.ts
+│       │   │   ├── HostedProvider.ts
 │       │   │   ├── parser.ts
 │       │   │   ├── aliasResolver.ts
 │       │   │   └── zodSchemas.ts
 │       │   ├── storage/
 │       │   │   ├── StorageBackend.ts
 │       │   │   └── LocalJsonStorageBackend.ts
-│       │   ├── suggestion/
+│       │   ├── suggestion/           # Post-MVP
 │       │   │   ├── SuggestionEngine.ts
 │       │   │   └── HeuristicSuggestionEngine.ts
-│       │   ├── eval/
+│       │   ├── eval/                 # Post-MVP
 │       │   │   ├── corpus.ts
 │       │   │   ├── runner.ts
 │       │   │   └── regressionTracker.ts
@@ -278,29 +286,29 @@ capoeira/
 │       └── tests/
 ├── cli/                              # TS CLIs
 │   ├── parse.ts
-│   ├── eval-parse.ts
+│   ├── eval-parse.ts                 # Post-MVP
 │   ├── library-list.ts
 │   ├── library-save.ts
 │   ├── library-export.ts
-│   └── suggest.ts
+│   └── suggest.ts                    # Post-MVP
 ├── content/
 │   ├── ontology/_schema.json  +  *.json
 │   ├── moves/_schema.json  +  *.json
 │   ├── poses/_schema.json  +  *.json
 │   ├── toques/_schema.json  +  *.json
-│   ├── illustrations/                # Stretch: book-ingestion output
+│   ├── illustrations/                # Post-MVP: book-ingestion output
 │   └── eval/
 │       ├── corpus.json
 │       └── results/
 ├── library/
 │   └── sequences/                    # User's saved sequences
 ├── exports/
-├── pipelines/                        # Offline, MVP stretch
+├── pipelines/                        # Offline, post-MVP
 │   ├── ingest/
 │   └── carybe/
 ├── tests/
 │   └── golden/
-│       ├── motion/                   # TS vs Rust CLI equivalence
+│       ├── motion/                   # WASM adapter vs Rust CLI equivalence
 │       ├── rhythm/
 │       └── cli/                      # CLI golden outputs
 ├── spec/
@@ -315,8 +323,8 @@ capoeira/
 │   │   ├── task-ledger.md
 │   │   └── task-packets/
 │   └── adrs/
-│       ├── 0001-wasm-deferred.md
-│       ├── 0002-ts-runtime-rust-reference.md
+│       ├── 0001-wasm-active.md
+│       ├── 0002-browser-math-via-wasm.md
 │       └── 0003-no-python-in-runtime.md
 ├── ops/
 │   ├── capoeira_sequencia_ops_design.md
@@ -592,13 +600,13 @@ Every content file carries `schema_version: N`. On load:
 3. If older → apply registered migrations in sequence.
 4. If newer (unrecognized) → reject with `{ error: "unknown_schema_version", version: N, max_supported: M }`.
 
-Migrations are registered in `crates/schema-types/src/migrations.rs` with a parallel TS implementation in `packages/web/src/schema/migrations.ts` for browser-side localStorage migrations. Migration registry: `HashMap<(TypeName, FromVersion, ToVersion), MigrationFn>`.
+Migrations are registered once in `crates/schema-types/src/migrations.rs` and exposed through Rust CLI/server tooling. Browser code validates with generated JSON Schema and asks the server/CLI migration path to migrate older files; it does **not** maintain a second independent migration registry. Migration registry: `BTreeMap<(TypeName, FromVersion, ToVersion), MigrationFn>` or equivalent deterministic map.
 
 ---
 
-## 4. Motion Engine — Reference (Rust) + Runtime (TypeScript)
+## 4. Motion Engine — Rust Core + WASM Runtime Adapter
 
-### Reference: `crates/motion-core`
+### Core: `crates/motion-core`
 
 Pure Rust library, no I/O, no external runtime deps.
 
@@ -621,7 +629,7 @@ pub trait MotionEngine {
     fn project(&self, pose: &Pose, camera: CameraAngle) -> Result<ProjectedPose, MotionError>;
 }
 
-pub enum CameraAngle { Mirror, OverTheShoulder, SideProfile, Overhead }
+pub enum CameraAngle { SideProfile, Mirror, OverTheShoulder, Overhead }
 
 pub struct ProjectedPose {
     pub joints: [(f64, f64); 17],
@@ -629,18 +637,20 @@ pub struct ProjectedPose {
 }
 ```
 
-**Interpolation:** cubic Hermite spline between keyframes. Bone-length correction pass after interpolation — each bone rescaled to canonical length while preserving joint angles.
+**First-ship camera:** `SideProfile` only. `Mirror`, `OverTheShoulder`, and `Overhead` remain in the enum/roadmap but are not required to render correctly until their post-MVP projection slices.
+
+**Interpolation:** cubic Hermite spline between keyframes. Bone-length correction pass after interpolation — each bone rescaled to canonical length while preserving joint angles. Tangent estimation must guard against near-zero keyframe spacing: if the denominator is smaller than `1e-9`, return a validation error or use a documented linear fallback rather than dividing by an unstable value.
 
 **Sequence boundary blending:** exit pose of move N blended with entry pose of move N+1 over a configurable window (default 0.25 beats), linear interpolation with bone-length correction.
 
-**Two-player sync:** independent pose streams per player. Sync blocks align `p2_moves[J].start_wall_clock = p1_moves[I].start_wall_clock + phase_fraction × p1_moves[I].duration_wall_clock`, ±1ms.
+**Two-player sync (post-MVP):** independent pose streams per player. Sync blocks align `p2_moves[J].start_wall_clock = p1_moves[I].start_wall_clock + phase_fraction × p1_moves[I].duration_wall_clock`, ±1ms.
 
-### Runtime: `packages/web/src/engine/motion.ts`
+### Runtime adapter: `packages/web/src/engine/motionWasm.ts`
 
-TypeScript port with matching API:
+TypeScript adapter with matching API. It loads WASM, converts generated TypeScript schema types to WASM bindings, maps Rust errors into typed frontend errors, and does no independent motion math:
 
 ```typescript
-export interface MotionEngine {
+export interface MotionEngineAdapter {
   poseAt(move: Move, beatOffset: number): Pose;
   sequencePoses(moves: Move[], beatRange: [number, number], sampleRate: number): Array<[number, Pose]>;
   jogoPoses(
@@ -656,16 +666,16 @@ export interface MotionEngine {
 `tests/golden/motion/` contains a curated set of input sequences and the Rust CLI's pose output for each. CI:
 
 1. Runs the Rust CLI on each input → writes expected output files.
-2. Runs the TS runtime on the same input → compares field-by-field against expected.
+2. Runs the browser WASM adapter on the same input → compares field-by-field against expected.
 3. Fails if any joint coordinate differs by more than 1e-6 absolute or 1e-9 relative tolerance.
 
-If the divergence is a legitimate change (e.g., improved interpolation), the Rust reference is updated first and the golden vectors regenerated. The TS port is updated second to match. Never the other way around — Rust is authority.
+If the divergence is a legitimate change (e.g., improved interpolation), the Rust core is updated first and the golden vectors regenerated. The WASM adapter is then updated only for binding/data-shape changes. Never add browser-side math to make tests pass.
 
 ---
 
-## 5. Rhythm Engine — Reference (Rust) + Runtime (TypeScript)
+## 5. Rhythm Engine — Rust Core + WASM Runtime Adapter
 
-### Reference: `crates/rhythm-core`
+### Core: `crates/rhythm-core`
 
 ```rust
 pub trait RhythmEngine {
@@ -686,31 +696,29 @@ pub struct BeatClock { pub tempo_bpm: u32, pub ms_per_beat: f64 }
 
 **Beat math:** `ms = (beat / tempo_bpm) * 60_000`. Round-trip: `ms_to_beat(beat_to_ms(b)) == b` within 1e-9. Phase fraction: `phase_fraction_to_ms(S, D, F) == beat_to_ms(S + F*D)`.
 
-### Runtime: `packages/web/src/engine/rhythm.ts` + `BeatClock.ts`
+**Beat event validation:** `BeatEvent.note` and `stroke_type` remain strings for schema flexibility, but `rhythm-core` validates them against per-instrument allowed note/stroke sets. Unknown notes fail validation with descriptive errors; typoed strokes must not silently disappear from playback or golden vectors.
 
-Same API, same golden-vector policy. `BeatClock` is the single authoritative timing source for the entire system — animation, audio, export, editor preview all derive time from one instance.
+### Runtime: `packages/web/src/engine/rhythmWasm.ts` + `BeatClock.ts`
+
+Same API through a TypeScript WASM adapter, same golden-vector policy. `BeatClock` is the single authoritative timing source for the entire system — animation, optional DrumCue, export, editor preview, and post-MVP audio all derive time from one instance.
 
 ---
 
-## 6. WASM Boundary — Deferred Phase 4 Seam (NOT BUILT IN MVP)
+## 6. WASM Boundary — Active MVP Browser Runtime
 
-`crates/motion-wasm` exists as an ADR (`spec/adrs/0001-wasm-deferred.md`) and a stub `Cargo.toml`. Not compiled, not shipped, not consumed.
+`crates/motion-wasm` and `crates/rhythm-wasm` (or one combined wasm crate if implementation proves simpler) expose the Rust motion/rhythm APIs to the browser. This replaces the earlier TypeScript engine-port plan to avoid continuous two-place math maintenance.
 
-**Rationale:** Browser hot path is dominated by Canvas draw and Carybé ML inference (30–200ms), not geometry math (<2ms). WASM serialization overhead would add cost without benefit. TS implementation is ~200 lines of pure functions, fully specified by Rust CLI golden vectors.
-
-**Phase 4 activation path:**
+**Rationale:** The initial WASM setup cost is lower-risk than maintaining Rust and TypeScript math implementations in parallel. Canvas draw and future Carybé inference may still dominate frame time, but engine correctness is better served by one math implementation.
 
 ```mermaid
 flowchart LR
-    MVP[MVP: TS engine<br/>golden-tested vs Rust CLI] --> P4A[Phase 4a: build motion-wasm<br/>with wasm-pack]
-    P4A --> P4B[Phase 4b: create WASM adapter<br/>matching TS API surface]
-    P4B --> P4C[Phase 4c: swap imports<br/>no consumer code changes]
-    P4C --> DONE[Unified implementation<br/>zero-drift guarantee]
+    RS[Rust motion/rhythm core] --> WASM[wasm-pack build]
+    WASM --> ADAPT[TypeScript adapters<br/>motionWasm/rhythmWasm]
+    ADAPT --> WEB[Playback, renderer, editor]
+    RCLI[Rust CLIs] -.golden vectors.-> ADAPT
 ```
 
-Because TS and Rust already share a contract via golden vectors, activation is drop-in.
-
-**Acceptance (when activated):** WASM output ≡ TS output ≡ Rust CLI output, within the same tolerance.
+**Acceptance:** WASM adapter output matches Rust CLI output within 1e-6 absolute / 1e-9 relative tolerance. The spec does not require bit-identical f64 output across CLI/WASM/browser serialization paths.
 
 ---
 
@@ -778,11 +786,11 @@ flowchart TD
 
 ## 8. Audio Layer (TypeScript + Web Audio API)
 
-**Drum sounds are the deepest domain concern.** Phase 2 sound is not a decorative media layer; it is the audible expression of capoeira timing, practice context, and trust. The implementation can start simple, but the architecture must treat drum/atabaque timing as domain-critical rather than as interchangeable UI sound.
+**Drum sounds are the deepest domain concern.** The post-MVP sound release is not a decorative media layer; it is the audible expression of capoeira timing, practice context, and trust. The implementation can start simple, but the architecture must treat drum/atabaque timing as domain-critical rather than as interchangeable UI sound.
 
 Phase 1 only needs a tiny optional `DrumCue` subscriber: one useful drum/metronome pulse tied to the Beat_Clock, muted by default or clearly lightweight, with no authenticity claim and no export requirement.
 
-Phase 2 introduces the full `AudioBackend` / `SoundPalette` seam. The first serious palette is not generic sound: it is drum/atabaque-first, with berimbau, pandeiro, and caxixi explicitly modeled as the capoeira bateria surface. The timing model is more important than museum-grade timbral realism, but the instrument vocabulary must stay specific. Authentic berimbau/bateria samples and nontraditional palettes, including techno, are later packs on the same interface.
+The post-MVP sound release introduces the full `AudioBackend` / `SoundPalette` seam. The first serious palette is not generic sound: it is drum/atabaque-first, with berimbau, pandeiro, and caxixi explicitly modeled as the capoeira bateria surface. The timing model is more important than museum-grade timbral realism, but the instrument vocabulary must stay specific. Authentic berimbau/bateria samples and nontraditional palettes, including techno, are later packs on the same interface.
 
 Two playback contexts:
 
@@ -866,11 +874,11 @@ Drives a `requestAnimationFrame` loop. Each frame:
 3. Notify all subscribers with `onBeatUpdate`.
 4. Subscribers (renderers, audio, editor highlight) update independently.
 
-Target: 30 fps. <10ms audio-visual sync. One BeatClock per playback session.
+Target: 30 fps for first-ship visual playback. Post-MVP audio adds <10ms audio-visual sync. One BeatClock per playback session.
 
 ---
 
-## 10. Parser (TypeScript — Hono + zod + Ollama HTTP)
+## 10. Parser (TypeScript — Hono + zod + LLMProvider)
 
 ### API Contract
 
@@ -894,7 +902,7 @@ Content-Type: application/json
                 "sync_blocks": [] },
   "unresolved_spans": [],
   "parse_metadata": {
-    "model": "llama3.1:8b", "latency_ms": 1200,
+    "provider": "configured-primary", "model": "provider-model", "latency_ms": 1200,
     "prompt_tokens": 45, "completion_tokens": 120
   }
 }
@@ -906,7 +914,7 @@ Content-Type: application/json
 flowchart LR
     In[Prompt text] --> Pre[Pre-process<br/>normalize, split on delimiters]
     Pre --> Alias[Alias resolver<br/>Levenshtein + phonetic]
-    Alias --> LLM[LLM structured output<br/>Ollama HTTP + zod schema]
+    Alias --> LLM[LLM structured output<br/>LLMProvider + zod schema]
     LLM --> Retry{Valid<br/>zod parse?}
     Retry -->|No, &lt;3 retries| LLM
     Retry -->|No, 3 retries| Err503[503 parse_failed]
@@ -929,7 +937,8 @@ export class OllamaProvider implements LLMProvider {
   // POST http://localhost:11434/api/chat with format: "json"
   // zod.parse the response; retry up to 3 times on invalid
 }
-// Future: OpenAIProvider, AnthropicProvider — env-config swap
+// HostedProvider adapters use provider-native structured output when configured.
+// OllamaProvider remains available for local/offline parsing, but is not assumed to meet first-ship quality/latency.
 ```
 
 **Error taxonomy:**
@@ -937,9 +946,11 @@ export class OllamaProvider implements LLMProvider {
 | Condition | Response | Timeout |
 |---|---|---|
 | Empty/whitespace prompt | 400 `empty_prompt` | — |
-| Ollama unreachable | 503 `llm_unavailable` | 5s |
+| Configured provider unreachable | 503 `llm_unavailable` | 5s |
 | Invalid structured output (3 retries) | 500 `parse_failed` | — |
 | Valid parse, low confidence per move | 200 + confidence flags | — |
+
+**First-ship provider policy:** the parser must be provider-agnostic. A hosted structured-output provider may be the primary first-ship configuration for accuracy and latency; Ollama remains supported for local/offline use. The UI must preserve prompt text and allow manual chip editing when the provider is unavailable.
 
 ---
 
@@ -994,7 +1005,7 @@ export class HeuristicSuggestionEngine implements SuggestionEngine {
 }
 ```
 
-Interface stable; future ML upgrade doesn't touch consumers.
+Interface stable; future ML upgrade doesn't touch consumers. Suggestions are post-MVP. When enabled, library-frequency weighting is gated until there are at least 10 saved sequences; before that threshold the engine either uses curated deterministic transition rules or returns an empty list with a visible cold-start state.
 
 ---
 
@@ -1033,14 +1044,14 @@ export interface SystemStatusStore {
 | `no_animation` | Placeholder silhouette + "no animation yet" badge | MoveChip + Renderer + Glossary |
 | `incomplete_toque_pattern` | Muted instrument icon + banner | PlaybackControls |
 | `export_failure` | Modal with failure stage + action | ExportDialog |
-| `suggestion_unavailable` | Empty slot, no error | Suggestion_Slot |
+| `suggestion_unavailable` | Empty slot with cold-start/disabled state when suggestions are enabled post-MVP | Suggestion_Slot |
 | `conflict_set` | Conflict icon + "pick your school's version" dropdown | MoveChip |
 | `llm_unavailable` | Banner + retry button | PromptInput |
 | `carybe_perf_degraded` | "Export only" badge on style switcher | ViewGrid |
 
 ---
 
-## 14. Exporter (Dual Path)
+## 14. Exporter (First-Ship Quick Path + Post-MVP Reproducible Path)
 
 ```mermaid
 sequenceDiagram
@@ -1051,34 +1062,34 @@ sequenceDiagram
     participant FE as Frontend Renderer
     participant FF as ffmpeg
 
-    Note over User,FF: Quick Path — browser-native, default
+    Note over User,FF: First ship quick path — Chrome browser-native, silent visual
     User->>UI: Export (quick)
-    UI->>FE: Start MediaRecorder on Canvas + AudioContext
+    UI->>FE: Start MediaRecorder on side-profile Canvas
     FE->>FE: Play sequence, capture stream
-    FE-->>UI: webm/mp4 Blob
+    FE-->>UI: webm Blob or GIF frames
     UI->>User: Download file
 
-    Note over User,FF: Reproducible Path — CLI/ffmpeg
+    Note over User,FF: Post-MVP reproducible path — CLI/ffmpeg
     User->>UI: Export (reproducible)
     UI->>API: POST /export {sequence, views, format, style, repro:true}
     API->>RE: cli-timeline + cli-project + cli-render-plan
     RE-->>API: Frame plan (JSON)
     API->>FE: Render frames headless (or request frame images)
     FE-->>API: PNG frames
-    API->>API: OfflineAudioContext → WAV
+    API->>API: OfflineAudioContext → WAV (post-MVP sound)
     API->>FF: ffmpeg -i frames -i audio -c:v libx264 -c:a aac out.mp4
     FF-->>API: output.mp4
     API-->>UI: Download URL
     UI->>User: Download file
 ```
 
-**Quick path (MVP default):** `MediaRecorder` captures Canvas + audio graph output to webm/mp4. No ffmpeg dependency.
+**Quick path (first-ship default):** `MediaRecorder` captures the side-profile Canvas to webm in Chrome. GIF export may use captured frames or a client-side GIF encoder. First-ship export is silent even if the optional DrumCue exists.
 
-**Reproducible path:** CLI-orchestrated for determinism, batch exports, headless CI smoke tests. Requires ffmpeg.
+**Reproducible path (post-MVP):** CLI-orchestrated for determinism, batch exports, headless CI smoke tests. Requires ffmpeg.
 
-Formats: mp4 (video + audio), gif (frames + separate audio file offer), webm (browser quick path).
+Formats: first ship webm/GIF in Chrome. Post-MVP mp4 (video + audio), gif (frames + separate audio file offer), and webm.
 
-Audio default: on. Silent export available as option.
+Audio default: silent first ship. Post-MVP sound release adds audio-bearing export and silent export as an option.
 
 ---
 
@@ -1245,13 +1256,13 @@ Filesystem is authoritative. Notification channels are best-effort. An agent can
 
 ---
 
-## 18. Correctness Properties (19 — Preserved, Tightened)
+## 18. Correctness Properties (19 — Preserved, Phased)
 
-Each property uses `fast-check` (TS) or `proptest` (Rust) with ≥100 iterations. Tags format: `Feature: capoeira-sequencia-mvp, Property N: <summary>`.
+Each property uses `fast-check` (TS adapters/API) or `proptest` (Rust) with ≥100 iterations. Tags format: `Feature: capoeira-sequencia-mvp, Property N: <summary>`. First ship implements the properties needed by the first loop; post-MVP properties stay listed so they are not lost.
 
 ### P1. Schema Round-Trip Preservation (all core types)
 
-*For any* valid Pose / Move / Toque / Sequence / LibraryEntry / OntologyEntry, serialize → deserialize produces identical instance. Consolidates all per-type round-trip properties.
+*For any* valid first-ship Pose / Move / Toque / Sequence / LibraryEntry / OntologyEntry, serialize → deserialize produces identical instance. Future fields remain covered as they activate.
 **Validates:** 2.6, 3.10, 4.10, 6.12, 11.8, 31.5.
 
 ### P2. Ontology Alias Resolution
@@ -1281,7 +1292,7 @@ Each property uses `fast-check` (TS) or `proptest` (Rust) with ≥100 iterations
 
 ### P7. Engine Determinism
 
-*For any* valid inputs to Motion or Rhythm engines, two identical calls produce bit-identical output.
+*For any* valid inputs to Motion or Rhythm engines in the same runtime, two identical calls produce identical output. Cross-runtime CLI/WASM comparisons use P19 tolerance rather than bit-identical f64 requirements.
 **Validates:** 3.4, 4.5, 31.1.
 
 ### P8. Sequence Boundary Continuity
@@ -1289,12 +1300,12 @@ Each property uses `fast-check` (TS) or `proptest` (Rust) with ≥100 iterations
 At the boundary between move N and N+1, joint positions lie within the convex hull of the two endpoint poses (±bone-length tolerance).
 **Validates:** 3.5.
 
-### P9. Two-Player Pose Independence
+### P9. Two-Player Pose Independence (post-MVP)
 
 Modifying P2's move list does not change any P1 pose at any beat offset (and vice versa), except where coupled by SyncBlocks.
 **Validates:** 3.6.
 
-### P10. Sync Block Timing Alignment
+### P10. Sync Block Timing Alignment (post-MVP)
 
 *For any* SyncBlock, P2's move J wall-clock start = P1's move I wall-clock start + (F × P1 move I duration), ±1ms.
 **Validates:** 3.7.
@@ -1319,7 +1330,7 @@ Every move token with confidence <0.7 is flagged ambiguous and has ≥0 alternat
 *For any* prompt, union of resolved move spans + unresolved spans covers all non-whitespace content.
 **Validates:** 6.6.
 
-### P15. Suggestion Ranking and Pose Compatibility
+### P15. Suggestion Ranking and Pose Compatibility (post-MVP)
 
 *For any* partial sequence ≥1, suggestions ranked by confidence descending; each suggested move's entry pose is compatible with preceding exit pose (Euclidean joint distance below threshold).
 **Validates:** 8.1, 8.5.
@@ -1339,10 +1350,10 @@ Export all entries → import into empty backend → entries identical to origin
 *For any* valid instance at version N, migrate N→N+1 yields valid N+1 instance; all shared fields retain values; full chain from any historical version to current produces valid current-version instance.
 **Validates:** 18.6, 30.2, 30.3.
 
-### P19. Engine Equivalence (TS ≡ Rust CLI; Phase 4: WASM ≡ both)
+### P19. Engine Equivalence (WASM Adapter ≡ Rust CLI)
 
-*For any* valid input to motion or rhythm engines, TS runtime output matches Rust CLI output within 1e-6 absolute / 1e-9 relative tolerance. When WASM is activated in Phase 4, WASM output matches both.
-**Validates:** 3.9, 27.5 (Phase 4), 31.2.
+*For any* valid input to motion or rhythm engines, browser WASM adapter output matches Rust CLI output within 1e-6 absolute / 1e-9 relative tolerance.
+**Validates:** 3.9, 27.3, 30.4.
 
 **Property tests by module:**
 
@@ -1351,7 +1362,7 @@ Export all entries → import into empty backend → entries identical to origin
 | `crates/schema-types` | P1, P4 | `proptest` |
 | `crates/motion-core` | P5, P6, P7, P8, P9, P10 | `proptest` |
 | `crates/rhythm-core` | P7, P11 | `proptest` |
-| `packages/web/src/engine` | P19 (via golden vectors) | `vitest` + `fast-check` |
+| `packages/web/src/engine` | P19 (via golden vectors against WASM adapters) | `vitest` + `fast-check` |
 | `apps/api/parser` | P12, P13, P14 | `vitest` + `fast-check` |
 | `apps/api/storage` | P16, P17 | `vitest` + `fast-check` |
 | `apps/api/suggestion` | P15 | `vitest` + `fast-check` |
@@ -1376,7 +1387,7 @@ Layered error taxonomy:
 | Scenario | Response | Timeout |
 |---|---|---|
 | Empty prompt | 400 `empty_prompt` | — |
-| Ollama unreachable | 503 `llm_unavailable` | 5s |
+| Configured LLM provider unreachable | 503 `llm_unavailable` | 5s |
 | LLM returns unparseable JSON (3 retries) | 500 `parse_failed` | — |
 | Invalid content file | Reject with all validation errors | — |
 | Unknown future schema version | Reject with `unknown_version` | — |
@@ -1425,7 +1436,7 @@ Unit tests cover specific examples, edge cases, error conditions. Golden outputs
 tests/golden/
 ├── motion/
 │   ├── ginga_basic.input.json
-│   ├── ginga_basic.expected-poses.json   # Rust CLI output, TS must match
+│   ├── ginga_basic.expected-poses.json   # Rust CLI output, WASM adapter must match
 │   └── ...
 ├── rhythm/
 │   ├── sao_bento_grande.input.json
@@ -1439,22 +1450,22 @@ tests/golden/
 
 ### Layer 3: Integration tests
 
-- **Parser integration:** real prompts against running Ollama, verify structured output.
+- **Parser integration:** deterministic parser post-processing tests first; provider integration tests run against the configured provider and are allowed to be separately gated from offline CI.
 - **Storage integration:** full save/load/list/search/delete cycle against local filesystem.
-- **Export integration:** generate a 2-3s clip, verify output file is valid mp4/gif.
-- **Engine equivalence:** batch-run golden vectors in CI; fail on any divergence.
+- **Export integration:** first ship generates a 2-3s Chrome webm/GIF clip and verifies output is non-empty and decodable; mp4/ffmpeg export is post-MVP.
+- **Engine equivalence:** batch-run golden vectors in CI; fail on any WASM adapter divergence beyond tolerance.
 
 ### Layer 4: End-to-end smoke tests
 
 1. **Parse → Edit → Save:** prompt → sequence → save → load → verify identical.
 2. **Parse → Play:** prompt → PlaybackEngine load → verify beat events generated.
-3. **Save → Export:** saved sequence → export mp4 → verify file exists, non-empty, valid.
-4. **Ontology → Glossary:** load ontology → verify all entries appear in glossary.
+3. **Save → Export:** saved sequence → export webm/GIF → verify file exists, non-empty, valid.
+4. **Ontology → Editor:** load ontology → verify initial three moves resolve by canonical name and aliases. Glossary E2E is post-MVP.
 5. **CLI Pipeline:** `echo "ginga armada" | parse | cli-validate | cli-timeline` — each stage valid JSON.
 
 ### Eval harness (parser-specific)
 
-Gold corpus of 20+ labeled prompt-expected pairs. Metrics: per-move accuracy, sequence-level accuracy, alias resolution accuracy, confidence calibration, confidence-weighted score. Regression tracking via timestamped results. CI fails if accuracy drops >2%.
+Post-MVP gold corpus of 20+ labeled prompt-expected pairs, seeded from real corrected prompts. Metrics: per-move accuracy, sequence-level accuracy, alias resolution accuracy, confidence calibration, confidence-weighted score. Regression tracking via timestamped results. Once activated, CI fails if accuracy drops >2%.
 
 **Corpus format:**
 
@@ -1499,7 +1510,7 @@ Gold corpus of 20+ labeled prompt-expected pairs. Metrics: per-move accuracy, se
 
 ---
 
-## 21. Book Ingestion Pipeline Design (MVP Stretch)
+## 21. Book Ingestion Pipeline Design (Post-MVP)
 
 ### Illustration analysis pipeline (Capoeira 100 is the spine)
 
@@ -1600,7 +1611,7 @@ auto_extracted → under_review → {builder_validated | rejected | deferred}
 
 ---
 
-## 22. Carybé ML Training Pipeline Design (MVP Stretch)
+## 22. Carybé ML Training Pipeline Design (Post-MVP)
 
 ### Model architecture
 
@@ -1683,7 +1694,7 @@ git worktree remove ../wt-SCHEMA-004  # after merge
 
 ### Parallel CR delivery topology
 
-Parallelism follows the dataflow in `docs/capoeira_sequencia_ops_design.md`: Kiro specs → task packets → schema/contracts → Rust reference engines and CLIs → golden vectors → TS engine ports → API/web/content consumers → artifacts → Google/Codex/human gates → merge or follow-up task packets.
+Parallelism follows the dataflow in `docs/capoeira_sequencia_ops_design.md`: Kiro specs → task packets → schema/contracts → Rust engines and CLIs → golden vectors → WASM adapters → API/web/content consumers → artifacts → selective review/human gates → merge or follow-up task packets.
 
 **Workstreams and ownership:**
 
@@ -1691,21 +1702,23 @@ Parallelism follows the dataflow in `docs/capoeira_sequencia_ops_design.md`: Kir
 |---|---|---|
 | Contracts | `crates/schema-types`, `crates/schema-gen`, generated schemas/types | serialize schema changes; downstream waits for generated artifacts |
 | Rust engines | `crates/motion-core`, `crates/rhythm-core`, Rust CLIs, golden fixtures | can split motion/rhythm once schemas exist |
-| TS runtime/web | `packages/web`, TS engine ports, renderer, audio, editor | can run mock-first after generated types exist; must not rewrite Rust contracts |
+| Frontend/WASM adapters | `packages/web`, WASM adapters, renderer, editor, post-MVP audio | can run mock-first after generated types exist; must not rewrite Rust contracts or duplicate engine math |
 | API/parser/storage | `apps/api` | can run against mocks/generated schemas; parser changes coordinate with ontology |
 | Content | `content/*`, `library/sequences`, eval corpus | can expand after schemas exist; semantic changes require human gates |
 | Ops/review | `scripts/*`, `.github/*`, `ops/*`, `spec/gates/*` | can run beside product work unless it changes gate semantics |
 | Review/QA | artifact packs, acceptance tests, review notes | runs after artifacts exist; creates follow-up task packets |
 
-**Merge conveyor:** task ledger entries move through `ready`, `active`, `review`, and `blocked`. Merge order is dependency-first: schema/contracts → generated artifacts → Rust reference engines/CLIs → golden vectors → TS engine equivalence → API/web consumers → user-facing integration → content/polish.
+**Merge conveyor:** task ledger entries move through `ready`, `active`, `review`, and `blocked`. Merge order is dependency-first: schema/contracts → generated artifacts → Rust engines/CLIs → golden vectors → WASM adapter equivalence → API/web consumers → user-facing integration → content/polish.
 
 **Do not parallelize blindly:** schema redesign, BeatClock semantics, renderer interface changes, parser output schema, storage migrations, gate approval/rejection semantics, or all-angles move verification.
 
-### Three review lanes + human checkpoint
+### Primary agent lane + optional review lanes
+
+Kiro/Opus is the primary implementation lane for first ship. Local automated checks, Google AI Pro, and Codex are useful review accelerators when task scope and artifact quality justify them, but they are not required ceremony for every CR.
 
 | Lane | Responsibility |
 |---|---|
-| Local agents (Ollama code+review models) | Generate code, run unit tests, lint, typecheck, golden tests, schema round-trips, deterministic engine checks, fast integration smokes |
+| Local automated checks/agents | Generate or review isolated code, run unit tests, lint, typecheck, golden tests, schema round-trips, deterministic engine checks, fast integration smokes |
 | Google AI Pro bulk | Feature-level integration, multimodal artifact inspection, requirements drift, missing states, cross-file regressions, **bulk batched review per slice/day** |
 | Codex (ChatGPT Plus) | Code quality, refactors, contract integrity, **integration/acceptance test authorship**, **cross-worktree coordination**, simplification critique |
 | Human | Ontology semantics, lineage meaning, UX trust, rendering usefulness, tone, disagreement resolution |
@@ -1748,10 +1761,10 @@ WhatsApp / email / desktop notifications are best-effort UX. Filesystem is the a
 ### Prerequisites
 
 ```text
-rustup (stable + optional wasm32-unknown-unknown for Phase 4)
+rustup (stable + wasm32-unknown-unknown target)
 node >= 20
-ollama (native on Mac, not Docker)
-ffmpeg (for reproducible export path)
+ollama (optional local parser provider; native on Mac, not Docker)
+ffmpeg (post-MVP reproducible export path)
 just (cargo install just)
 git >= 2.40
 ```
@@ -1764,8 +1777,8 @@ No Python required for MVP runtime. Optional `pyenv` + `uv` if working on `pipel
 git clone <repo> capoeira
 cd capoeira
 
-# Optional: add WASM target (only if activating Phase 4)
-# rustup target add wasm32-unknown-unknown
+# Add WASM target for browser engine adapters
+rustup target add wasm32-unknown-unknown
 
 # Install Node dependencies (npm workspaces)
 npm install
@@ -1774,7 +1787,7 @@ npm install
 cp .env.example .env
 # Edit .env with your paths and optional API keys
 
-# Pull default Ollama model
+# Optional local parser provider
 ollama pull llama3.1:8b
 
 # Build schemas and Rust
@@ -1788,11 +1801,14 @@ just check-all
 ### `.env.example` (committed)
 
 ```bash
-# --- Local LLM ---
+# --- Parser providers ---
+PARSER_PRIMARY_PROVIDER=hosted  # hosted | ollama
 OLLAMA_BASE_URL=http://localhost:11434
 PARSER_MODEL=llama3.1:8b
 PARSER_TIMEOUT_MS=5000
 PARSER_MAX_RETRIES=3
+HOSTED_LLM_API_KEY=
+HOSTED_LLM_MODEL=
 
 # --- Local agent review models (for ops scripts) ---
 LOCAL_CODE_MODEL=qwen3-coder:30b
@@ -1828,7 +1844,7 @@ WHATSAPP_PHONE_NUMBER=
 EMAIL_SMTP_URL=
 EMAIL_TO=
 
-# --- Carybé (stretch) ---
+# --- Carybé (post-MVP) ---
 CARYBE_MODEL_PATH=./models/carybe.onnx
 CARYBE_INFERENCE_BACKEND=onnxruntime-web  # onnxruntime-web | webgpu
 ```
@@ -1856,10 +1872,10 @@ apps/api/src/schemas/generated/
 exports/
 artifacts/
 
-# Human gates (transient)
-spec/gates/pending/
-spec/gates/approved/
-spec/gates/rejected/
+# Human gate local notification/cache files only.
+# Gate markdown files under spec/gates/** are intentionally trackable/synchronizable.
+spec/gates/**/*.local
+spec/gates/**/.cache/
 
 # Models (tracked via LFS or external)
 models/
@@ -1909,7 +1925,7 @@ test-golden:
     npm run test:golden --workspace=packages/web -- --run
 
 test-engine-equivalence:
-    # P19 — TS engine must match Rust CLI
+    # P19 — WASM adapters must match Rust CLI within tolerance
     npm run test:engine-equivalence --workspace=packages/web -- --run
 
 test-all: test-rust test-api test-web test-golden test-engine-equivalence
@@ -2102,7 +2118,7 @@ jobs:
 - [ ] schema / contract
 - [ ] parser / ontology
 - [ ] rust core
-- [ ] TS engine
+- [ ] WASM adapter / engine runtime
 - [ ] UI / rendering
 - [ ] refactor
 - [ ] export / playback
@@ -2161,7 +2177,7 @@ Review goals:
 5. Catch UX/rendering issues from screenshots/clips
 6. Verify Bahia-minimalist aesthetic (terreiro clay / berimbau wood / smoke charcoal / aged paper + phosphor accent)
 7. Verify Beat_Clock is the single timing source (no parallel clocks)
-8. Verify TS runtime engine didn't diverge from Rust reference (check golden vector test results)
+8. Verify WASM engine adapters didn't diverge from Rust CLI outputs (check golden vector test results)
 
 Inputs: requirements excerpt, PR summaries, screenshots, short clips, failing logs, known limitations, engine equivalence test results.
 
@@ -2253,23 +2269,23 @@ just wt-remove SCHEMA-001
 
 | Area | Earlier design | This design |
 |---|---|---|
-| Parser runtime | Python FastAPI + Pydantic + Instructor + Ollama-py | TypeScript Hono + zod + Ollama HTTP |
-| Library/suggestion/eval APIs | Python FastAPI | TypeScript Hono |
+| Parser runtime | Python FastAPI + Pydantic + Instructor + Ollama-py | TypeScript Hono + zod + LLMProvider adapters |
+| Library/suggestion/eval APIs | Python FastAPI | TypeScript Hono; suggestion/eval are post-MVP |
 | CLI toolkit | Rust CLIs + Python CLIs | Rust CLIs + TS CLIs |
-| Browser motion/rhythm | Rust-compiled-to-WASM | TS implementation, golden-tested vs Rust CLI |
-| WASM | Built and shipped in MVP | Deferred to Phase 4, stub crate only |
+| Browser motion/rhythm | Separate TypeScript engine ports were previously considered | Rust-compiled-to-WASM adapters, golden-tested vs Rust CLI |
+| WASM | Previously deferred as Phase 4 | Active MVP browser runtime for engine math |
 | Docker | Required dev dependency | Optional (CI/Linux only) |
-| Python | Runtime path | Offline pipelines only (`pipelines/`, stretch) |
+| Python | Runtime path | Offline pipelines only (`pipelines/`, post-MVP) |
 | SystemStatus | Scattered warnings per subsystem | Single store + WarningsPanel + UI treatment matrix |
-| Export | ffmpeg only | MediaRecorder (quick) + ffmpeg (reproducible) |
+| Export | ffmpeg only | MediaRecorder Chrome quick path first; ffmpeg reproducible path post-MVP |
 | Performance budget | Implicit | Explicit table, tracked as perf regression trigger |
 | Non-goals | Implicit | Explicit list in requirements |
 | Human gates | WhatsApp-only | Filesystem-authoritative; WhatsApp/email/desktop optional |
 | Phase 0.5 | Missing | Ginga-in-terminal checkpoint before any UI |
 | Build order | Python-service first | Contracts spine → engines → terminal proof → UI |
-| Carybé tier | Stretch | Renderer interface and fallback state in core; ML model/inference remains stretch unless it clears quality/performance/rights gates |
+| Carybé tier | Stretch | Preserved post-MVP roadmap; first ship uses stick-figure only |
 
-**Zero requirements removed. Zero properties removed. Zero designed-in-but-deferred items removed.** All scope preserved; architecture simpler.
+**Zero requirements removed. Zero properties removed. Zero designed-in-but-deferred items removed.** Scope is phased, not erased. The intentional product-contract changes are: first ship is narrowed to the shippable loop, browser engine math moves to WASM instead of a duplicate TS port, hosted LLM providers may be primary while Ollama remains supported, and human gates are batched to protect builder review bandwidth.
 
 ---
 

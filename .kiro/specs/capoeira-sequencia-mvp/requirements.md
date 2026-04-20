@@ -2,19 +2,31 @@
 
 ## Introduction
 
-The Capoeira Sequencia MVP is a local-first web application that lets capoeira practitioners capture, visualize, iterate on, and share choreographed sequences of capoeira moves. A practitioner types a sequencia in freeform natural language — the messy shorthand scribbled during class — and the system parses it into a structured sequence, renders it as synchronized multi-angle animation anchored to authentic berimbau/toque timing, and lets the user iterate visually until the rendering matches what the instructor showed. Sequences are saved to a personal library with notes, and exported as shareable video or GIF clips.
+The Capoeira Sequencia MVP is a local-first web application that lets capoeira practitioners capture, visualize, iterate on, and share choreographed sequences of capoeira moves. A practitioner types a sequencia in freeform natural language — the messy shorthand scribbled during class — and the system parses it into a structured sequence, renders it as beat-correct side-profile stick-figure animation, and lets the user iterate visually until the rendering matches what the instructor showed. Sequences are saved to a personal library with one freeform notes field and exported as shareable visual clips or GIFs.
 
-The system is built on a polyglot monorepo architecture: a pure Rust core for deterministic motion and rhythm computation (schema source of truth, reference engine implementations, and composable CLI tools), a React/TypeScript frontend with Canvas rendering, Phase 2 Web Audio synthesis, and TypeScript implementations of the motion and rhythm engines (golden-tested against Rust CLI output), and a TypeScript backend (Hono) for parsing and library management. Every capability is exposed as a composable Unix-philosophy CLI tool; the UI is a presentation layer over that toolkit.
+The first shippable MVP is intentionally small: **solo mode only, side-profile camera only, one toque (São Bento Grande Regional), three animated moves (ginga, armada, esquiva lateral), graphics-only playback, local save/load, and Chrome-tested visual export**. Everything else in this document is either an extension seam or a post-MVP release unless explicitly labeled as first-ship core. This scope is the product contract agents must optimize for.
 
-The MVP ships in two deliberate phases. **Phase 1: Graphics MVP** proves the visual product loop: parse → edit → visually play → save/load → export visual clips, with one move / one toque / one view first and then multi-view graphics. Phase 1 keeps the Rhythm_Engine, Toque schema, and Beat_Clock as the timing spine so animation is still beat-correct. It may include a minimal optional drum pulse (an atabaque-like beat cue or metronomic thump) to illustrate timing, but this is not the full sound system, not an authenticity gate, and not required for export. **Phase 2: Sound MVP** adds a serviceable audible layer: Web Audio synthesis or sound packs, sound controls, audio warnings, audio/video synchronization, and audio-bearing export. Phase 2 reuses the Phase 1 Beat_Clock rather than introducing a second timing model, and it keeps berimbau, atabaque, pandeiro, and caxixi as explicit domain instruments rather than flattening them into generic audio.
+The system is built on a polyglot monorepo architecture: a pure Rust core for deterministic motion and rhythm computation (schema source of truth, engine implementations, and composable CLI tools), a Rust-to-WASM browser runtime for engine math behind TypeScript adapters, a React/TypeScript frontend with Canvas rendering, and a TypeScript backend (Hono) for parsing and library management. Every core capability needed by the first shippable loop is exposed as a composable Unix-philosophy CLI tool; the UI is a presentation layer over that toolkit.
 
-The MVP is architected for two rendering styles behind one interface: color-coded stick figures with intentional aesthetic color schemes, and a Carybé-inspired artistic style produced by an ML model trained on the Brazilian artist Carybé's iconic capoeira illustrations. Stick figure rendering is the guaranteed core path. Carybé rendering is a core design target with an explicit fallback: if quality, rights, or performance are not ready, the MVP ships stick-figure only and the Carybé button is disabled or deferred. The sequence editor provides live animated previews of individual moves during editing, and the system supports move suggestions via a stable interface.
+The MVP ships as a graphics-first product. It keeps the Rhythm_Engine, Toque schema, and Beat_Clock as the timing spine so animation is beat-correct. It may include a minimal optional drum pulse (an atabaque-like beat cue or metronomic thump) to illustrate timing, but this is not the full sound system, not an authenticity gate, and not required for export. A later Sound release adds Web Audio synthesis or sound packs, sound controls, audio warnings, audio/video synchronization, and audio-bearing export. The future sound model keeps berimbau, atabaque, pandeiro, and caxixi as explicit domain instruments rather than flattening them into generic audio.
+
+The MVP renderer is a color-coded stick figure with intentional aesthetic color schemes. A Carybé-inspired renderer and ML training pipeline are post-MVP systems with rights, quality, and performance gates. The first ship must not block on Carybé, multi-angle rendering, glossary-scale content, full authoring UI, book ingestion, or audio, but those systems remain preserved in this requirements document as phased roadmap commitments.
+
+**No information loss / phased approach rule:** scope reduction means "ship this later," not "delete the idea." When a requirement is too large for the first shippable MVP, the requirement remains in this document with its original domain detail, acceptance criteria, risks, and extension seams unless explicitly listed under **Not Doing (Explicit Rejections)**. Agents must implement only the current phase, but they must not remove or damage deferred contracts while doing so.
+
+**Roadmap phases:**
+
+1. **First shippable MVP:** solo side-profile graphics loop with three moves, one toque, chip correction, local save/load, one notes field, warnings, and Chrome visual export.
+2. **Content and UX expansion:** batched move additions, fuller ontology, glossary, suggestions after cold-start gating, richer notes, and multi-angle solo views.
+3. **Jogo and synchronization expansion:** P2 rendering, SyncBlocks, Interaction_Windows, Jogo view grid, and all-angle move verification batches.
+4. **Sound release:** Web Audio bateria, per-instrument controls, missing-audio warnings, offline audio render, and audio-bearing export.
+5. **Corpus and stylization expansion:** book ingestion, pose-estimation-assisted authoring, Carybé training/rendering, provenance lenses, and larger lineage-aware content workflows.
 
 The ontology is seeded from the builder's school-specific knowledge and enriched from authoritative capoeira reference books via a layered ML ingestion pipeline — separating ontology, lineage, coach, and renderer corpus layers that feed different subsystems rather than merging into one undifferentiated pool. **The builder remains the semantic source of truth for the school-specific ontology; books are an enrichment and provenance layer, never the final authority.** Book-extracted entries are always draft proposals that the builder reviews, validates, or overrides. Content is iteratively refined by the builder. Ontology coverage is intentionally broader than animation coverage — known-but-unanimated moves render as flagged placeholders, never as silent failures or incorrect substitutions. Conflict sets between sources are preserved with provenance, not forced into premature normalization.
 
-**Phase 1 Graphics MVP success criterion:** a practitioner can type a sequencia they were just taught at class, see a parsed structured sequence within 3 seconds of submitting the prompt, visually play it across the required angle(s) with beat-position indicators and optional minimal drum cue, with the first frame rendering within 1 second of pressing play, iterate to correct any misreads — seeing animated previews of each move in stick-figure style, with Carybé available only if the model clears its quality/performance/rights gates — save it to their library with notes, retrieve it a week later, and export a 30-second visual clip or GIF within 60 seconds. Phase 1 export may be silent; audio-bearing export is Phase 2.
+**First shippable MVP success criterion:** a practitioner can type a solo sequencia using the initial three-move vocabulary, see a parsed structured sequence within 3 seconds when the configured LLM provider is available, visually play it in side profile to São Bento Grande Regional timing with beat-position indicators and first frame rendering within 1 second of pressing play, correct any misreads chip-by-chip with live stick-figure move previews, save it to a local library entry with one notes textarea, retrieve it a week later, and export a 30-second silent visual clip or GIF in Chrome within 60 seconds.
 
-**Phase 2 Sound MVP success criterion:** the same loop also produces serviceable audible playback to the selected toque, maintains audio-visual synchronization within tolerance, exposes sound controls and missing-audio warnings, and exports clips with synchronized audio. The default Phase 2 palette should point toward capoeira bateria (berimbau/atabaque/pandeiro), but museum-grade authentic timbre and recorded berimbau/sample quality are post-MVP refinements.
+**Post-MVP sound success criterion:** the same loop also produces serviceable audible playback to the selected toque, maintains audio-visual synchronization within tolerance, exposes sound controls and missing-audio warnings, and exports clips with synchronized audio. The default sound palette should point toward capoeira bateria (berimbau/atabaque/pandeiro), but museum-grade authentic timbre and recorded sample quality are later refinements.
 
 ---
 
@@ -32,11 +44,13 @@ Estimates are in **builder-days** (a day where the builder is actively working, 
 
 **Iterative build order matters.** Requirements are numbered for reference, not execution order. The design doc and task list define the actual build sequence as thin vertical slices — e.g., "one move, one toque, one view, end-to-end" before scaling to full content coverage. The shortest path to proving Phase 1 is a working parse-edit-visual-play-export loop with minimal content, not the ingestion pipeline, stylized renderer, or audible sound layer.
 
-**Total two-phase MVP estimate: ~75–110 builder-days** (with significant parallelism possible between Rust core, TS backend, and frontend work). Phase 1 Graphics MVP is the first shippable target and is estimated at ~50–75 builder-days. Phase 2 Sound MVP completes the audio-bearing product and accounts for the remaining ~20–35 builder-days. Removing the Python backend and WASM boundary simplifies integration and reduces the estimate vs. the original architecture.
+**First shippable MVP estimate: ~20–30 builder-days.** This estimate covers the narrow loop: schema/contracts, Rust engines, WASM adapters, ginga-in-terminal proof, one toque, three hand-authored moves, hosted-or-local parser provider seam, chip editor, side-profile playback, save/load with one notes field, Chrome visual export, WarningsPanel, and a small number of high-value property/golden tests. It assumes the builder performs the Phase 0.5 ginga-in-terminal checkpoint personally before agents implement product slices.
 
-**Estimate risk acknowledgment:** This range is optimistic given the scope. Phase 1 core includes deterministic motion/timing, parser, rich editor, glossary, notes mode, eval harness, hand-authored content, and local visual export. Phase 2 adds audio synthesis/sample seams, audio scheduling, per-instrument controls, and audio-bearing export. Book ingestion, pose-estimation-assisted authoring, and Carybé ML are high-risk accelerator/stretch systems rather than blockers for the first shippable loop. The estimate assumes: (a) Kiro/Codex handle ~60–70% of code generation from detailed specs, (b) significant overlap between requirements that share infrastructure, and (c) the Carybé renderer has an explicit fallback policy (see Req 21) that prevents it from blocking MVP ship. If Carybé proves infeasible at interactive frame rates, Phase 1 ships with stick-figure only.
+**Post-MVP expansion estimate: intentionally not bundled into the MVP.** Audio, multi-view, jogo, SyncBlocks, glossary-scale content, authoring UI, eval harness, Carybé, and book ingestion are separate releases. The earlier full-roadmap estimate of ~75–110 builder-days is retained as a warning label for the complete ambition, not as the first-ship estimate. The prior split of ~50–75 days for graphics breadth plus ~20–35 days for sound remains useful only after the first loop has implementation evidence and real user feedback.
 
-**Document nature:** This document is a combined product and technical contract, not a pure requirements doc. It intentionally hard-codes certain implementation choices (Rust core, React/TS frontend, Hono TS backend, Canvas, Phase 2 Web Audio, Ollama, flat JSON, CLI toolkit, monorepo) because those decisions are already locked and the specs will be fed directly to AI coding agents that need unambiguous direction. Treat technology choices as policy, not suggestion.
+**Estimate risk acknowledgment:** The original 75–110 builder-day scope was not an MVP. The current estimate is only plausible because the first ship cuts content breadth, audio, multi-camera rendering, two-player choreography, generated corpus ingestion, and ML rendering. Human review bandwidth remains the constraint: semantic and UX checks must be batched, and animated move verification happens in small groups instead of one interrupt per move or angle.
+
+**Document nature:** This document is a combined product and technical contract, not a pure requirements doc. It intentionally hard-codes certain implementation choices (Rust core, Rust/WASM browser engine adapters, React/TS frontend, Hono TS backend, Canvas, post-MVP Web Audio, LLMProvider with hosted and Ollama adapters, flat JSON, CLI toolkit, monorepo) because those decisions are already locked and the specs will be fed directly to AI coding agents that need unambiguous direction. Treat technology choices as policy, not suggestion.
 
 ---
 
@@ -46,44 +60,44 @@ Estimates are in **builder-days** (a day where the builder is actively working, 
 - **Move**: A named capoeira technique with keyframe-based motion data, duration in beats, and interaction windows; the atomic unit of choreography
 - **Pose**: A 3D skeleton snapshot defining joint positions at a single point in time, using a standard 17-joint skeleton in a hip-centered, body-normalized coordinate system
 - **Keyframe**: A Pose at a specific beat offset within a Move, interpolated to produce smooth motion between keyframes
-- **Toque**: A rhythmic pattern (e.g., São Bento Grande Regional) defining meter, tempo range, and per-instrument beat events for berimbau, atabaque, and pandeiro
+- **Toque**: A rhythmic pattern (first ship: São Bento Grande Regional only) defining meter, tempo range, and beat events. The schema can represent per-instrument events for berimbau, atabaque, pandeiro, and caxixi, but first-ship playback is graphics-only with an optional lightweight drum cue.
 - **Ontology**: The school-specific vocabulary of move tokens (~100–150), including canonical names, aliases, categories, style tags, school-specific notes, lineage tags, interaction roles, and metadata — seeded from the builder's school-specific knowledge and enriched via layered ML extraction from reference books (ontology/lineage/coach/renderer layers). The builder is the semantic authority; book-extracted entries are enrichment proposals. Conflict sets between sources are preserved with provenance, not forced into premature normalization.
-- **Motion_Engine**: The subsystem that produces deterministic 3D skeleton poses from Move keyframes, handling interpolation, bone-length enforcement, multi-player synchronization, and camera projection. Implemented in pure Rust as the reference implementation; a TypeScript port in the browser is golden-tested against Rust CLI output to ensure identical math.
-- **Rhythm_Engine**: The subsystem that owns the toque catalog and beat clock, producing beat-event streams with downbeat, subdivision, accent, and bar-boundary events. Implemented in pure Rust as the reference implementation; a TypeScript port in the browser is golden-tested against Rust CLI output.
-- **Audio_Layer**: The Phase 2 browser-based subsystem that synthesizes or plays instrument audio (berimbau, atabaque, pandeiro) from Rhythm_Engine beat events via the Web Audio API. Phase 1 may use a minimal Drum_Cue adapter for beat illustration, but that adapter is not the full Audio_Layer.
-- **Renderer**: A subsystem that projects 3D skeleton poses into 2D frames on Canvas; the MVP includes two implementations behind a shared interface: Stick_Figure_Renderer and Carybe_Renderer. Stylization is a visual layer over canonical pose/timing truth, not a second semantic engine.
+- **Motion_Engine**: The subsystem that produces deterministic 3D skeleton poses from Move keyframes, handling interpolation, bone-length enforcement, sequence concatenation, and camera projection. Implemented in pure Rust and consumed by the browser via WASM behind a TypeScript adapter. Two-player synchronization is post-MVP.
+- **Rhythm_Engine**: The subsystem that owns the toque catalog and beat clock, producing beat-event streams with downbeat, subdivision, accent, and bar-boundary events. Implemented in pure Rust and consumed by the browser via WASM behind a TypeScript adapter.
+- **Audio_Layer**: A post-MVP browser-based subsystem that synthesizes or plays instrument audio (berimbau, atabaque, pandeiro, caxixi) from Rhythm_Engine beat events via the Web Audio API. The MVP may use a minimal Drum_Cue adapter for beat illustration, but that adapter is not the Audio_Layer and must be deleted or replaced when the sound release begins.
+- **Renderer**: A subsystem that projects 3D skeleton poses into 2D frames on Canvas; the first ship includes Stick_Figure_Renderer only. Stylization is a visual layer over canonical pose/timing truth, not a second semantic engine.
 - **Stick_Figure_Renderer**: The default renderer producing color-coded stick figure skeletons with intentional aesthetic color schemes — visually polished, not plain wireframes
-- **Carybe_Renderer**: A stylized renderer that transforms stick-figure core output into imagery inspired by the Brazilian artist Carybé's capoeira illustrations, using an ML model trained on Carybé's visual style
-- **Carybe_Style_Model**: The ML model trained to understand and reproduce Carybé's artistic style, transforming stick-figure skeleton renderings into Carybé-styled output
+- **Carybe_Renderer**: A post-MVP stylized renderer that transforms stick-figure core output into imagery inspired by the Brazilian artist Carybé's capoeira illustrations, after rights, quality, and performance gates pass
+- **Carybe_Style_Model**: A post-MVP ML model trained to understand and reproduce Carybé's artistic style, transforming stick-figure skeleton renderings into Carybé-styled output
 - **Color_Scheme**: A named set of color assignments for player limbs, torso, and head in the Stick_Figure_Renderer, designed with intentional aesthetic choices for visual appeal
-- **View_Grid**: The layout system for synchronized camera angles; Solo mode (3 views in a horizontal strip: mirror, over-the-shoulder, side) or Jogo mode (4 views in a 2×2 grid: side, overhead, P1 OTS, P2 OTS)
-- **Parser**: The TypeScript-based subsystem (Hono route + Ollama HTTP + zod validation) that converts freeform text prompts into structured sequences with confidence scores and alternatives. Parsing is never final authority — every output is editable.
+- **View**: The first-ship layout is one side-profile Canvas. The future View_Grid adds synchronized mirror, over-the-shoulder, and overhead camera angles after the side-profile loop is trusted.
+- **Parser**: The TypeScript-based subsystem (Hono route + LLMProvider + zod validation) that converts freeform text prompts into structured sequences with confidence scores and alternatives. First ship defaults to a configured structured-output-capable hosted provider when available; Ollama is an optional local provider, not a quality assumption. Parsing is never final authority — every output is editable.
 - **Sequence_Editor**: The chip-based UI for reviewing, reordering, and swapping moves in a parsed sequence, with inline live animation previews of individual moves
 - **Move_Chip**: A UI element in the Sequence_Editor representing a single move, showing its canonical name, confidence indicator, and providing access to preview animation and alternatives
 - **Move_Preview**: An inline animated rendering of a single move displayed within the Sequence_Editor when a Move_Chip is selected, updating live as moves are changed or swapped
-- **Move_Library_Glossary**: A browsable, searchable UI surface that presents every move in the Ontology as a glossary entry with playable animated rendering, metadata, and category navigation — the user's visual dictionary of capoeira moves
-- **Notes_Mode**: A UI mode for capturing and organizing practice notes alongside saved sequences — supports both solo (1P) and jogo notes, preserving the practitioner's freeform observations, instructor cues, and personal annotations tied to specific sequences or sessions
-- **Suggestion_Engine**: The subsystem that recommends next moves based on sequencia patterns; MVP ships a basic heuristic implementation with defined interfaces for future ML upgrade
+- **Move_Library_Glossary**: A post-MVP browsable, searchable UI surface that presents moves in the Ontology as glossary entries with playable animated rendering, metadata, and category navigation
+- **Notes_Mode**: The first ship is a single freeform textarea stored on each Library_Entry. Jogo notes, timestamped notes, and standalone session notes are post-MVP.
+- **Suggestion_Engine**: The post-MVP subsystem that recommends next moves based on sequencia patterns; first enabled version is heuristic with defined interfaces for future ML upgrade
 - **Suggestion_Payload**: A data contract defining the shape of move suggestions: suggested move token, confidence score, context rationale, and rendered preview reference
 - **Sequence_Library**: The local file-backed personal storage for saving, tagging, and retrieving sequences, accessed through a Storage_Backend abstraction
 - **Library_Entry**: A user-facing wrapper around a Sequence with name, tags, notes, source prompt, edit history, and timestamps
 - **Storage_Backend**: An abstraction layer over persistence operations (save, load, list, delete, search) that decouples business logic from the physical storage mechanism — flat JSON files in MVP, designed for migration to cloud backends
-- **Exporter**: The subsystem that captures Canvas output in Phase 1 and Canvas + Web Audio output in Phase 2 via the browser-native MediaRecorder API to produce shareable webm/mp4 clips directly in the browser. Phase 1 export may omit the minimal drum cue.
-- **Playback_Engine**: The subsystem coordinating play/pause/scrub with synchronized subscribers (renderers, timeline UI, chip list, and Phase 2 audio) driven by the Rhythm_Engine's Beat_Clock
-- **Beat_Clock**: The single authoritative timing reference derived from toque tempo, used to synchronize all playback subscribers — animation, visual beat indicators, optional Drum_Cue, export, editor preview, and Phase 2 audio all read from this one clock. This is the canonical single timing source for the entire system.
-- **Authoring_Tool**: For the 10–15 MVP moves, a minimal web page with Canvas showing draggable joints, a save button, and beat-offset input. Hand-author JSON files directly (a ginga is 17 joints × 4 keyframes = 204 numbers). cli-validate is the validation tool. Pose estimation + 2D→3D lifting deferred until >50 moves need authoring.
-- **Eval_Harness**: The vitest-based testing infrastructure for measuring Parser accuracy against a gold-standard corpus of annotated prompts. A true MVP deliverable, not optional tooling — labeled prompt evals from day one, regression testing after alias/model changes, confidence calibration, and growth of the eval set from corrected real parses.
+- **Exporter**: The subsystem that captures Canvas output via the browser-native MediaRecorder API to produce shareable webm clips or GIFs directly in Chrome. Audio-bearing export and cross-browser codec support are post-MVP.
+- **Playback_Engine**: The subsystem coordinating play/pause/scrub with synchronized subscribers (renderers, timeline UI, chip list, and post-MVP audio) driven by the Rhythm_Engine's Beat_Clock
+- **Beat_Clock**: The single authoritative timing reference derived from toque tempo, used to synchronize all playback subscribers — animation, visual beat indicators, optional Drum_Cue, export, editor preview, and post-MVP audio all read from this one clock. This is the canonical single timing source for the entire system.
+- **Authoring_Tool**: Post-MVP tool for creating move animation data. First ship hand-authors JSON for three moves and validates with cli-validate.
+- **Eval_Harness**: Post-MVP testing infrastructure for measuring Parser accuracy against a gold-standard corpus of annotated prompts. It begins after at least 20 real corrected prompts exist or parser regressions become a recurring problem.
 - **Reference_Corpus**: Structured content extracted from authoritative capoeira reference books (text and illustrations) used to bootstrap and enrich the Ontology
 - **Book_Ingestion_Pipeline**: The ML-powered pipeline that accepts capoeira reference book PDFs, extracts text and illustrations across four corpus layers (ontology/lineage/coach/renderer), identifies move definitions and relationships, and produces draft Ontology entries for builder review. An enrichment tool, not the semantic authority — the builder always has final say.
 - **Interaction_Window**: A time interval within a Move where another player's move can overlap or respond, encoding threat windows and typical defensive responses
 - **Sync_Block**: A timing relationship in a jogo sequence where one player's move starts at a specific phase fraction of the other player's move
 - **Schema**: A versioned data structure definition for Poses, Moves, Toques, Sequences, and Library Entries, with Rust types as the source of truth generating TypeScript types (via ts-rs) and JSON Schema (via schemars)
 - **CLI_Toolkit**: The set of composable Unix-philosophy command-line tools (Rust CLIs for engine operations and validation, TS CLI commands via commander for parser/library workflows) that expose all core capabilities as standalone commands with JSON I/O
-- **TS_Engine_Port**: The TypeScript implementations of motion-core and rhythm-core that run in the browser. These are golden-tested against Rust CLI output to ensure identical math. When Phase 4 comes and WASM is needed, delete the TS impl and plug in Rust via WASM.
+- **WASM_Engine_Adapter**: The TypeScript wrapper around Rust-compiled WASM motion/rhythm engines. The adapter owns browser loading, data conversion, and error mapping; the math stays in Rust.
 - **SystemStatus_WarningsPanel**: A single unified warning surface that aggregates all active warnings (parser low-confidence, missing animations, audio gaps, conflict sets). Each component pushes warnings to a zustand store; the panel renders them. One mental model, not five scattered patterns.
 - **Filesystem_Gate**: The human verification mechanism. Agent writes `spec/gates/pending/{task_id}.md` with checkpoint info; builder checks that folder; builder creates `spec/gates/approved/{task_id}.md` to unblock or `spec/gates/rejected/{task_id}.md` to stop. Zero integration surface, same effect as any notification system.
 - **Parallel_CR_Topology**: The ops model for delivering the MVP through multiple isolated CRs without merge chaos: explicit workstreams, file ownership, dependency-first merge order, and review routing by risk.
-- **Workstream**: A bounded implementation lane with clear ownership, such as contracts, Rust engines, TS runtime/web, API/parser/storage, content, ops/review, or review/QA.
+- **Workstream**: A bounded implementation lane with clear ownership, such as contracts, Rust engines, frontend/WASM adapters, API/parser/storage, content, ops/review, or review/QA.
 - **Merge_Conveyor**: The task-ledger queue model for moving CRs through `ready`, `active`, `review`, and `blocked` states, always merging dependency CRs before consumer CRs.
 
 ---
@@ -102,13 +116,22 @@ The following are explicitly out of scope for this product. They are not deferre
 8. **Competition scoring** — this is a learning tool, not a judging system
 9. **General fitness features** — no calorie tracking, no workout plans, no heart rate integration
 
+## Not In First Ship
+
+The following are deferred deliberately. They remain designed-in where useful, but they are not hidden blockers for the first shippable MVP.
+
+1. **Full audio system** — no Web Audio bateria, per-instrument controls, or audio-bearing export in first ship
+2. **Multi-angle or jogo mode** — no mirror/OTS/overhead views, P2 rendering, SyncBlocks, or Jogo UI in first ship
+3. **Book ingestion, Carybé, authoring UI, full glossary, suggestions, and eval harness** — these are post-MVP systems
+4. **Large content expansion** — no 10–15 move set, four-toque catalog, or 100–150 move ontology before the first loop works
+
 ---
 
 ## Functional Requirements
 
 ### Requirement 1: Book Ingestion Pipeline — Layered Corpus Architecture for Ontology Enrichment
 
-**MVP tier: STRETCH.** The core product loop (parse → edit → play → export) does not depend on this pipeline. The builder can seed the ontology manually for MVP core. This pipeline accelerates content growth but is not a ship blocker.
+**MVP tier: POST-MVP.** This pipeline is removed from the first shippable MVP. The builder seeds the ontology manually for first ship. Reintroduce ingestion only after the parse → edit → side-profile play → save → export loop has real user feedback.
 
 **Effort: L (8–10 days)** — The corpus is not one undifferentiated pool — it is four distinct layers (ontology, lineage, coach, renderer) that feed different subsystems. **This is an enrichment pipeline, not the primary ontology source. The builder's school-specific knowledge is the semantic authority; book-extracted entries are draft proposals for builder review.** **Capoeira 100 (Gerard Taylor) is the primary ontology spine — it must be analyzed at the highest level of depth and fidelity because it is the most structured, photographically explicit, move-level-granular source available. Every move entry, drill, illustration, glossary item, and application note in Capoeira 100 should be extracted, cross-referenced, and used as the foundation for the ontology schema. Illustration analysis is critical: the photographs in Capoeira 100 show body positions, transitions, and spatial relationships that text alone cannot capture. These must be extracted and linked to pose/keyframe data.** Slice 1: deep text + illustration extraction from Capoeira 100 (every move, drill, glossary item, photograph). Slice 2: cross-reference with Little Capoeira Book for normalization. Slice 3: relationship extraction (counters, categories, aliases) + lineage metadata from history texts. Slice 4: merge with existing ontology + conflict set preservation. Slice 5: coach-layer ingestion for pedagogy and tone. Each slice validated before the next. Ingestion order: Capoeira 100 first and deepest (ontology spine), then Little Capoeira Book (bridge/normalizer), then lineage/history (Assunção, Lewis), then coach/pedagogy (Downey, Nestor Capoeira), then renderer/style (Carybé, Forsythe, Burrows). **Note: build order is defined in the task list, not by requirement numbering. The shortest path to proving the product is a working parse-edit-play-export loop, not this pipeline.**
 
@@ -135,17 +158,17 @@ The following are explicitly out of scope for this product. They are not deferre
 
 ### Requirement 2: Ontology — School-Specific Move Vocabulary with Lineage Awareness
 
-**Effort: M (4–5 days)** — Schema + loader + validator + fuzzy matching + conflict set support + multilingual fields. Content is seeded from the builder's school-specific knowledge and enriched by Req 1 (book ingestion). The builder reviews auto-extracted entries, resolves conflict sets, adds school-specific aliases and notes, and iteratively grows coverage. **The builder is the semantic authority — book-extracted entries never override builder-validated data.** Slice 1: schema + loader + validator for a handful of moves. Slice 2: fuzzy matching + alias resolution. Slice 3: conflict set display + resolution workflow. Slice 4: scale to full vocabulary as book ingestion produces entries.
+**Effort: S/M first ship; M later expansion** — First ship needs schema + loader + validator + alias/fuzzy matching for the three animated moves and their realistic aliases. Conflict sets, broader lineage metadata, and full vocabulary scaling are post-MVP expansion. Content is seeded from the builder's school-specific knowledge and may later be enriched by Req 1 (book ingestion). **The builder is the semantic authority — book-extracted entries never override builder-validated data.**
 
 **User Story:** As a capoeira practitioner, I want the system to understand my school's move vocabulary including aliases, common misspellings, Portuguese/English mixing, and lineage-specific differences, so that I can describe sequences using the terms I learned in class without the system flattening away school-specific meaning.
 
 #### Acceptance Criteria
 
-1. THE Ontology SHALL contain a catalog of move tokens with canonical names, aliases, and metadata sufficient to represent a school-specific vocabulary of 100–150 moves, seeded from the builder's school-specific knowledge and enriched by the Book_Ingestion_Pipeline. The builder is the semantic authority; book-extracted entries are enrichment proposals, not overrides.
+1. THE first-ship Ontology SHALL contain canonical names, aliases, and metadata for the initial three animated moves. The Ontology schema SHALL be sufficient to grow into a school-specific vocabulary of 100–150 moves, seeded from the builder's school-specific knowledge and later enriched by the Book_Ingestion_Pipeline. The builder is the semantic authority; book-extracted entries are enrichment proposals, not overrides.
 2. WHEN a move token is looked up by alias, THE Ontology SHALL resolve the alias to its canonical move token
 3. WHEN a move token is looked up by a name not present in the Ontology, THE Ontology SHALL return a not-found result with zero or more fuzzy-match suggestions ranked by edit distance
 4. THE Ontology SHALL store each move token with at minimum: canonical ID, canonical name, display names (per-language with Portuguese original and English gloss in parallel — never flattened), list of aliases (all observed spellings and phonetic variants), category (ataque, esquiva, floreio, ginga, queda, transição), style tags, default duration in beats, entry pose, exit pose, a flag indicating whether the move is solo or interactive, interaction_role (attack / defense / bait / counter / reset / entrance / exit / style note), lineage tags (Angola / Regional / Contemporânea), region tags, school-specific notes where meaning diverges from other lineages, and a review status (auto-extracted / builder-validated)
-5. THE Ontology SHALL support **conflict sets**: when multiple sources disagree on a move's categorization, definition, or lineage attribution, the Ontology SHALL store all variants with source provenance and lineage tags rather than forcing premature normalization. The builder resolves conflicts explicitly; unresolved conflicts are surfaced to the user as alternatives.
+5. THE Ontology schema SHALL support **conflict sets** for post-MVP content expansion: when multiple sources disagree on a move's categorization, definition, or lineage attribution, the Ontology SHALL store all variants with source provenance and lineage tags rather than forcing premature normalization. The builder resolves conflicts explicitly; unresolved conflicts are surfaced to the user as alternatives.
 6. THE Ontology SHALL be loadable from flat JSON files on disk conforming to a versioned Schema
 7. WHEN the Ontology is loaded from a JSON file, THE Ontology SHALL validate the file against the current schema version and reject files with schema violations, reporting all errors
 8. THE Ontology SHALL expose a stable interface such that alternative vocabulary sets (different schools) can be swapped by replacing content files without changes to downstream consumers
@@ -154,7 +177,7 @@ The following are explicitly out of scope for this product. They are not deferre
 
 ### Requirement 3: Motion Engine — Deterministic Pose Generation
 
-**Effort: L (8–10 days)** — The hardest pure-engineering piece. Slice 1: single-move interpolation for one joint skeleton (ginga only). Slice 2: bone-length enforcement + multi-keyframe blending. Slice 3: sequence concatenation with exit-to-entry blending. Slice 4: two-player sync blocks + interaction windows. Slice 5: camera projection for all four view angles. Each slice gets property-based tests before moving on. The reference implementation is pure Rust; a TypeScript port runs in the browser and is golden-tested against Rust CLI output.
+**Effort: M/L (5–7 days first ship)** — The hardest pure-engineering piece, deliberately narrowed. Slice 1: single-move interpolation for ginga only. Slice 2: bone-length enforcement + multi-keyframe blending. Slice 3: sequence concatenation with exit-to-entry blending for solo sequences. Slice 4: side-profile projection only. Two-player sync blocks, interaction windows, and additional camera projections are post-MVP. The implementation is pure Rust and runs in the browser through WASM; TypeScript only adapts the API and data shapes.
 
 **User Story:** As a practitioner, I want moves to be rendered with smooth, accurate motion anchored to the beat, so that I can visually confirm the correct technique and timing.
 
@@ -165,44 +188,46 @@ The following are explicitly out of scope for this product. They are not deferre
 3. THE Motion_Engine SHALL enforce bone-length constraints during interpolation so that limb proportions remain anatomically consistent across all frames
 4. THE Motion_Engine SHALL be deterministic: given the same move token, beat offset, and move library, THE Motion_Engine SHALL always produce the identical Pose
 5. WHEN a sequence of moves is provided, THE Motion_Engine SHALL concatenate move Keyframes respecting each move's duration in beats and produce continuous Pose output across move boundaries, using exit-pose-to-entry-pose blending
-6. THE Motion_Engine SHALL support two-player sequences by maintaining independent pose state for Player 1 and Player 2, each driven by their respective move lists
-7. WHEN two players are in a Jogo sequence with Sync_Blocks, THE Motion_Engine SHALL align Interaction_Windows so that responsive moves (e.g., an esquiva to a kick) overlap at the correct beat offsets as specified by the Sync_Block phase fractions
-8. THE Motion_Engine SHALL project 3D poses into 2D coordinates for any of the supported camera angles (mirror, over-the-shoulder, side, overhead) using the appropriate projection transform
-9. THE Motion_Engine reference implementation SHALL be in pure Rust with no external runtime dependencies. A TypeScript port SHALL run in the browser and be golden-tested against Rust CLI output to ensure identical math. No WASM in the browser hot path during MVP.
-10. FOR ALL valid move tokens and beat offsets, producing a Pose then serializing and deserializing that Pose SHALL yield an identical Pose (round-trip property)
+6. THE first-ship Motion_Engine SHALL support solo sequences only. Two-player pose independence, Jogo mode, Sync_Blocks, and Interaction_Windows are post-MVP requirements.
+7. THE first-ship Motion_Engine SHALL project 3D poses into 2D side-profile coordinates. Mirror, over-the-shoulder, and overhead projections are post-MVP requirements.
+8. THE Motion_Engine implementation SHALL be pure Rust with no external runtime dependencies and SHALL be compiled to WASM for browser use behind a TypeScript adapter. The browser SHALL NOT maintain a separate hand-written TypeScript math port for MVP.
+9. THE Motion_Engine SHALL include golden-vector tests generated from Rust CLI output; the WASM adapter output SHALL match Rust CLI output within the documented floating-point tolerance.
+10. THE Pose schema SHALL enforce exactly 17 joints at construction and validation time. A raw variable-length joint vector SHALL NOT be accepted as a valid Pose without validation through a constructor or schema validator.
+11. FOR ALL valid move tokens and beat offsets, producing a Pose then serializing and deserializing that Pose SHALL yield an identical Pose (round-trip property)
 
 ### Requirement 4: Rhythm Engine — Toque Catalog and Beat Clock
 
-**Effort: M (3–4 days)** — Pure Rust reference implementation, well-scoped math. TypeScript port for browser. Slice 1: beat-event generation for one toque at one tempo. Slice 2: phase-fraction translation + tempo scaling. Slice 3: remaining three toques + validation. The toque content authoring (per-instrument patterns) requires the builder's capoeira knowledge but the code is clean and testable.
+**Effort: S/M (2–3 days first ship)** — Pure Rust implementation, well-scoped math, compiled to WASM for browser use. Slice 1: beat-event generation for São Bento Grande Regional at one tempo. Slice 2: phase-fraction translation + tempo scaling. Additional toques and instrument-complete patterns are post-MVP content work.
 
 **User Story:** As a practitioner, I want my sequences played to authentic capoeira rhythms with the correct toque, so that I can practice timing and feel the music as it would be in a roda.
 
 #### Acceptance Criteria
 
-1. THE Rhythm_Engine SHALL provide a catalog of four toques for MVP: São Bento Grande Regional, Angola, São Bento Pequeno, and Iúna
-2. THE Rhythm_Engine SHALL store each toque as structured data containing: canonical ID, display name, associated lineage, tempo range (min/default/max BPM), meter and accent pattern, per-instrument loopable beat-event patterns for berimbau, atabaque, and pandeiro, and cultural context notes
+1. THE first-ship Rhythm_Engine SHALL provide São Bento Grande Regional as the only required toque. Angola, São Bento Pequeno, and Iúna are post-MVP content expansions.
+2. THE Rhythm_Engine SHALL store each toque as structured data containing: canonical ID, display name, associated lineage, tempo range (min/default/max BPM), meter and accent pattern, deterministic beat-event patterns, and cultural context notes. The schema SHALL support per-instrument loopable patterns for berimbau, atabaque, pandeiro, and caxixi even when first-ship playback is visual-only.
 3. WHEN a toque and tempo (BPM) are selected, THE Rhythm_Engine SHALL produce a Beat_Clock that maps wall-clock time to beat positions and emits beat events (downbeat, subdivision, accent, bar boundary) with precise timestamps
 4. THE Rhythm_Engine SHALL translate phase fractions within a move (0.0 to 1.0) into absolute wall-clock times by anchoring them to the Beat_Clock
 5. THE Rhythm_Engine SHALL be deterministic: given the same toque, tempo, and beat range, THE Rhythm_Engine SHALL always produce the identical set of beat events at the identical timestamps
-6. THE Rhythm_Engine reference implementation SHALL be in pure Rust with no audio I/O dependencies, performing only data and time math. A TypeScript port SHALL run in the browser and be golden-tested against Rust CLI output.
+6. THE Rhythm_Engine implementation SHALL be in pure Rust with no audio I/O dependencies, performing only data and time math, and SHALL be compiled to WASM for browser use behind a TypeScript adapter.
 7. WHEN a toque pattern is loaded from a JSON file, THE Rhythm_Engine SHALL validate the pattern against the versioned toque Schema and reject invalid patterns with descriptive errors
-8. THE Rhythm_Engine SHALL support a single tempo per sequence in MVP, while the toque Schema SHALL accommodate a list of tempo-change points for future chamada and toque-transition support without requiring schema rewrites
-9. THE toque Schema SHALL also accommodate future toque transitions mid-sequence and corridos/ladainhas vocal layers as placeholder fields, even though these are not implemented in MVP
-10. FOR ALL valid toque patterns, serializing then deserializing a toque SHALL produce an identical toque (round-trip property)
+8. THE Rhythm_Engine SHALL validate BeatEvent note and stroke_type values against an allowed set for each instrument. If note remains a string for schema flexibility, runtime validation SHALL still reject typos and unknown strokes with descriptive errors.
+9. THE Rhythm_Engine SHALL support a single tempo per sequence in MVP, while the toque Schema SHALL accommodate a list of tempo-change points for future chamada and toque-transition support without requiring schema rewrites
+10. THE toque Schema SHALL also accommodate future toque transitions mid-sequence and corridos/ladainhas vocal layers as placeholder fields, even though these are not implemented in MVP
+11. FOR ALL valid toque patterns, serializing then deserializing a toque SHALL produce an identical toque (round-trip property)
 
 ### Requirement 5: Audio Layer — Drum-First Synthesized Instrument Playback
 
-**MVP phase: Phase 2 Sound MVP.** Phase 1 Graphics MVP may include a minimal optional drum pulse for beat illustration, but it does not block on authentic instrument playback, per-instrument controls, or audio export. Phase 2 adds a serviceable sound layer behind a pluggable interface; authentic berimbau/sample quality and nontraditional palettes are later sound packs, not changes to the core domain model. Phase 1 must preserve the Beat_Clock, Toque schema, and warning hooks that the Phase 2 audio layer consumes.
+**MVP tier: POST-MVP SOUND RELEASE.** The first shippable MVP is graphics-only. It may include a tiny optional Drum_Cue subscriber tied to Beat_Clock, implemented in roughly 30 lines, muted by default or clearly labeled as a timing cue, and marked for deletion/replacement when the sound release begins. Authentic instrument playback, per-instrument controls, and audio export do not block first ship.
 
-**Domain principle:** Drum sounds are the deepest domain concern. Phase 2 audio is not just a media feature; it is the audible domain layer that makes toque timing, drill feel, and practice context legible. The system may start with simple synthesis, but drum/atabaque scheduling, berimbau leading patterns, pandeiro texture, caxixi noise, and trust are load-bearing.
+**Domain principle:** Drum sounds are the deepest domain concern. The post-MVP sound release is not just a media feature; it is the audible domain layer that makes toque timing, drill feel, and practice context legible. The system may start with simple synthesis, but drum/atabaque scheduling, berimbau leading patterns, pandeiro texture, caxixi noise, and trust are load-bearing.
 
-**Effort: L (7–9 days)** — The atabaque is the rhythmic spine for drill mode; the berimbau leads jogo mode. Both must feel trustworthy. Slice 1: atabaque synthesis or samples (open/slap/bass/muted strokes) + scheduling against Beat_Clock. Slice 2: berimbau synthesis or samples (dobrão/solta/presa + caxixi). Slice 3: pandeiro synthesis or samples (open/slap/thumb roll). Slice 4: two playback contexts (drill mode = atabaque prominent, sequence/jogo mode = berimbau leads). Slice 5: per-instrument mute/volume + offline render for export. Slice 6: audio backend seam for swapping synthesis → recorded samples or alternate sound packs via config. Sample-based playback is strongly preferred for eventual authenticity, especially for hand-struck drum timbre, but synthesis is acceptable as a serviceable Phase 2 implementation while real samples are sourced.
+**Effort: L (7–9 days post-MVP)** — The atabaque is the rhythmic spine for drill mode; the berimbau leads jogo mode. Both must feel trustworthy. Slice 1: atabaque synthesis or samples (open/slap/bass/muted strokes) + scheduling against Beat_Clock. Slice 2: berimbau synthesis or samples (dobrão/solta/presa + caxixi). Slice 3: pandeiro synthesis or samples (open/slap/thumb roll). Slice 4: two playback contexts (drill mode = atabaque prominent, sequence/jogo mode = berimbau leads). Slice 5: per-instrument mute/volume + offline render for export. Slice 6: audio backend seam for swapping synthesis → recorded samples or alternate sound packs via config. Sample-based playback is strongly preferred for eventual authenticity, especially for hand-struck drum timbre, but synthesis is acceptable as a serviceable first sound-release implementation while real samples are sourced.
 
 **User Story:** As a practitioner, I want to hear capoeira percussion — atabaque, berimbau, pandeiro, and caxixi texture — synchronized to my sequence's toque and tempo, so that I can practice timing and feel the music as it would be in a roda, even if the first implementation uses serviceable synthesis before real samples are sourced.
 
 #### Acceptance Criteria
 
-1. THE Audio_Layer SHALL expose a Sound_Palette interface and SHALL synthesize or play samples for the full Phase 2 bateria: atabaque (open tone, slap, bass, muted strokes), berimbau (dobrão, solta, presa + caxixi), and pandeiro (open, slap, thumb roll). If a sound is approximate, the UI/status layer SHALL present it honestly rather than pretending to be final authentic timbre.
+1. THE Audio_Layer SHALL expose a Sound_Palette interface and SHALL synthesize or play samples for the full post-MVP bateria: atabaque (open tone, slap, bass, muted strokes), berimbau (dobrão, solta, presa + caxixi), and pandeiro (open, slap, thumb roll). If a sound is approximate, the UI/status layer SHALL present it honestly rather than pretending to be final authentic timbre.
 2. THE Audio_Layer SHALL schedule beat events from the Rhythm_Engine against the Beat_Clock using Web Audio API pre-scheduling with a 100ms lookahead window
 3. THE Audio_Layer SHALL maintain audio-visual synchronization within 10ms tolerance during interactive playback
 4. THE Audio_Layer SHALL support two playback contexts: **drill mode** (atabaque is the primary rhythmic driver, louder and more prominent) for individual move practice and Move_Preview animations, and **sequence/jogo mode** (berimbau leads the full bateria as it does in a roda)
@@ -211,7 +236,7 @@ The following are explicitly out of scope for this product. They are not deferre
 7. THE Audio_Layer SHALL implement an audio backend seam: a stable interface that synthesis, sample-based playback, and future alternate sound palettes implement, so that recorded samples or experimental palettes can replace synthesis via configuration without changing scheduling logic or rhythm semantics
 8. WHEN sample banks are loaded for an instrument, THE Audio_Layer SHALL use AudioBufferSourceNode instead of oscillators, with identical scheduling logic
 9. THE Audio_Layer SHALL emit a warning when a toque pattern is incomplete for an instrument (e.g., a toque references berimbau events but no berimbau pattern is defined)
-10. THE Audio_Layer SHALL use synthesis as the Phase 2 default sound source unless acceptable samples are available, with the following approach: atabaque via low-frequency sine + noise burst + bandpass/lowpass filters with stroke-specific decay profiles; berimbau via sine oscillators at instrument-appropriate frequencies with bandpass filter and exponential decay; caxixi via white noise burst with highpass filter; pandeiro via noise bursts with bandpass/highpass filters. Approximation quality must be surfaced honestly.
+10. THE Audio_Layer SHALL use synthesis as the first sound-release default sound source unless acceptable samples are available, with the following approach: atabaque via low-frequency sine + noise burst + bandpass/lowpass filters with stroke-specific decay profiles; berimbau via sine oscillators at instrument-appropriate frequencies with bandpass filter and exponential decay; caxixi via white noise burst with highpass filter; pandeiro via noise bursts with bandpass/highpass filters. Approximation quality must be surfaced honestly.
 11. EACH instrument SHALL have its own GainNode for independent volume control, and the Audio_Layer SHALL support a master gain for overall volume
 12. THE Audio_Layer SHALL pause all audio immediately on pause command and resume from a specific beat position on resume, re-scheduling upcoming events from the new position
 13. THE Audio_Layer SHALL expose an init() method that creates the AudioContext (handling browser autoplay policy by requiring user gesture before first play)
@@ -220,23 +245,24 @@ The following are explicitly out of scope for this product. They are not deferre
 
 ### Requirement 6: Parser — Natural Language to Structured Sequence
 
-**Effort: M (4–5 days)** — TypeScript backend (Hono) calling Ollama HTTP API directly, with zod for structured output validation. **This is NOT the old Python/FastAPI/Pydantic/Instructor architecture.** Slice 1: Hono route + Ollama HTTP call + zod schema for Sequence output. Slice 2: pre-processing (normalize, split, fuzzy alias match against ontology). Slice 3: confidence scores + alternatives + unresolved spans. Slice 4: provider-agnostic interface so LLM backend is swappable via env config.
+**Effort: M (3–5 days)** — TypeScript backend (Hono) using a provider-agnostic LLMProvider interface, with zod for structured output validation. First ship should default to a structured-output-capable hosted provider when configured, because local Ollama structured JSON quality and latency are not assumed good enough for the 3s target. Ollama remains an optional local provider and offline fallback. **This is NOT the old Python/FastAPI/Pydantic/Instructor architecture.** Slice 1: Hono route + LLMProvider + zod schema for Sequence output. Slice 2: pre-processing (normalize, split, fuzzy alias match against the three-move first-ship ontology). Slice 3: confidence scores + alternatives + unresolved spans. Slice 4: provider selection via env config.
 
 **User Story:** As a practitioner, I want to type my messy class notes — mixed Portuguese and English, abbreviations, slang — and get back a structured sequence with confidence scores and alternatives for ambiguous moves, so that I can quickly see what the system understood and correct any misreads.
 
 #### Acceptance Criteria
 
 1. THE Parser SHALL accept a freeform text prompt and return a structured Sequence conforming to the versioned Schema, with confidence scores and alternatives for each parsed move
-2. THE Parser SHALL be implemented as a TypeScript Hono route that calls the Ollama HTTP API directly, using zod schemas for structured output validation. There is no Python, FastAPI, Pydantic, or Instructor in the parser path.
-3. THE Parser SHALL present a provider-agnostic interface via an abstract LLM provider contract. The default implementation uses Ollama; alternatives (OpenAI, Anthropic, etc.) SHALL be swappable via environment configuration without code changes to the parser route or post-processing logic.
+2. THE Parser SHALL be implemented as a TypeScript Hono route using zod schemas for structured output validation. There is no Python, FastAPI, Pydantic, or Instructor in the parser path.
+3. THE Parser SHALL present a provider-agnostic interface via an abstract LLM provider contract. The first-ship default SHALL be whichever configured provider is explicitly marked as primary in environment configuration. Hosted providers and Ollama SHALL be swappable without code changes to the parser route or post-processing logic.
 4. THE Parser SHALL pre-process input by normalizing whitespace, splitting on common delimiters (commas, slashes, dashes, "then", "→"), and fuzzy-matching each token against the Ontology using Levenshtein distance and phonetic matching
 5. THE Parser SHALL handle mixed Portuguese and English input, recognizing move names in either language and resolving aliases across languages
 6. THE Parser SHALL support modifier syntax: "3x" for repetition, "switch" / "opposite" / "anti" for side changes, "same leg" for continuation, and freeform annotations preserved in the output
 7. THE Parser SHALL return confidence scores (0.0–1.0) for each parsed move, alternatives ranked by confidence for ambiguous tokens, preserved freeform annotations, and a list of unresolved spans (tokens that could not be matched to any ontology entry)
 8. WHEN the prompt is empty or whitespace-only, THE Parser SHALL return HTTP 400 with a descriptive error message
-9. WHEN the LLM provider is unavailable or does not respond within 5 seconds, THE Parser SHALL return HTTP 503 with a descriptive error message indicating provider unavailability
+9. WHEN the LLM provider is unavailable or does not respond within 5 seconds, THE Parser SHALL return HTTP 503 with a descriptive error message indicating provider unavailability, and the UI SHALL preserve the prompt so the user can retry or edit manually
 10. THE Parser SHALL include parse metadata in the response: model name, latency in milliseconds, and token counts where available from the provider
-11. FOR ALL valid prompts, parsing a prompt into a Sequence then serializing the Sequence's move list back to canonical names SHALL produce a list where every entry is a valid Ontology move token or is flagged as unresolved (round-trip property)
+11. THE Parser SHALL document its acceptable first-ship failure budget: structured-output validation failures after retries and provider-unavailable responses are expected operational failures, not silent fallbacks; both SHALL be visible in parse metadata, logs, and SystemStatus warnings
+12. FOR ALL valid prompts, parsing a prompt into a Sequence then serializing the Sequence's move list back to canonical names SHALL produce a list where every entry is a valid Ontology move token or is flagged as unresolved (round-trip property)
 
 ### Requirement 7: Sequence Editor — Chip-Based Iteration with Live Move Preview
 
@@ -259,7 +285,7 @@ The following are explicitly out of scope for this product. They are not deferre
 
 ### Requirement 8: Move Suggestion Engine — Heuristic Next-Move Recommendations (ML-Upgradeable)
 
-**MVP tier: core for after-last-chip suggestions, STRETCH for between-chip suggestions.** The Suggestion_Slots after the last chip in the strip are MVP core. Suggestion_Slots between existing chips are stretch.
+**MVP tier: POST-MVP / OPTIONAL AFTER FIRST LOOP.** Suggestions are not required for the first shippable MVP. The first product loop must work without suggestions.
 
 **Effort: M (3–5 days)** — Heuristic-first, ML-upgradeable. Slice 1: Suggestion_Engine interface definition + Suggestion_Payload contract. Slice 2: heuristic implementation (entry/exit pose compatibility + category transition rules + library frequency weighting). Slice 3: after-last-chip Suggestion_Slots in the editor UI. Slice 4 (stretch): between-chip Suggestion_Slots.
 
@@ -271,23 +297,24 @@ The following are explicitly out of scope for this product. They are not deferre
 2. THE Suggestion_Payload SHALL contain: suggested move token, confidence score (0.0–1.0), context rationale (human-readable string explaining why this move is suggested), and a flag indicating whether the move has animation data
 3. THE Suggestion_Engine MVP implementation SHALL use a heuristic algorithm: entry/exit pose compatibility (the suggested move's entry pose must be compatible with the preceding move's exit pose), category transition rules (e.g., attack → esquiva is common, floreio → floreio is rare), and library frequency weighting (moves that appear more often in the user's saved sequences are weighted higher)
 4. THE Suggestion_Engine interface SHALL be designed for future ML upgrade: the heuristic implementation and a future ML implementation SHALL be swappable behind the same interface without changes to the editor UI or Suggestion_Payload contract
-5. THE Sequence_Editor SHALL display Suggestion_Slots after the last chip in the strip, showing the top 3 suggestions with their confidence and rationale
+5. WHEN enabled after first ship, THE Sequence_Editor SHALL display Suggestion_Slots after the last chip in the strip, showing the top 3 suggestions with their confidence and rationale
 6. WHEN a suggestion is accepted, THE Sequence_Editor SHALL append the suggested move as a new chip and record the action in edit history
 7. THE Suggestion_Engine SHALL return an empty list rather than low-quality suggestions when no move in the ontology has compatible entry pose with the current sequence's last exit pose
+8. THE Suggestion_Engine SHALL gate library-frequency-based suggestions until at least 10 saved sequences exist. Before that threshold, it SHALL either use curated deterministic transition rules or return no suggestions with a visible cold-start state; it SHALL NOT silently degrade to low-quality ontology-only suggestions
 
 ### Requirement 9: Playback Engine — Synchronized Multi-Subscriber Coordination
 
-**Effort: M (3–4 days)** — The coordination layer. Slice 1: Beat_Clock integration + requestAnimationFrame loop + play/pause. Slice 2: subscriber registration + beat-position broadcast. Slice 3: optional Phase 1 Drum_Cue subscriber for illustrative beat pulse. Slice 4: scrub-to-beat with subscriber re-sync. The Playback_Engine does not own rendering or audio — it owns timing and coordination.
+**Effort: S/M (2–3 days first ship)** — The coordination layer. Slice 1: Beat_Clock integration + requestAnimationFrame loop + play/pause. Slice 2: subscriber registration + beat-position broadcast for side-profile renderer and chip highlight. Slice 3: optional tiny Drum_Cue subscriber for illustrative beat pulse. Slice 4: scrub-to-beat with subscriber re-sync. The Playback_Engine does not own rendering or audio — it owns timing and coordination.
 
-**User Story:** As a practitioner, I want to press play and see all views animate in sync, scrub to any beat position and have everything update together, and in Phase 2 hear the same timing through the audio layer, so that I can study specific moments in my sequence from every angle.
+**User Story:** As a practitioner, I want to press play and see active views animate in sync, scrub to any beat position and have everything update together, and in the post-MVP sound release hear the same timing through the audio layer, so that I can study specific moments in my sequence clearly.
 
 #### Acceptance Criteria
 
 1. THE Playback_Engine SHALL use the Beat_Clock as the single authoritative timing source, translating wall-clock time to beat positions for all subscribers
-2. THE Playback_Engine SHALL support subscriber registration: renderers, timeline UI, chip list highlight, optional Phase 1 Drum_Cue, and Phase 2 audio layer all register as PlaybackSubscribers and receive beat-position updates on each frame
+2. THE Playback_Engine SHALL support subscriber registration: side-profile renderer, timeline UI, chip list highlight, optional Drum_Cue, and future audio layer all register as PlaybackSubscribers and receive beat-position updates on each frame
 3. THE Playback_Engine SHALL drive a requestAnimationFrame loop during playback, targeting 30fps, notifying all subscribers with the current beat position and wall-clock time on each frame
 4. THE Playback_Engine SHALL support play, pause, and scrub-to-beat controls. On scrub, all subscribers SHALL be notified of the new beat position and update accordingly.
-5. IN Phase 1, THE Playback_Engine SHALL maintain visual subscriber synchronization within one animation frame at 30fps and keep any optional Drum_Cue perceptually aligned to the Beat_Clock; IN Phase 2, it SHALL maintain audio-visual synchronization within 10ms tolerance across all subscribers during playback
+5. IN first ship, THE Playback_Engine SHALL maintain visual subscriber synchronization within one animation frame at 30fps and keep any optional Drum_Cue perceptually aligned to the Beat_Clock; IN the post-MVP sound release, it SHALL maintain audio-visual synchronization within 10ms tolerance across all subscribers during playback
 6. WHEN playback reaches the end of the sequence, THE Playback_Engine SHALL stop and notify all subscribers of the stop event
 7. THE Playback_Engine SHALL expose current state: isPlaying, currentBeat, and totalBeats
 8. THE Playback_Engine SHALL handle subscriber errors gracefully: if one subscriber throws during an update, other subscribers SHALL still receive their updates
@@ -295,19 +322,19 @@ The following are explicitly out of scope for this product. They are not deferre
 
 ### Requirement 10: View Grid — Multi-Angle Synchronized Camera Layout
 
-**Effort: M (3–5 days)** — Slice 1: Solo mode (3 views in a horizontal strip: mirror, over-the-shoulder, side). Slice 2: Jogo mode (2×2 grid: side, overhead, P1 OTS, P2 OTS). Slice 3: synchronized rendering across all views via Playback_Engine subscription. Each view is an independent Canvas with its own Renderer instance, all driven by the same Beat_Clock.
+**MVP tier: FIRST-SHIP SIDE VIEW ONLY; MULTI-ANGLE POST-MVP.** Slice 1 is a single side-profile Canvas for solo mode. Mirror, over-the-shoulder, overhead, and Jogo layouts are post-MVP additions after the side-profile loop is trusted. Each future view remains an independent Canvas with its own Renderer instance, all driven by the same Beat_Clock.
 
 **User Story:** As a practitioner, I want to see my sequence from multiple camera angles simultaneously — including angles I never get in real life like overhead — so that I can study footwork, spacing, and timing from perspectives that video cannot provide.
 
 #### Acceptance Criteria
 
-1. THE View_Grid SHALL support Solo mode: 3 views in a horizontal strip showing mirror (front-facing, horizontally flipped), over-the-shoulder (third-person behind-and-above), and side profile (2D side angle)
-2. THE View_Grid SHALL support Jogo mode: 4 views in a 2×2 grid showing side profile, overhead (bird's-eye floor view), Player 1 over-the-shoulder, and Player 2 over-the-shoulder
-3. ALL views in the View_Grid SHALL be synchronized to the same Beat_Clock via the Playback_Engine, rendering the same beat position simultaneously
-4. EACH view SHALL be an independent Canvas element with its own Renderer instance, receiving projected poses for its specific camera angle from the Motion_Engine
-5. THE View_Grid SHALL switch between Solo and Jogo mode based on the loaded Sequence's mode (solo vs. jogo), updating the layout without requiring a page reload
+1. THE first-ship View SHALL support Solo side profile only.
+2. THE future View_Grid SHALL support Solo mode with mirror, over-the-shoulder, and side profile views, and Jogo mode with side profile, overhead, Player 1 over-the-shoulder, and Player 2 over-the-shoulder views.
+3. ALL active views SHALL be synchronized to the same Beat_Clock via the Playback_Engine, rendering the same beat position simultaneously
+4. EACH active view SHALL be an independent Canvas element with its own Renderer instance, receiving projected poses for its specific camera angle from the Motion_Engine
+5. THE first-ship UI SHALL reject or clearly disable Jogo sequences. Future View_Grid work SHALL switch between Solo and Jogo mode based on the loaded Sequence's mode without requiring a page reload.
 6. THE View_Grid SHALL be responsive within the desktop viewport, scaling Canvas dimensions proportionally when the browser window is resized
-7. THE View_Grid SHALL support renderer switching: all views update to the selected renderer (Stick_Figure or Carybé) simultaneously when the user toggles the render style
+7. THE first-ship View SHALL use Stick_Figure_Renderer only. Future renderer switching SHALL update all active views simultaneously when alternate renderers are enabled.
 
 ### Requirement 11: Sequence Library — Local Persistence and Retrieval
 
@@ -328,19 +355,19 @@ The following are explicitly out of scope for this product. They are not deferre
 
 ### Requirement 12: Notes Mode — Practice Notes Tied to Sequences
 
-**Effort: S (2–3 days)** — Slice 1: solo notes (freeform text attached to a Library_Entry). Slice 2: jogo notes (separate P1 and P2 note fields). Slice 3: timestamped notes tied to specific beat positions. Session notes (general practice observations not tied to a specific sequence) are a lightweight addition.
+**Effort: XS/S (first ship)** — First ship is one freeform textarea attached to a Library_Entry. Jogo notes, timestamped notes, and standalone session notes are post-MVP.
 
 **User Story:** As a practitioner, I want to attach practice notes to my saved sequences — what the instructor emphasized, what felt wrong, what to focus on next time — so that when I review a sequence weeks later, I remember the context and coaching cues, not just the moves.
 
 #### Acceptance Criteria
 
-1. THE Notes_Mode SHALL support solo notes: a freeform text field attached to a Library_Entry for general observations about the sequence
-2. THE Notes_Mode SHALL support jogo notes: separate P1 and P2 note fields when the sequence is in Jogo mode, so the user can record observations specific to each player's role
-3. THE Notes_Mode SHALL support timestamped notes: notes tied to a specific beat position within the sequence, displayed alongside the timeline during playback
-4. THE Notes_Mode SHALL support session notes: general practice observations not tied to a specific sequence, stored as standalone entries in the library
+1. THE Notes_Mode first ship SHALL support one freeform text field attached to a Library_Entry for general observations about the sequence
+2. THE Notes_Mode post-MVP SHALL support jogo notes: separate P1 and P2 note fields when the sequence is in Jogo mode, so the user can record observations specific to each player's role
+3. THE Notes_Mode post-MVP SHALL support timestamped notes: notes tied to a specific beat position within the sequence, displayed alongside the timeline during playback
+4. THE Notes_Mode post-MVP SHALL support session notes: general practice observations not tied to a specific sequence, stored as standalone entries in the library
 5. THE Notes_Mode SHALL preserve all notes across save/load cycles as part of the Library_Entry schema
-6. THE Notes_Mode SHALL display timestamped notes at the appropriate moment during playback, synchronized with the Beat_Clock
-7. THE Notes_Mode SHALL support editing and deleting notes after creation, with changes persisted immediately to the Library_Entry
+6. THE Notes_Mode post-MVP SHALL display timestamped notes at the appropriate moment during playback, synchronized with the Beat_Clock
+7. THE first-ship Notes_Mode SHALL support editing the single notes textarea and persisting changes to the Library_Entry; deleting individual note objects is post-MVP because first ship has no note objects
 
 ### Requirement 13: Storage Backend — Cloud-Ready Persistence Abstraction
 
@@ -360,28 +387,28 @@ The following are explicitly out of scope for this product. They are not deferre
 
 ### Requirement 14: Exporter — Shareable Clip Generation
 
-**MVP approach: browser-native MediaRecorder for quick export.** Phase 1 exports Canvas-first visual clips and GIFs; these may be silent even if interactive playback has the optional minimal drum cue. Phase 2 adds Web Audio capture/muxing for synchronized sound. The ffmpeg path is an upgrade for higher quality, not a requirement for Phase 1 ship. Slice 1: Canvas capture via MediaRecorder → webm. Slice 2: view selection (which views to include in export). Slice 3: grid layout composition for multi-view exports. Slice 4: gif export (either via MediaRecorder + conversion or client-side gif encoder). Slice 5: Phase 2 Canvas + Web Audio capture. Slice 6 (upgrade): ffmpeg path for mp4 with better codec control.
+**MVP approach: browser-native MediaRecorder for Chrome-tested quick export.** First ship exports a single side-profile Canvas as a silent webm clip or GIF. Cross-browser codec support, multi-view composition, Web Audio capture/muxing, and ffmpeg/mp4 quality control are post-MVP upgrades.
 
-**Effort: M (3–5 days) for Phase 1 visual export; +S/M for Phase 2 audio-bearing export** — The exporter captures what the user sees during Phase 1 playback and what the user sees/hears during Phase 2 playback. Capturing the optional Phase 1 drum cue is allowed but not required.
+**Effort: M (3–5 days) for first-ship visual export; +S/M for post-MVP audio-bearing export** — The exporter captures what the user sees during first-ship playback and what the user sees/hears during the post-MVP sound release. Capturing the optional first-ship drum cue is allowed but not required.
 
-**User Story:** As a practitioner, I want to export my finalized sequence as a video clip or GIF with my chosen camera angles, and in Phase 2 include synchronized audio, so that I can share it with training partners or post it as a visual reference.
+**User Story:** As a practitioner, I want to export my finalized sequence as a video clip or GIF with my chosen camera angles, and in the post-MVP sound release include synchronized audio, so that I can share it with training partners or post it as a visual reference.
 
 #### Acceptance Criteria
 
-1. THE Phase 1 Exporter SHALL capture Canvas rendering using the browser-native MediaRecorder API to produce webm video clips directly in the browser; it MAY omit the optional Drum_Cue. THE Phase 2 Exporter SHALL additionally capture or mux Web Audio output
-2. THE Exporter SHALL support view selection: the user chooses which views (single view or multi-view grid) to include in the export
-3. THE Exporter SHALL support grid layout composition: when multiple views are selected, they are arranged in the same layout as the View_Grid (horizontal strip for Solo, 2×2 for Jogo)
+1. THE first-ship Exporter SHALL capture side-profile Canvas rendering using the browser-native MediaRecorder API in Chrome to produce silent webm video clips directly in the browser; it MAY omit the optional Drum_Cue
+2. THE post-MVP Exporter SHALL support view selection: the user chooses which views (single view or multi-view grid) to include in the export
+3. THE post-MVP Exporter SHALL support grid layout composition: when multiple views are selected, they are arranged in the same layout as the View_Grid (horizontal strip for Solo, 2×2 for Jogo)
 4. THE Exporter SHALL support gif export for short clips, either via MediaRecorder with format conversion or a client-side gif encoder library
-5. IN Phase 1, THE Exporter SHALL synchronize frames to the same Beat_Clock timing as interactive playback; IN Phase 2, it SHALL also synchronize audio and video in the exported file using that same Beat_Clock
+5. THE Exporter SHALL synchronize frames to the same Beat_Clock timing as interactive playback; post-MVP audio export SHALL also synchronize audio and video in the exported file using that same Beat_Clock
 6. THE Exporter SHALL produce a 30-second clip within 60 seconds of the user initiating export (MVP performance target)
 7. THE Exporter SHALL display export progress to the user and allow cancellation of in-progress exports
 8. THE Exporter SHALL handle export errors gracefully, displaying a descriptive error message if capture fails (e.g., browser does not support MediaRecorder, codec unavailable)
-9. THE Exporter SHALL be invocable as a CLI command for headless export, accepting sequence ID, view selection, format, and output path as arguments
-10. THE Exporter SHALL support an optional ffmpeg upgrade path: when ffmpeg is available (local binary or ffmpeg.wasm), the exporter can produce mp4 with better codec control and quality, behind the same export interface
+9. THE post-MVP Exporter SHALL be invocable as a CLI command for headless export, accepting sequence ID, view selection, format, and output path as arguments
+10. THE post-MVP Exporter SHALL support an optional ffmpeg upgrade path: when ffmpeg is available (local binary or ffmpeg.wasm), the exporter can produce mp4 with better codec control and quality, behind the same export interface
 
 ### Requirement 15: Move Library Glossary — Browsable Visual Dictionary of Moves
 
-**Effort: M (3–4 days)** — Slice 1: list all ontology moves with metadata (name, category, lineage, aliases). Slice 2: playable animation for each move that has animation data. Slice 3: category filter + search. Slice 4: placeholder display for unanimated moves. The glossary reuses the same Renderer and Motion_Engine as the View_Grid and editor — it is not a separate animation system.
+**MVP tier: POST-MVP.** The first ship does not include a full glossary. Move preview inside the Sequence_Editor is enough for the first loop. Reintroduce the glossary after the move library grows beyond the initial three animated moves.
 
 **User Story:** As a practitioner, I want to browse every move the system knows about, see a playable animation of each one, filter by category, and search by name or alias — so that I can learn the vocabulary, discover moves I don't know, and verify that the system's understanding matches my school's definitions.
 
@@ -398,7 +425,7 @@ The following are explicitly out of scope for this product. They are not deferre
 
 ### Requirement 16: Authoring Tool — Move Data Creation
 
-**Effort: M (3–5 days)** — SIMPLIFIED for MVP. For the 10–15 MVP moves, hand-authoring JSON is acceptable (a ginga is 17 joints × 4 keyframes = 204 numbers). The tool accelerates authoring but is not required for MVP ship. Slice 1: minimal Canvas UI with draggable joints (17-joint skeleton). Slice 2: beat offset input for keyframe timing. Slice 3: metadata form (canonical name, category, duration, entry/exit pose). Slice 4: export to Move JSON conforming to the versioned Schema. Pose estimation + 2D→3D lifting is deferred until >50 moves need authoring.
+**MVP tier: POST-MVP.** For the first three moves, hand-author JSON directly and validate it with cli-validate. Do not build the authoring UI until more than 10 moves are queued for animation or manual JSON authoring becomes the bottleneck.
 
 **User Story:** As the builder, I want a minimal tool to create move animation data by positioning skeleton joints on a canvas and setting beat offsets for keyframes, so that I can build the initial move library without writing raw JSON by hand for every move.
 
@@ -414,7 +441,7 @@ The following are explicitly out of scope for this product. They are not deferre
 
 ### Requirement 17: Eval Harness — Parser Accuracy Testing
 
-**Effort: M (3–4 days)** — A true MVP deliverable, not optional tooling. Labeled prompt evals from day one. Slice 1: gold corpus format (labeled prompts with expected Sequence output). Slice 2: eval runner that compares parser output against gold corpus. Slice 3: accuracy metrics (exact match, token-level precision/recall, confidence calibration). Slice 4: regression tracking + CLI command.
+**MVP tier: POST-MVP, triggered by real data.** Do not build the eval harness before first ship. Start it when there are at least 20 real corrected prompts or when parser accuracy becomes a recurring blocker. Until then, rely on deterministic parser post-processing tests and correction-data export.
 
 **User Story:** As the builder, I want to measure parser accuracy against a gold-standard corpus of labeled prompts, track regressions after model or alias changes, and grow the eval set from corrected real parses — so that parser quality is measurable and improvable, not just vibes.
 
@@ -426,12 +453,12 @@ The following are explicitly out of scope for this product. They are not deferre
 4. THE Eval_Harness SHALL track metrics over time so that regressions after model changes, alias updates, or prompt template changes are detectable
 5. THE Eval_Harness SHALL support growing the gold corpus from corrected real parses: when a user corrects a parse in the editor, the original prompt + corrected sequence can be exported as a new eval entry
 6. THE Eval_Harness SHALL be runnable as a CLI command: `eval-parse` accepts the gold corpus path and outputs metrics as JSON
-7. THE Eval_Harness SHALL be integrated into the vitest test suite so that eval regressions are caught in CI
+7. WHEN the Eval_Harness is activated post-MVP, it SHALL be integrated into the vitest test suite so that eval regressions are caught in CI
 8. THE Eval_Harness SHALL report per-prompt results (pass/fail/partial) in addition to aggregate metrics, so the builder can identify which prompts are failing and why
 
 ### Requirement 18: Schema Strategy — Rust-Sourced Cross-Language Type Generation
 
-**Effort: M (3–4 days)** — Rust types are the single source of truth. Slice 1: Rust structs with serde + schemars + ts-rs derives. Slice 2: ts-rs generation pipeline → TypeScript types consumed by frontend and TS backend. Slice 3: schemars generation → JSON Schema for validation. Slice 4: schema versioning + migration registry. **There is no Pydantic layer. The Python backend is gone. The schema chain is: Rust types → ts-rs → TypeScript types. JSON Schema via schemars is used for cross-language validation.**
+**Effort: M (3–4 days)** — Rust types are the single source of truth. Slice 1: Rust structs with serde + schemars + ts-rs derives. Slice 2: ts-rs generation pipeline → TypeScript types consumed by frontend and TS backend. Slice 3: schemars generation → JSON Schema for validation. Slice 4: schema versioning + a single canonical migration registry owned by Rust/server tooling. **There is no Pydantic layer. The Python backend is gone. The schema chain is: Rust types → ts-rs → TypeScript types. JSON Schema via schemars is used for cross-language validation.**
 
 **User Story:** As a developer, I want all data contracts defined once in Rust and automatically generated as TypeScript types and JSON Schema, so that the frontend, backend, and CLI tools all share the same type definitions without manual synchronization or drift.
 
@@ -441,19 +468,19 @@ The following are explicitly out of scope for this product. They are not deferre
 2. THE Schema generation pipeline SHALL produce TypeScript type definitions from Rust types via ts-rs, consumed by the React frontend and the Hono TypeScript backend
 3. THE Schema generation pipeline SHALL produce JSON Schema artifacts from Rust types via schemars, used for cross-language validation and documentation
 4. THERE SHALL BE no Pydantic models, no Python schema layer, and no Python-generated types in the MVP. The schema chain is exclusively: Rust types → ts-rs → TypeScript types + Rust types → schemars → JSON Schema.
-5. ALL core content schemas (Pose, Move, Toque, Sequence, LibraryEntry, OntologyEntry) SHALL carry a schema_version field, and the system SHALL include a migration registry that maps (type, old_version, new_version) to a transform function
+5. ALL core content schemas (Pose, Move, Toque, Sequence, LibraryEntry, OntologyEntry) SHALL carry a schema_version field, and the system SHALL include one canonical migration registry that maps (type, old_version, new_version) to a transform function. Browser code SHALL validate with JSON Schema and call server/CLI migration when migration is required; it SHALL NOT maintain a second independent migration registry in MVP.
 6. FOR ALL schema types, serializing a value to JSON then deserializing it back SHALL produce an identical value (round-trip property). This property SHALL be tested for every schema type in the test suite.
 
 ### Requirement 19: CLI Toolkit — Composable Unix-Philosophy Command Surface
 
-**Effort: M (3–5 days)** — Slice 1: Rust CLIs for engine operations (cli-validate, cli-timeline, cli-project). Slice 2: TS CLI commands via commander for parser and library workflows (parse, eval-parse, library-list, library-save, library-export). Slice 3: consistent JSON I/O contract across all commands. Slice 4: stable exit codes + machine-readable errors. Every capability exposed in the UI is also available as a CLI command.
+**Effort: M (3–5 days first ship, narrowed)** — Slice 1: Rust CLIs for engine operations needed by Phase 0.5 and first ship (cli-validate, cli-timeline, cli-pose-at-beat, cli-project side-profile). Slice 2: TS CLI commands via commander for parser and library workflows (parse, library-list, library-save, library-export). Eval and headless export CLIs are post-MVP. Slice 3: consistent JSON I/O contract across all first-ship commands. Slice 4: stable exit codes + machine-readable errors.
 
 **User Story:** As a power user or automation script, I want every core capability available as a composable command-line tool with JSON input/output, so that I can script workflows, batch-process sequences, and integrate with other tools without needing the UI.
 
 #### Acceptance Criteria
 
 1. THE CLI_Toolkit SHALL provide Rust CLI commands for engine operations: cli-validate (schema validation), cli-timeline (beat-event generation from toque + tempo), cli-project (pose projection for camera angles), and cli-render-plan (frame generation plan)
-2. THE CLI_Toolkit SHALL provide TypeScript CLI commands via commander for parser and library workflows: parse (call parser with a prompt), eval-parse (run eval harness), library-list, library-save, library-export, and library-import
+2. THE CLI_Toolkit SHALL provide TypeScript CLI commands via commander for parser and library workflows: parse (call parser with a prompt), library-list, library-save, library-export, and library-import. eval-parse is post-MVP with the Eval_Harness.
 3. ALL CLI commands SHALL accept JSON input from file or stdin and produce JSON output to stdout
 4. ALL CLI commands SHALL use stable exit codes: 0 for success, 1 for validation/input errors, 2 for runtime errors
 5. ALL CLI commands SHALL produce machine-readable error output as JSON objects with error code, message, and context fields
@@ -483,11 +510,11 @@ The following are explicitly out of scope for this product. They are not deferre
 
 ### Requirement 21: Carybé Style — ML-Trained Artistic Rendering
 
-**MVP tier: STRETCH.** The stick-figure renderer is the MVP core visual. The Carybé renderer is a stretch goal that may ship with MVP or may be deferred. If Carybé proves infeasible at interactive frame rates, the MVP ships with stick-figure only.
+**MVP tier: POST-MVP.** The stick-figure renderer is the MVP core visual. The Carybé renderer does not ship in the first MVP and must not appear as a blocking dependency in first-ship tasks.
 
-**Effort: XL (12–18 days)** — The highest-risk item in the MVP. Slice 1: training data preparation (Carybé illustration collection + stick-figure pair generation). Slice 2: model architecture selection and training (style transfer or image-to-image). Slice 3: JS/WebGPU/ONNX Runtime Web inference pipeline for browser-side inference. Slice 4: integration with Renderer interface (Carybé_Renderer implements the same contract as Stick_Figure_Renderer). Slice 5: performance optimization for interactive frame rates. Slice 6: fallback policy implementation. **This is NOT a Python inference pipeline. The Carybé renderer runs in the browser via JS/WebGPU/ONNX Runtime Web.** Training may use Python (see Req 22), but inference is JS.
+**Effort: XL (12–18 days post-MVP)** — The highest-risk visual roadmap item. Slice 1: training data preparation (Carybé illustration collection + stick-figure pair generation). Slice 2: model architecture selection and training (style transfer or image-to-image). Slice 3: JS/WebGPU/ONNX Runtime Web inference pipeline for browser-side inference. Slice 4: integration with Renderer interface (Carybé_Renderer implements the same contract as Stick_Figure_Renderer). Slice 5: performance optimization for interactive frame rates. Slice 6: fallback policy implementation. **This is NOT a Python inference pipeline. The Carybé renderer runs in the browser via JS/WebGPU/ONNX Runtime Web.** Training may use Python (see Req 22), but inference is JS.
 
-**MVP fallback policy:** The stick-figure renderer is sufficient for MVP ship. If the Carybé renderer cannot achieve acceptable quality at interactive frame rates (target: 30fps at 720p), it degrades to export-only mode (offline rendering at lower frame rate). If export-only is also unacceptable, the Carybé renderer is deferred entirely and the MVP ships with stick-figure only.
+**Fallback policy:** The stick-figure renderer is sufficient for first ship and remains the guaranteed rendering path. When Carybé work is activated post-MVP, if the Carybé renderer cannot achieve acceptable quality at interactive frame rates (target: 30fps at 720p), it degrades to export-only mode (offline rendering at lower frame rate). If export-only is also unacceptable, the Carybé renderer stays deferred and the app remains stick-figure only.
 
 **Legal/sourcing risk:** Training an ML model on Carybé's artwork raises intellectual property questions. The builder should assess fair use / transformative use considerations and consult legal guidance before public distribution of Carybé-styled output.
 
@@ -505,7 +532,7 @@ The following are explicitly out of scope for this product. They are not deferre
 
 ### Requirement 22: Carybé Style Model Training Pipeline
 
-**MVP tier: STRETCH.** This pipeline produces the model consumed by Req 21. Training happens offline, not at runtime.
+**MVP tier: POST-MVP.** This pipeline produces the model consumed by Req 21. Training happens offline, not at runtime.
 
 **Effort: included in Req 21 XL estimate** — Training is in Python (PyTorch or similar), which is separate from the JS runtime inference pipeline. The training pipeline produces an ONNX model that the browser-side Carybé_Renderer loads.
 
@@ -522,13 +549,13 @@ The following are explicitly out of scope for this product. They are not deferre
 
 ### Requirement 23: Render Style Switching
 
-**Effort: S (1–2 days)** — A thin UI feature that toggles between Stick_Figure_Renderer and Carybe_Renderer (when available). Included in the View_Grid and Playback_Engine integration work.
+**MVP tier: POST-MVP.** First ship has no render style toggle because it has one renderer. Add this only when a second renderer is real enough to test.
 
 **User Story:** As a practitioner, I want to toggle between stick-figure and Carybé rendering styles during playback with a smooth transition, and have my preference remembered across sessions.
 
 #### Acceptance Criteria
 
-1. THE render style toggle SHALL switch all View_Grid canvases between Stick_Figure_Renderer and Carybe_Renderer simultaneously
+1. WHEN enabled post-MVP, THE render style toggle SHALL switch all active canvases between Stick_Figure_Renderer and Carybe_Renderer simultaneously
 2. THE transition between render styles SHALL complete within 500ms, with no visible frame drop or desynchronization
 3. THE user's render style preference SHALL be persisted locally and restored on next session
 4. WHEN the Carybe_Renderer is not available (model not loaded, not yet trained, or deferred), THE toggle SHALL be disabled with a tooltip explaining why
@@ -541,17 +568,17 @@ The following are explicitly out of scope for this product. They are not deferre
 
 #### Acceptance Criteria
 
-1. THE Move_Preview SHALL render a looping animation of the selected move using the active Renderer (Stick_Figure or Carybé) and the Motion_Engine
+1. THE Move_Preview SHALL render a looping animation of the selected move using the Stick_Figure_Renderer and the Motion_Engine. Future alternate renderers may plug into the same interface after they pass their gates.
 2. THE Move_Preview SHALL display in a dedicated preview panel adjacent to the chip strip, sized to show the full skeleton clearly
 3. THE Move_Preview SHALL update within 200ms when the user selects a different chip or swaps a move for an alternative
-4. THE Move_Preview SHALL play the move at the sequence's current toque and tempo, synchronized to the Beat_Clock; in Phase 2 it SHALL optionally include audio for the move's duration
+4. THE Move_Preview SHALL play the move at the sequence's current toque and tempo, synchronized to the Beat_Clock; post-MVP sound work may include audio for the move's duration
 5. THE Move_Preview SHALL loop continuously until the user deselects the chip or selects a different one
 6. THE Move_Preview SHALL display the move's canonical name, category, and duration in beats alongside the animation
 7. WHEN the selected move lacks animation data, THE Move_Preview SHALL display the unanimated placeholder with a clear message instead of showing nothing
 
 ### Requirement 25: Suggestion Preview Rendering
 
-**Effort: included in Req 8 estimate** — When the Suggestion_Engine offers next-move suggestions, each suggestion shows a small preview animation so the user can see what the move looks like before accepting it.
+**MVP tier: POST-MVP.** When the Suggestion_Engine offers next-move suggestions, each suggestion shows a small preview animation so the user can see what the move looks like before accepting it.
 
 **User Story:** As a practitioner, I want to see a small animated preview of each suggested move before I accept it, so that I can make an informed choice based on how the move looks, not just its name.
 
@@ -573,7 +600,7 @@ The following are explicitly out of scope for this product. They are not deferre
 1. THE app's visual aesthetic SHALL follow the direction: minimal, machinic, Bahia-minimalist-regional-functional-engineered. The human world (body, earth, rhythm) is warm and porous; the machine world (parsing, confidence, traces) is precise and spare.
 2. THE app's UI language SHALL prefer capoeira-native verbs: listen, enter, answer, bait, close, open, swing through, keep low, mark the beat, change the game. It SHALL avoid corporate verbs: consume, unlock, optimize, maximize.
 3. THE app's microcopy SHALL sound like a coach situated at the crossroads of rhythm, risk, invitation, and lineage-sensitive interpretation — not like a fitness tracker, not like enterprise software, not like pseudo-mystical folklore.
-4. HUMAN review SHALL be mandatory at the following UX checkpoints: **UX-0** (interaction framing before coding any new user-facing surface), **UX-1** (static state review of mocked states including loading, empty, ambiguous, no-animation, no-audio, export-failure), **UX-2** (first interactive review of the parse → chip → preview → swap → replay flow), **UX-3** (visual trust review of screenshot/clip bundles for multi-angle usefulness, beat visibility, machine accent sparseness, warmth, and placeholder honesty), **UX-4** (correction workflow review where the human tries the full correction loop end-to-end)
+4. HUMAN review SHALL be mandatory but batched at the following UX checkpoints: **UX-0** (interaction framing before coding a user-facing slice), **UX-1** (static state review of mocked states including loading, empty, ambiguous, no-animation, provider-unavailable, and export-failure), **UX-2** (first interactive review of the parse → chip → preview → swap → replay flow), **UX-3** (visual trust review of screenshot/clip bundles for side-profile usefulness, beat visibility, machine accent sparseness, warmth, and placeholder honesty), **UX-4** (correction workflow review where the human tries the full correction loop end-to-end). UX-3 SHALL batch all available features in the slice instead of interrupting per component.
 5. A UX checkpoint failure SHALL block the associated feature slice from merging until the human approves
 6. THE SystemStatus_WarningsPanel SHALL aggregate all active warnings (parser low-confidence, missing animations, audio gaps, conflict sets) in a single unified surface, using the electric phosphor accent to draw attention without alarm
 
@@ -583,7 +610,7 @@ The following are explicitly out of scope for this product. They are not deferre
 
 ### Requirement 26: No Silent Fallback — Observability of Uncertainty and Missing Coverage
 
-**Effort: M (3–4 days)** — This is a cross-cutting concern, not a single component. Every subsystem must surface uncertainty rather than hiding it. Slice 1: define the warning/uncertainty data model (zustand store). Slice 2: integrate warnings from parser (low confidence, unresolved spans). Slice 3: integrate warnings from ontology (unanimated moves, conflict sets). Slice 4: SystemStatus_WarningsPanel rendering. Slice 5, in Phase 2, integrates warnings from audio (missing instrument patterns, incomplete toques).
+**Effort: M (3–4 days)** — This is a cross-cutting concern, not a single component. Every subsystem must surface uncertainty rather than hiding it. Slice 1: define the warning/uncertainty data model (zustand store). Slice 2: integrate warnings from parser (low confidence, unresolved spans). Slice 3: integrate warnings from ontology (unanimated moves, conflict sets). Slice 4: SystemStatus_WarningsPanel rendering. Slice 5, in the post-MVP sound release, integrates warnings from audio (missing instrument patterns, incomplete toques).
 
 **User Story:** As a practitioner, I want the system to always tell me when it is uncertain, when content is missing, or when something might be wrong — so that I can trust what it shows me and know exactly where to apply my own judgment.
 
@@ -593,36 +620,36 @@ The following are explicitly out of scope for this product. They are not deferre
 
 1. WHEN the Parser produces a move with confidence below 0.7, THE system SHALL display a visible low-confidence indicator on the corresponding Move_Chip and in the SystemStatus_WarningsPanel
 2. WHEN a move in a sequence lacks animation data in the Move library, THE system SHALL render it as a flagged placeholder (not a blank space, not a silent skip) with a clear message that animation is not yet available
-3. IN Phase 2, WHEN the Audio_Layer encounters a toque pattern that is incomplete for an instrument (e.g., missing pandeiro pattern), THE system SHALL display a warning rather than silently omitting that instrument
+3. IN the post-MVP sound release, WHEN the Audio_Layer encounters a toque pattern that is incomplete for an instrument (e.g., missing pandeiro pattern), THE system SHALL display a warning rather than silently omitting that instrument
 4. WHEN the Ontology contains unresolved conflict sets for a move, THE system SHALL surface the conflict in the Move_Library_Glossary and in the Sequence_Editor alternatives, rather than silently picking one interpretation
 5. WHEN an export fails, THE system SHALL display a descriptive error message with enough context for the user to understand what went wrong and what to try next
 6. WHEN the LLM provider is unavailable, THE system SHALL display a clear message indicating the provider status rather than silently failing or returning empty results
-7. THE SystemStatus_WarningsPanel SHALL aggregate all active warnings from all active subsystems (parser, ontology, renderer, storage, and Phase 2 audio) in a single unified surface, using a zustand store as the warning bus. Each component pushes warnings; the panel renders them. One mental model, not five scattered patterns.
+7. THE SystemStatus_WarningsPanel SHALL aggregate all active warnings from all active subsystems (parser, ontology, renderer, storage, and post-MVP audio) in a single unified surface, using a zustand store as the warning bus. Each component pushes warnings; the panel renders them. One mental model, not five scattered patterns.
 
-### Requirement 27: Local-First Offline-First Operation
+### Requirement 27: Local-First Data and Offline-Capable Playback
 
-**Effort: S (2–3 days)** — The app runs entirely on the user's machine with no cloud dependency. The LLM (Ollama) runs locally. Storage is local files. Phase 1 export is local and visual-first, with any minimal drum cue optional; Phase 2 audio is synthesized or sampled in the browser. **Note: the WASM boundary between Rust and browser is removed for MVP. The browser runs TypeScript implementations of the motion and rhythm engines, golden-tested against Rust CLI output. WASM is deferred to Phase 4 when the Rust engine needs to run directly in the browser for performance reasons.**
+**Effort: S (2–3 days)** — User data, content, playback, editing, saving, and visual export are local-first. Parsing may use a hosted structured-output provider for first-ship quality/latency, while Ollama remains an optional local provider. Local-first is a property of user data and export ownership, not a promise that model inference is always offline. The browser runs the Rust motion/rhythm engines through WASM adapters, avoiding a separate TypeScript math port.
 
-**User Story:** As a practitioner, I want the app to work entirely on my machine with no internet connection required, so that I can use it at the academy, on a plane, or anywhere without worrying about connectivity.
+**User Story:** As a practitioner, I want my sequences, content, playback, saves, and exports to remain on my machine, and I want the system to be usable for review/export even when parsing is unavailable, so that my practice library is not hostage to a cloud account or network state.
 
 #### Acceptance Criteria
 
-1. THE application SHALL function fully offline after initial setup: parsing (with local Ollama), visual playback, editing, saving, visual export, and Phase 2 audio playback/export SHALL all work without network access
+1. THE application SHALL function offline for visual playback, editing, saving, loading, and visual export after initial setup. Parsing SHALL function offline only when a local provider such as Ollama is configured and meets the parser contract.
 2. THE application SHALL store all data (ontology, moves, toques, library, eval corpus) as local files on the user's machine, not in a remote database
-3. THE application SHALL use TypeScript implementations of the Motion_Engine and Rhythm_Engine in the browser, golden-tested against Rust CLI output to ensure identical math. There is no WASM boundary in the MVP browser hot path.
-4. THE WASM boundary is explicitly deferred to Phase 4, when Rust engine performance in the browser becomes necessary. Until then, the TS ports are the browser runtime.
-5. THE application SHALL not make any outbound network requests during normal operation except to the local Ollama instance for parsing
+3. THE application SHALL use Rust-compiled WASM implementations of the Motion_Engine and Rhythm_Engine in the browser, with TypeScript adapters for loading, data conversion, and error mapping
+4. THE application SHALL not make outbound network requests during normal playback, editing, saving, loading, or export. Parser requests MAY go to the configured LLM provider; when that provider is remote, the UI SHALL clearly surface provider status and failure
+5. THE application SHALL preserve user prompts and allow manual chip editing when parsing is unavailable, rather than blocking access to saved content
 
 ### Requirement 28: Pluggability — Swappable External Providers
 
-**Effort: S (2–3 days)** — Every external dependency is behind an interface. Slice 1: LLM provider interface (Ollama default, swappable to OpenAI/Anthropic via env). Slice 2: storage backend interface (flat JSON default, swappable to cloud via implementation swap). Slice 3: renderer interface (stick-figure default, Carybé as alternate). Slice 4, in Phase 2, audio backend interface (synthesis default, swappable to samples via config).
+**Effort: S (2–3 days)** — Every external dependency is behind an interface. Slice 1: LLM provider interface (hosted or Ollama via env). Slice 2: storage backend interface (flat JSON default, swappable to cloud via implementation swap). Slice 3: renderer interface (stick-figure default, Carybé as alternate when activated). Slice 4, in the post-MVP sound release, audio backend interface (synthesis default, swappable to samples via config).
 
 **User Story:** As a developer, I want every external provider (LLM, audio source, storage, renderer) to be swappable via configuration or implementation swap, so that the system can evolve without architectural rewrites.
 
 #### Acceptance Criteria
 
-1. THE LLM provider SHALL be swappable via environment configuration: Ollama is the default, but OpenAI, Anthropic, or other providers can be configured by changing environment variables without code changes to the parser route or post-processing logic
-2. IN Phase 2, THE audio backend SHALL be swappable via configuration: synthesis is the default, but sample-based playback or alternate sound palettes can be activated by providing sound pack files and updating config
+1. THE LLM provider SHALL be swappable via environment configuration: a hosted provider may be the first-ship primary for quality/latency, and Ollama may be configured as local/offline provider, without code changes to the parser route or post-processing logic
+2. IN the post-MVP sound release, THE audio backend SHALL be swappable via configuration: synthesis is the default, but sample-based playback or alternate sound palettes can be activated by providing sound pack files and updating config
 3. THE storage backend SHALL be swappable via implementation: flat JSON is the default, but alternative implementations (cloud, IndexedDB) can be plugged in behind the same Storage_Backend interface
 4. THE renderer SHALL be swappable at runtime: Stick_Figure_Renderer is the default, Carybe_Renderer is the alternate, both behind the same Renderer interface
 5. NO provider-specific behavior SHALL leak into business logic. Provider-specific code lives in adapter modules behind stable interfaces.
@@ -637,13 +664,13 @@ The following are explicitly out of scope for this product. They are not deferre
 #### Acceptance Criteria
 
 1. ALL core schema types (Pose, Move, Toque, Sequence, LibraryEntry, OntologyEntry) SHALL carry a schema_version field
-2. THE system SHALL include a migration registry that maps (type, old_version, new_version) to a transform function
-3. WHEN loading a file with an older schema_version, THE system SHALL automatically apply the appropriate migration chain to bring it to the current version
+2. THE system SHALL include one canonical migration registry that maps (type, old_version, new_version) to a transform function
+3. WHEN loading a file with an older schema_version, THE server/CLI migration layer SHALL automatically apply the appropriate migration chain to bring it to the current version. Browser code SHALL validate and request migration rather than maintaining a parallel registry.
 4. THE CLI_Toolkit SHALL include a batch migration command that upgrades all content files in a directory to the current schema version
 
 ### Requirement 30: Determinism and Correctness
 
-**Effort: M (3–5 days)** — Consolidated to ~10 core properties, not 19. Property tests for engine math and schema round-trips. Unit tests for ontology, parser post-processing, and storage. Slice 1: Motion_Engine property tests (interpolation determinism, bone-length invariants, projection consistency). Slice 2: Rhythm_Engine property tests (beat-event determinism, phase-fraction math). Slice 3: schema round-trip property tests for all core types. Slice 4: parser post-processing unit tests (alias resolution, confidence scoring). Slice 5: storage round-trip tests.
+**Effort: M (3–5 days)** — Consolidated to first-ship core properties. Property tests for engine math and schema round-trips. Unit tests for ontology, parser post-processing, and storage. Slice 1: Motion_Engine property tests (interpolation determinism, bone-length invariants, side-profile projection consistency). Slice 2: Rhythm_Engine property tests (beat-event determinism, phase-fraction math). Slice 3: schema round-trip property tests for first-ship core types. Slice 4: parser post-processing unit tests (alias resolution, confidence scoring). Slice 5: storage round-trip tests.
 
 **User Story:** As a developer, I want the core engines to be provably deterministic and the data layer to be provably round-trippable, so that I can trust the system's output and catch regressions automatically.
 
@@ -652,7 +679,7 @@ The following are explicitly out of scope for this product. They are not deferre
 1. THE Motion_Engine SHALL be covered by property tests verifying: (a) determinism (same input → same output), (b) bone-length invariants (limb proportions preserved across all interpolated frames), (c) projection consistency (projecting the same pose from the same angle always produces the same 2D coordinates)
 2. THE Rhythm_Engine SHALL be covered by property tests verifying: (a) determinism (same toque + tempo + beat range → same events), (b) phase-fraction math correctness (fraction 0.0 maps to move start, 1.0 maps to move end)
 3. ALL core schema types SHALL be covered by round-trip property tests: serialize → deserialize → compare for equality
-4. THE TypeScript engine ports SHALL be golden-tested against Rust CLI output: for a set of reference inputs, the TS implementation must produce output identical (within floating-point tolerance) to the Rust implementation
+4. THE WASM engine adapters SHALL be golden-tested against Rust CLI output: for a set of reference inputs, the browser adapter must produce output equivalent within the documented floating-point tolerance. The spec SHALL NOT require bit-identical f64 output across Rust CLI, WASM/browser, and JavaScript serialization paths.
 5. THE parser post-processing logic (alias resolution, confidence scoring, modifier parsing) SHALL be covered by unit tests with known inputs and expected outputs
 
 ### Requirement 31: Iteration as Data — Learning from User Corrections
@@ -669,7 +696,7 @@ The following are explicitly out of scope for this product. They are not deferre
 
 ### Requirement 32: Multi-Agent Ops — Task Packets, Review Lanes, Parallel CR Topology, Feature Branch Pattern
 
-**Effort: M (3–5 days)** — This requirement codifies the operational model for building the app with AI agents. Updated for the current ops design: small PRs get lightweight automated review, feature branches touching user-facing/semantic/cross-cutting behavior require human review, and multiple local agents run in parallel on isolated worktrees only when file ownership and data contracts are clear. Human checkpoints are filesystem-authoritative through `spec/gates/`; WhatsApp/email/desktop alerts are optional notification UX only. Each human CR has review guidance. Frontend is mock-first so it does not block on backend.
+**Effort: S/M first ship** — This requirement codifies the operational model for building the app with AI agents without making swarm coordination the product. First ship uses a primary agent lane plus selective review, not maximal parallelism. Small PRs get lightweight automated review; feature branches touching user-facing/semantic/cross-cutting behavior require human review; multiple local agents run in parallel only when file ownership and data contracts are clear. Human checkpoints are filesystem-authoritative through `spec/gates/`; WhatsApp/email/desktop alerts are optional notification UX only. Human gates are batched to protect builder focus.
 
 **User Story:** As the builder, I want a structured ops model where local agents implement tasks from explicit task packets, premium models review code in defined lanes, and human checkpoints guard semantics and UX — so that the project moves fast without losing quality or coherence.
 
@@ -679,8 +706,8 @@ The following are explicitly out of scope for this product. They are not deferre
 2. EACH task SHALL be implemented in an isolated git worktree/branch (one task = one branch = one PR), with no unrelated edits accumulated in a single branch
 3. ONE commit per CR, modular intent — each PR represents a single coherent change, not a grab-bag of unrelated modifications
 4. LOCAL agents SHALL run unit tests, lint, typecheck, schema round-trip tests, and CLI golden tests before creating a PR. Local agents do NOT claim a feature is "done" based only on local checks.
-5. GOOGLE AI Pro SHALL serve as the primary bulk review lane: batched feature-slice review with artifact packs (screenshots, clips, logs), checking for feature-level breakage, missing states, requirement drift, and integration bugs
-6. CODEX SHALL serve as the targeted code-review lane: schema changes, parser contracts, cross-file refactors, and risky PRs. Codex reviews the spec packet (requirements + design + task packet), not just the diff.
+5. A primary high-capability coding/review lane SHALL own most implementation work. Additional review lanes such as Google AI Pro or Codex are optional first-ship accelerators, not required ceremony for every PR.
+6. CODEX or equivalent targeted code-review lane SHOULD review schema changes, parser contracts, cross-file refactors, and risky PRs. Such reviews SHOULD include the spec packet (requirements + design + task packet), not just the diff.
 7. SMALL low-risk PRs (isolated helpers, minor CRUD, non-risky CLI work) MAY use lightweight automated review after local checks, but merge remains controlled by the builder or an explicitly configured repository rule
 8. FEATURE branches that touch user-facing surfaces, ontology semantics, or cross-cutting concerns SHALL require human review before merge
 9. MULTIPLE local agents SHALL be able to run in parallel on separate packages/repos within the monorepo without conflicting, using isolated worktrees
@@ -688,32 +715,34 @@ The following are explicitly out of scope for this product. They are not deferre
 11. EACH human CR SHALL include review guidance: specific questions to answer, checkpoints to verify, and the relevant requirement excerpts
 12. THE frontend SHALL be built mock-first: UI components are developed against mock data and stable interfaces so that frontend work does not block on backend implementation
 13. THE review routing table SHALL define which review lanes are required for each change type (small helper, feature slice, schema change, parser/ontology, playback/rendering, storage, export, Carybé)
-14. THE ops model SHALL include rate-limiting and backoff for premium review lanes (Gemini API, Codex): batch review requests, queue work, retry with exponential backoff on quota errors, and defer non-urgent reviews to the next cadence window
+14. THE ops model SHALL defer a rate-limiting/backoff scheduler for premium review lanes until review APIs have hit quota limits at least twice. Before then, manual batching is sufficient.
 15. THE ops model SHALL include a Filesystem_Gate for human verification: agent writes pending checkpoint files under `spec/gates/pending/`, builder reviews and writes an approval or rejection under `spec/gates/approved/` or `spec/gates/rejected/` to unblock or stop the task
-16. ALL premium review jobs SHALL record observability metadata: provider, model, batch ID, queue time, attempt count, rate-limit error count, and final outcome
-17. THE human gate list SHALL include first parse→play, first all-instrument audio, first multiview rendering, first export, ontology content validation, UX trust gates, external dependency installs/downloads, schema migrations, audio/sample-bank changes, first Carybé output, and every animated move added to the glossary from every available camera angle
+16. IF premium review jobs are automated, they SHALL record observability metadata: provider, model, batch ID, queue time, attempt count, rate-limit error count, and final outcome
+17. THE first-ship human gate list SHALL include Phase 0.5 ginga-in-terminal, first parse→play, first visual export, first schema migration, ontology content validation for the initial vocabulary, and batched UX trust gates. Post-MVP gates include all-instrument audio, multiview rendering, audio/sample-bank changes, first Carybé output, and animated move batches from every available camera angle.
 18. AGENTS SHALL treat Filesystem_Gate approval as a hard stop-and-wait contract: no implementation task may proceed past a required human checkpoint until the matching approval file exists
-19. THE ops model SHALL define a Parallel_CR_Topology with explicit workstreams for contracts, Rust engines, TS runtime/web, API/parser/storage, content, ops/review, and review/QA
+19. THE ops model SHALL define a Parallel_CR_Topology with explicit workstreams for contracts, Rust engines, frontend/WASM adapters, API/parser/storage, content, ops/review, and review/QA
 20. THE task ledger SHALL maintain Merge_Conveyor queues: `ready` (dependencies satisfied, no file collision), `active` (agent implementing), `review` (local checks passed, waiting review/gate), and `blocked` (waiting on schema, gate, artifact, or merge), with owner, changed paths, blocker, and next-unblock action recorded for each active or blocked task
-21. THE ops model SHALL define file ownership and collision rules: `crates/schema-types/**` is exclusive, generated artifacts belong to the schema CR that changes them, `packages/web/src/engine/**` belongs to TS engine equivalence work, shared stores require a coordination note, parser/ontology changes must coordinate, and agents SHALL NOT race on the same file
-22. THE merge order SHALL be dependency-first, not completion-first: schema/contracts → generated types/schemas → Rust reference engines and CLIs → golden vectors → TS engine equivalence → API/web consumers → user-facing integration → content expansion and polish
-23. THE MVP delivery plan SHALL use parallel waves: foundation, contract spine, engine/API/web/content split, ginga-in-terminal proof, playback/parser vertical slices, product loop, then hardening/scale
+21. THE ops model SHALL define file ownership and collision rules: `crates/schema-types/**` is exclusive, generated artifacts belong to the schema CR that changes them, `crates/*-wasm/**` and `packages/web/src/engine/**` belong to WASM adapter/equivalence work, shared stores require a coordination note, parser/ontology changes must coordinate, and agents SHALL NOT race on the same file
+22. THE merge order SHALL be dependency-first, not completion-first: schema/contracts → generated types/schemas → Rust engines and CLIs → golden vectors → WASM adapters/equivalence → API/web consumers → user-facing integration → content expansion and polish
+23. THE MVP delivery plan SHALL use narrow waves: foundation, contract spine, ginga-in-terminal proof built by the builder, parser/playback vertical slice, save/export product loop, then hardening. Parallelism is allowed only after file ownership is enforceable.
 24. EACH CR SHALL have one owner, one primary write area, and a clear scope class (contract, Rust engine, API, web, content, ops, or review/QA). Large or generated-heavy CRs SHALL include a split/merge rationale.
-25. THE ops model SHALL explicitly identify coordination points that must not be parallelized blindly: schema redesign, BeatClock semantics, renderer interface changes, parser output schema, storage migrations, gate approval/rejection semantics, and all-angles move verification
+25. THE ops model SHALL explicitly identify coordination points that must not be parallelized blindly: schema redesign, BeatClock semantics, WASM adapter contracts, renderer interface changes, parser output schema, storage migrations, gate approval/rejection semantics, and move verification batches
 26. REVIEW findings from Google, Codex, or human gates SHALL be converted into follow-up task packets or task-ledger blockers, not loose notes
+27. THE repo SHALL include a pre-commit or equivalent local check that enforces task-packet file ownership against the current branch/task ID before agents commit changes
+28. Filesystem_Gate markdown files SHALL be trackable or otherwise synchronized for every machine participating in agent work. The repo SHALL NOT ignore `spec/gates/**/*.md` in a way that makes multi-machine gates invisible; only local notification/cache files may be ignored.
 
 ### Requirement 33: Content Baseline — MVP Domain Data
 
-**Effort: M (3–5 days)** — The minimum content needed to prove the product works end-to-end. This is hand-authored by the builder, not generated by the ingestion pipeline.
+**Effort: S/M (2–4 days first ship)** — The minimum content needed to prove the product works end-to-end. This is hand-authored by the builder, not generated by the ingestion pipeline.
 
-**User Story:** As a practitioner, I want the MVP to ship with enough real capoeira content — moves, toques, and ontology entries — to demonstrate a complete workflow from parsing through visual playback and export, then sound playback and audio-bearing export in Phase 2.
+**User Story:** As a practitioner, I want the MVP to ship with enough real capoeira content — moves, toques, and ontology entries — to demonstrate a complete workflow from parsing through visual playback and export, then later grow into sound playback and audio-bearing export.
 
 #### Acceptance Criteria
 
-1. THE MVP SHALL ship with 10–15 animated moves covering the essential categories: ginga (base), at least 2 ataques (kicks), at least 2 esquivas (dodges), at least 1 floreio (acrobatic), at least 1 queda (takedown/ground move), and at least 2 transições (transitions)
-2. THE Phase 1 Graphics MVP SHALL ship with 4 toques authored enough to define meter, tempo ranges, accents, and Beat_Clock timing: São Bento Grande Regional, Angola, São Bento Pequeno, and Iúna. THE Phase 2 Sound MVP SHALL ship a serviceable sound palette mapped to those toques, with per-instrument capoeira bateria patterns filled in as quality allows and marked honestly when incomplete.
-3. THE MVP SHALL ship with an Ontology containing 30–50 move entries for MVP ship (the Ontology schema supports 100–150; full vocabulary expansion is iterative post-MVP content work), including canonical names, aliases, categories, and basic metadata — seeded from the builder's school-specific knowledge
-4. THE MVP SHALL ship with an Eval_Harness gold corpus of at least 20 labeled prompts covering: simple comma-separated lists, mixed Portuguese/English, modifier syntax, ambiguous tokens, and jogo prompts
+1. THE first shippable MVP SHALL ship with exactly three animated moves: ginga, armada, and esquiva lateral. Additional moves are post-MVP content batches.
+2. THE first shippable MVP SHALL ship with one toque authored enough to define meter, tempo range, accents, and Beat_Clock timing: São Bento Grande Regional. Additional toques and sound palettes are post-MVP.
+3. THE first shippable MVP SHALL ship with a small Ontology containing the three animated moves plus any aliases needed to parse realistic prompts for those moves. The schema supports larger vocabularies, but full vocabulary expansion is iterative post-MVP content work.
+4. THE first shippable MVP SHALL capture correction data for future eval growth. The Eval_Harness gold corpus of at least 20 labeled prompts is post-MVP and starts from real corrected prompts.
 5. THE content SHALL be validated against the versioned Schema and pass all round-trip property tests before ship
 
 ---
@@ -733,7 +762,7 @@ The following performance targets are load-bearing constraints, not aspirational
 | Browser overhead | <15ms | Compositing, GC, layout |
 | **Total** | **<33ms** | **Must not exceed for sustained 30fps** |
 
-### Audio Budget (Phase 2 Sound MVP)
+### Audio Budget (Post-MVP Sound Release)
 
 | Metric | Target |
 |--------|--------|
@@ -773,6 +802,8 @@ The following are explicitly out of scope for this product. They are not deferre
 8. **Competition scoring** — this is a learning tool, not a judging system
 9. **General fitness features** — no calorie tracking, no workout plans, no heart rate integration
 10. **Cinematic 3D rendering** — pedagogical clarity over visual realism; no Unreal/Unity/three.js character models
+11. **Multi-agent maximal parallelism as a goal** — first ship prioritizes narrow task packets and human review bandwidth over swarm throughput
+12. **Separate hand-written TypeScript motion/rhythm math port** — the earlier TS-port plan is retired for MVP to avoid permanent dual-maintenance. TypeScript still owns browser adapters, UI, API, and tests.
 
 ---
 
@@ -785,12 +816,12 @@ The following capabilities are explicitly designed into the MVP's data model, in
 3. **Humanization parameters** — the Toque schema includes swing, accent_variation, and micro_timing_ms fields, not used in MVP
 4. **Chamada sequences** — the Sequence schema can represent chamada as a special toque-transition event, but chamada logic is not implemented
 5. **Multi-school ontology switching** — the Ontology interface supports swapping vocabulary sets by replacing content files, but MVP ships with one school's vocabulary
-6. **Recorded audio samples** — the Phase 2 Audio_Layer interface supports sample-based playback, but Phase 2 ships with synthesis unless sample quality and rights are ready
+6. **Recorded audio samples** — the post-MVP Audio_Layer interface supports sample-based playback, but the first sound release ships with synthesis unless sample quality and rights are ready
 7. **Cloud storage backend** — the Storage_Backend interface supports alternative implementations, but MVP ships with flat JSON on disk
 8. **Video-to-sequence ingestion** — the Sequence schema is the same contract that a future CV pipeline would produce, but no CV pipeline exists in MVP
 9. **Pose estimation in authoring** — the Authoring_Tool interface can accept pose-estimation input, but MVP uses manual joint positioning only
-10. **ML-based suggestion engine** — the Suggestion_Engine interface supports ML implementations, but MVP ships with heuristic only
-11. **Between-chip suggestion slots** — the Suggestion_Slot UI supports insertion between chips, but MVP core only shows suggestions after the last chip
+10. **ML-based suggestion engine** — the Suggestion_Engine interface supports ML implementations, but first enabled suggestions are heuristic
+11. **Between-chip suggestion slots** — the Suggestion_Slot UI can eventually support insertion between chips, but the first suggestion slice only shows suggestions after the last chip and only after cold-start gating is satisfied
 12. **Lineage diff view** — the Ontology stores conflict sets with provenance, but a dedicated side-by-side lineage comparison UI is not built in MVP
 13. **Mandinga view** — the Ontology stores interaction_role (bait, counter, etc.), but a dedicated view annotating invitation/deception/answer patterns is not built in MVP
 14. **Street-roda mode** — a compressed, louder, less-polished UI mode is designed-in as a future aesthetic variant, not implemented in MVP
@@ -801,14 +832,16 @@ The following capabilities are explicitly designed into the MVP's data model, in
 19. **Session recording / practice log** — the Notes_Mode stores timestamped notes, but a structured practice-session recording workflow is not built in MVP
 20. **Multi-language UI** — the Ontology stores Portuguese/English parallel fields, but the UI itself is English-only in MVP
 21. **Hybrid retrieval stack** — the corpus strategy calls for symbolic alias tables + sparse search + late-interaction dense reranking, but MVP uses simple alias resolution + fuzzy matching only. The hybrid stack is designed-in for when the Book_Ingestion_Pipeline ships.
-22. **WASM boundary** — the Rust core compiles to WASM, but the MVP browser runs TypeScript engine ports instead. WASM is deferred to Phase 4 when Rust engine performance in the browser becomes necessary. The TS ports are golden-tested against Rust CLI output to ensure identical math; when WASM ships, delete the TS impl and plug in Rust via WASM.
+22. **Large-scale move/content expansion** — the first ship has three animated moves and one toque. The 10–15 move set, four-toque catalog, and 100–150 ontology target are post-MVP content batches.
 23. **Sound palettes beyond the default** — the Audio_Layer interface is designed to support alternate palettes after MVP, including authentic recorded capoeira bateria, minimalist metronome/drum practice modes, and deliberately nontraditional palettes such as techno. These are presentation layers over the same capoeira timing data; they do not change the ontology, sequence, motion, or Beat_Clock semantics.
+24. **Multi-angle / jogo rendering** — the schema can grow toward mirror, OTS, overhead, P2, and SyncBlocks, but first ship renders solo side profile only.
+25. **Eval harness** — correction export is first-ship; the full parser eval harness starts after at least 20 real corrected prompts exist.
 
 ---
 
 ## Book Corpus Strategy Reference
 
-The ontology is seeded from the builder's school-specific knowledge and enriched from authoritative capoeira reference books via the Book_Ingestion_Pipeline (Req 1, STRETCH). The corpus is organized as four core ingestion layers plus a fifth accent layer, each feeding different subsystems:
+The ontology is seeded from the builder's school-specific knowledge and may later be enriched from authoritative capoeira reference books via the Book_Ingestion_Pipeline (Req 1, POST-MVP). The corpus is organized as four core ingestion layers plus a fifth accent layer, each feeding different subsystems:
 
 ### Ingestion Layers
 
