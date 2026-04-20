@@ -2,44 +2,46 @@
 
 ## 0. Overview
 
-The Capoeira Sequencia MVP is a local-first polyglot application that takes a capoeirista's messy freeform class notes, parses them into structured move sequences, renders them as synchronized multi-angle animation with authentic berimbau rhythm, lets the user iterate chip-by-chip until the rendering matches what the instructor showed, saves to a personal library with notes, and exports shareable mp4/gif clips.
+The Capoeira Sequencia MVP is a local-first polyglot application that takes a capoeirista's messy freeform class notes, parses them into structured move sequences, renders them as synchronized multi-angle animation anchored to authentic berimbau/toque timing, lets the user iterate chip-by-chip until the rendering matches what the instructor showed, saves to a personal library with notes, and exports shareable clips. It ships in two phases: Phase 1 proves the graphics-first loop with visual playback/export and may include a minimal optional drum cue for beat illustration; Phase 2 adds a serviceable sound layer and audio-bearing export on top of the same Beat_Clock. Berimbau, atabaque, pandeiro, and caxixi remain named domain objects in the sound model; alternate palettes, including deliberately nontraditional ones, are presentation layers rather than core-domain rewrites.
 
 ### Language split (load-bearing architectural decision)
 
 - **Rust (`crates/`)** — pure deterministic core. `schema-types` is the source of truth for all data contracts and generates TypeScript types (`ts-rs`) and JSON Schema (`schemars`). `motion-core` and `rhythm-core` are the reference implementations of all engine math, invoked at the command line via a suite of CLIs (`cli-validate`, `cli-timeline`, `cli-project`, `cli-pose-at-beat`, `cli-render-plan`, `cli-export-plan`). Rust does **not** ship to the browser as WASM in MVP — `motion-wasm` exists as a Phase 4 seam, not an artifact.
-- **TypeScript (`packages/web`, `apps/api`, `cli/`)** — everything the user interacts with. React frontend, Canvas-based renderers (stick figure core; Carybé via ONNX Runtime Web / WebGPU), Web Audio synthesis, Playback Engine, Sequence Editor, Authoring Tool, and a small Hono backend providing `/parse`, `/library/*`, `/suggest`, `/export`, `/eval`. Parser uses `zod` structured output against Ollama over HTTP. A TypeScript implementation of the motion/rhythm engines runs in the browser and is **golden-vector-tested against the Rust CLI reference** so the two cannot diverge.
+- **TypeScript (`packages/web`, `apps/api`, `cli/`)** — everything the user interacts with. React frontend, Canvas-based renderers (stick figure core; Carybé via ONNX Runtime Web / WebGPU), Playback Engine, Sequence Editor, Authoring Tool, Phase 2 Web Audio synthesis, and a small Hono backend providing `/parse`, `/library/*`, `/suggest`, `/export`, `/eval`. Parser uses `zod` structured output against Ollama over HTTP. A TypeScript implementation of the motion/rhythm engines runs in the browser and is **golden-vector-tested against the Rust CLI reference** so the two cannot diverge.
 - **Offline pipelines (`pipelines/`, MVP stretch)** — Carybé model training (outputs ONNX) and book ingestion. May use Python. Never in user runtime.
 
 ### Success criterion
 
-A practitioner types a sequencia → sees a parsed structured sequence within **3 seconds** → hears it played to the right toque across multiple angles with first frame rendering within **1 second** of pressing play → iterates chip-by-chip → saves with notes → reopens a week later → exports a 30-second mp4 within **60 seconds**.
+Phase 1 Graphics MVP: a practitioner types a sequencia → sees a parsed structured sequence within **3 seconds** → visually plays it to the right beat/toque timing across the required angle(s), with optional minimal drum cue and first frame rendering within **1 second** of pressing play → iterates chip-by-chip → saves with notes → reopens a week later → exports a 30-second visual clip or GIF within **60 seconds**. Phase 1 export may be silent.
+
+Phase 2 Sound MVP: the same flow also plays a serviceable sound palette to the selected toque, maintains audio-visual sync, exposes sound controls and missing-audio warnings, and exports clips with synchronized audio. The default palette should point toward capoeira bateria where useful; authentic recorded berimbau/bateria and experimental palettes are later sound packs.
 
 ### Design principles
 
-1. **Shortest path to proving the product.** One move, one toque, one view, end-to-end, then scale. A Phase 0.5 ginga-in-terminal checkpoint (console logs of beat events and poses at correct timestamps) precedes *any* UI work.
+1. **Shortest path to proving the product.** One move, one toque, one view, graphics-first end-to-end, then scale. A Phase 0.5 ginga-in-terminal checkpoint (console logs of beat events and poses at correct timestamps) precedes *any* UI work.
 2. **Strong core, flexible shell.** Rust reference engines survive later phases without rewrites. The TS runtime is a port that WASM can replace in Phase 4 without consumer change.
 3. **Local-first, offline-first.** No cloud dependency. Three terminal tabs (api, web, ollama) are the dev setup. Docker is optional, for CI/Linux only.
 4. **Composable toolkit.** Every core capability is a CLI tool with JSON I/O. The UI is a presentation layer.
 5. **ML is additive.** Stick-figure renderer and heuristic suggester work without any trained model. Carybé is core but has an explicit fallback.
 6. **No silent fallback.** Every uncertainty surfaces through a single `SystemStatus` store rendered by a single `WarningsPanel` — not five scattered warning patterns.
 7. **Builder is the semantic authority.** Books enrich, never override.
-8. **Beat_Clock is the single timing source.** One clock per playback session. Animation, audio, export, editor preview all read from it.
+8. **Beat_Clock is the single timing source.** One clock per playback session. Animation, visual beat indicators, optional DrumCue, export, editor preview, and Phase 2 audio all read from it.
 9. **Rust is reference; TS is runtime; WASM is the future.** Golden-vector CI tests enforce that the browser's TS engine cannot diverge from the Rust reference.
 10. **Human review is load-bearing.** Every user-facing surface passes UX checkpoints. Every animated move is verified from every available camera angle before it ships to the glossary.
 
 ### MVP core vs. stretch
 
-| MVP Core | MVP Stretch |
+| Phase 1 Graphics MVP Core | Stretch / Later |
 |---|---|
 | Stick-figure renderer | Book ingestion pipeline |
 | Carybé renderer interface + disabled/fallback state | Carybé ML model training and interactive renderer |
-| Parse → edit → play → export loop | Alias candidate extraction from corrections |
+| Parse → edit → visual play → visual export loop | Alias candidate extraction from corrections |
 | Sequence library with notes + timestamps | Cross-reference ingestion (LCB, Assunção, Lewis, Downey) |
 | Move library glossary (animated previews) | Lineage diff / provenance lens |
 | Authoring tool (manual draggable joints + beat offsets) | Browser-native pose estimation (MoveNet / MediaPipe), trace mode, mandinga view, street roda mode |
 | Eval harness + 20+ labeled prompts | Drum sample banks replacing synthesis |
 | CLI toolkit (Rust + TS) | Trained ML suggestion model |
-| 4 toques, 10–15 animated moves, ~100–150 ontology entries | |
+| 4 visual-timing toques, optional minimal drum cue, 10–15 animated moves, ~100–150 ontology entries | Phase 2 sound layer, authentic sample packs, techno/experimental sound palettes, and audio-bearing export |
 
 ---
 
@@ -53,7 +55,7 @@ graph TB
         VG[View Grid]
         SFR[StickFigureRenderer]
         CR[CarybeRenderer<br/>ONNX Runtime Web / WebGPU]
-        AL[Audio Layer<br/>Web Audio API]
+        AL[Audio Layer<br/>Phase 2 Web Audio API]
         PE[Playback Engine]
         ME_TS[Motion Engine - TS runtime<br/>golden-tested vs Rust CLI]
         RE_TS[Rhythm Engine - TS runtime<br/>golden-tested vs Rust CLI]
@@ -170,7 +172,7 @@ graph TB
 | 2 | Engine Duality | Rust CLIs = reference. TS `engine/motion.ts` + `engine/rhythm.ts` = runtime. Golden-vector tests in `tests/golden/` enforce equivalence within 1e-6 absolute / 1e-9 relative tolerance. |
 | 3 | REST API | Hono endpoints: `POST /parse`, `GET /library`, `POST /library`, `GET /library/:id`, `PUT /library/:id`, `DELETE /library/:id`, `POST /suggest`, `POST /export`, `POST /eval-parse`, `GET /ontology`, `GET /health`. |
 | 4 | Renderer Interface | `Renderer.init/renderFrame/resize/dispose`. StickFigure and Carybé implement identically. |
-| 5 | Audio Backend Interface | Beat events in, scheduled audio out. Synthesis and sample-based backends are drop-in replaceable. |
+| 5 | Audio Backend Interface | Beat events in, scheduled audio out. Minimal drum cue, synthesis, sample-based backends, and future sound palettes are drop-in replaceable. |
 | 6 | Storage Backend Interface | `save/load/list/delete/search/exportAll/importArchive`. Local JSON now; cloud later by config swap. |
 | 7 | CLI JSON Contract | All tools: JSON in, JSON out; exit 0/1/2; machine-readable errors on stderr; optional `--pretty`. |
 
@@ -469,7 +471,7 @@ pub struct Toque {
     pub lineage: Lineage,
     pub tempo: TempoSpec,
     pub meter: Meter,
-    pub instruments: HashMap<String, InstrumentPattern>,
+    pub instruments: BTreeMap<String, InstrumentPattern>,  // BTreeMap for deterministic serialization order
     pub cultural_notes: Option<String>,
     pub tempo_changes: Vec<TempoChangePoint>,   // empty in MVP
     pub vocal_layer_ref: Option<String>,        // None in MVP
@@ -534,8 +536,11 @@ pub struct TimestampedNote {
     pub beat_position: Option<f64>, pub text: String, pub created_at: String,
 }
 
+/// Standalone practice note not tied to a specific sequence.
+/// Stored separately from LibraryEntry in the storage backend under entry type "session_notes".
 #[derive(Serialize, Deserialize, JsonSchema, TS, Clone, PartialEq, Debug)]
 pub struct SessionNote {
+    pub schema_version: u32,
     pub id: String, pub text: String, pub created_at: String, pub updated_at: String,
 }
 
@@ -773,14 +778,27 @@ flowchart TD
 
 ## 8. Audio Layer (TypeScript + Web Audio API)
 
-**Drum sounds are the deepest domain concern.** Two playback contexts:
+**Drum sounds are the deepest domain concern.** Phase 2 sound is not a decorative media layer; it is the audible expression of capoeira timing, practice context, and trust. The implementation can start simple, but the architecture must treat drum/atabaque timing as domain-critical rather than as interchangeable UI sound.
 
-- **Drill/move mode:** atabaque primary driver (louder, more prominent).
-- **Sequence/jogo mode:** berimbau leads full bateria.
+Phase 1 only needs a tiny optional `DrumCue` subscriber: one useful drum/metronome pulse tied to the Beat_Clock, muted by default or clearly lightweight, with no authenticity claim and no export requirement.
+
+Phase 2 introduces the full `AudioBackend` / `SoundPalette` seam. The first serious palette is not generic sound: it is drum/atabaque-first, with berimbau, pandeiro, and caxixi explicitly modeled as the capoeira bateria surface. The timing model is more important than museum-grade timbral realism, but the instrument vocabulary must stay specific. Authentic berimbau/bateria samples and nontraditional palettes, including techno, are later packs on the same interface.
+
+Two playback contexts:
+
+- **Drill/move mode:** atabaque/drum primary driver (louder, more prominent).
+- **Sequence/jogo mode:** berimbau leads the full bateria when available.
 
 ```typescript
+export interface SoundPalette {
+  id: string;
+  label: string;
+  schedule(events: TimedBeatEvent[], ctx: AudioContext, destination: AudioNode): void;
+}
+
 export interface AudioBackend {
   init(): Promise<void>;
+  setPalette(palette: SoundPalette): void;
   scheduleBeatEvents(events: TimedBeatEvent[]): void;
   setInstrumentMute(instrument: string, muted: boolean): void;
   setInstrumentVolume(instrument: string, volume: number): void;
@@ -814,7 +832,7 @@ export interface SampleBank {
 
 **Scheduling:** `AudioContext.currentTime` with 100ms pre-scheduling. Each instrument has its own `GainNode` for independent mute/volume. Audio-visual sync <10ms (measured).
 
-**Sample backend swap:** identical interface. When `SampleBank` is loaded, `AudioBufferSourceNode` replaces oscillators. Scheduling logic unchanged.
+**Sound palette swap:** identical timing interface. When `SampleBank` is loaded, `AudioBufferSourceNode` replaces oscillators. When an experimental palette is loaded, it maps the same beat events to different timbres. Scheduling logic and Beat_Clock semantics are unchanged.
 
 **Offline export:** `OfflineAudioContext` renders the same beat events to an `AudioBuffer` → encoded to WAV for ffmpeg muxing.
 
@@ -2252,3 +2270,13 @@ just wt-remove SCHEMA-001
 | Carybé tier | Stretch | Renderer interface and fallback state in core; ML model/inference remains stretch unless it clears quality/performance/rights gates |
 
 **Zero requirements removed. Zero properties removed. Zero designed-in-but-deferred items removed.** All scope preserved; architecture simpler.
+
+---
+
+## 26. Low-Level Design — Module Contracts
+
+The detailed low-level design (exact file paths, exact exports/imports, exact function signatures, step-by-step behavior contracts, error enums, golden vector formats, data flow traces, and inter-module dependency rules) is in a companion document:
+
+**→ #[[file:.kiro/specs/capoeira-sequencia-mvp/lld-module-contracts.md]]**
+
+That document is the implementation-agent-facing contract. Every task packet in tasks.md references the relevant LLD section. If a junior agent needs to know "what exact function do I call, with what exact arguments, and what exact shape does the return value have" — the answer is in the LLD module contracts, not in this design overview.

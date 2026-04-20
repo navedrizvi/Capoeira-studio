@@ -9,6 +9,7 @@
 > - WASM: Built in MVP → **Deferred to Phase 4**
 > - Docker: Required → **Optional (CI/Linux only)**
 > - Schema chain: Rust → ts-rs → TS types (no Pydantic layer)
+> - MVP staging: single audio-bearing MVP → **Phase 1 Graphics MVP with optional drum cue, then Phase 2 Sound MVP**
 >
 > **Do not use this document for implementation.** Use the Kiro specs at `.kiro/specs/capoeira-sequencia-mvp/` (requirements.md, design.md, tasks.md).
 
@@ -259,7 +260,7 @@ Responsibilities:
 
 ### 9.2 Audio backend for MVP
 
-**Phase 1 audio is synthesized in the browser using the Web Audio API.**
+**Superseded:** the current Kiro specs replace this with Phase 1 Graphics MVP plus optional minimal drum cue, followed by Phase 2 Sound MVP.
 
 ### 9.3 Why Web Audio
 
@@ -629,7 +630,7 @@ This phased build plan is optimized for a visible end-to-end checkpoint early, w
 ### Phase 4: export pipeline
 
 - render selected-view frames
-- render synchronized audio track
+- render synchronized audio track in the current Kiro specs' Phase 2 Sound MVP
 - compose exports through `ffmpeg`
 - support mp4 and gif
 
@@ -713,4 +714,3 @@ The MVP stack is therefore:
 - **Toolkit:** per-language CLIs over JSON contracts
 - **Export:** `ffmpeg`
 - **Runtime shape:** local-first, offline-first, containerized, two main services
-

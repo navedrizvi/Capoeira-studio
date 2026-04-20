@@ -28,8 +28,8 @@ The primary user is the builder: a practicing capoeirista who wants to capture s
 ### Core use cases
 
 - **Capture after class:** user scribbles a sequencia during a break, later types it into the app, iterates until the rendering matches what the instructor showed, saves it tagged and named.
-- **Review before class:** user pulls up a saved sequence, plays it across the view grid with audio, watches specific angles to drill timing or form.
-- **Share a sequence:** user exports a finalized sequence as a clip (video or gif) with their chosen views and layout, synced to berimbau audio, and shares it with another capoeirista as a visual reference.
+- **Review before class:** user pulls up a saved sequence, plays it across the view grid, watches specific angles to drill timing or form, and in the sound phase hears the toque with it.
+- **Share a sequence:** user exports a finalized sequence as a clip (video or gif) with their chosen views and layout; Phase 1 exports visual clips and may use a minimal drum cue during playback, and Phase 2 adds synchronized sound export.
 - **Analyze your own game** *(later phase):* user uploads a video of their roda, sees it reconstructed in the animation engine across all angles including angles the real camera never had.
 
 ### Out of scope
@@ -50,7 +50,7 @@ These principles are load-bearing. Every decision in the rest of this document d
 3. **ML is additive, not foundational.** The product works without ML as a pure engine driven by hand-authored data. ML layers (prompt parsing, stylized rendering, video-to-sequence) plug in as enhancements. Turning off any ML component should leave a working product behind it.
 4. **Iteration is a first-class UX primitive.** Users arrive with imprecise input. Parsing produces editable output. Every correction is preserved as signal. The app is never "done parsing" after one pass.
 5. **School-specific vocabulary, with room to fork.** The ontology is authored for one school first. Cross-school variants, renamings, and definitional disagreements are modeled explicitly rather than flattened. Other schools can fork the vocabulary without forking the code.
-6. **Rhythm is not optional.** Animation without the toque is not capoeira. The rhythm engine and audio layer ship in Phase 1. Audio fidelity may improve over time, but the product is never silent.
+6. **Rhythm timing is not optional.** Animation without beat/toque timing is not capoeira. Phase 1 ships the rhythm engine, toque metadata, BeatClock, visual beat indicators, and optionally a minimal drum cue so movement lands correctly. Phase 2 ships serviceable synchronized sound and audio-bearing export. Authentic berimbau/bateria samples and playful alternate palettes can arrive later. The product may have only a tiny sound sketch in Phase 1, but it is never rhythmless.
 7. **Local-first, portable.** Phase 1 runs entirely on the user's machine with no cloud dependency. Deployability to a public host is a property preserved by the architecture, not a first-phase goal. Portability means every swappable integration point is abstracted behind a clean boundary from day one.
 8. **Authoring time is the real bottleneck.** The rate at which the move library grows determines the rate at which the app becomes useful. Invest in authoring tooling early and treat it as a first-class product surface.
 9. **Designed-in-but-deferred.** Later phases' requirements shape Phase 1's data model and interfaces. Shortcuts that would require rewrites to support later phases are rejected in favor of minor upfront investments that preserve optionality.
@@ -70,7 +70,7 @@ The application is composed of a small number of logical components with clear r
 
 **Rhythm engine.** Owns the toque catalog, the clock, and the beat and accent event stream. Pure data and time math. Emits events for downbeat, subdivision, accent, and bar boundary. Knows what "Angola at 50 BPM" means versus "São Bento Grande Regional at 80 BPM." Sequences derive wall-clock timing from the rhythm engine; animation syncs to its events; the audio layer plays against its clock.
 
-**Audio layer.** Produces the sound. Takes the rhythm engine's beat events and a chosen instrument set (berimbau, atabaque, pandeiro) and emits synchronized audio for interactive playback and for inclusion in exported clips. Backend is pluggable — synthesized sounds in Phase 1, real recordings when sourced — without changes to the rhythm engine or the rest of the system.
+**Audio layer.** Produces the sound in Phase 2. Takes the rhythm engine's beat events and a chosen sound palette and emits synchronized audio for interactive playback and for inclusion in exported clips. Backend is pluggable — synthesized sounds first, real recordings or alternate sound packs later — without changes to the rhythm engine or the rest of the system.
 
 **Renderer(s).** Given a projected pose and a view configuration, produce a frame. Phase 1 uses a flat vector renderer. Later phases add a stylized renderer that can apply visual styles (comic, Carybé, Bimba) to the output. Multiple renderers coexist: the interactive grid uses the fast vector renderer; the export-to-polished-video path uses the stylized one when enabled.
 
@@ -82,11 +82,11 @@ The application is composed of a small number of logical components with clear r
 
 **Sequence library (personal management layer).** A user's saved sequences with names, tags, personal notes, source prompts, and edit history. Searchable, filterable, organizable. This is the retention layer of the product: users build up their own corpus over time.
 
-**Exporter.** Takes a finalized sequence, a user-chosen set of views, a user-chosen grid arrangement, and a target format, and produces a downloadable clip with synchronized audio. Composable via the command toolkit first; the export UI is a thin layer over the same command surface.
+**Exporter.** Takes a finalized sequence, a user-chosen set of views, a user-chosen grid arrangement, and a target format, and produces a downloadable clip. Phase 1 exports visual clips/GIFs; these may be silent even if interactive playback has a minimal drum cue. Phase 2 adds synchronized audio. Composable via the command toolkit first; the export UI is a thin layer over the same command surface.
 
 **Authoring tool.** A separate internal workflow for building the pose and move library itself. Loads reference video, shows pose-estimation as a starting keyframe, allows hand-correction of joint positions, saves moves into the library with full metadata. The workshop behind the product — where animations come from. Used primarily by the builder in Phase 1; exposable to power users in later phases.
 
-**Playback engine.** Drives everything time-based for the UI: play / pause / scrub, subscriber notifications, mode toggles. Takes its beat clock from the rhythm engine and its motion data from the motion engine. Subscribers (renderers, timeline UI, chip list, audio layer) update in lockstep.
+**Playback engine.** Drives everything time-based for the UI: play / pause / scrub, subscriber notifications, mode toggles. Takes its beat clock from the rhythm engine and its motion data from the motion engine. Subscribers (renderers, timeline UI, chip list, and Phase 2 audio layer) update in lockstep.
 
 ### 4.2 Data flow
 
@@ -113,16 +113,16 @@ The application is composed of a small number of logical components with clear r
   │                  ↓          │
   │                  Audio layer│
   └───────┬─────────────────────┘
-          │  3D pose stream per player, beat events, audio
+          │  3D pose stream per player, beat events; audio in Phase 2
           ▼
   ┌───────────────┐
   │ Playback      │  single clock from rhythm engine
   │ engine        │
   └───────┬───────┘
-          │  pose-at-time + audio
+          │  pose-at-time; audio in Phase 2
           ▼
   ┌───────────────┐            ┌───────────────────┐
-  │ View grid     │───export──▶│ Exporter          │──▶ clip with audio
+  │ View grid     │───export──▶│ Exporter          │──▶ visual clip; audio in Phase 2
   └───────┬───────┘            └───────────────────┘
           │
           ▼
@@ -180,7 +180,7 @@ The rhythm engine owns the toque catalog and the clock. Given a sequence with a 
 - A stream of beat events (downbeat, subdivision, accent, end-of-bar) with precise timestamps.
 - A way to translate phase fractions within a move (0.0 to 1.0) into absolute times by anchoring them to beats.
 
-The rhythm engine has no audio. It's sheet music. Everything else in the system — animation timing, move sync blocks, audio playback, export timing — reads its clock or listens to its events. This separation is what lets Phase 1 ship with synthesized audio and Phase 2 swap to real recordings without touching animation or logic code.
+The rhythm engine has no audio. It's sheet music. Everything else in the system — animation timing, move sync blocks, optional Phase 1 drum cue, Phase 2 audio playback, export timing — reads its clock or listens to its events. This separation is what lets Phase 1 ship graphics-first with a tiny sound sketch if useful, and Phase 2 or post-MVP sound packs add synthesized, recorded, or experimental audio without touching animation or logic code.
 
 ### 6.2 The toque catalog
 
@@ -192,7 +192,7 @@ The catalog is versioned, school-aware content. Each toque is structured data, n
 - Instrument patterns: what each instrument plays, as a loopable pattern in a notation the audio layer understands. Per-instrument, per-toque.
 - Context: what game or energy level this toque calls for; cultural notes.
 
-**Phase 1 toque set:** the four most foundational.
+**Phase 1 toque set:** the four most foundational, authored first for timing, accent, and visual beat behavior. Phase 2 completes the per-instrument sound patterns required for audible playback.
 
 - *São Bento Grande Regional* (fast Regional)
 - *Angola*
@@ -203,28 +203,30 @@ The catalog is authored by the builder as a capoeirista who knows these. It is c
 
 ### 6.3 The audio layer
 
-The audio layer is the only part of the system that actually produces sound. It takes beat events from the rhythm engine and a chosen instrument set, and emits synchronized audio in two contexts:
+Drum sounds are the deepest domain concern. Phase 2 sound is not decorative audio over animation; it is the audible domain layer that makes timing, drill feel, and practice context trustworthy.
+
+The audio layer is a Phase 2 subsystem and the only part of the system that actually produces full sound. Phase 1 may have a minimal drum cue tied to the BeatClock, but that is deliberately a beat illustration, not the final sound design. The Phase 2 audio layer takes beat events from the rhythm engine and a chosen sound palette, and emits synchronized audio in two contexts:
 
 - **Interactive playback:** streamed to the user while they watch the view grid. Mutable per instrument. Scrubbing rewinds audio and animation together.
 - **Export:** rendered as an audio track synchronized to the exported video clip, muxed into the final file.
 
-**Phase 1 backend: synthesis.** Procedurally generated berimbau + atabaque + pandeiro. A berimbau has three distinguishable pitches (*dobrão*, *solta*, *presa*) plus a characteristic buzz and the caxixi rattle — approachable with basic audio primitives. Atabaque and pandeiro are more nuanced but tractable at adequate-not-perfect fidelity. Synthesized audio in Phase 1 is not a compromise on *whether* to have sound — it's a strategy for having sound now without waiting on content sourcing.
+**Phase 2 backend: synthesis / sound palette.** Procedurally generated berimbau + atabaque + pandeiro is the fastest path to audible playback without waiting on content sourcing. A berimbau has three distinguishable pitches (*dobrão*, *solta*, *presa*) plus a characteristic buzz and the caxixi rattle — approachable with basic audio primitives. Atabaque and pandeiro are more nuanced but tractable at adequate-not-perfect fidelity. The bar is usefulness and domain truth, not final acoustic authenticity.
 
-**Phase 2+ backend: recorded audio.** When recordings become available — the builder's own roda's, licensed recordings, or commissioned tracks — the audio layer swaps its backend. The rhythm engine and the rest of the system do not change.
+**Later backends: recorded and alternate palettes.** When recordings become available — the builder's own rodas, licensed recordings, or commissioned tracks — the audio layer swaps its backend. The same seam can also support deliberately nontraditional palettes such as techno or other training modes. The rhythm engine and the rest of the system do not change.
 
-**Humanization is deferred.** Phase 1 ships a strict metronome. Swing, accent-strength variation, and human micro-timing are Phase 2+ concerns. The data model leaves room for them on the toque entries.
+**Humanization is deferred.** Phase 1 ships strict visual beat timing. Phase 2 ships strict audible playback first. Swing, accent-strength variation, and human micro-timing are later concerns. The data model leaves room for them on the toque entries.
 
 ### 6.4 Instrument set
 
-Phase 1 ships with the canonical three: berimbau, atabaque, pandeiro. Each is individually mutable in the UI, has volume control, and contributes to both interactive playback and exported clip audio. Additional instruments (reco-reco, agogô) are Phase 2 additions.
+Phase 2 ships with the canonical three as named sound sources: berimbau, atabaque, and pandeiro, with caxixi represented as part of the berimbau texture where useful. If the first implementation needs to prioritize, atabaque/drum timing comes first, then berimbau-leading sequence/jogo playback, then pandeiro texture. Each active sound source is mutable in the UI, has volume control, and can contribute to exported clip audio. Additional instruments (reco-reco, agogô) and nontraditional palettes are later additions.
 
 ### 6.5 Audio in exported clips
 
-Every exported clip includes synchronized audio matching the sequence's toque and tempo. The export pipeline muxes audio into the video container (and for gif exports, the audio becomes a separate file offered alongside, since gifs don't carry audio). Silent export is available as an option but not the default.
+Phase 1 exported clips are visual artifacts matching the sequence's toque and tempo through frame timing and visual beat indicators; they may omit the optional drum cue. Phase 2 exported clips include synchronized audio matching the sequence's toque and tempo. The Phase 2 export pipeline muxes audio into the video container (and for gif exports, the audio becomes a separate file offered alongside, since gifs don't carry audio).
 
 ### 6.6 Deferred rhythm concerns (designed-in, not built-in)
 
-The following are Phase 1 non-goals but the data model accommodates them so later phases don't require rewrites:
+The following are non-goals for the two-phase MVP unless explicitly promoted, but the data model accommodates them so later phases don't require rewrites:
 
 - **Chamadas.** A sequence may contain tempo changes mid-stream — a chamada slows everything, then the players resume. Phase 1 sequences have a single tempo; the schema supports a list of tempo change points for later.
 - **Toque transitions.** A roda sometimes shifts toques mid-game. Same mechanism — schema-supported, not Phase 1 implemented.
@@ -245,10 +247,10 @@ What follows is the *shape* of the toolkit, not a final command list. Names and 
 - A tool that validates a sequence, move, pose, or toque file against the schema.
 - A tool that takes a sequence and a move library and emits the time-indexed skeleton stream for each player, anchored to the rhythm engine's clock.
 - A tool that takes a toque and a tempo and emits a beat-event timeline.
-- A tool that takes beat events and an instrument set and emits an audio track.
+- A Phase 2 tool that takes beat events and an instrument set and emits an audio track.
 - A tool that takes a skeleton stream, a view configuration, and a style, and emits rendered frames.
 - A tool that composes rendered view-frames into a user-specified grid layout.
-- A tool that takes rendered frames and an audio track and emits a clip in a chosen format (mp4, gif, etc.).
+- A tool that takes rendered frames, and in Phase 2 an audio track, and emits a clip in a chosen format (webm, mp4, gif, etc.).
 - A tool that loads a sequence from the library, or saves one to it.
 - A tool that runs the parser eval harness against labeled examples and reports precision / recall / regressions.
 - A tool that ingests reference video and emits pose-estimation keyframes (Phase 3+).
@@ -257,11 +259,11 @@ What follows is the *shape* of the toolkit, not a final command list. Names and 
 
 Because these are plain commands, real workflows look like:
 
-- *Parse, iterate, render, export:* prompt → parser → editor rounds → motion + rhythm + audio → render per view → grid compose → mux → clip.
+- *Parse, iterate, render, export:* prompt → parser → editor rounds → motion + rhythm timing → render per view → grid compose → visual clip. In Phase 2, add audio generation + mux.
 - *Batch regenerate library after a schema change:* list library → for each sequence → validate → re-render → save alongside old version.
 - *Evaluate a parser prompt change:* for each labeled example → parser → diff against expected → aggregate.
-- *Export only the overhead view of every jogo sequence tagged "drill":* filter library → for each → render overhead only → mux audio → write to folder.
-- *Preview a toque:* toque + tempo → beat events → audio layer → headphones. No sequence needed.
+- *Export only the overhead view of every jogo sequence tagged "drill":* filter library → for each → render overhead only → write to folder. In Phase 2, mux audio.
+- *Preview a toque:* toque + tempo → beat events → visual metronome in Phase 1; audio layer → headphones in Phase 2. No sequence needed.
 
 None of these workflows require UI changes to exist. They exist the moment the toolkit exists.
 
@@ -360,7 +362,7 @@ Users iterate. The parser returns a best-effort structured sequence plus confide
 
 ### 9.4 Timing is rhythm
 
-Capoeira is played to a beat set by the berimbau. Moves chain on beats, not clock time. Tempo varies dramatically by toque. The rhythm engine holds all this; the motion engine queries it. Changing a sequence's toque mid-replay should slow or speed the whole rendering — including audio — without re-authoring anything.
+Capoeira is played to a beat set by the berimbau. Moves chain on beats, not clock time. Tempo varies dramatically by toque. The rhythm engine holds all this; the motion engine queries it. Changing a sequence's toque mid-replay should slow or speed the whole rendering — and in Phase 2 the audio — without re-authoring anything.
 
 ### 9.5 Interaction timing
 
@@ -372,27 +374,26 @@ A *esquiva* that starts after the kick is over isn't capoeira — it's a sparrin
 
 The project is staged so each phase is a complete product on its own. Shipping Phase 1 produces a usable tool. Each subsequent phase is a capability layer added on top without rewriting what came before.
 
-### 10.1 Phase 1 — "It works"
+### 10.1 Phase 1 — "It moves"
 
-The smallest thing that demonstrates the concept end-to-end.
+The smallest thing that demonstrates the concept end-to-end as a graphics-first product: parse → edit → visually play with optional drum cue → save/load → visual export.
 
 **Domain content:**
 - Ontology covering the full vocabulary of the builder's school (~100–150 move tokens with aliases).
 - Move library: 10–15 hand-authored animated moves covering the most common ginga, ataques, esquivas, and a floreio or two.
 - Pose library: the foundational poses those moves reference.
-- Toque catalog: 4 canonical toques (São Bento Grande Regional, Angola, São Bento Pequeno or equivalent, Iúna) with per-instrument patterns.
+- Toque catalog: 4 canonical toques (São Bento Grande Regional, Angola, São Bento Pequeno or equivalent, Iúna) with meter, tempo ranges, accents, and visual beat events. Full per-instrument sound patterns are Phase 2.
 
 **Rendering and views:**
 - One rendering style: flat vector line-work, color-coded players, educational clarity.
 - Solo view grid (mirror / over-shoulder / side) and jogo view grid (side / overhead / P1 OTS / P2 OTS), all synchronized.
 - Style / tempo toggles that affect playback speed and posture via metadata (no separate rendering assets needed).
 
-**Rhythm and audio:**
-- Rhythm engine with beat-event clock.
-- Audio layer with synthesized berimbau + atabaque + pandeiro.
-- Audio is on by default, mutable per instrument.
-- Strict metronome (humanization designed-in but not enabled).
-- Every exported clip includes synchronized audio.
+**Rhythm timing:**
+- Rhythm engine with BeatClock and beat-event timeline.
+- Visual beat indicators in playback so the user can see timing even before audible sound exists.
+- Strict metronome timing (humanization designed-in but not enabled).
+- Every exported clip is timed to the same BeatClock, but Phase 1 exports may omit the optional drum cue.
 
 **Parser and editor:**
 - Prompt parser returning editable structured sequences with confidence and alternatives.
@@ -402,7 +403,7 @@ The smallest thing that demonstrates the concept end-to-end.
 
 **Library and export:**
 - Personal sequence library with save, name, tag, retrieve, edit — stored locally on the user's machine.
-- Exporter: downloadable clips of finalized sequences. User picks which views to include (checkboxes) and how to arrange them in the grid (defaults provided, reorderable). Exports in both video (mp4) and animated gif formats. Composable from the command toolkit first; the UI is a thin layer over it.
+- Exporter: downloadable visual clips of finalized sequences. User picks which views to include (checkboxes) and how to arrange them in the grid (defaults provided, reorderable). Exports in webm and animated gif formats first. Composable from the command toolkit first; the UI is a thin layer over it.
 
 **Authoring tool (internal):**
 - Loads reference video, shows pose-estimation-assisted keyframes, allows hand-correction, saves moves into the library.
@@ -412,22 +413,33 @@ The smallest thing that demonstrates the concept end-to-end.
 - Runs entirely locally on the user's machine. Composed of separate services managed by a container orchestrator. No cloud dependency. No user accounts. Offline-first.
 - Every external integration point (parser LLM, any future storage backend, any future inference endpoint) sits behind a pluggable configuration so deploy-target changes don't require code changes.
 
-**Success criterion:** the builder can type a sequencia they were just taught at class, hear it played to the right toque across multiple angles within seconds, iterate to correct any misreads, save it to their library, retrieve it a week later, and export a clip to share.
+**Success criterion:** the builder can type a sequencia they were just taught at class, visually play it to the right beat/toque timing across multiple angles within seconds with optional drum cue, iterate to correct any misreads, save it to their library, retrieve it a week later, and export a visual clip to share.
 
-### 10.2 Phase 2 — "It's beautiful and sharable"
+### 10.2 Phase 2 — "It sounds"
+
+The sound layer turns the graphics MVP into a practice object with audible timing, without changing the timing spine. Drum sounds are the deepest domain concern: Phase 2 must make timing and drill feel trustworthy before it chases final acoustic authenticity. The Phase 2 bar is serviceable and useful, not museum-grade timbre.
+
+- Audio layer with a swappable sound palette; minimum useful palette is atabaque/drum timing, then berimbau-leading sequence/jogo playback, then pandeiro texture as quality allows.
+- Audio is on by default once Phase 2 is enabled, mutable per instrument.
+- Drill mode emphasizes atabaque/drum; sequence/jogo mode lets berimbau lead the bateria when available.
+- Scrub and playback keep audio-visual sync within tolerance.
+- Exported video clips include synchronized audio; GIF exports can offer a separate audio file.
+- Audio backend seam allows later real-sample replacement and experimental palettes, including techno, without changing the rhythm engine, playback engine, renderer, parser, or storage layer.
+
+### 10.3 Phase 3 — "It's beautiful and sharable"
 
 Style, fidelity, and distribution.
 
 - LoRA-based stylized renderers as alternatives to the vector renderer: comic-strip educational, Carybé-inspired, Bimba-era sepia. Styles are a visual layer, not a data change.
 - "Export as polished video" path uses the stylized renderer at non-real-time quality.
-- Audio layer upgraded: real recorded berimbau + atabaque + pandeiro per toque, replacing synthesis at matching fidelity.
+- Audio layer upgraded: real recorded berimbau + atabaque + pandeiro per toque, replacing synthesis at matching fidelity where authenticity matters; alternate palettes can coexist as user-selectable sound packs.
 - Rhythm humanization enabled: swing, accent-strength variation, micro-timing.
 - Expanded move library to ~30 animated moves.
 - Additional instruments (reco-reco, agogô) if desired.
 - Shareable rendered sequences: public URLs, embeddable views. Implies some hosted deployment — the specific deploy target is negotiated at the start of Phase 2 when Phase 1 has settled.
 - Optional user accounts for saved libraries that follow you across devices.
 
-### 10.3 Phase 3 — "It's a tool"
+### 10.4 Phase 4 — "It's a tool"
 
 The authoring loop opens up and the content foundation deepens.
 
@@ -437,7 +449,7 @@ The authoring loop opens up and the content foundation deepens.
 - Move classifier for suggesting ontology IDs from extracted skeletons.
 - Corridos and ladainhas (sung layer) as an optional audio track if content is sourceable.
 
-### 10.4 Phase 4 — "It's a mirror"
+### 10.5 Phase 5 — "It's a mirror"
 
 The full video-in, rendered-game-out loop. Any capoeira video becomes a fully playable sequence rendered across all four views, editable, shareable, classifiable by style, exportable in any visual style, with audio.
 
@@ -504,7 +516,7 @@ The Unix composability principle is not aesthetic. It is the testing strategy. E
 The project is a pet portfolio piece demonstrating three distinct things at once:
 
 - **Software engineering.** A domain-driven data model, clean interface separation between core engine and surrounding components, a synchronized multi-view animation system with a real rhythm engine and audio layer, a Unix-composable toolkit, a custom authoring tool with real-time video-to-keyframe workflow, and a portable local-first architecture preserving deploy optionality.
-- **Applied ML.** Structured LLM output against a constrained custom ontology (Phase 1); procedural audio synthesis against a cultural rhythm vocabulary (Phase 1); fine-tuned generative models for stylized rendering (Phase 2); pose estimation and sequence classification on a domain where off-the-shelf tools fail (Phase 3); a full video-understanding pipeline that ingests in-the-wild footage and produces structured playable output (Phase 4).
+- **Applied ML.** Structured LLM output against a constrained custom ontology (Phase 1); sound-palette scheduling against a cultural rhythm vocabulary (Phase 2); fine-tuned generative models for stylized rendering (later phase); pose estimation and sequence classification on a domain where off-the-shelf tools fail (later phase); a full video-understanding pipeline that ingests in-the-wild footage and produces structured playable output (later phase).
 - **Usefulness.** A tool a capoeirista actually uses for lesson planning, memorization, sequence sharing, and game analysis. The overhead view for jogo analysis is a teaching affordance regular video cannot provide. Rhythm and audio integration make it genuine, not sterile. The school-specific ontology makes it genuinely yours, not a generic tool.
 
 Each phase is a complete product and a self-contained portfolio story. Phase 1 alone is a shippable, demonstrable piece of work. Later phases compound the narrative rather than replacing it.
@@ -539,9 +551,9 @@ Every product-level decision reached during spec negotiation, captured in the or
 | 20 | Visual styles treatment | Pictorial / Carybé / Bimba etc. designed-in as a layered concern, deferred past Phase 1 |
 | 21 | Style tags on moves | Present in the data model from Phase 1 for future use |
 | 22 | Rhythm engine | Core, Phase 1, load-bearing; owns toque catalog and beat clock |
-| 23 | Audio layer | Core, Phase 1, not optional — "without the actual sound it's meaningless" |
-| 24 | Audio backend for Phase 1 | Synthesis-first; upgrade to recordings in Phase 2 when content is available |
-| 25 | Instrument set for Phase 1 | Berimbau + atabaque + pandeiro (canonical three) |
+| 23 | Audio layer | Phase 2 sound layer; Phase 1 may include only a minimal optional drum cue, but drum sounds are the deepest domain concern |
+| 24 | Audio backend | Synthesis-first for berimbau + atabaque + pandeiro; upgrade to recordings and alternate palettes later |
+| 25 | Instrument set / palette | Phase 2 canonical three: berimbau + atabaque + pandeiro, with caxixi texture where useful; post-MVP authentic bateria and optional nontraditional palettes |
 | 26 | Toque catalog for Phase 1 | 4 toques: São Bento Grande Regional, Angola, São Bento Pequeno (or equivalent), Iúna |
 | 27 | Rhythm humanization | Designed-in, kept minimal / strict metronome for Phase 1 MVP |
 | 28 | Deferred rhythm features | Chamadas, mid-sequence toque transitions, corridos / ladainhas — schema-accommodated but not Phase 1 |
@@ -556,7 +568,7 @@ Every product-level decision reached during spec negotiation, captured in the or
 | 37 | Authoring tool | First-class product surface, not a dev convenience |
 | 38 | AI-assisted coding | Heavy reliance on LLM coding assistance, which raises the bar on automated testing |
 | 39 | Schema versioning and migration | First-class concern across all phases |
-| 40 | Exporter — Phase 1 | Downloadable clips of finalized sequences, with audio, as an MVP feature |
+| 40 | Exporter — Phase 1 | Downloadable visual clips of finalized sequences; audio-bearing export is Phase 2 |
 | 41 | Exporter — view selection | User picks which views to include (checkboxes) |
 | 42 | Exporter — grid layout | User arranges grid (defaults provided, reorderable) |
 | 43 | Exporter — formats | Both video (mp4) and animated gif |
@@ -574,6 +586,6 @@ Every product-level decision reached during spec negotiation, captured in the or
 ### Open product-level questions still to resolve
 
 - Precise authoring-tool UX for pose editing — a UX pass belongs in a separate review once a working version exists.
-- Toque transcription source — the builder and a berimbau-playing friend or mestre may need to collaborate on authoritative patterns for the four Phase 1 toques.
+- Toque transcription source — the builder and a berimbau-playing friend or mestre may need to collaborate on authoritative patterns when the authentic sound-pack work begins.
 - Export format details beyond mp4 / gif — e.g. whether separate per-view video files are offered alongside the grid composite.
 - Cross-school ontology forking workflow — content-level, not code-level, but needs a defined process before Phase 2 ships.

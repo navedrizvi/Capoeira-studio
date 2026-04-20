@@ -214,7 +214,7 @@ The app should not speak like a fitness tracker or a generic move database. It s
 
 ### Feature implications
 - **Lineage diff:** compare how a move or sequence is named, framed, or deployed across books and schools.
-- **Berimbau-first playback:** let rhythm lead the lesson.
+- **Beat-first playback:** Phase 1 can use a minimal drum cue if it helps. Later capoeira palettes can become berimbau-first, and post-MVP experimental palettes can reinterpret the same timing without changing the domain model.
 - **Trace mode:** use vectors, arcs, and body-inscribed lines in space.
 - **Street roda mode:** compress the interface, raise ambient room presence, and privilege call-response.
 - **Mandinga view:** annotate bait, feint, shield, opening, and counter roles instead of reducing everything to attack/defense.
@@ -252,7 +252,7 @@ Avoid corporate verbs like:
 Base the visual system on earth, charcoal, oxidized metal, and one electric accent. Let the electric accent appear only when the machine is speaking: active beat, trajectory prediction, parser confidence state, or alternative lineage branch. Keep the human world warm and porous; keep the machine world precise and spare.
 
 ### Sonic guidelines
-Do not reach for generic club futurism. The sonic system should start from berimbau attack, pandeiro edge, claps, room air, shoe/floor friction, and the unstable energy of the roda. If a machinic accent is added, it should behave like a spectral outline around the live sound, not a replacement for it.
+Do not let sound palettes overwrite the capoeira timing model. The core sonic system should eventually learn from berimbau attack, pandeiro edge, claps, room air, shoe/floor friction, and the unstable energy of the roda. But sound is a presentation layer over the Beat_Clock: a minimal drum cue is acceptable for Phase 1, authentic bateria can arrive later, and post-MVP experimental palettes such as techno are valid as explicit alternate modes rather than replacements for the capoeira reference palette.
 
 ## Risks and guardrails
 

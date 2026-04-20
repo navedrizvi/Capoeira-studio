@@ -21,7 +21,7 @@ It is not the product requirements. It is the **execution/ops design** that tell
 - how secrets and provider credentials are handled
 - how to keep the codebase **functional-first, pragmatic, minimal, and contract-driven**
 
-This ops model is built to fit the latest requirements, which define a **combined product + technical contract**, a **polyglot monorepo**, **thin vertical slices**, **Rust-sourced schemas**, **golden-tested TypeScript engine ports**, and the rule that the shortest path is a working **parse → edit → play → export** loop rather than trying to build everything at once.
+This ops model is built to fit the latest requirements, which define a **combined product + technical contract**, a **polyglot monorepo**, **thin vertical slices**, **Rust-sourced schemas**, **golden-tested TypeScript engine ports**, and the rule that the shortest path is a working **parse → edit → visual play → visual export** loop rather than trying to build everything at once. A minimal drum cue may support Phase 1 playback, but full sound is a separate Phase 2 lane.
 
 ---
 
@@ -32,13 +32,13 @@ These are the invariants every agent, reviewer, and human should know.
 1. **One canonical repo.** No separate long-lived repos for parallel work.
 2. **Use short-lived worktrees/branches per task.**
 3. **Rust types are the source of truth** for shared schemas. fileciteturn27file0
-4. **Beat_Clock is the single authoritative timing source** for animation, audio, export, and editor preview. fileciteturn27file0
+4. **Beat_Clock is the single authoritative timing source** for animation, optional drum cue, Phase 2 audio, export, and editor preview. fileciteturn27file0
 5. **Builder is the semantic authority** for ontology; books are enrichment only. fileciteturn27file0
 6. **No silent fallback.** Missing coverage and uncertainty must be surfaced, not hidden. fileciteturn27file0
 7. **Stylization is visual only, not semantic.** Carybé sits on top of canonical pose/timing truth. fileciteturn27file0
 8. **All core capability should be reachable through CLI + UI parity.** fileciteturn27file1
 9. **Providers must be swappable by configuration**, not code rewrite. fileciteturn27file0
-10. **Thin vertical slices beat broad parallel chaos.** The shortest path is parse → edit → play → export with minimal content. fileciteturn27file0
+10. **Thin vertical slices beat broad parallel chaos.** The shortest path is parse → edit → visual play → visual export with minimal content. fileciteturn27file0
 
 ---
 
@@ -71,14 +71,15 @@ For MVP execution, use this simplified loop. The longer sections below are refer
 2. Contracts spine
 3. Motion/rhythm reference engines
 4. Ginga-in-terminal proof
-5. Minimal playback loop
+5. Minimal visual playback loop with optional drum cue
 6. Minimal parser loop
 7. Editor correction loop
 8. Persistence + notes
-9. Multiview + export
-10. Glossary + suggestions
-11. Eval/content baseline
-12. Ops hardening and stretch systems
+9. Multiview + visual export
+10. Sound MVP lane
+11. Glossary + suggestions
+12. Eval/content baseline
+13. Ops hardening and stretch systems
 
 ### Human Gate Files
 
@@ -183,17 +184,17 @@ flowchart LR
 
 **Wave 4: Playback and parser vertical slices**
 - Parallel but coordinated:
-- Playback lane wires TS engine ports, canvas renderer, audio, BeatClock.
+- Playback lane wires TS engine ports, canvas renderer, optional drum cue, and BeatClock. Full audio waits for the Sound MVP lane.
 - Parser lane wires ontology loader, alias resolver, Hono parser, eval subset.
 - Web editor lane continues mock-first until parser API is ready.
 - Content lane expands only enough to support the slice.
 
 **Wave 5: Product loop**
-- Merge in this order when possible: parse → chip editor → playback → save/load → export.
+- Merge in this order when possible: parse → chip editor → visual playback → save/load → visual export → sound.
 - Sidecar CRs can add glossary, suggestions, notes, and review artifacts, but the main loop remains the priority.
 
 **Wave 6: Hardening and scale**
-- After the loop works, parallelize content expansion, all-angles move validation, audio refinement, eval growth, export reliability, and UX polish.
+- After the visual loop works, parallelize content expansion, all-angles move validation, Sound MVP work, eval growth, export reliability, and UX polish.
 - Stretch systems like book ingestion, Carybé model work, and pose-estimation authoring stay outside the critical path unless explicitly promoted.
 
 ### CR Slicing Rules
@@ -557,17 +558,18 @@ Default build order (must match §3 MVP Build Order):
 1. contracts spine
 2. motion/rhythm reference engines
 3. ginga-in-terminal proof
-4. minimal playback loop
+4. minimal visual playback loop with optional drum cue
 5. minimal parser loop
 6. editor correction loop
 7. persistence + notes
-8. multiview + export
-9. glossary + suggestions
-10. eval/content baseline
-11. ops hardening
-12. stretch systems (ingestion, Carybé, deeper authoring)
+8. multiview + visual export
+9. sound MVP lane
+10. glossary + suggestions
+11. eval/content baseline
+12. ops hardening
+13. stretch systems (ingestion, Carybé, deeper authoring)
 
-This follows the requirements directly: thin slices, “one move / one toque / one view,” and the shortest path being parse → edit → play → export rather than ingestion first. fileciteturn27file0
+This follows the requirements directly: thin slices, “one move / one toque / one view,” and the shortest path being parse → edit → visual play → visual export rather than ingestion or full sound first. fileciteturn27file0
 
 ---
 
@@ -1199,7 +1201,7 @@ Not when “the local model said it works.”
 9. create Codex targeted-review checklist
 10. add Mac 24/7 host setup notes (`prevent sleep on power adapter`, optional `caffeinate` wrapper)
 11. add review queue + backoff script for Gemini/Codex
-12. run the first slice: **contracts spine + minimal parse → edit → play → export path**
+12. run the first slice: **contracts spine + minimal parse → edit → visual play → visual export path**
 
 ---
 
