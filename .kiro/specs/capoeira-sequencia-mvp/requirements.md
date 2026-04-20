@@ -34,7 +34,7 @@ The first-ship movement library requires a close human loop. Every animated move
 
 ## Effort Estimation Approach
 
-All estimates assume **iterative, peel-the-onion development**: each requirement is built in thin vertical slices, validated by the builder before the next slice begins. The primary implementation team is the builder working with Kiro (Opus 4.6), with Codex as a secondary pair of hands for parallelizable code generation. Kiro handles architectural nuance and multi-file coordination; Codex gets explicit, self-contained specs for isolated components.
+All estimates assume **iterative, peel-the-onion development**: each requirement is built in thin vertical slices, validated by the builder before the next slice begins. The primary implementation lane is the builder plus a high-capability coding/review model chosen per slice. Local agents, Codex, Google AI Pro, or other tools may be used depending on task risk, cost, and fit. High-capability models handle architectural nuance and multi-file coordination; local agents and mid-tier models get explicit, self-contained specs for isolated components.
 
 Estimates are in **builder-days** (a day where the builder is actively working, not calendar days). Each estimate includes time for the builder to review, understand deeply, and validate output, plus writing tests. Many requirements overlap in implementation (e.g., the renderer is built once and consumed by the view grid, editor previews, glossary, and exporter), so the total is not a simple sum — later requirements that reuse earlier infrastructure are cheaper.
 

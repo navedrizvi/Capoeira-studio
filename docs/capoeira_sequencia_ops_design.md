@@ -488,7 +488,7 @@ APP_ENV=development
 
 ## 6. Work model in one sentence
 
-**Kiro produces the task ledger from the requirements. Local agents implement one task at a time in isolated worktrees. Local tests gate every change. Serious review is preserved in GitHub PRs. Google does bulk high-level review. Codex does targeted code/refactor review. Humans approve semantics, UX, and rendering trust.**
+**The builder or designated planning lane produces the task ledger from the requirements. Local agents implement one task at a time in isolated worktrees. Local tests gate every change. Serious review is preserved in GitHub PRs. Google does bulk high-level review. Codex does targeted code/refactor review. Humans approve semantics, UX, and rendering trust.**
 
 ---
 
@@ -514,7 +514,7 @@ Output:
 
 ## Step 1 — Build the task ledger from the requirements
 
-Kiro creates and maintains:
+The builder or designated planning lane creates and maintains:
 - `spec/tasks/task-ledger.md`
 - one task packet per task under `spec/tasks/task-packets/`
 
