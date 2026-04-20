@@ -6,11 +6,11 @@ The Capoeira Sequencia MVP is a local-first web application that lets capoeira p
 
 The system is built on a polyglot monorepo architecture: a pure Rust core for deterministic motion and rhythm computation (schema source of truth, reference engine implementations, and composable CLI tools), a React/TypeScript frontend with Canvas rendering, Web Audio synthesis, and TypeScript implementations of the motion and rhythm engines (golden-tested against Rust CLI output), and a TypeScript backend (Hono) for parsing and library management. Every capability is exposed as a composable Unix-philosophy CLI tool; the UI is a presentation layer over that toolkit.
 
-The MVP ships two rendering styles: color-coded stick figures with intentional aesthetic color schemes, and a Carybé-inspired artistic style produced by an ML model trained on the Brazilian artist Carybé's iconic capoeira illustrations — built as a visual layer on top of the stick-figure skeleton core, not a separate semantic engine. Both styles are available and switchable during playback and export. The sequence editor provides live animated previews of individual moves during editing, and the system supports ML-powered move suggestions via a stable interface.
+The MVP is architected for two rendering styles behind one interface: color-coded stick figures with intentional aesthetic color schemes, and a Carybé-inspired artistic style produced by an ML model trained on the Brazilian artist Carybé's iconic capoeira illustrations. Stick figure rendering is the guaranteed core path. Carybé rendering is a core design target with an explicit fallback: if quality, rights, or performance are not ready, the MVP ships stick-figure only and the Carybé button is disabled or deferred. The sequence editor provides live animated previews of individual moves during editing, and the system supports move suggestions via a stable interface.
 
 The ontology is seeded from the builder's school-specific knowledge and enriched from authoritative capoeira reference books via a layered ML ingestion pipeline — separating ontology, lineage, coach, and renderer corpus layers that feed different subsystems rather than merging into one undifferentiated pool. **The builder remains the semantic source of truth for the school-specific ontology; books are an enrichment and provenance layer, never the final authority.** Book-extracted entries are always draft proposals that the builder reviews, validates, or overrides. Content is iteratively refined by the builder. Ontology coverage is intentionally broader than animation coverage — known-but-unanimated moves render as flagged placeholders, never as silent failures or incorrect substitutions. Conflict sets between sources are preserved with provenance, not forced into premature normalization.
 
-**MVP success criterion:** a practitioner can type a sequencia they were just taught at class, see a parsed structured sequence within 3 seconds of submitting the prompt, hear it played to the right toque across multiple angles with the first frame rendering within 1 second of pressing play, iterate to correct any misreads — seeing animated previews of each move in either stick-figure or Carybé style — save it to their library with notes, retrieve it a week later, and export a 30-second clip as mp4 within 60 seconds.
+**MVP success criterion:** a practitioner can type a sequencia they were just taught at class, see a parsed structured sequence within 3 seconds of submitting the prompt, hear it played to the right toque across multiple angles with the first frame rendering within 1 second of pressing play, iterate to correct any misreads — seeing animated previews of each move in stick-figure style, with Carybé available only if the model clears its quality/performance/rights gates — save it to their library with notes, retrieve it a week later, and export a 30-second clip as mp4 within 60 seconds.
 
 ---
 
@@ -30,7 +30,7 @@ Estimates are in **builder-days** (a day where the builder is actively working, 
 
 **Total MVP estimate: ~75–110 builder-days** (with significant parallelism possible between Rust core, TS backend, and frontend work). Removing the Python backend and WASM boundary simplifies integration and reduces the estimate vs. the original architecture.
 
-**Estimate risk acknowledgment:** This range is optimistic given the scope. The MVP includes a deterministic engine, audio synthesis, parser, rich editor, suggestion engine, glossary, notes mode, authoring tool, book ingestion pipeline, and a Carybé ML renderer. The Carybé work alone is flagged as XL/highest-risk. The estimate assumes: (a) Kiro/Codex handle ~60–70% of code generation from detailed specs, (b) significant overlap between requirements that share infrastructure, and (c) the Carybé renderer has an explicit fallback policy (see Req 21) that prevents it from blocking MVP ship. If Carybé proves infeasible at interactive frame rates, the MVP ships with stick-figure only and the estimate drops to ~55–85 builder-days.
+**Estimate risk acknowledgment:** This range is optimistic given the scope. The MVP core includes a deterministic engine, audio synthesis, parser, rich editor, glossary, notes mode, eval harness, hand-authored content, and local export. Book ingestion, pose-estimation-assisted authoring, and Carybé ML are high-risk accelerator/stretch systems rather than blockers for the first shippable loop. The estimate assumes: (a) Kiro/Codex handle ~60–70% of code generation from detailed specs, (b) significant overlap between requirements that share infrastructure, and (c) the Carybé renderer has an explicit fallback policy (see Req 21) that prevents it from blocking MVP ship. If Carybé proves infeasible at interactive frame rates, the MVP ships with stick-figure only and the estimate drops to ~55–85 builder-days.
 
 **Document nature:** This document is a combined product and technical contract, not a pure requirements doc. It intentionally hard-codes certain implementation choices (Rust core, React/TS frontend, Hono TS backend, Canvas, Web Audio, Ollama, flat JSON, CLI toolkit, monorepo) because those decisions are already locked and the specs will be fed directly to AI coding agents that need unambiguous direction. Treat technology choices as policy, not suggestion.
 
@@ -77,7 +77,10 @@ Estimates are in **builder-days** (a day where the builder is actively working, 
 - **CLI_Toolkit**: The set of composable Unix-philosophy command-line tools (Rust CLIs for engine operations and validation, TS CLI commands via commander for parser/library workflows) that expose all core capabilities as standalone commands with JSON I/O
 - **TS_Engine_Port**: The TypeScript implementations of motion-core and rhythm-core that run in the browser. These are golden-tested against Rust CLI output to ensure identical math. When Phase 4 comes and WASM is needed, delete the TS impl and plug in Rust via WASM.
 - **SystemStatus_WarningsPanel**: A single unified warning surface that aggregates all active warnings (parser low-confidence, missing animations, audio gaps, conflict sets). Each component pushes warnings to a zustand store; the panel renders them. One mental model, not five scattered patterns.
-- **Filesystem_Gate**: The human verification mechanism. Agent writes `spec/gates/pending/{task_id}.json` with checkpoint info; builder checks that folder; builder creates `spec/gates/approved/{task_id}.json` to unblock. Zero integration surface, same effect as any notification system.
+- **Filesystem_Gate**: The human verification mechanism. Agent writes `spec/gates/pending/{task_id}.md` with checkpoint info; builder checks that folder; builder creates `spec/gates/approved/{task_id}.md` to unblock or `spec/gates/rejected/{task_id}.md` to stop. Zero integration surface, same effect as any notification system.
+- **Parallel_CR_Topology**: The ops model for delivering the MVP through multiple isolated CRs without merge chaos: explicit workstreams, file ownership, dependency-first merge order, and review routing by risk.
+- **Workstream**: A bounded implementation lane with clear ownership, such as contracts, Rust engines, TS runtime/web, API/parser/storage, content, ops/review, or review/QA.
+- **Merge_Conveyor**: The task-ledger queue model for moving CRs through `ready`, `active`, `review`, and `blocked` states, always merging dependency CRs before consumer CRs.
 
 ---
 
@@ -235,7 +238,7 @@ The following are explicitly out of scope for this product. They are not deferre
 
 #### Acceptance Criteria
 
-1. THE Sequence_Editor SHALL render a parsed Sequence as a horizontal strip of Move_Chips, each showing the move's canonical name and a confidence indicator (color-coded: green ≥0.8, yellow ≥0.5, red <0.5)
+1. THE Sequence_Editor SHALL render a parsed Sequence as a horizontal strip of Move_Chips, each showing the move's canonical name and a confidence indicator (color-coded: green ≥0.8, yellow 0.7–0.8, orange <0.7)
 2. WHEN a Move_Chip is clicked/selected, THE Sequence_Editor SHALL display a Move_Preview: a looping animated rendering of that single move using the same Renderer interface and Motion_Engine as the View_Grid
 3. THE Move_Preview SHALL update live when the selected chip changes or when a move is swapped, showing the new move's animation within 200ms of the change
 4. WHEN a Move_Chip is clicked, THE Sequence_Editor SHALL show an alternatives dropdown listing alternative moves with their confidence scores and rationale, allowing the user to swap the current move for any alternative
@@ -580,7 +583,7 @@ The following are explicitly out of scope for this product. They are not deferre
 
 #### Acceptance Criteria
 
-1. WHEN the Parser produces a move with confidence below 0.5, THE system SHALL display a visible low-confidence indicator on the corresponding Move_Chip and in the SystemStatus_WarningsPanel
+1. WHEN the Parser produces a move with confidence below 0.7, THE system SHALL display a visible low-confidence indicator on the corresponding Move_Chip and in the SystemStatus_WarningsPanel
 2. WHEN a move in a sequence lacks animation data in the Move library, THE system SHALL render it as a flagged placeholder (not a blank space, not a silent skip) with a clear message that animation is not yet available
 3. WHEN the Audio_Layer encounters a toque pattern that is incomplete for an instrument (e.g., missing pandeiro pattern), THE system SHALL display a warning rather than silently omitting that instrument
 4. WHEN the Ontology contains unresolved conflict sets for a move, THE system SHALL surface the conflict in the Move_Library_Glossary and in the Sequence_Editor alternatives, rather than silently picking one interpretation
@@ -656,9 +659,9 @@ The following are explicitly out of scope for this product. They are not deferre
 2. THE system SHALL support exporting correction data as eval corpus entries: original prompt + corrected sequence, suitable for adding to the Eval_Harness gold corpus
 3. THE system SHALL support extracting new alias candidates from corrections: when a user consistently swaps move A for move B after parsing, this pattern is surfaceable as a candidate alias for the Ontology
 
-### Requirement 32: Multi-Agent Ops — Task Packets, Review Lanes, Queue Architecture, Feature Branch Pattern
+### Requirement 32: Multi-Agent Ops — Task Packets, Review Lanes, Parallel CR Topology, Feature Branch Pattern
 
-**Effort: M (3–5 days)** — This requirement codifies the operational model for building the app with AI agents. Updated for the current ops design: Gemini auto-approves small PRs and merges. Feature branches are reviewed by human. Multiple local agents run in parallel on separate packages/repos. WhatsApp alerts for human CRs. Each human CR has review guidance. Frontend is mock-first so it doesn't block on backend.
+**Effort: M (3–5 days)** — This requirement codifies the operational model for building the app with AI agents. Updated for the current ops design: small PRs get lightweight automated review, feature branches touching user-facing/semantic/cross-cutting behavior require human review, and multiple local agents run in parallel on isolated worktrees only when file ownership and data contracts are clear. Human checkpoints are filesystem-authoritative through `spec/gates/`; WhatsApp/email/desktop alerts are optional notification UX only. Each human CR has review guidance. Frontend is mock-first so it does not block on backend.
 
 **User Story:** As the builder, I want a structured ops model where local agents implement tasks from explicit task packets, premium models review code in defined lanes, and human checkpoints guard semantics and UX — so that the project moves fast without losing quality or coherence.
 
@@ -670,16 +673,26 @@ The following are explicitly out of scope for this product. They are not deferre
 4. LOCAL agents SHALL run unit tests, lint, typecheck, schema round-trip tests, and CLI golden tests before creating a PR. Local agents do NOT claim a feature is "done" based only on local checks.
 5. GOOGLE AI Pro SHALL serve as the primary bulk review lane: batched feature-slice review with artifact packs (screenshots, clips, logs), checking for feature-level breakage, missing states, requirement drift, and integration bugs
 6. CODEX SHALL serve as the targeted code-review lane: schema changes, parser contracts, cross-file refactors, and risky PRs. Codex reviews the spec packet (requirements + design + task packet), not just the diff.
-7. GEMINI SHALL auto-approve and merge small PRs (isolated helpers, minor CRUD, non-risky CLI work) that pass local checks, without requiring human review
+7. SMALL low-risk PRs (isolated helpers, minor CRUD, non-risky CLI work) MAY use lightweight automated review after local checks, but merge remains controlled by the builder or an explicitly configured repository rule
 8. FEATURE branches that touch user-facing surfaces, ontology semantics, or cross-cutting concerns SHALL require human review before merge
 9. MULTIPLE local agents SHALL be able to run in parallel on separate packages/repos within the monorepo without conflicting, using isolated worktrees
-10. WHATSAPP alerts SHALL notify the builder when a human CR is needed, with a link to the PR and a summary of what needs review
+10. OPTIONAL notification channels (WhatsApp, email, or desktop) MAY notify the builder when a human CR is needed, with a link to the PR/gate file and a summary of what needs review; these channels are best-effort and never the source of truth
 11. EACH human CR SHALL include review guidance: specific questions to answer, checkpoints to verify, and the relevant requirement excerpts
 12. THE frontend SHALL be built mock-first: UI components are developed against mock data and stable interfaces so that frontend work does not block on backend implementation
 13. THE review routing table SHALL define which review lanes are required for each change type (small helper, feature slice, schema change, parser/ontology, playback/rendering, storage, export, Carybé)
 14. THE ops model SHALL include rate-limiting and backoff for premium review lanes (Gemini API, Codex): batch review requests, queue work, retry with exponential backoff on quota errors, and defer non-urgent reviews to the next cadence window
-15. THE ops model SHALL include a Filesystem_Gate for human verification: agent writes pending checkpoint files, builder reviews and approves to unblock
+15. THE ops model SHALL include a Filesystem_Gate for human verification: agent writes pending checkpoint files under `spec/gates/pending/`, builder reviews and writes an approval or rejection under `spec/gates/approved/` or `spec/gates/rejected/` to unblock or stop the task
 16. ALL premium review jobs SHALL record observability metadata: provider, model, batch ID, queue time, attempt count, rate-limit error count, and final outcome
+17. THE human gate list SHALL include first parse→play, first all-instrument audio, first multiview rendering, first export, ontology content validation, UX trust gates, external dependency installs/downloads, schema migrations, audio/sample-bank changes, first Carybé output, and every animated move added to the glossary from every available camera angle
+18. AGENTS SHALL treat Filesystem_Gate approval as a hard stop-and-wait contract: no implementation task may proceed past a required human checkpoint until the matching approval file exists
+19. THE ops model SHALL define a Parallel_CR_Topology with explicit workstreams for contracts, Rust engines, TS runtime/web, API/parser/storage, content, ops/review, and review/QA
+20. THE task ledger SHALL maintain Merge_Conveyor queues: `ready` (dependencies satisfied, no file collision), `active` (agent implementing), `review` (local checks passed, waiting review/gate), and `blocked` (waiting on schema, gate, artifact, or merge), with owner, changed paths, blocker, and next-unblock action recorded for each active or blocked task
+21. THE ops model SHALL define file ownership and collision rules: `crates/schema-types/**` is exclusive, generated artifacts belong to the schema CR that changes them, `packages/web/src/engine/**` belongs to TS engine equivalence work, shared stores require a coordination note, parser/ontology changes must coordinate, and agents SHALL NOT race on the same file
+22. THE merge order SHALL be dependency-first, not completion-first: schema/contracts → generated types/schemas → Rust reference engines and CLIs → golden vectors → TS engine equivalence → API/web consumers → user-facing integration → content expansion and polish
+23. THE MVP delivery plan SHALL use parallel waves: foundation, contract spine, engine/API/web/content split, ginga-in-terminal proof, playback/parser vertical slices, product loop, then hardening/scale
+24. EACH CR SHALL have one owner, one primary write area, and a clear scope class (contract, Rust engine, API, web, content, ops, or review/QA). Large or generated-heavy CRs SHALL include a split/merge rationale.
+25. THE ops model SHALL explicitly identify coordination points that must not be parallelized blindly: schema redesign, BeatClock semantics, renderer interface changes, parser output schema, storage migrations, gate approval/rejection semantics, and all-angles move verification
+26. REVIEW findings from Google, Codex, or human gates SHALL be converted into follow-up task packets or task-ledger blockers, not loose notes
 
 ### Requirement 33: Content Baseline — MVP Domain Data
 
@@ -691,7 +704,7 @@ The following are explicitly out of scope for this product. They are not deferre
 
 1. THE MVP SHALL ship with 10–15 animated moves covering the essential categories: ginga (base), at least 2 ataques (kicks), at least 2 esquivas (dodges), at least 1 floreio (acrobatic), at least 1 queda (takedown/ground move), and at least 2 transições (transitions)
 2. THE MVP SHALL ship with 4 toques fully authored with per-instrument patterns: São Bento Grande Regional, Angola, São Bento Pequeno, and Iúna
-3. THE MVP SHALL ship with an Ontology containing 30–50 move entries (broader than the animated set), including canonical names, aliases, categories, and basic metadata — seeded from the builder's school-specific knowledge
+3. THE MVP SHALL ship with an Ontology containing 30–50 move entries for MVP ship (the Ontology schema supports 100–150; full vocabulary expansion is iterative post-MVP content work), including canonical names, aliases, categories, and basic metadata — seeded from the builder's school-specific knowledge
 4. THE MVP SHALL ship with an Eval_Harness gold corpus of at least 20 labeled prompts covering: simple comma-separated lists, mixed Portuguese/English, modifier syntax, ambiguous tokens, and jogo prompts
 5. THE content SHALL be validated against the versioned Schema and pass all round-trip property tests before ship
 

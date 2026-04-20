@@ -2,7 +2,7 @@
 
 ## Overview
 
-This plan follows the ops design's build order: foundation scaffold → contracts spine → minimal motion engine → minimal rhythm engine → minimal playback loop → minimal parser loop → editor correction loop → persistence + notes → full view grid + export → glossary + suggestions → eval harness + content baseline → ops scaffolding → stretch systems (book ingestion, Carybé, authoring tool). Each phase is a thin vertical slice that is independently testable and validatable. Tasks are ordered so each builds on the previous — no hanging or orphaned code.
+This plan follows the simplified MVP build order from the design: foundation scaffold → contracts spine → minimal motion engine → minimal rhythm engine → **ginga-in-terminal proof** → minimal playback loop → minimal parser loop → editor correction loop → persistence + notes → full view grid + export → glossary + suggestions → eval harness + content baseline → ops hardening → stretch systems (book ingestion, Carybé, pose-estimation-assisted authoring). Each phase is a thin vertical slice that is independently testable and validatable. Tasks are ordered so each builds on the previous — no hanging or orphaned code.
 
 **Shortest path to proving the product:** parse → edit → play → export with ONE move, ONE toque, ONE view. Everything else scales from that working loop.
 
@@ -12,7 +12,7 @@ This plan follows the ops design's build order: foundation scaffold → contract
 
 **Task class prefixes:** SCHEMA-\*, RUST-\*, PARSER-\*, PLAYBACK-\*, UI-\*, EXPORT-\*, STORAGE-\*, EVAL-\*, UX-\*, OPS-\*, CONTENT-\*
 
-**Human verification gates (🔴 HUMAN CHECKPOINT):** The agent MUST stop and notify the builder via WhatsApp before proceeding past these gates. See Requirement 33.13–33.14.
+**Human verification gates (🔴 HUMAN CHECKPOINT):** The agent MUST stop and write a Filesystem_Gate under `spec/gates/pending/{task_id}.md` before proceeding past these gates. WhatsApp/email/desktop notifications are optional best-effort alerts; the gate file is authoritative. See Requirement 32.15–32.18.
 
 ## Tasks
 
@@ -22,21 +22,22 @@ This plan follows the ops design's build order: foundation scaffold → contract
 
 - [ ] 1. Phase 0 — Foundation Scaffold and GitOps Setup
   - [ ] 1.1 OPS-001: Initialize monorepo structure and tooling scaffold
-    - Create the full directory tree: `crates/` (schema-types, motion-core, rhythm-core, schema-gen, cli-validate, cli-timeline, cli-project, cli-render-plan, cli-export-plan), `packages/web/`, `apps/api/`, `content/` (ontology, moves, poses, toques, eval), `library/sequences/`, `exports/`, `docs/`, `spec/tasks/`, `ops/reviewer-prompts/`, `scripts/`, `.github/workflows/`
+    - Create the full directory tree: `crates/` (schema-types, motion-core, rhythm-core, schema-gen, cli-validate, cli-timeline, cli-project, cli-pose-at-beat, cli-render-plan, cli-export-plan, motion-wasm stub for Phase 4 only), `packages/web/`, `packages/shared/`, `apps/api/`, `cli/`, `content/` (ontology, moves, poses, toques, eval, illustrations), `library/sequences/`, `exports/`, `docs/`, `spec/tasks/`, `spec/gates/`, `ops/reviewer-prompts/`, `scripts/`, `.github/workflows/`
     - Create `Cargo.toml` workspace root with all crate members
-    - Create `package.json` workspace root with `packages/web` workspace
+    - Create `package.json` workspace root with npm workspaces for `packages/web`, `packages/shared`, and `apps/api`
     - Create `apps/api/package.json` for TypeScript backend with `hono`, `zod`, `ollama` (HTTP client), `commander` dependencies and `vitest`, `fast-check` for testing
-    - Create `justfile` with all commands from the design: build-rust, build-web, build-schemas, build-all, test-rust, test-rust-props, test-api, test-web, test-golden, test-all, lint-rust, lint-api, lint-web, lint-all, check-all, schema-gen, dev-backend, dev-web, dev-ollama, up, down, wt-create, wt-remove, wt-list, artifact-pack, eval-parse, cli-validate, cli-timeline, keep-awake
+    - Create `justfile` with the MVP commands from the design: build-rust, build-web, build-api, build-schemas, build-all, test-rust, test-rust-props, test-api, test-web, test-golden, test-engine-equivalence, test-all, lint-rust, lint-ts, lint-all, check-all, schema-gen, dev-api, dev-web, dev-ollama, up, down, wt-create, wt-remove, wt-list, artifact-pack, review-dispatch, human-gate, eval-parse, cli-validate, cli-timeline, cli-pose-at-beat, ginga-terminal, keep-awake
     - Create `.env.example` with all variables from the design
     - Create `.gitignore` with exact content from the design
     - Create `docker-compose.yml` with api, web, and ollama services
-    - _Requirements: 33.1, 33.6, 33.8, 33.12, 28.2_
+    - Create `spec/tasks/task-ledger.md` with Merge_Conveyor queues: `ready`, `active`, `review`, and `blocked`, including fields for owner, branch/worktree, changed paths, blockers, and next unblock action
+    - _Requirements: 32.1, 32.2, 32.12, 28.2_
 
   - [ ] 1.2 OPS-002: Create PR template, CI workflows, and reviewer prompt templates
     - Create `.github/pull_request_template.md` with the exact PR template from the design (task ID, change type checkboxes, tests checkboxes, review requested checkboxes, UX checkpoints, artifacts, style check)
     - Create `.github/workflows/ci.yml` with the four CI jobs: rust (cargo test, clippy, fmt), api (npm ci, lint, typecheck, vitest --run for apps/api), web (npm ci, lint, typecheck, vitest --run for packages/web), schemas (schema-gen + git diff check)
     - Create reviewer prompt templates: `ops/reviewer-prompts/google_bulk_review.md`, `ops/reviewer-prompts/codex_pr_review.md`, `ops/reviewer-prompts/human_checkpoint.md` with exact content from the design
-    - _Requirements: 33.4, 33.5, 33.7_
+    - _Requirements: 32.4, 32.5, 32.6, 32.13_
 
 ---
 
@@ -65,7 +66,7 @@ This plan follows the ops design's build order: foundation scaffold → contract
     - _Requirements: 2.1, 2.4, 2.5, 2.9, 2.10_
 
   - [ ] 2.4 SCHEMA-003: Define rhythm and toque types in Rust
-    - Add to `crates/schema-types/`: `BerimbauNote`, `BeatEvent` (beat, note, stroke_type, accent, velocity), `InstrumentPattern`, `TempoSpec`, `Meter`, `TempoChangePoint`, `HumanizationParams`, `Toque` (all fields including designed-in-but-deferred: tempo_changes, vocal_layer_ref, humanization)
+    - Add to `crates/schema-types/`: `BeatEvent` (beat, note as String, stroke_type, accent, velocity), `InstrumentPattern`, `TempoSpec`, `Meter`, `TempoChangePoint`, `HumanizationParams`, `Toque` (all fields including designed-in-but-deferred: tempo_changes, vocal_layer_ref, humanization). Note: the design uses string-based note identifiers in BeatEvent (e.g. "dobrão", "solta", "presa"), not a separate BerimbauNote enum.
     - Write unit test: construct a Toque with berimbau + atabaque + pandeiro patterns, round-trip
     - _Requirements: 4.1, 4.2, 4.7, 4.8, 4.9, 4.10_
 
@@ -98,6 +99,7 @@ This plan follows the ops design's build order: foundation scaffold → contract
     - Add a `migrations` module to `crates/schema-types/` with a migration registry: `HashMap<(TypeName, OldVersion, NewVersion), MigrationFn>`
     - Implement version-check-on-load logic: read `schema_version`, if current → proceed, if older → apply migrations, if newer → reject with descriptive error
     - Write unit tests: create a v1 Pose, register a v1→v2 migration, verify migration applies; verify unrecognized future version is rejected
+    - Also create the TS-side migration scaffold at `packages/web/src/schema/migrations.ts` — a parallel migration registry for browser-side localStorage migrations, matching the Rust registry's `(TypeName, FromVersion, ToVersion) → MigrationFn` pattern. This is a scaffold only; actual migrations are added as schema versions evolve.
     - _Requirements: 18.5, 18.6, 30.1, 30.2, 30.3, 30.4_
 
   - [ ]* 2.10 SCHEMA-006-PBT: Write property tests for schema migration preservation
@@ -202,6 +204,21 @@ This plan follows the ops design's build order: foundation scaffold → contract
 
 ---
 
+### Phase 3.5 — Ginga-in-Terminal Proof (No UI Yet)
+
+- [ ] 7.5 Phase 3.5 — Ginga-in-Terminal Proof
+  - [ ] 7.5.1 RUST-006B: Implement canonical terminal proof for ginga + toque
+    - Add `crates/cli-pose-at-beat/src/main.rs` — accepts a Move JSON file and beat offset, outputs the canonical Pose JSON for that beat
+    - Add `just ginga-terminal` command that prints São Bento Grande Regional beat events and ginga poses at representative beat offsets
+    - Use only Rust reference CLIs and hand-authored JSON fixtures; no React, Hono, browser, audio, or renderer dependency
+    - Verify: console output shows beat events and pose values at the expected timestamps; this proves schema → motion → rhythm before UI work begins
+    - _Requirements: 3.1, 3.4, 4.3, 4.5, 19.1, 19.3_
+
+- [ ] 7.6 Checkpoint — Terminal proof complete
+  - Verify: `just ginga-terminal` runs from a fresh clone after bootstrap, and its output is deterministic across two runs. This checkpoint blocks UI work.
+
+---
+
 ### Phase 4 — Minimal Playback Loop (One View, Play/Pause, Basic Audio)
 
 - [ ] 8. Phase 4 — Minimal Playback Loop
@@ -220,15 +237,21 @@ This plan follows the ops design's build order: foundation scaffold → contract
     - Minimum 100 iterations
     - **Validates: Requirements 19.1, 31.1**
 
-  - [ ] 8.3 UI-001: Create React app scaffold with TS engine ports
+  - [ ] 8.3 UI-000: Create SystemStatus zustand store and WarningsPanel component
+    - Create `packages/web/src/stores/systemStatus.ts` — a zustand store implementing the `SystemStatus` design (§13): holds an array of active warnings, each with `kind`, `message`, `severity`, `source`, and `timestamp`. Provides `addWarning`, `removeWarning`, `clearWarnings` actions. Warning kinds include: `parser_low_confidence`, `missing_animation`, `audio_gap`, `carybe_perf_degraded`, `carybe_unavailable`, `provider_unavailable`, `schema_version_unknown`, `conflict_set_unresolved`.
+    - Create `packages/web/src/components/WarningsPanel/WarningsPanel.tsx` — renders all active warnings from the SystemStatus store. Displays warning severity with appropriate visual treatment. Collapsible panel, always accessible from the main layout.
+    - Write vitest tests: adding a warning updates the store, removing clears it, WarningsPanel renders warnings from store
+    - _Requirements: 26.1, 26.2, 26.3, 26.4_
+
+  - [ ] 8.4 UI-001: Create React app scaffold with TS engine ports
     - Initialize `packages/web/` with React + TypeScript + Vite
-    - Create TS engine ports: `packages/web/src/engine/motionEngine.ts` and `packages/web/src/engine/rhythmEngine.ts` that implement the same math as Rust core
-    - Golden-test TS engine ports against Rust CLI output (cli-project, cli-timeline) to ensure identical results within 1e-9 tolerance
+    - Create TS engine ports: `packages/web/src/engine/motion.ts` and `packages/web/src/engine/rhythm.ts` that implement the same math as Rust core
+    - Golden-test TS engine ports against Rust CLI output (cli-project, cli-timeline, cli-pose-at-beat) to ensure identical results within the design tolerance (1e-6 absolute / 1e-9 relative)
     - Import generated TypeScript types from `packages/web/src/types/generated/`
     - Verify: app loads in browser, TS engine ports produce correct output matching Rust CLI golden fixtures
     - _Requirements: 3.9, 31.1_
 
-  - [ ] 8.4 UI-002: Implement Stick Figure Renderer (single view, side profile)
+  - [ ] 8.5 UI-002: Implement Stick Figure Renderer (single view, side profile)
     - Create `packages/web/src/renderers/types.ts` with `Renderer` interface from design
     - Create `packages/web/src/renderers/StickFigureRenderer.ts` implementing the interface
     - Render projected poses on Canvas 2D: variable line thickness per body region, rounded joint markers, earth-tone color palette (terreiro clay, berimbau wood, smoke charcoal, aged paper), ground plane shadow line
@@ -236,16 +259,16 @@ This plan follows the ops design's build order: foundation scaffold → contract
     - Write vitest unit tests: renderer initializes, renders a known ProjectedPose without errors
     - _Requirements: 20.1, 20.4, 20.5, 20.6_
 
-  - [ ] 8.5 PLAYBACK-001: Implement PlaybackEngine with single Canvas subscriber
-    - Create `packages/web/src/engine/PlaybackEngine.ts` with subscriber pattern from design
+  - [ ] 8.6 PLAYBACK-001: Implement PlaybackEngine with single Canvas subscriber
+    - Create `packages/web/src/playback/PlaybackEngine.ts` with subscriber pattern from design
     - Implement play/pause using `requestAnimationFrame` loop
     - On each frame: read wall-clock time → translate to beat via BeatClock (from TS engine port) → notify subscribers
-    - Create `packages/web/src/engine/beatClock.ts` implementing BeatClock timing math in TypeScript
+    - Create `packages/web/src/engine/BeatClock.ts` implementing BeatClock timing math in TypeScript
     - Wire PlaybackEngine → StickFigureRenderer: on beat update, compute pose via TS engine port `poseAt` + `project`, call `renderFrame`
     - Write vitest tests: PlaybackEngine emits beat updates, pause freezes state
     - _Requirements: 9.1, 9.2, 9.3, 9.4, 9.7, 9.8, 9.9_
 
-  - [ ] 8.6 UI-003: Implement basic audio synthesis (atabaque only)
+  - [ ] 8.7 UI-003: Implement basic audio synthesis (atabaque only)
     - Create `packages/web/src/audio/types.ts` with `AudioBackend` interface from design
     - Create `packages/web/src/audio/SynthAudioBackend.ts` implementing the interface
     - Implement atabaque synthesis: open tone (110 Hz sine + noise + bandpass + medium decay), slap (200 Hz + noise + highpass + short decay), bass (60 Hz + lowpass + long decay), muted (80 Hz + noise + lowpass + very short decay)
@@ -254,7 +277,7 @@ This plan follows the ops design's build order: foundation scaffold → contract
     - Write vitest tests: AudioBackend initializes, schedules events without errors
     - _Requirements: 5.1, 5.3, 5.5, 5.8, 5.11_
 
-  - [ ] 8.7 UI-004: Create minimal playback UI — single view + play/pause button
+  - [ ] 8.8 UI-004: Create minimal playback UI — single view + play/pause button
     - Create `packages/web/src/components/PlaybackControls/` with play/pause button
     - Create a minimal page layout: one Canvas view (side profile) + play/pause control
     - Load a hardcoded ginga move + São Bento Grande Regional toque for testing
@@ -263,8 +286,8 @@ This plan follows the ops design's build order: foundation scaffold → contract
     - _Requirements: 9.2, 9.3, 9.4_
 
   - 🔴 **HUMAN CHECKPOINT: First audio playback with atabaque rhythm**
-    - Stop and notify builder via WhatsApp. Builder must verify: atabaque sounds authentic, timing feels right, animation is smooth, visual aesthetic matches Bahia-minimalist direction.
-    - _Requirements: 33.13, 33.14(b), 25b.1_
+    - Stop, write a Filesystem_Gate under `spec/gates/pending/`, and optionally notify the builder. Builder must verify: atabaque sounds authentic, timing feels right, animation is smooth, visual aesthetic matches Bahia-minimalist direction.
+    - _Requirements: 32.15, 32.17, 25b.1_
 
 - [ ] 9. Checkpoint — Minimal playback loop complete
   - Verify: TS engine ports produce correct output golden-tested against Rust CLIs, stick figure renders on Canvas, PlaybackEngine drives animation + audio in sync, play/pause works. Ask the user if questions arise.
@@ -278,31 +301,32 @@ This plan follows the ops design's build order: foundation scaffold → contract
     - Create `content/ontology/` JSON files for 5–10 core moves: ginga, armada, meia_lua_de_compasso, esquiva_lateral, au, queixada, bencao, negativa, role, cocorinha
     - Each file conforms to OntologyEntry schema with canonical name, display names (Portuguese + English), aliases, category, style tags, default duration, lineage tags, review_status: "builder_validated"
     - Validate all files against JSON Schema using `cli-validate` (or cargo test)
-    - _Requirements: 2.1, 2.4, 2.6, 2.10, 34.1_
+    - _Requirements: 2.1, 2.4, 2.6, 2.10, 33.3_
 
   - [ ] 10.2 CONTENT-002: Author first animated move (ginga) with keyframe data
     - Create `content/moves/ginga_basic.json` with hand-authored keyframe data: 3–4 keyframes covering the ginga cycle (left base → center → right base → center)
     - Create `content/poses/base_ginga_left.json` and `base_ginga_right.json` as foundational poses
     - Validate against Move schema
     - Verify: `pose_at_beat` via Rust tests produces valid poses for ginga at various beat offsets
-    - _Requirements: 34.2, 34.3_
+    - _Requirements: 3.1, 3.2, 33.1_
 
   - [ ] 10.3 CONTENT-003: Author first toque (São Bento Grande Regional)
     - Create `content/toques/sao_bento_grande_regional.json` with per-instrument patterns for berimbau (dobrão, solta, presa, caxixi), atabaque (open, slap, bass, muted), and pandeiro (open, slap, thumb)
     - Set tempo range (min: 60, default: 80, max: 120 BPM), meter (4/4), lineage (Regional)
     - Validate against Toque schema
-    - _Requirements: 4.1, 4.2, 34.4_
+    - _Requirements: 4.1, 4.2, 33.2_
 
   - 🔴 **HUMAN CHECKPOINT: Ontology content validation**
-    - Stop and notify builder via WhatsApp. Builder must verify: move names are correct for their school, aliases are accurate, toque pattern is musically correct, keyframe data for ginga looks reasonable.
-    - _Requirements: 33.13, 33.14(e)_
+    - Stop, write a Filesystem_Gate under `spec/gates/pending/`, and optionally notify the builder. Builder must verify: move names are correct for their school, aliases are accurate, toque pattern is musically correct, keyframe data for ginga looks reasonable.
+    - _Requirements: 32.15, 32.17_
 
   - [ ] 10.4 PARSER-001: Implement TypeScript backend scaffold (Hono + zod schemas)
-    - Create `apps/api/src/index.ts` with Hono app entry point
-    - Create `apps/api/src/types/` with zod schemas matching Rust-defined Sequence schema (ParseRequest, ParseResponse, MoveRef, AlternativeMove, etc.)
+    - Create `apps/api/src/main.ts` with Hono app entry point
+    - Create `apps/api/src/parser/zodSchemas.ts` plus generated schema output under `apps/api/src/schemas/generated/`, matching Rust-defined Sequence schema (ParseRequest, ParseResponse, MoveRef, AlternativeMove, etc.)
     - Create `apps/api/src/routes/parse.ts` with `POST /parse` endpoint stub returning 501
     - Create `apps/api/src/routes/health.ts` with `GET /health` endpoint
-    - Write vitest tests: health endpoint returns 200, parse endpoint accepts valid request body
+    - Create `apps/api/src/routes/ontology.ts` with `GET /ontology` endpoint — returns the full ontology catalog as JSON (consumed by the frontend glossary and parser bootstrap). This endpoint loads from the ontology files seeded in CONTENT-001.
+    - Write vitest tests: health endpoint returns 200, parse endpoint accepts valid request body, ontology endpoint returns valid JSON array
     - _Requirements: 6.7, 6.9_
 
   - [ ] 10.5 PARSER-002: Implement ontology loader with alias resolution and fuzzy matching
@@ -403,8 +427,8 @@ This plan follows the ops design's build order: foundation scaffold → contract
     - _Requirements: 26.1, 26.2, 26.5, 26.7_
 
   - 🔴 **HUMAN CHECKPOINT: First successful end-to-end parse → edit → play loop**
-    - Stop and notify builder via WhatsApp. Builder must verify: type a messy prompt, see parsed chips, click to preview, swap alternatives, reorder, play the sequence. UX-2 interactive review.
-    - _Requirements: 33.13, 33.14(a), 25b.6_
+    - Stop, write a Filesystem_Gate under `spec/gates/pending/`, and optionally notify the builder. Builder must verify: type a messy prompt, see parsed chips, click to preview, swap alternatives, reorder, play the sequence. UX-2 interactive review.
+    - _Requirements: 32.15, 32.17, 25b.6_
 
 - [ ] 13. Checkpoint — Editor correction loop complete
   - Verify: full parse → chip strip → drag-drop → preview → alternatives → play loop works. Edit history is tracked. No-silent-fallback indicators visible. Ask the user if questions arise.
@@ -438,9 +462,10 @@ This plan follows the ops design's build order: foundation scaffold → contract
       - `PUT /library/{id}` — update an entry
       - `DELETE /library/{id}` — delete an entry
       - `GET /library/search?q=` — search by tag, move name, toque, mode
-    - Validate all inputs against LibraryEntry schema using zod; reject invalid with descriptive errors
-    - Write vitest tests: full CRUD cycle, search by tag, schema validation on load
-    - _Requirements: 11.1, 11.2, 11.3, 11.4, 11.5, 11.6, 11.7_
+    - Also implement session_notes storage path: `library/session_notes/` with CRUD operations (save, load, list, delete) for standalone `SessionNote` entries not tied to a specific sequence (per Req 12.4 and design §11 entry types). Wire into the library route or a dedicated `/session-notes` route.
+    - Validate all inputs against LibraryEntry / SessionNote schema using zod; reject invalid with descriptive errors
+    - Write vitest tests: full CRUD cycle, search by tag, schema validation on load, session_notes CRUD
+    - _Requirements: 11.1, 11.2, 11.3, 11.4, 11.5, 11.6, 11.7, 12.4_
 
   - [ ] 14.4 STORAGE-003: Implement bulk export/import (zip of JSON files)
     - Add `POST /library/export` Hono route — returns zip archive of all LibraryEntries
@@ -510,8 +535,8 @@ This plan follows the ops design's build order: foundation scaffold → contract
     - _Requirements: 23.1, 23.2, 23.3, 23.4_
 
   - 🔴 **HUMAN CHECKPOINT: First multi-view rendering**
-    - Stop and notify builder via WhatsApp. Builder must verify: all 3 solo views render correctly, angles are useful for studying technique, views are in lockstep, aesthetic matches Bahia-minimalist direction. UX-3 visual trust review.
-    - _Requirements: 33.13, 33.14(c), 25b.1_
+    - Stop, write a Filesystem_Gate under `spec/gates/pending/`, and optionally notify the builder. Builder must verify: all 3 solo views render correctly, angles are useful for studying technique, views are in lockstep, aesthetic matches Bahia-minimalist direction. UX-3 visual trust review.
+    - _Requirements: 32.15, 32.17, 25b.1_
 
   - [ ] 16.6 UI-016: Complete audio synthesis — berimbau + pandeiro + two playback modes
     - Add berimbau synthesis: dobrão (220 Hz sine + bandpass + decay), solta (330 Hz), presa (440 Hz + muted), caxixi (white noise + highpass)
@@ -522,8 +547,8 @@ This plan follows the ops design's build order: foundation scaffold → contract
     - _Requirements: 5.1, 5.2, 5.3, 5.4, 5.6, 5.7, 5.13, 5.14_
 
   - 🔴 **HUMAN CHECKPOINT: First audio playback with all three instruments**
-    - Stop and notify builder via WhatsApp. Builder must verify: berimbau sounds distinguishable (dobrão/solta/presa), atabaque strokes are distinct, pandeiro adds texture, drill mode vs. jogo mode feel different, overall bateria feels authentic enough for practice.
-    - _Requirements: 33.13, 33.14(b), 33.14(i)_
+    - Stop, write a Filesystem_Gate under `spec/gates/pending/`, and optionally notify the builder. Builder must verify: berimbau sounds distinguishable (dobrão/solta/presa), atabaque strokes are distinct, pandeiro adds texture, drill mode vs. jogo mode feel different, overall bateria feels authentic enough for practice.
+    - _Requirements: 32.15, 32.17, 5.1, 5.4_
 
   - [ ] 16.7 PLAYBACK-002: Implement scrub-to-beat and audio sync tuning
     - Add scrub control (timeline slider) to PlaybackControls
@@ -561,12 +586,12 @@ This plan follows the ops design's build order: foundation scaffold → contract
     - _Requirements: 14.3, 14.4, 14.5, 14.6, 14.7_
 
   - 🔴 **HUMAN CHECKPOINT: First export of a clip**
-    - Stop and notify builder via WhatsApp. Builder must verify: exported mp4 plays correctly, audio is in sync, multi-view layout looks good, file size is reasonable, export completes within 60 seconds for a 30-second clip.
-    - _Requirements: 33.13, 33.14(d)_
+    - Stop, write a Filesystem_Gate under `spec/gates/pending/`, and optionally notify the builder. Builder must verify: exported mp4 plays correctly, audio is in sync, multi-view layout looks good, file size is reasonable, export completes within 60 seconds for a 30-second clip.
+    - _Requirements: 32.15, 32.17_
 
   - 🔴 **HUMAN CHECKPOINT: UX-4 — Full correction workflow review**
-    - Stop and notify builder. Builder must complete the full loop: type a messy prompt → inspect low-confidence chips → preview alternatives → swap/reorder → replay across multiple views → save with notes → export a clip. If this feels awkward, the slice is not done.
-    - _Requirements: 25b.6, 33.14(f)_
+    - Stop, write a Filesystem_Gate under `spec/gates/pending/`, and optionally notify the builder. Builder must complete the full loop: type a messy prompt → inspect low-confidence chips → preview alternatives → swap/reorder → replay across multiple views → save with notes → export a clip. If this feels awkward, the slice is not done.
+    - _Requirements: 25b.6, 32.17_
 
 - [ ] 17. Checkpoint — Full view grid + export complete
   - Verify: multi-view rendering works, all instruments play, export produces valid mp4/gif, full parse→edit→play→export loop works end-to-end. Ask the user if questions arise.
@@ -610,8 +635,8 @@ This plan follows the ops design's build order: foundation scaffold → contract
     - _Requirements: 15.8, 7.7, 7.4_
 
   - 🔴 **HUMAN CHECKPOINT: Glossary UX review**
-    - Stop and notify builder via WhatsApp. Builder must verify: glossary is browsable, search works, animated previews are correct, unanimated moves show honest placeholders, detail view is useful for studying moves, inline glossary from editor feels natural. UX-3 visual trust review.
-    - _Requirements: 33.14(f), 25b.1, 25b.3_
+    - Stop, write a Filesystem_Gate under `spec/gates/pending/`, and optionally notify the builder. Builder must verify: glossary is browsable, search works, animated previews are correct, unanimated moves show honest placeholders, detail view is useful for studying moves, inline glossary from editor feels natural. UX-3 visual trust review.
+    - _Requirements: 32.17, 25b.1, 25b.3_
 
   - [ ] 18.6 PARSER-005: Implement Suggestion Engine — heuristic MVP
     - Create `apps/api/src/suggestion/engine.ts` with abstract `SuggestionEngine` class and `HeuristicSuggestionEngine` implementation
@@ -671,17 +696,17 @@ This plan follows the ops design's build order: foundation scaffold → contract
     - Source prompts from realistic class note patterns: clean prompts ("ginga armada esquiva lateral au ginga"), messy prompts ("ginga, armada then esquiva lat. → au → ginga"), Portuguese-heavy prompts ("ginga meia lua de compasso negativa rolê"), modifier prompts ("ginga 3x, armada same leg, esquiva"), jogo prompts ("P1: ginga armada / P2: ginga esquiva lateral")
     - Include difficulty tags: easy (clean, common moves), medium (aliases, modifiers), hard (messy shorthand, rare moves, jogo)
     - Validate all expected sequences against Sequence schema
-    - _Requirements: 17.1, 34.5_
+    - _Requirements: 17.1, 33.4_
 
   - [ ] 20.5 CONTENT-005: Scale ontology to full school vocabulary (100–150 moves)
     - Expand `content/ontology/` from the initial 5–10 moves to the builder's full school vocabulary
     - Each OntologyEntry: canonical name, display names (Portuguese + English), all known aliases and misspellings, category, style tags, default duration, lineage tags, interaction role, region tags, school notes, review_status: "builder_validated", has_animation: false (for most — only the animated subset gets true)
     - Validate all files against OntologyEntry JSON Schema
-    - _Requirements: 2.1, 2.4, 2.10, 34.1_
+    - _Requirements: 2.1, 2.4, 2.10, 33.3_
 
   - 🔴 **HUMAN CHECKPOINT: Full ontology content validation**
-    - Stop and notify builder via WhatsApp. Builder must review every ontology entry: correct canonical names, correct aliases for their school, correct categories, correct lineage tags, correct Portuguese/English display names. This is the semantic authority gate — no ontology entry ships without builder sign-off.
-    - _Requirements: 33.14(e), 2.1_
+    - Stop, write a Filesystem_Gate under `spec/gates/pending/`, and optionally notify the builder. Builder must review every ontology entry: correct canonical names, correct aliases for their school, correct categories, correct lineage tags, correct Portuguese/English display names. This is the semantic authority gate — no ontology entry ships without builder sign-off.
+    - _Requirements: 32.17, 2.1_
 
   - [ ] 20.6 CONTENT-006: Author 10–15 animated moves with keyframe data
     - Using the Authoring Tool (Req 16, built in Phase 11) or by hand-authoring JSON:
@@ -689,22 +714,22 @@ This plan follows the ops design's build order: foundation scaffold → contract
     - Each move: 3–6 keyframes covering the full motion cycle, entry pose, exit pose, interaction windows where applicable, duration in beats
     - Create corresponding foundational poses in `content/poses/` as needed
     - Validate all files against Move schema
-    - _Requirements: 34.2, 34.3_
+    - _Requirements: 3.1, 3.2, 33.1_
 
   - 🔴 **HUMAN CHECKPOINT: Animated move verification — ALL camera angles**
-    - Stop and notify builder via WhatsApp. **For EACH of the 10–15 animated moves**, the builder must verify the animation from ALL four camera angles (mirror, over-the-shoulder, side profile, overhead). Check: body positions are correct, timing feels right, transitions are smooth, entry/exit poses connect naturally. Builder tags each verified move with any additional aliases discovered during review. **No move ships to the glossary without human sign-off from all angles.**
-    - _Requirements: 33.14(k), 34.2_
+    - Stop, write a Filesystem_Gate under `spec/gates/pending/`, and optionally notify the builder. **For EACH of the 10–15 animated moves**, the builder must verify the animation from ALL four camera angles (mirror, over-the-shoulder, side profile, overhead). Check: body positions are correct, timing feels right, transitions are smooth, entry/exit poses connect naturally. Builder tags each verified move with any additional aliases discovered during review. **No move ships to the glossary without human sign-off from all angles.**
+    - _Requirements: 32.17, 33.1_
 
   - [ ] 20.7 CONTENT-007: Author remaining three toques
     - Create `content/toques/angola.json` — Angola toque with per-instrument patterns, tempo range (min: 40, default: 60, max: 80 BPM), meter, lineage: Angola
     - Create `content/toques/sao_bento_pequeno.json` — São Bento Pequeno with per-instrument patterns, tempo range, lineage
     - Create `content/toques/iuna.json` — Iúna with per-instrument patterns, tempo range, lineage
     - Validate all against Toque schema
-    - _Requirements: 4.1, 4.2, 34.4_
+    - _Requirements: 4.1, 4.2, 33.2_
 
   - 🔴 **HUMAN CHECKPOINT: Toque pattern validation**
-    - Stop and notify builder via WhatsApp. Builder must listen to each toque played with all three instruments and verify: rhythmic patterns are musically correct for each toque, tempo ranges feel right, berimbau patterns are distinguishable between toques, atabaque patterns match the toque's energy.
-    - _Requirements: 33.14(b), 34.4_
+    - Stop, write a Filesystem_Gate under `spec/gates/pending/`, and optionally notify the builder. Builder must listen to each toque played with all three instruments and verify: rhythmic patterns are musically correct for each toque, tempo ranges feel right, berimbau patterns are distinguishable between toques, atabaque patterns match the toque's energy.
+    - _Requirements: 32.17, 33.2_
 
   - [ ] 20.8 EVAL-004: Run first eval baseline and establish accuracy threshold
     - Run `just eval-parse` against the 20+ prompt corpus
@@ -721,13 +746,21 @@ This plan follows the ops design's build order: foundation scaffold → contract
 ### Phase 11 — Ops Scaffolding + Authoring Tool + CLI Toolkit
 
 - [ ] 22. Phase 11 — Ops Scaffolding + Authoring Tool + CLI Toolkit
+  - [ ] 22.0 OPS-002B: Encode parallel CR topology in task ledger and task packet templates
+    - Update `spec/tasks/task-ledger.md` to track workstream, queue state (`ready` / `active` / `review` / `blocked`), owner, branch/worktree, changed paths, blockers, and next unblock action for each task
+    - Update task-packet template docs to require one owner, one primary write area, explicit allowed paths, dependency list, collision check, required review lane, artifact requirements, and human gate file path when applicable
+    - Add a workstream map to the task ledger: contracts, Rust engines, TS runtime/web, API/parser/storage, content, ops/review, review/QA
+    - Add merge-order rules to the ledger: schema/contracts → generated artifacts → Rust reference engines/CLIs → golden vectors → TS engine equivalence → API/web consumers → user-facing integration → content/polish
+    - Add "do not parallelize blindly" coordination points: schema redesign, BeatClock semantics, renderer interface changes, parser output schema, storage migrations, gate approval/rejection semantics, all-angles move verification
+    - _Requirements: 32.19, 32.20, 32.21, 32.22, 32.23, 32.24, 32.25, 32.26_
+
   - [ ] 22.1 OPS-003: Implement review queue scheduler and artifact pack script
     - Create `scripts/review_queue_scheduler.ts` — reads review requests from a queue file (`review/queue/pending.json`), groups them into bulk artifact packs per slice/day, writes bundled review request to `review/artifacts/`
     - Each review request entry: task_id, pr_url, slice_name, review_type (google_bulk / codex_targeted / human_checkpoint), priority, created_at
     - Scheduler groups by slice, creates artifact pack directory with: PR summaries, screenshots, clips, logs, linked requirements excerpt, explicit review questions
     - Only items marked `needs_code_review=true` are escalated to Codex
     - Update `scripts/collect_artifacts.sh` to populate artifact packs from PR data
-    - _Requirements: 33.9, 33.11_
+    - _Requirements: 32.5, 32.6, 32.14, 32.16_
 
   - [ ] 22.2 OPS-004: Implement rate-limit backoff and observability for premium review lanes
     - Create `scripts/review_dispatcher.ts` — sends bundled review requests to premium lanes with exponential backoff
@@ -735,31 +768,29 @@ This plan follows the ops design's build order: foundation scaffold → contract
     - Record per-job: provider, model, batch_id, queue_time, attempt_count, rate_limit_error_count, final_outcome (reviewed / queued / deferred / failed-hard)
     - Store observability data in `review/queue/dispatch_log.json`
     - Surface queue status in logs; never silently drop review jobs
-    - _Requirements: 33.10, 33.11_
+    - _Requirements: 32.14, 32.16_
 
-  - [ ] 22.3 OPS-005: Implement WhatsApp notification system for human verification gates
-    - Create `scripts/notify_whatsapp.ts` — sends WhatsApp message to builder's configured phone number
-    - Message format: task ID, verification needed, link to relevant PR or artifact, clear instructions for what to check
-    - Use WhatsApp Business API or a lightweight wrapper (e.g., Twilio WhatsApp API) — configure via `WHATSAPP_API_KEY` and `WHATSAPP_PHONE_NUMBER` in `.env`
-    - Add `WHATSAPP_API_KEY`, `WHATSAPP_PHONE_NUMBER`, `WHATSAPP_ENABLED` to `.env.example`
-    - Create `scripts/human_gate.ts` — wrapper that sends WhatsApp notification and writes a gate file (`review/queue/gates/{task_id}.pending`) that the agent checks before proceeding
-    - Write vitest tests: notification payload is correctly formatted, gate file is created, missing config degrades gracefully (logs warning instead of crashing)
-    - _Requirements: 33.13, 33.14_
+  - [ ] 22.3 OPS-005: Implement filesystem-authoritative human gates with optional alerts
+    - Create `scripts/human_gate.ts` — writes a pending gate file to `spec/gates/pending/{task_id}.md` with task ID, verification needed, artifact/PR links, and clear instructions for what to check
+    - Add approval/rejection detection: a task is unblocked only by `spec/gates/approved/{task_id}.md`; `spec/gates/rejected/{task_id}.md` stops the task and records required fixes
+    - Create optional notification adapters (`scripts/notify_whatsapp.ts`, email, or desktop later) that send the gate summary to the builder when configured
+    - Add `GATES_DIR`, `HUMAN_GATE_CHANNEL`, and optional notification variables to `.env.example`
+    - Write vitest tests: pending gate file is created, approval/rejection is detected, optional missing notification config logs a warning instead of crashing
+    - _Requirements: 32.15, 32.17, 32.18_
 
-  - [ ] 22.4 UI-024: Implement Authoring Tool — video load + frame extraction
+  - [ ] 22.4 UI-024: Implement Authoring Tool — manual move authoring shell
     - Create `packages/web/src/components/AuthoringTool/AuthoringTool.tsx` — standalone page/route (`/author`)
-    - Load reference video file (mp4, webm) via file picker
-    - Extract frames at configurable intervals (default: every 100ms) using Canvas video frame capture
-    - Display extracted frames as a filmstrip timeline
-    - _Requirements: 16.1_
+    - Display a 17-joint skeleton on Canvas with selectable joints and a keyframe list
+    - Support creating a new move or loading an existing Move JSON file for editing
+    - Provide buttons to add, duplicate, delete, and reorder keyframes
+    - _Requirements: 16.1, 16.2, 16.5_
 
-  - [ ] 22.5 UI-025: Implement Authoring Tool — pose estimation + manual refinement
-    - Integrate a browser-compatible pose estimation model (e.g., TensorFlow.js MoveNet or MediaPipe Pose) to extract 2D joint positions from each frame
-    - Convert 2D joints to 3D hip-centered coordinates using body proportion heuristics (monocular depth estimation is stretch)
-    - Display estimated joints overlaid on video frame
-    - Allow user to drag individual joints to refine positions
-    - Allow user to select which frames become keyframes (click to toggle keyframe status)
-    - _Requirements: 16.1, 16.2_
+  - [ ] 22.5 UI-025: Implement Authoring Tool — manual joint refinement
+    - Allow user to drag individual joints to set 3D hip-centered coordinates via numeric controls and Canvas interactions
+    - Enforce 17-joint skeleton completeness before a keyframe can be saved
+    - Show bone-length warnings through SystemStatus when authored poses violate canonical proportions
+    - Pose estimation from video (MoveNet/MediaPipe/OpenPose) is deferred to stretch and must not block MVP move authoring
+    - _Requirements: 16.1, 16.2, 16.4_
 
   - [ ] 22.6 UI-026: Implement Authoring Tool — beat offset assignment + interaction windows
     - For each selected keyframe, allow user to set beat offset (numeric input or drag on beat timeline)
@@ -774,8 +805,8 @@ This plan follows the ops design's build order: foundation scaffold → contract
     - _Requirements: 16.3, 16.4, 16.6, 16.7_
 
   - 🔴 **HUMAN CHECKPOINT: Authoring Tool UX review**
-    - Stop and notify builder via WhatsApp. Builder must try the full authoring workflow: load a reference video, extract frames, estimate poses, refine joints, set beat offsets, define metadata, export a move. If the workflow feels slow or awkward, iterate before proceeding. UX-2 interactive review.
-    - _Requirements: 33.14(f), 16.7, 25b.6_
+    - Stop, write a Filesystem_Gate under `spec/gates/pending/`, and optionally notify the builder. Builder must try the full manual authoring workflow: create/load a move, drag joints, add keyframes, set beat offsets, define metadata, preview, validate, and export. If the workflow feels slow or awkward, iterate before proceeding. UX-2 interactive review.
+    - _Requirements: 32.17, 16.7, 25b.6_
 
   - [ ] 22.8 RUST-010: Implement CLI toolkit — Rust CLIs (render-plan, export-plan) and remaining golden tests
     - Create `crates/cli-render-plan/src/main.rs` — accepts sequence + views config, outputs frame-by-frame render plan JSON
@@ -816,9 +847,9 @@ This plan follows the ops design's build order: foundation scaffold → contract
     - _Requirements: 10.3, 3.6, 3.7, 20.3_
 
 - [ ] 23. Checkpoint — Ops scaffolding + authoring tool + CLI toolkit complete
-  - Verify: review queue scheduler works, WhatsApp notifications fire at human gates, authoring tool produces valid Move JSON, all Rust and TypeScript CLIs work with golden-output tests passing, jogo mode renders two players. `just check-all` passes. Ask the user if questions arise.
+  - Verify: review queue scheduler works, Filesystem_Gate files are created and optional notifications fire at human gates, authoring tool produces valid Move JSON, all Rust and TypeScript CLIs work with golden-output tests passing, jogo mode renders two players. `just check-all` passes. Ask the user if questions arise.
 
-  **Ops patterns in effect:** Gemini auto-approve for small PRs (< 50 lines, single-file, passing CI), feature branch pattern with human review for larger changes, WhatsApp alerts for human CRs, frontend mock-first development (mock data in `packages/web/src/mocks/` before backend wiring).
+  **Ops patterns in effect:** lightweight automated review for small PRs (< 50 lines, single-file, passing CI), feature branch pattern with human review for larger changes, filesystem-authoritative human gates with optional alerts, frontend mock-first development (mock data in `packages/web/src/mocks/` before backend wiring).
 
 ---
 
@@ -861,8 +892,8 @@ This plan follows the ops design's build order: foundation scaffold → contract
     - _Requirements: 1.8, 1.9, 1.10_
 
   - 🔴 **HUMAN CHECKPOINT: Book ingestion output review (Capoeira 100)**
-    - Stop and notify builder via WhatsApp. Builder must review all auto-extracted ontology entries from Capoeira 100: verify move names, categories, aliases, illustration-to-move linking, conflict sets. Builder validates, edits, or rejects each entry. This is the ontology enrichment gate.
-    - _Requirements: 33.14(e), 1.5, 2.1_
+    - Stop, write a Filesystem_Gate under `spec/gates/pending/`, and optionally notify the builder. Builder must review all auto-extracted ontology entries from Capoeira 100: verify move names, categories, aliases, illustration-to-move linking, conflict sets. Builder validates, edits, or rejects each entry. This is the ontology enrichment gate.
+    - _Requirements: 32.17, 1.5, 2.1_
 
   - [ ] 24.4 UI-029: Implement Carybé Renderer — style transfer integration
     - Create `packages/web/src/renderers/CarybeRenderer.ts` implementing the same `Renderer` interface as StickFigureRenderer
@@ -886,8 +917,8 @@ This plan follows the ops design's build order: foundation scaffold → contract
     - _Requirements: 22.1, 22.2, 22.3, 22.4, 22.5, 22.6_
 
   - 🔴 **HUMAN CHECKPOINT: First Carybé renderer output**
-    - Stop and notify builder via WhatsApp. Builder must verify: Carybé-styled output captures the visual essence (variable line weight, fluid silhouettes, warm earth tones, dynamic energy), frame-to-frame consistency is acceptable, performance meets targets or gracefully degrades to export-only.
-    - _Requirements: 33.14(j), 21.1, 21.4_
+    - Stop, write a Filesystem_Gate under `spec/gates/pending/`, and optionally notify the builder. Builder must verify: Carybé-styled output captures the visual essence (variable line weight, fluid silhouettes, warm earth tones, dynamic energy), frame-to-frame consistency is acceptable, performance meets targets or gracefully degrades to export-only.
+    - _Requirements: 32.17, 21.1, 21.4_
 
   - [ ] 24.6 UI-030: Implement between-chip suggestion slots (stretch)
     - Add Suggestion_Slots between MoveChips (not just after the last chip)
@@ -911,8 +942,8 @@ This plan follows the ops design's build order: foundation scaffold → contract
     - _Requirements: 1.2, 1.3, 1.8, 1.9_
 
   - 🔴 **HUMAN CHECKPOINT: Cross-reference ingestion review**
-    - Stop and notify builder via WhatsApp. Builder must review conflict sets from cross-referencing, verify lineage attributions, validate coach-layer content for tone and accuracy.
-    - _Requirements: 33.14(e), 1.8_
+    - Stop, write a Filesystem_Gate under `spec/gates/pending/`, and optionally notify the builder. Builder must review conflict sets from cross-referencing, verify lineage attributions, validate coach-layer content for tone and accuracy.
+    - _Requirements: 32.17, 1.8_
 
 - [ ] 25. Checkpoint — Stretch systems complete
   - Verify: book ingestion produces valid ontology entries from Capoeira 100, illustration analysis extracts poses, Carybé renderer produces styled output (or gracefully degrades), between-chip suggestions work, iteration-as-data surfaces alias candidates. Ask the user if questions arise.
@@ -958,7 +989,7 @@ This plan follows the ops design's build order: foundation scaffold → contract
     - _Requirements: 18.4, 30.1, 30.2, 30.3, 30.4_
 
   - 🔴 **HUMAN CHECKPOINT: UX-4 — Final full correction workflow review**
-    - Stop and notify builder via WhatsApp. Builder must complete the FULL MVP loop from scratch:
+    - Stop, write a Filesystem_Gate under `spec/gates/pending/`, and optionally notify the builder. Builder must complete the FULL MVP loop from scratch:
       1. Type a messy prompt with misspellings and mixed Portuguese/English
       2. See parsed chips with confidence indicators within 3 seconds
       3. Click chips to preview moves, swap alternatives, reorder via drag-drop
@@ -970,7 +1001,7 @@ This plan follows the ops design's build order: foundation scaffold → contract
       9. Browse the glossary, search for a move, insert it into the sequence
       10. Verify all uncertainty is visible (low confidence, unanimated moves, missing instruments)
     - **If any step feels awkward, the MVP is not done.** Iterate until the full loop is smooth.
-    - _Requirements: 25b.6, 33.14(f), MVP success criterion_
+    - _Requirements: 25b.6, 32.17, MVP success criterion_
 
 - [ ] 27. Checkpoint — Final integration complete
   - Verify: all end-to-end smoke tests pass, offline mode works, pluggable interfaces documented, schema validation clean, full MVP loop validated by human. `just check-all` passes. Ask the user if questions arise.
@@ -982,13 +1013,13 @@ This plan follows the ops design's build order: foundation scaffold → contract
 - Tasks marked with `*` are optional and can be skipped for faster MVP
 - Each task references specific requirements for traceability
 - Checkpoints ensure incremental validation — the agent MUST stop and verify before proceeding
-- 🔴 HUMAN CHECKPOINT gates are non-negotiable — the agent MUST send a WhatsApp notification and wait for builder confirmation before proceeding past these gates
+- 🔴 HUMAN CHECKPOINT gates are non-negotiable — the agent MUST write a Filesystem_Gate and wait for builder approval before proceeding past these gates
 - Property tests validate universal correctness properties from the design document
 - Unit tests validate specific examples and edge cases
 - Golden-output tests validate CLI commands against known-good reference files
 - **Audio is drum-first:** atabaque synthesis comes before berimbau (Phase 4), full bateria comes later (Phase 8)
 - **Capoeira 100 illustration analysis is the ontology spine** — highest priority for book ingestion (Phase 12)
-- **Every move added to the glossary needs human verification from ALL camera angles** (Req 33.14(k))
+- **Every move added to the glossary needs human verification from ALL camera angles** (Req 32.17)
 - **One commit per CR, modular intent** — no mixing unrelated changes in a single branch
 - **UX aesthetic is minimal/machinic/Bahia-minimalist** — human review gates at every UX checkpoint (UX-0 through UX-4)
 - Phase 12 (stretch systems) is entirely optional for MVP ship — the core product loop is complete after Phase 10

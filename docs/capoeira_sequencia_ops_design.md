@@ -21,7 +21,7 @@ It is not the product requirements. It is the **execution/ops design** that tell
 - how secrets and provider credentials are handled
 - how to keep the codebase **functional-first, pragmatic, minimal, and contract-driven**
 
-This ops model is built to fit the latest requirements, which define a **combined product + technical contract**, a **polyglot monorepo**, **thin vertical slices**, **Rust-sourced schemas**, a **thin WASM boundary**, and the rule that the shortest path is a working **parse → edit → play → export** loop rather than trying to build everything at once. fileciteturn27file0turn27file1
+This ops model is built to fit the latest requirements, which define a **combined product + technical contract**, a **polyglot monorepo**, **thin vertical slices**, **Rust-sourced schemas**, **golden-tested TypeScript engine ports**, and the rule that the shortest path is a working **parse → edit → play → export** loop rather than trying to build everything at once.
 
 ---
 
@@ -42,16 +42,254 @@ These are the invariants every agent, reviewer, and human should know.
 
 ---
 
-## 3. Tooling and review lanes
+## 3. MVP Ops Mode — Fewer Steps, Same Quality
 
-### 3.1 Generation lanes
+For MVP execution, use this simplified loop. The longer sections below are reference policy, not ceremony to repeat on every small change.
+
+### The Five-Step Loop
+
+1. **Select one Kiro task.** Use the task list as the source of truth. Confirm task ID, allowed paths, required checks, and whether a human gate exists.
+2. **Work in one branch/worktree.** One task, one branch, one coherent PR/CR. No unrelated cleanup.
+3. **Run the local gate.** Run the smallest complete check set for the touched layer: Rust tests for Rust, TS lint/typecheck/vitest for TS, schema generation checks for contracts, golden tests when engines/CLIs move.
+4. **Route review by risk.** Small isolated changes need local checks and a concise PR note. User-facing, schema, parser, storage, playback/audio/rendering, export, ontology, or cross-boundary changes need artifact evidence and the routed review lane.
+5. **Stop at human gates.** Write `spec/gates/pending/{task_id}.md`; proceed only when `spec/gates/approved/{task_id}.md` exists. WhatsApp/email/desktop alerts are optional convenience, not authority.
+
+### MVP Review Routing
+
+| Change type | Required before merge |
+|---|---|
+| Small isolated helper / scaffold | local checks + PR note |
+| Schema / generated contracts | local checks + generated diff clean + Codex targeted review |
+| Parser / ontology / aliases | local checks + eval subset + human semantic gate |
+| Playback / audio / rendering / export | local checks + artifact clip/screenshot + human trust gate |
+| UX workflow | mock states + screenshot/clip + human UX gate |
+| Cross-boundary feature slice | local checks + artifact pack + Google bulk review + Codex if code-risky |
+
+### MVP Build Order
+
+1. Foundation scaffold
+2. Contracts spine
+3. Motion/rhythm reference engines
+4. Ginga-in-terminal proof
+5. Minimal playback loop
+6. Minimal parser loop
+7. Editor correction loop
+8. Persistence + notes
+9. Multiview + export
+10. Glossary + suggestions
+11. Eval/content baseline
+12. Ops hardening and stretch systems
+
+### Human Gate Files
+
+Gate files are plain Markdown so they are easy to read in Git and easy for agents to detect.
+
+```text
+spec/gates/
+  pending/<task_id>.md
+  approved/<task_id>.md
+  rejected/<task_id>.md
+```
+
+Each pending gate file includes:
+- task ID and PR/artifact links
+- exact checklist for the builder
+- requirement/design/task references
+- pass/fail notes area
+
+---
+
+## 4. Parallel CR Delivery Topology
+
+The goal is not to run as many agents as possible. The goal is to keep the critical path moving while sidecar work prepares the next mergeable CR. Parallelism is useful only when file ownership and data contracts are clear.
+
+### Dataflow Topography
+
+```mermaid
+flowchart LR
+    Kiro["Kiro specs<br/>requirements / design / tasks"] --> Packets["Task packets<br/>allowed paths + tests + gates"]
+
+    Packets --> SchemaCR["Schema CRs<br/>crates/schema-types"]
+    SchemaCR --> Gen["Generated contracts<br/>TS types + JSON Schema"]
+
+    Gen --> RustMotion["Rust motion core<br/>pose / project / jogo"]
+    Gen --> RustRhythm["Rust rhythm core<br/>toques / BeatClock"]
+    Gen --> API["Hono API<br/>parse / library / suggest / export"]
+    Gen --> Web["React app<br/>editor / playback / renderer"]
+    Gen --> Content["Content JSON<br/>ontology / moves / toques / eval"]
+
+    RustMotion --> RustCLI["Rust CLIs<br/>validate / timeline / pose-at-beat / project"]
+    RustRhythm --> RustCLI
+    RustCLI --> Golden["Golden vectors<br/>tests/golden"]
+    Golden --> TSEngine["TS engine ports<br/>motion.ts / rhythm.ts"]
+
+    Content --> API
+    Content --> Web
+    API --> Web
+    TSEngine --> Web
+
+    Web --> Artifacts["Artifacts<br/>screenshots / clips / logs"]
+    API --> Artifacts
+    RustCLI --> Artifacts
+
+    Artifacts --> Google["Google bulk review<br/>feature/integration"]
+    Artifacts --> Codex["Codex targeted review<br/>contracts/code/tests"]
+    Artifacts --> Human["Human gate<br/>semantics / UX / rhythm / rendering"]
+
+    Human --> Gate["spec/gates/approved<br/>or rejected"]
+    Google --> Followups["Follow-up task packets"]
+    Codex --> Followups
+    Gate --> Merge["Merge CR"]
+    Followups --> Packets
+```
+
+### Workstreams
+
+| Stream | Owns | Can parallelize with | Blocks |
+|---|---|---|---|
+| Contracts | `crates/schema-types`, `crates/schema-gen`, generated schemas/types | little at first | everything downstream when schema changes |
+| Rust engines | `crates/motion-core`, `crates/rhythm-core`, Rust CLIs, golden fixtures | API/web mocks/content once schemas exist | TS engine equivalence, terminal proof |
+| TS runtime/web | `packages/web`, TS engine ports, renderer, audio, editor | API/content/ops after generated types exist | user-facing artifacts and UX gates |
+| API/parser/storage | `apps/api`, parser, storage, library, suggestion, export routes | web mocks/content/Rust engines | parse/edit/library/export integration |
+| Content | `content/*`, `library/sequences`, eval corpus | most code streams after schemas exist | parser eval, glossary, human semantic gates |
+| Ops/review | `scripts/*`, `.github/*`, `ops/*`, `spec/gates/*` | almost everything | human-gate reliability and review throughput |
+| Review/QA | artifact packs, acceptance tests, PR review notes | implementation streams after first artifacts | merge of risky/user-facing CRs |
+
+### Parallel Waves
+
+**Wave 0: Repo foundation**
+- Mostly serial.
+- One CR creates the workspace shape, commands, CI shell, env template, gate folders, and PR template.
+- Parallel work before this is noise.
+
+**Wave 1: Contract spine**
+- Mostly serial around `crates/schema-types`.
+- Parallel sidecars can prepare docs, empty package scaffolds, mock UX fixtures, and ops scripts, but they must not invent schemas.
+- Merge order: schema types → schema generation → generated artifacts check.
+
+**Wave 2: Engine/API/Web/content split**
+- After the first generated contracts exist, split into independent CR lanes:
+- Rust motion lane: interpolation, projection, `cli-pose-at-beat`.
+- Rust rhythm lane: toque loading, BeatClock, `cli-timeline`.
+- API lane: Hono health/parse stubs, zod validation, storage interface.
+- Web lane: Vite shell, mock data, SystemStatus, static editor/view-grid states.
+- Content lane: minimal ontology, ginga move, first toque, eval seed.
+- Ops lane: gate script, review pack helper, worktree helper.
+
+**Wave 3: Integration proof**
+- Join motion + rhythm + content through `just ginga-terminal`.
+- This is a hard integration checkpoint before browser playback.
+- Downstream UI CRs should not merge past this point if terminal proof is broken.
+
+**Wave 4: Playback and parser vertical slices**
+- Parallel but coordinated:
+- Playback lane wires TS engine ports, canvas renderer, audio, BeatClock.
+- Parser lane wires ontology loader, alias resolver, Hono parser, eval subset.
+- Web editor lane continues mock-first until parser API is ready.
+- Content lane expands only enough to support the slice.
+
+**Wave 5: Product loop**
+- Merge in this order when possible: parse → chip editor → playback → save/load → export.
+- Sidecar CRs can add glossary, suggestions, notes, and review artifacts, but the main loop remains the priority.
+
+**Wave 6: Hardening and scale**
+- After the loop works, parallelize content expansion, all-angles move validation, audio refinement, eval growth, export reliability, and UX polish.
+- Stretch systems like book ingestion, Carybé model work, and pose-estimation authoring stay outside the critical path unless explicitly promoted.
+
+### CR Slicing Rules
+
+Each CR must have one owner and one primary write area.
+
+| CR type | Good scope | Bad scope |
+|---|---|---|
+| Contract CR | one schema family + generated artifacts + round-trip tests | schema changes plus UI rewrite |
+| Rust engine CR | one deterministic function family + property tests + CLI/golden update if needed | motion + rhythm + parser together |
+| API CR | one route family or backend interface + vitest tests | API route plus frontend redesign |
+| Web CR | one component/workflow state + mock fixtures + visual artifact | component changes plus storage migration |
+| Content CR | one content batch + validation + human gate if semantic | generated content mixed with code refactor |
+| Ops CR | one tool/workflow improvement + smoke check | changing gates, CI, and task policy together |
+
+Default CR size target:
+- small scaffold/helper: under 150 changed lines
+- normal implementation: under 500 changed lines
+- generated artifacts may exceed this, but must be clearly separated
+- anything larger needs a short split/merge rationale in the PR
+
+### File Ownership and Collision Rules
+
+- `crates/schema-types/**` is exclusive. Only one active schema CR at a time.
+- Generated files are owned by the schema CR that changes them.
+- `packages/web/src/engine/**` belongs to TS engine equivalence work; UI CRs consume it, not rewrite it.
+- `packages/web/src/stores/systemStatus.ts` is shared infrastructure; changes require coordination note in the PR.
+- `apps/api/src/parser/**` and `content/ontology/**` must coordinate when alias semantics change.
+- `content/moves/**` and glossary UI can parallelize, but every animated move requires its own human gate before shipping.
+- If two tasks need the same file, one waits or the task packet is rewritten. Agents do not resolve ownership by racing.
+
+### Merge Conveyor
+
+Use four queues in the task ledger:
+
+| Queue | Meaning | Action |
+|---|---|---|
+| `ready` | dependencies satisfied, no file collision | create worktree/branch |
+| `active` | agent is implementing | owner updates status and changed paths |
+| `review` | local checks passed, waiting review/gate | route to local/Codex/Google/human |
+| `blocked` | waiting schema, gate, artifact, or merge | name the blocker and next unblock action |
+
+Merge order is dependency-first, not completion-first:
+1. contract/schema CRs
+2. generated types/schemas
+3. deterministic Rust reference and CLIs
+4. golden vectors
+5. TS engine equivalence
+6. API/web consumers
+7. user-facing integration
+8. content expansion and polish
+
+### Review Topography
+
+Local agents can open many CRs, but review should be batched by risk:
+
+- **Local-only:** small helpers, scaffolds, non-user-facing cleanup.
+- **Codex targeted:** schema, engine math, parser contracts, storage/export, large refactors, integration tests.
+- **Google bulk:** screenshots/clips/logs for a whole feature slice or daily artifact pack.
+- **Human gate:** ontology meaning, move correctness, rhythm feel, audio authenticity, UX trust, rendering usefulness.
+
+Do not send every micro-CR to premium review. Save premium review for places where the mistake would be expensive.
+
+### Practical Daily Operating Rhythm
+
+1. Start day by updating the task ledger queues.
+2. Pick one critical-path task for the strongest local agent.
+3. Start one or two sidecar tasks only when their write paths are disjoint.
+4. Merge dependency CRs before consumer CRs.
+5. End day with one artifact pack for whatever user-facing slice exists.
+6. Convert review findings into new task packets, not loose notes.
+
+### Do Not Parallelize These Blindly
+
+- schema redesign
+- BeatClock semantics
+- renderer interface changes
+- parser output schema
+- storage migration behavior
+- gate approval/rejection semantics
+- all-angles move verification
+
+These are coordination points. Move fast around them, not through them.
+
+---
+
+## Detailed Tooling and Review Lanes
+
+### Generation lanes
 
 **Primary code generation**
 - local LLM agents on the Mac
 - continuous unit-test-driven iteration
 - can run for long periods
 
-### 3.2 Premium review lanes
+### Premium review lanes
 
 **Google AI Pro**
 - primary bulk review lane
@@ -67,7 +305,7 @@ These are the invariants every agent, reviewer, and human should know.
 - act as a cross-worktree/cross-lane collaborator that spots missing coordination between different agent branches touching different parts of the monorepo
 - Codex is included with ChatGPT Plus. citeturn0search2turn0search5
 
-### 3.3 Human lanes
+### Human lanes
 
 **Human review is mandatory for**
 - ontology semantics
@@ -77,12 +315,12 @@ These are the invariants every agent, reviewer, and human should know.
 - tone/microcopy
 - disagreement between Google and Codex
 
-### 3.4 Important Google note
+### Important Google note
 
 Google AI Pro is excellent for **bulk review and app-level analysis**, but if you want to automate Gemini from code using `.env` keys, that means using the **Gemini API / AI Studio billing path**, which is separate from the Google AI Pro subscription. Do not assume your AI Pro subscription itself is the API credential. citeturn0search0turn0search1
 
 
-### 3.5 Mac host operating policy (24/7 local agent mode)
+### Mac host operating policy (24/7 local agent mode)
 
 This project assumes the Mac may stay plugged in and run local agents for long stretches.
 
@@ -100,7 +338,7 @@ Recommended setup:
 Rationale:
 - Apple’s current guidance documents the **“Prevent automatic sleeping on power adapter when the display is off”** setting for Mac laptops, and Apple also notes that `caffeinate` can be used to keep a Mac awake from Terminal when needed. citeturn0search0turn0search3
 
-### 3.6 Review responsibilities by layer
+### Review responsibilities by layer
 
 **Local LLMs + deterministic tooling**
 - generate code
@@ -134,29 +372,43 @@ repo/
     requirements.md
     adrs/
     slices/
+    gates/
     tasks/
       task-ledger.md
       task-packets/
   ops/
-    capoeira_sequencia_ops_design.md
     review-policy.md
     reviewer-prompts/
       google_bulk_review.md
       codex_pr_review.md
       human_checkpoint.md
   apps/
+    api/
+  packages/
     web/
-    parser/
+    shared/
+  cli/
   crates/
-    core/
-    schema/
-    cli/
-  data/
+    schema-types/
+    schema-gen/
+    motion-core/
+    rhythm-core/
+    motion-wasm/        # Phase 4 stub only
+    cli-validate/
+    cli-timeline/
+    cli-project/
+    cli-pose-at-beat/
+    cli-render-plan/
+    cli-export-plan/
+  content/
     ontology/
     moves/
+    poses/
     toques/
     eval/
-    library/
+  library/
+    sequences/
+  exports/
   scripts/
   .github/
     workflows/
@@ -204,10 +456,11 @@ REVIEW_USE_CODEX=true
 REVIEW_BULK_MODE=true
 
 # Paths
-DATA_DIR=./data
-LIBRARY_DIR=./data/library
-ONTOLOGY_DIR=./data/ontology
-EVAL_DIR=./data/eval
+DATA_DIR=./content
+LIBRARY_DIR=./library
+ONTOLOGY_DIR=./content/ontology
+EVAL_DIR=./content/eval
+GATES_DIR=./spec/gates
 
 # Runtime / CLI
 DEFAULT_TOQUE=sao_bento_grande_regional
@@ -299,16 +552,20 @@ It should get: “Implement `SCHEMA-004`: add versioned `Sequence` schema field 
 
 ## Step 2 — Pick only thin vertical slices
 
-Default build order:
+Default build order (must match §3 MVP Build Order):
 
 1. contracts spine
-2. minimal parser loop
-3. minimal playback loop
-4. minimal export loop
-5. editor correction loop
-6. persistence + notes
-7. glossary + suggestions
-8. stretch systems (ingestion, Carybé, deeper authoring)
+2. motion/rhythm reference engines
+3. ginga-in-terminal proof
+4. minimal playback loop
+5. minimal parser loop
+6. editor correction loop
+7. persistence + notes
+8. multiview + export
+9. glossary + suggestions
+10. eval/content baseline
+11. ops hardening
+12. stretch systems (ingestion, Carybé, deeper authoring)
 
 This follows the requirements directly: thin slices, “one move / one toque / one view,” and the shortest path being parse → edit → play → export rather than ingestion first. fileciteturn27file0
 
@@ -359,10 +616,10 @@ The codebase should stay:
 - prefer data transformations over inheritance / framework cleverness
 - avoid speculative abstractions
 - keep orchestration thin
-- keep the WASM boundary thin and logic-free
+- keep the TS engine ports math-only and golden-tested against the Rust CLI reference
 - do not hide provider-specific behavior in business logic
 
-This style is aligned with the requirements: deterministic Rust core, pluggable providers, a thin WASM boundary, and CLI composition. fileciteturn27file0
+This style is aligned with the requirements: deterministic Rust core, pluggable providers, golden-tested TypeScript runtime ports, and CLI composition.
 
 ---
 
@@ -791,39 +1048,38 @@ You are reviewing a batched feature slice for the Capoeira Sequencia monorepo.
 Review goals:
 1. Catch high-level feature bugs
 2. Catch integration mismatches
-3. Catch missing uncertainty/fallback states
+3. Catch missing uncertainty/fallback states (no silent fallback policy)
 4. Catch requirements drift
-5. Catch obvious UX/rendering issues from screenshots/clips
+5. Catch UX/rendering issues from screenshots/clips
+6. Verify Bahia-minimalist aesthetic (terreiro clay / berimbau wood / smoke charcoal / aged paper + phosphor accent)
+7. Verify Beat_Clock is the single timing source (no parallel clocks)
+8. Verify TS runtime engine didn't diverge from Rust reference (check golden vector test results)
 
-Inputs:
-- requirements excerpt
-- PR summaries
-- screenshots
-- short clips
-- failing logs
-- known limitations
+Inputs: requirements excerpt, PR summaries, screenshots, short clips, failing logs, known limitations, engine equivalence test results.
 
 Output format:
 - critical issues
 - likely issues
 - missing states
 - requirements mismatches
-- follow-up tasks to create
+- follow-up tasks
 - things that look correct
 ```
 
 ## 12.2 Codex PR review prompt
 
 ```md
-Review this PR as a code/refactor critic.
+Review this PR as the highest-reasoning code/refactor/integration critic for the Capoeira Sequencia monorepo.
 
 Focus on:
-1. unnecessary complexity
-2. hidden mutable state
-3. broken contracts
-4. violations of functional-first / pragmatic / minimal style
-5. refactors that would reduce coupling
-6. missed tests
+1. unnecessary complexity, hidden mutable state, broken contracts
+2. violations of functional-first / pragmatic / minimal style
+3. refactor opportunities to reduce coupling
+4. missed tests — especially integration tests and acceptance tests for risky slices
+5. cross-worktree coordination: does this PR silently break assumptions in a concurrently developed branch?
+6. spec/design/task-packet alignment — not just diff correctness
+7. schema contract integrity (Rust → TS → JSON Schema → zod)
+8. Beat_Clock invariant: one clock per session, no parallel time sources
 
 Do not redesign the product. Stay within the task packet and requirements.
 
@@ -831,7 +1087,8 @@ Output format:
 - must fix
 - should fix
 - simplification opportunities
-- tests missing
+- tests missing (especially integration/acceptance)
+- cross-worktree concerns
 - acceptance verdict
 ```
 
@@ -839,13 +1096,16 @@ Output format:
 
 ```md
 Run this checklist:
-- Can I understand the main action quickly?
+- Can I understand the main action in 5 seconds?
 - Can I tell when the system is uncertain?
 - Can I correct the system quickly?
 - Does the UI feel trustworthy?
 - Does the tone feel like a coach, not enterprise software?
 - Does the rendering help study and correction?
 - Did the system hide any uncertainty or missing content?
+- Does the aesthetic feel minimal / machinic / Bahia-regional?
+- Is there any decorative element that does not serve a functional purpose?
+- For move-content gates: does the animation look correct from ALL available camera angles?
 ```
 
 ---
@@ -864,22 +1124,35 @@ Run this checklist:
 - [ ] schema / contract
 - [ ] parser / ontology
 - [ ] rust core
+- [ ] TS engine
 - [ ] UI / rendering
 - [ ] refactor
 - [ ] export / playback
 
 ## Tests
-- [ ] unit tests
-- [ ] lint / typecheck
-- [ ] golden outputs
-- [ ] integration tests
-- [ ] artifact pack attached
+- [ ] unit tests pass (`just test-all`)
+- [ ] lint / typecheck pass (`just lint-all`)
+- [ ] golden outputs updated if needed
+- [ ] property tests pass for affected core
+- [ ] engine-equivalence tests pass if engine touched
+- [ ] artifact pack attached (if user-facing)
 
 ## Review requested
-- [ ] Google bulk review
-- [ ] Codex code review
-- [ ] Human semantic review
-- [ ] Human UX review
+- [ ] Google bulk review (feature slice / integration)
+- [ ] Codex code review (schema / contract / refactor / integration tests)
+- [ ] Human semantic review (ontology / lineage)
+- [ ] Human UX review (any user-facing surface)
+
+## UX Checkpoints (if user-facing)
+- [ ] UX-0: interaction framing done before coding
+- [ ] UX-1: static states reviewed
+- [ ] UX-2: first interactive review passed
+- [ ] UX-3: visual trust review (screenshot/clip bundle)
+- [ ] UX-4: full correction workflow tested
+
+## Human verification gates
+- [ ] Any gate files written to `spec/gates/pending/`?
+- [ ] Task blocks until approval?
 
 ## Artifacts
 - screenshots:
@@ -888,10 +1161,11 @@ Run this checklist:
 - known limitations:
 
 ## Style check
-- [ ] functional-first
-- [ ] pragmatic/minimal
+- [ ] functional-first (pure functions, data transformations)
+- [ ] pragmatic/minimal (no speculative abstractions)
 - [ ] side effects isolated at boundaries
-- [ ] no hidden fallback
+- [ ] no hidden fallback (all uncertainty surfaced via SystemStatus)
+- [ ] Bahia-minimalist aesthetic (terreiro clay / berimbau wood / smoke charcoal / aged paper + phosphor accent only)
 ```
 
 ---

@@ -1,4 +1,20 @@
-# Capoeira Sequencia — MVP Technical Design
+# ⚠️ SUPERSEDED — See `.kiro/specs/capoeira-sequencia-mvp/` instead
+
+> **This document is the original MVP technical design and has been superseded by the Kiro specs.**
+>
+> **Key changes from this design:**
+> - Backend: Python FastAPI → **TypeScript Hono**
+> - Parser validation: Pydantic + Instructor → **zod**
+> - Browser engines: Rust WASM → **TypeScript golden-tested against Rust CLI**
+> - WASM: Built in MVP → **Deferred to Phase 4**
+> - Docker: Required → **Optional (CI/Linux only)**
+> - Schema chain: Rust → ts-rs → TS types (no Pydantic layer)
+>
+> **Do not use this document for implementation.** Use the Kiro specs at `.kiro/specs/capoeira-sequencia-mvp/` (requirements.md, design.md, tasks.md).
+
+---
+
+# Capoeira Sequencia — MVP Technical Design (ORIGINAL — SUPERSEDED)
 
 ## 1. Purpose
 
