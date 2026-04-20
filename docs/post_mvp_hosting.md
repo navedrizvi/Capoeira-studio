@@ -5,6 +5,8 @@ Audience: builder + platform engineer
 Scope: post-MVP hosted deployment, public sharing, and optional cloud-backed libraries  
 Last pricing/context check: 2026-04-20
 
+> **MVP source-of-truth note:** Use `.kiro/specs/capoeira-sequencia-mvp/` for current MVP architecture. Older references in this hosting note to Rust schemas, local parser providers, or flat-file library storage are long-term/deprecated context unless reintroduced by the Kiro specs.
+
 ---
 
 ## 1. Purpose
@@ -557,4 +559,3 @@ Auth: Cognito when cloud library mode starts
 ```
 
 The important architectural move is to keep local-first and hosted modes sharing the same contracts. Hosting should add deployment, persistence, publishing, and provider adapters. It should not fork the domain model.
-

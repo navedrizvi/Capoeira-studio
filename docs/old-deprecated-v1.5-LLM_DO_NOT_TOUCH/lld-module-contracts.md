@@ -28,9 +28,11 @@ Each section specifies ONE module:
 import { z } from 'zod';
 
 export const Vec3Schema = z.object({ x: z.number(), y: z.number(), z: z.number() });
+export const APP_SCHEMA_VERSION = 1;
 
 export const PoseSchema = z.object({
-  schema_version: z.number().int().positive(),
+  schema_version: z.literal(APP_SCHEMA_VERSION),
+  hip_world: Vec3Schema,
   joints: z.array(Vec3Schema).length(18),
 });
 
@@ -39,34 +41,65 @@ export const KeyframeSchema = z.object({
   pose: PoseSchema,
 });
 
+export const StanceSideSchema = z.enum(['left_forward', 'right_forward', 'paralela']);
+export const BeatAnchorSchema = z.object({
+  kind: z.enum(['strike', 'squat', 'sweep', 'weight_change']),
+  beat: z.number().nonnegative(),
+  allow_interpolated: z.boolean().default(false),
+});
+export const EasingSegmentSchema = z.object({
+  start_beat: z.number().nonnegative(),
+  end_beat: z.number().positive(),
+  easing: z.enum(['linear', 'ease_in', 'ease_out', 'ease_in_out', 'sharp']),
+});
+
 export const MoveSchema = z.object({
-  schema_version: z.number().int().positive(),
+  schema_version: z.literal(APP_SCHEMA_VERSION),
   id: z.string().min(1),
   canonical_name: z.string().min(1),
   duration_beats: z.number().positive(),
   keyframes: z.array(KeyframeSchema).min(2),
   entry_pose: PoseSchema,
   exit_pose: PoseSchema,
+  entry_stance: StanceSideSchema,
+  exit_stance: StanceSideSchema,
+  beat_anchors: z.array(BeatAnchorSchema).min(1),
+  easing: z.array(EasingSegmentSchema).default([]),
+}).superRefine((move, ctx) => {
+  const keyframeBeats = new Set(move.keyframes.map((k) => k.beat_offset));
+  for (const anchor of move.beat_anchors) {
+    if (anchor.beat > move.duration_beats) ctx.addIssue({ code: 'custom', message: 'beat anchor exceeds duration_beats' });
+    if (!anchor.allow_interpolated && !keyframeBeats.has(anchor.beat)) ctx.addIssue({ code: 'custom', message: 'beat anchor must land on a keyframe' });
+  }
+  const easing = [...move.easing].sort((a, b) => a.start_beat - b.start_beat);
+  for (let i = 0; i < easing.length; i++) {
+    const s = easing[i];
+    if (s.start_beat >= s.end_beat || s.end_beat > move.duration_beats) ctx.addIssue({ code: 'custom', message: 'invalid easing bounds' });
+    if (i > 0 && s.start_beat < easing[i - 1].end_beat) ctx.addIssue({ code: 'custom', message: 'overlapping easing segments' });
+  }
 });
 
 export type Vec3 = z.infer<typeof Vec3Schema>;
 export type Pose = z.infer<typeof PoseSchema>;
 export type Keyframe = z.infer<typeof KeyframeSchema>;
+export type StanceSide = z.infer<typeof StanceSideSchema>;
 export type Move = z.infer<typeof MoveSchema>;
 ```
 
-**Pose enforcement:** `joints` is `.length(18)`. Zod rejects length ≠ 18 at parse time. Joint identity is array index — no `id` field.
+**Pose enforcement:** `joints` is `.length(18)`. Zod rejects length ≠ 18 at parse time. Joint identity is array index — no `id` field. Joint coordinates are hip-local and `joints[Hip]` must remain local origin. `hip_world` is the world-frame Hip position used for grounded rendering.
 
-**DO NOT:** Add an `id` field to individual joints. Use unbounded arrays. Add types not in design §3.
+**Move semantic validation:** `beat_anchors[*].beat <= duration_beats`; anchors must land on a keyframe unless `allow_interpolated` is true; easing segments are bounded, monotonic, and non-overlapping. Gaps in easing coverage are allowed and fall back to linear interpolation.
+
+**DO NOT:** Add an `id` field to individual joints. Use unbounded arrays. Drop `hip_world`. Add types not in design §3.
 
 **Verification:** `npm test -w packages/shared -- --run`
 
 ### LLD-1.2: `packages/shared/src/schemas/rhythm.ts`
 
 ```typescript
-export const AtabaqueStrokeSchema = z.enum(['open', 'slap', 'bass', 'muted']);
-export const BerimbauStrokeSchema = z.enum(['dobrao', 'solta', 'presa', 'caxixi']);
-export const PandeiroStrokeSchema = z.enum(['open', 'slap', 'thumb_roll']);
+export const AtabaqueStrokeSchema = z.enum(['tom', 'tapa', 'base', 'fechado']);
+export const BerimbauStrokeSchema = z.enum(['dobrao', 'solta', 'presa']);
+export const PandeiroStrokeSchema = z.enum(['grave', 'tapa', 'platinela']);
 
 export const AtabaqueBeatEventSchema = z.object({
   beat: z.number().nonnegative(),
@@ -80,6 +113,7 @@ export const BerimbauBeatEventSchema = z.object({
   beat: z.number().nonnegative(),
   instrument: z.literal('berimbau'),
   note: BerimbauStrokeSchema,
+  caxixi_accent: z.boolean().default(false),
   accent: z.boolean(),
   velocity: z.number().min(0).max(1),
 });
@@ -104,7 +138,7 @@ export const ToqueInstrumentPatternSchema = z.object({
 });
 
 export const ToqueSchema = z.object({
-  schema_version: z.number().int().positive(),
+  schema_version: z.literal(APP_SCHEMA_VERSION),
   id: z.string().min(1),
   display_name: z.string(),
   lineage: z.string(),
@@ -127,21 +161,37 @@ export type Toque = z.infer<typeof ToqueSchema>;
 
 **Stroke validation:** Beat event note types are enforced by Zod at schema validation time via instrument-specific event schemas. Runtime `validateToque` still checks structural and semantic consistency, but stroke legality is not deferred to runtime.
 
+**Terminology:** Strokes use Portuguese capoeira terms. Caxixi is modeled as berimbau rattle texture via `caxixi_accent`; it is not a berimbau stroke.
+
 ### LLD-1.3: `packages/shared/src/schemas/sequence.ts`
 
 ```typescript
+export const ParseAnnotationSchema = z.discriminatedUnion('kind', [
+  z.object({ kind: z.literal('original_text'), text: z.string() }),
+  z.object({
+    kind: z.literal('match_source'),
+    source: z.enum(['exact_alias', 'fuzzy_alias', 'raw_note_correction']),
+    matched_alias: z.string().nullable(),
+    edit_distance: z.number().int().nonnegative().nullable(),
+  }),
+  z.object({ kind: z.literal('modifier'), text: z.string(), normalized: z.string() }),
+  z.object({ kind: z.literal('note'), text: z.string() }),
+]);
+
 export const MoveRefSchema = z.object({
   move_id: z.string().min(1),
+  stance_side: StanceSideSchema.nullable(),
   confidence: z.number().min(0).max(1),
   alternatives: z.array(z.object({ move_id: z.string(), confidence: z.number(), rationale: z.string().nullable() })),
-  annotations: z.array(z.string()),
+  annotations: z.array(ParseAnnotationSchema),
 });
 
 export const SequenceSchema = z.object({
-  schema_version: z.number().int().positive(),
+  schema_version: z.literal(APP_SCHEMA_VERSION),
   mode: z.literal('solo'),
   toque_id: z.string(),
   tempo_bpm: z.number().int().positive(),
+  initial_stance: StanceSideSchema.default('left_forward'),
   moves: z.array(MoveRefSchema),
 });
 
@@ -149,13 +199,19 @@ export type MoveRef = z.infer<typeof MoveRefSchema>;
 export type Sequence = z.infer<typeof SequenceSchema>;
 ```
 
-**v1:** `mode` is always `'solo'`. No `p2_moves`, no `sync_blocks`.
+**v1:** `mode` is always `'solo'`. `initial_stance` is the first side for derived stance alternation when MoveRefs have `stance_side: null`; omitted data defaults to `left_forward`. No `p2_moves`, no `sync_blocks`.
 
 ### LLD-1.4: `packages/shared/src/schemas/library.ts`
 
 ```typescript
+export const EditableMoveRefPropsSchema = z.object({
+  stance_side: StanceSideSchema.nullable().optional(),
+  annotations: z.array(ParseAnnotationSchema).optional(),
+  confidence: z.number().min(0).max(1).optional(),
+}).strict();
+
 export const LibraryEntrySchema = z.object({
-  schema_version: z.number().int().positive(),
+  schema_version: z.literal(APP_SCHEMA_VERSION),
   id: z.string().min(1),
   name: z.string(),
   tags: z.array(z.string()),
@@ -164,10 +220,13 @@ export const LibraryEntrySchema = z.object({
   sequence: SequenceSchema,
   edit_history: z.array(z.object({
     timestamp: z.string(),
-    action: z.enum(['swap', 'reorder', 'delete', 'insert']),
+    action: z.enum(['swap', 'reorder', 'delete', 'insert', 'update_ref_props']),
     position: z.number().int().nonnegative(),
+    to_position: z.number().int().nonnegative().nullable(), // required for 'reorder', null otherwise
     old_move_id: z.string().nullable(),
     new_move_id: z.string().nullable(),
+    old_props: EditableMoveRefPropsSchema.nullable(), // required for 'update_ref_props', null otherwise
+    new_props: EditableMoveRefPropsSchema.nullable(), // required for 'update_ref_props', null otherwise
   })),
   created_at: z.string(),
   updated_at: z.string(),
@@ -176,13 +235,15 @@ export const LibraryEntrySchema = z.object({
 export type LibraryEntry = z.infer<typeof LibraryEntrySchema>;
 ```
 
+**Edit-history semantics:** `swap` replaces the move at `position` with `new_move_id`; `reorder` moves the existing chip from `position` to `to_position`; `insert` inserts `new_move_id` at `position`; `delete` removes `old_move_id` at `position`; `update_ref_props` records property-only edits to the editable MoveRef fields `stance_side`, `annotations`, and `confidence`. The delta shape is intentionally narrow so persisted edit history remains validated as MoveRef evolves.
+
 **v1:** `notes` is `string`. No NoteType, no TimestampedNote, no SessionNote.
 
 ### LLD-1.5: `packages/shared/src/schemas/ontology.ts`
 
 ```typescript
 export const OntologyEntrySchema = z.object({
-  schema_version: z.number().int().positive(),
+  schema_version: z.literal(APP_SCHEMA_VERSION),
   id: z.string().min(1),
   canonical_name: z.string(),
   display_names: z.object({ portuguese: z.string(), english: z.string() }),
@@ -193,7 +254,9 @@ export const OntologyEntrySchema = z.object({
   mechanics_summary: z.string().nullable(),
   entry_pose_id: z.string().nullable(),
   exit_pose_id: z.string().nullable(),
-  lineage_tags: z.array(z.string()),
+  variation_of: z.string().nullable(),
+  known_variations: z.array(z.string()).default([]),
+  lineage_tags: z.array(z.string()).min(1),
   review_status: z.enum(['AutoExtracted', 'BuilderValidated']),
   has_animation: z.boolean(),
   source_refs: z.array(z.object({
@@ -204,6 +267,16 @@ export const OntologyEntrySchema = z.object({
 
 export type OntologyEntry = z.infer<typeof OntologyEntrySchema>;
 ```
+
+**Review-status enforcement:** v1 content loading rejects `has_animation: true` entries unless `review_status` is `BuilderValidated`. `AutoExtracted` entries may be loaded only as unanimated placeholders.
+
+**Alias vs. variation policy:** `aliases` are true synonyms / parser spellings for this canonical ID. `known_variations` records related but distinct forms that should not parse to this move unless the builder later promotes them to aliases from correction data.
+
+**Lineage note:** v1 content follows the builder's school practice, a Regional/contemporânea blend. The product is variant-aware from day one: use `lineage_tags`, `known_variations`, and source refs to preserve Regional, Angola, and contemporânea differences without treating one school as the only canonical form. Raw-note glossary entries should preserve school-specific context where the builder knows it.
+
+### LLD-1.6: Schema version policy
+
+`APP_SCHEMA_VERSION` is lockstep for v1. Every persisted/content schema uses `z.literal(APP_SCHEMA_VERSION)`. Content load, library load, and library import must reject any top-level or nested schema-version mismatch and surface `schema_version_mismatch`. No auto-migration ships in first ship.
 
 ---
 
@@ -221,11 +294,11 @@ export const JOINT_NAMES = [
 
 export const JOINT_COUNT = 18;
 
-export const BONE_CONNECTIONS: [number, number][] = [
+export const BONE_CONNECTIONS = [
   [0, 1], [1, 2], [2, 9],
   [1, 3], [1, 4], [3, 5], [4, 6], [5, 7], [6, 8],
   [9, 10], [9, 11], [10, 12], [11, 13], [12, 14], [13, 15], [14, 16], [15, 17],
-];
+] as const;
 
 export const CANONICAL_BONE_LENGTHS: Map<string, number> = new Map([
   ['0-1', 0.12], ['1-2', 0.25], ['2-9', 0.25],
@@ -278,6 +351,7 @@ export interface ProjectedPose {
 /**
  * Compute a stable normalization box from a set of poses.
  * Call ONCE per move preview or ONCE per loaded sequence playback/export session.
+ * Preview, playback, and export use the same sampling policy and normalization logic.
  * The box includes 10% padding on all sides.
  */
 export function computeNormalizationBox(poses: Pose[], camera: CameraAngle): BoundingBox;
@@ -289,12 +363,14 @@ export function computeNormalizationBox(poses: Pose[], camera: CameraAngle): Bou
 export function projectPose(pose: Pose, camera: CameraAngle, box: BoundingBox): ProjectedPose;
 ```
 
-**BackFollow:** X = `joint.x + 0.15 * joint.z`, Y = `1.0 - joint.y`. Normalize to [0,1] using the precomputed `BoundingBox` with 10% padding.
+**Behind-the-mestre (`backFollow` internal camera):** First convert every hip-local joint to world space: `worldJoint = pose.hip_world + joint`. Then X = `worldJoint.x + 0.15 * worldJoint.z`, Y = `1.0 - worldJoint.y`. Normalize to [0,1] using the precomputed `BoundingBox` with 10% padding.
 
 **Normalization lifecycle:**
-- Move preview: `computeNormalizationBox` with all keyframe poses of the previewed move.
-- Sequence playback/export: `computeNormalizationBox` with representative poses sampled across the full sequence.
+- Move preview: `computeNormalizationBox` with all keyframe poses of the previewed move, using world-space extents from `hip_world + joints`.
+- Sequence playback/export: `computeNormalizationBox` with representative poses sampled across the full sequence, using one shared world-space box for the whole session.
 - The same box instance is reused for every `projectPose` call within that session.
+- Preview, playback, and export MUST use identical sampling policy and normalization logic for the same loaded artifact. Recomputing the box for export is allowed only if the resulting framing is equivalent to preview/playback.
+- The box MUST NOT be computed from each pose independently; first-ship ginga/kicks and later low movements rely on shared vertical scale to show level changes and groundedness.
 
 **DO NOT:** Use full 3D projection matrix. Return pixel coordinates. Normalize independently per frame. Recompute the box per frame. Hide mutable normalization state inside the module.
 
@@ -311,14 +387,21 @@ export function sequencePoses(moves: Move[], beatRange: [number, number], sample
 3. Find bracketing keyframes.
 4. Exact match → return pose after `enforceBoneLengths`.
 5. Compute normalized `t`.
-6. For each of 18 joints: `cubicHermiteInterpolate` with estimated tangents.
-7. Assemble Pose.
-8. `enforceBoneLengths`.
-9. Return.
+6. For each of 18 hip-local joints: `cubicHermiteInterpolate` with estimated tangents.
+7. Interpolate `hip_world` with the same local `t`.
+8. Assemble Pose.
+9. `enforceBoneLengths` on hip-local joints only; preserve/interpolate `hip_world`.
+10. Return.
 
 **`sequencePoses`:** Cumulative beat offsets. Sample at rate. Boundary blending: linear interpolation over 0.25 beats + `enforceBoneLengths`.
 
-**DETERMINISM:** No mutable state, no randomness, no `Date.now()`.
+**GINGA STANCE STATE:** V1 defines two canonical ginga half-stances, `left_forward` and `right_forward`, in `content/moves/ginga.json`, while `paralela` is schema-supported for neutral/even-foot entries without first-ship authored content. Every Sequence declares `initial_stance` with default `left_forward`. Every Move declares `entry_stance`, `exit_stance`, `entry_pose`, and `exit_pose`. Sequence playback derives stance alternation from `initial_stance` for MoveRefs with `stance_side: null`; explicit same-side/switch modifiers may set `stance_side`. Explicit consecutive same-side execution is allowed but surfaces a `stance_override` warning.
+
+First-ship selected kicks are stored as side-specific Move JSONs named by convention: `{canonical_id}__from_left_forward` and `{canonical_id}__from_right_forward`. The sequence resolver uses `MoveRef.stance_side` plus default alternation to pick the side-specific Move. Runtime mirroring is not supported in first ship; mirrored drafts must be exported as reviewed side-specific Move JSON and documented in the corpus note.
+
+Boundary blending connects the previous move's exit half-stance to the next move's entry half-stance over 0.25 beats. This keeps transitions bounded without flattening real ginga into one static pose.
+
+**DETERMINISM:** Deterministic within a single JS runtime. No mutable state, no randomness, no `Date.now()`. Cross-engine determinism (TS ≡ Rust/WASM) is Phase 3 with golden-vector tolerance (1e-6 absolute / 1e-9 relative), not a v1 contract.
 
 ---
 
@@ -360,7 +443,7 @@ export function generateBeatEvents(toque: Toque, tempoBpm: number, beatRange: [n
 - **Schema time (Zod):** Invalid stroke enum values (e.g. `'rim'` for atabaque) are rejected by `BeatEventSchema` discriminated union. This is the ONLY place stroke legality is checked.
 - **Runtime (`validateToque`):** Structural checks only — bar_length, event beat bounds, instrument presence. Does NOT duplicate stroke enum validation.
 
-**Allowed notes:** atabaque: open/slap/bass/muted. berimbau: dobrao/solta/presa/caxixi. pandeiro: open/slap/thumb_roll.
+**Allowed notes:** atabaque: `tom`/`tapa`/`base`/`fechado`. berimbau: `dobrao`/`solta`/`presa` with `caxixi_accent` boolean. pandeiro: `grave`/`tapa`/`platinela`.
 
 **BeatClock is the ONLY timing math.** `beatToMs(b) = b * (60000 / tempoBpm)`. Round-trip within 1e-9.
 
@@ -368,7 +451,7 @@ export function generateBeatEvents(toque: Toque, tempoBpm: number, beatRange: [n
 
 ## LLD-4: Deterministic Parser
 
-### LLD-4.1: `apps/api/src/parser/aliasResolver.ts`
+### LLD-4.1: `packages/shared/src/parser/aliasResolver.ts`
 
 ```typescript
 export function levenshteinDistance(a: string, b: string): number;
@@ -377,29 +460,52 @@ export interface AliasMatch {
   canonicalId: string;
   confidence: number;
   matchedAlias: string;
+  source: 'exact_alias' | 'fuzzy_alias' | 'raw_note_correction';
 }
 
-export function resolveAlias(token: string, ontology: Map<string, OntologyEntry>): AliasMatch | null;
+export interface RawNoteCorrection {
+  raw: string;
+  canonicalId: string;
+  confidence: number; // < 1.0
+  rationale: string;
+}
+
+export function resolveAlias(
+  token: string,
+  ontology: Map<string, OntologyEntry>,
+  corrections?: RawNoteCorrection[],
+): AliasMatch | null;
 ```
 
+**Fixture path:** Builder-approved raw-note correction fixtures live at `content/parser-fixtures/correction-seed.json`. This is first-ship parser fixture data for deterministic correction coverage, not the Phase 2 eval harness.
+
 **`resolveAlias`:**
-1. Lowercase token.
-2. For each OntologyEntry, check each alias (lowercased): exact match → confidence 1.0.
-3. If no exact: compute Levenshtein to each alias. Best distance ≤ 2 → confidence `1.0 - (distance * 0.15)`.
-4. No match → return null.
+1. Lowercase token and strip diacritics for matching while preserving original text in annotations.
+2. For each OntologyEntry, check each normalized alias: exact match → confidence 1.0.
+3. If no exact: compute Levenshtein to each normalized alias. Best distance ≤ `min(Math.floor(token.length / 3), 2)` → confidence `1.0 - (distance * 0.15)`.
+4. If no fuzzy alias match: check builder-approved `RawNoteCorrection` fixtures (e.g. dirty note phrases from `docs/raw-notes-input.md`) and return `source: 'raw_note_correction'` with confidence < 1.0.
+5. No match → return null.
+
+Raw-note corrections are deterministic test fixtures, not ontology aliases. They handle dirty inputs from `docs/raw-notes-input.md` without polluting canonical alias lists.
 
 **Tie-break rules (deterministic ordering when multiple candidates score equally):**
-1. Exact match beats fuzzy match.
-2. Longer exact alias span beats shorter (multi-word alias wins over single-word).
-3. Lower edit distance beats higher.
-4. Longer alias string beats shorter (more specific alias preferred).
-5. Lexicographically earlier canonical ID wins as final tiebreaker.
+
+Two tiers — exact always beats fuzzy:
+
+**Exact tier** (confidence 1.0):
+1. Longest matching alias span wins.
+2. Canonical ID lexical order as final tiebreaker.
+
+**Fuzzy tier** (confidence < 1.0):
+1. Longest matching alias span wins.
+2. Lower edit distance wins.
+3. Canonical ID lexical order as final tiebreaker.
 
 These rules ensure parser output is stable regardless of ontology file load order.
 
 UI warning styling treats confidence `<= 0.70` as low-confidence so the weakest accepted fuzzy matches are surfaced.
 
-### LLD-4.2: `apps/api/src/parser/fuzzyParser.ts`
+### LLD-4.2: `packages/shared/src/parser/fuzzyParser.ts`
 
 ```typescript
 export interface ParseResult {
@@ -408,36 +514,27 @@ export interface ParseResult {
   parseMetadata: { latencyMs: number };
 }
 
-export function parsePrompt(prompt: string, ontology: Map<string, OntologyEntry>): ParseResult;
+export function parsePrompt(prompt: string, ontology: Map<string, OntologyEntry>, corrections?: RawNoteCorrection[]): ParseResult;
 ```
 
 **Step by step:**
 1. Empty/whitespace → throw `{ code: 'empty_prompt', status: 400 }`.
-2. Normalize: collapse whitespace, trim.
+2. Normalize: collapse whitespace, trim, normalize punctuation, and strip diacritics for matching.
 3. Normalize separators (comma, slash, arrow words, newlines) into boundary candidates, but preserve hyphens/spaces that may belong to valid aliases. Resolve the longest alias spans first across the normalized token stream before fuzzy fallback on unmatched spans.
-4. For each token: `resolveAlias`. Matched → MoveRef. Unmatched → unresolvedSpan.
+4. For each token/span: `resolveAlias`. Matched → MoveRef with confidence/source annotation. Unmatched → unresolvedSpan.
 
 **Ontology load order:** Sort ontology entries by canonical ID (lexicographic ascending) before building the alias map. This makes parser tie behavior stable and diff reviews cleaner.
 
 **DO NOT:** Blindly split on `-` before alias matching.
 **DO NOT:** Reduce parsing to one-token-at-a-time matching when a multi-token alias exists.
-5. Assemble Sequence: `mode: 'solo'`, `toque_id: 'sao_bento_grande_regional'`, `tempo_bpm: 80`.
+5. Assemble Sequence: `mode: 'solo'`, `toque_id: 'sao_bento_grande_de_regional'`, `tempo_bpm: 100`, `initial_stance: 'left_forward'`, and `stance_side: null` on MoveRefs unless the prompt explicitly requests same-side/switch behavior.
 6. Return. No timeout, no retries, no network. Synchronous.
 
 **DO NOT:** Import LLMProvider. Add async. Add network calls.
 
-### LLD-4.3: `apps/api/src/routes/parse.ts`
+### LLD-4.3: Frontend parse caller
 
-```typescript
-parseRoute.post('/parse', async (c) => {
-  // 1. Parse body: { prompt: string }
-  // 2. Call parsePrompt (synchronous)
-  // 3. Return 200 with ParseResult
-  // empty_prompt → 400
-});
-
-Returned `ParseResult` must preserve unresolved spans and per-move confidence so the frontend can surface low-confidence and unresolved-parse warnings via the single warning path.
-```
+`packages/web` imports `parsePrompt` directly from `@capoeira/shared`. There is no parse route, no HTTP boundary, and no backend process in v1. The caller must preserve unresolved spans and per-move confidence so the frontend can surface low-confidence and unresolved-parse warnings via the single warning path.
 
 ---
 
@@ -471,6 +568,20 @@ export class PlaybackEngine {
 **DO NOT:** Use setInterval/setTimeout. Create multiple competing engine instances for one playback surface. Store renderer-specific or component/UI state inside PlaybackEngine.
 
 PlaybackEngine may maintain the minimal subscriber registry and playback state required to run the rAF loop.
+
+### LLD-5.2: `packages/web/src/playback/MinimalBeatCue.ts`
+
+```typescript
+export class MinimalBeatCue implements PlaybackSubscriber {
+  constructor(audioContext: AudioContext, options?: { volume?: number });
+  setMuted(muted: boolean): void;
+  setVolume(volume: number): void;
+  onBeatUpdate(beat: number, wallClockMs: number): void;
+  onPlayStateChange(playing: boolean): void;
+}
+```
+
+Default volume is `0.3`. The cue schedules clicks from the same BeatClock beat updates used by the downbeat flash; it must not run an independent timer. It is preview/playback only and is never connected to WebM export.
 
 ---
 
@@ -531,7 +642,7 @@ Hip-Hip: torso. Hip-Knee, Knee-Ankle, Ankle-Foot: leftLeg/rightLeg.
 
 ## LLD-7: Storage Backend
 
-### LLD-7.1: `apps/api/src/storage/StorageBackend.ts`
+### LLD-7.1: `packages/web/src/storage/StorageBackend.ts`
 
 ```typescript
 export interface StorageBackend {
@@ -539,12 +650,18 @@ export interface StorageBackend {
   load<T>(entryType: string, id: string): Promise<T>;
   list<T>(entryType: string): Promise<T[]>;
   delete(entryType: string, id: string): Promise<void>;
+  exportAll<T>(entryType: string): Promise<T[]>;
+  importAll<T>(entryType: string, entries: T[], mode: 'replace' | 'merge'): Promise<void>;
 }
 ```
 
-### LLD-7.2: `apps/api/src/storage/LocalJsonStorageBackend.ts`
+### LLD-7.2: `packages/web/src/storage/IndexedDBStorageBackend.ts`
 
-Atomic save: mkdir → write to `${path}.tmp` → `fs.rename(tmp, path)`.
+IndexedDB-backed implementation for saved `LibraryEntry` data. Content JSON is read-only seed data served by Vite, not copied into IndexedDB. Save must cap `edit_history` to the newest 100 entries before persisting.
+
+**Atomicity:** Each `save('libraryEntry', id, entry)` runs in one readwrite IndexedDB transaction and writes the complete `LibraryEntry`. IndexedDB transaction atomicity is the v1 atomic-save guarantee: no partial writes. Failed save/load/list/delete/import/export operations reject and map to `save_failure`, except schema-version mismatches, which map to `schema_version_mismatch`.
+
+**Library JSON backup/share:** `exportAll('libraryEntry')` returns validated LibraryEntry objects for download as one JSON file. `importAll('libraryEntry', entries, mode)` validates all entries, checks lockstep `APP_SCHEMA_VERSION` for top-level and nested schemas, and writes in one transaction. `replace` clears existing library entries in that transaction; `merge` upserts by ID.
 
 ---
 
@@ -553,7 +670,17 @@ Atomic save: mkdir → write to `${path}.tmp` → `fs.rename(tmp, path)`.
 ### LLD-8.1: `packages/web/src/stores/systemStatus.ts`
 
 ```typescript
-export type WarningKind = 'low_confidence_parse' | 'no_animation' | 'incomplete_toque_pattern' | 'export_failure';
+export type WarningKind =
+  | 'low_confidence_parse'
+  | 'unresolved_parse'
+  | 'no_animation'
+  | 'incomplete_toque_pattern'
+  | 'export_failure'
+  | 'save_failure'
+  | 'ontology_load_failure'
+  | 'toque_load_failure'
+  | 'schema_version_mismatch'
+  | 'stance_override';
 
 export interface Warning {
   id: string; kind: WarningKind; message: string;
@@ -565,17 +692,26 @@ export const useSystemStatus = create<{
   warnings: Warning[];
   addWarning: (w: Omit<Warning, 'id' | 'timestamp'>) => void;
   removeWarning: (id: string) => void;
+  clearByScope: (scope: string) => void;
   clearWarnings: () => void;
 }>(...);
 ```
 
 Every anomaly → push Warning. WarningsPanel renders. No other warning mechanism.
 
+**Warning lifecycle:** Each warning has a `source` field that acts as scope (e.g. `'parse'`, `'playback'`, `'export'`). When the user re-parses, call `clearByScope('parse')` before adding new parse warnings. When export completes or is cancelled, call `clearByScope('export')`. This prevents warnings from accumulating across user actions.
+
 **Warning kind mapping:**
 - `low_confidence_parse`: fuzzy match with confidence ≤ 0.70
+- `unresolved_parse`: no alias match found for a span — raw text preserved, warning includes span text and input position
 - `no_animation`: move_id resolved but no Move JSON loaded (renderer shows placeholder; rest of sequence stays visible/editable)
 - `incomplete_toque_pattern`: toque validation found structural issues
 - `export_failure`: MediaRecorder or download failed
+- `save_failure`: IndexedDB save/load/list/delete/export/import failed
+- `ontology_load_failure`: ontology content failed fetch or Zod parse
+- `toque_load_failure`: toque content failed fetch or Zod parse
+- `schema_version_mismatch`: saved/imported/content data schema version does not match `APP_SCHEMA_VERSION`
+- `stance_override`: explicit same-side stance override breaks default alternation
 
 ---
 
@@ -592,19 +728,25 @@ Every anomaly → push Warning. WarningsPanel renders. No other warning mechanis
   "default_duration_beats": 4.0,
   "mechanics_summary": "Alternating base movement with weight transfer and guarded torso.",
   "entry_pose_id": "ginga_left_base", "exit_pose_id": "ginga_left_base",
+  "variation_of": null,
+  "known_variations": [],
   "lineage_tags": ["Regional", "Angola", "Contemporanea"],
   "review_status": "BuilderValidated", "has_animation": true,
   "source_refs": [{ "source_id": "capoeira100", "source_title": "Capoeira 100", "author": "Gerard Taylor", "page": null, "section": null }]
 }
 ```
 
+First ship includes animated entries for `ginga` and the two selected kicks plus raw-note glossary-only entries. Glossary-only entries use the same `OntologyEntrySchema`, set `has_animation: false`, and may use `review_status: AutoExtracted` until the builder normalizes the term. If the parser resolves a glossary-only move in a sequence, playback renders a placeholder and emits `no_animation`.
+
 ### LLD-9.2: Move — `content/moves/{id}.json`
 
-Matches `MoveSchema`. 18-joint poses (array of 18 Vec3), ≥ 2 keyframes.
+Matches `MoveSchema`. 18-joint hip-local poses (array of 18 Vec3) plus `hip_world`, ≥ 2 keyframes, `entry_stance`, `exit_stance`, `beat_anchors`, and optional `easing` segments.
+
+First ship has five Move JSON artifacts: `ginga`, plus two side-specific artifacts for each selected kick. Side-specific kick IDs use `{canonical_id}__from_left_forward` and `{canonical_id}__from_right_forward`. If a side is created by mirroring another side during authoring, the resulting file is still reviewed independently and the reference-corpus note records `mirrored_from`; the runtime never mirrors on the fly.
 
 ### LLD-9.3: Toque — `content/toques/{id}.json`
 
-Matches `ToqueSchema`. Instruments with typed strokes. See design §5 for São Bento Grande Regional.
+Matches `ToqueSchema`. Instruments with typed strokes. See design §5 for São Bento Grande de Regional.
 
 ### LLD-9.4: Reference-corpus note — `content/reference-corpus/first-ship/{id}.md`
 
@@ -633,7 +775,7 @@ Builder-authored summary.
 
 ```
 1. PlaybackControls.onClick → PlaybackEngine.play()
-2. PlaybackEngine.loadSequence already called computeNormalizationBox(sampledPoses, 'backFollow') → stored box
+2. PlaybackEngine.loadSequence resolved `initial_stance`, sampled full sequence poses including `hip_world`, and called computeNormalizationBox(sampledPoses, 'backFollow') → stored box
 3. rAF loop: performance.now() → BeatClock.msToBeat → currentBeat
 4. Notify subscribers: onBeatUpdate(beat, wallMs)
 5. StickFigureRenderer: poseAt(move, localBeat) → projectPose(pose, 'backFollow', box) → renderFrame()
@@ -643,11 +785,11 @@ Builder-authored summary.
 ### Trace B: User types prompt and clicks Parse
 
 ```
-1. PromptInput.onSubmit → POST /parse { prompt }
-2. Server: parsePrompt(prompt, ontology)
-   a. Normalize whitespace/punctuation, preserve valid intra-alias hyphens/spaces
+1. PromptInput.onSubmit → parsePrompt(prompt, ontology) imported from @capoeira/shared
+2. Parser:
+   a. Normalize whitespace/punctuation/diacritics, preserve valid intra-alias hyphens/spaces
    b. Resolve longest matching alias spans first across normalized input
-      "mi-lua compasso" → meia_lua_de_compasso (0.85), "armada" → armada (1.0)
+      "jinga" → ginga (fuzzy/correction), selected kick aliases → canonical kick IDs
    c. Fuzzy-match remaining unmatched spans: "jinga" → ginga (0.85), etc.
    d. Unmatched remainder → unresolvedSpan
    e. Return ParseResult with per-move confidence + unresolved spans
@@ -663,16 +805,18 @@ Builder-authored summary.
 | Module | May import from | MUST NOT import from |
 |--------|----------------|---------------------|
 | `packages/shared/schemas/*` | `zod` | Any other package |
-| `packages/shared/engine/*` | `../schemas/*` | `packages/web`, `apps/api` |
-| `packages/web/renderers/*` | `@capoeira/shared` | `apps/api`, node fs/path |
-| `packages/web/playback/*` | `@capoeira/shared` | `apps/api`, `../renderers/*` |
-| `packages/web/stores/*` | `@capoeira/shared` | `apps/api`, `../renderers/*` |
-| `packages/web/components/*` | `../stores/*`, `../renderers/*`, `../playback/*`, `@capoeira/shared` | `apps/api` directly |
-| `apps/api/parser/*` | `@capoeira/shared` | `packages/web` |
-| `apps/api/storage/*` | `@capoeira/shared` | `packages/web` |
-| `apps/api/routes/*` | `../parser/*`, `../storage/*`, `@capoeira/shared` | `packages/web` |
+| `packages/shared/engine/*` | `../schemas/*` | `packages/web` |
+| `packages/shared/parser/*` | `../schemas/*` | `packages/web` |
+| `packages/web/renderers/*` | `@capoeira/shared` | node fs/path |
+| `packages/web/playback/*` | `@capoeira/shared` | `../renderers/*` |
+| `packages/web/stores/*` | `@capoeira/shared` | `../renderers/*` |
+| `packages/web/components/*` | `../stores/*`, `../renderers/*`, `../playback/*`, `@capoeira/shared` | node fs/path |
+| `packages/web/storage/*` | `@capoeira/shared` | node fs/path |
+| `tools/pose-extractor/src/*` | `@capoeira/shared` | `packages/web`, node fs/path |
 
-**Rule:** Frontend ↔ backend ONLY via HTTP fetch. No direct imports.
+**Rule:** V1 has no backend. Shared parser/engine/schema code is imported directly from `@capoeira/shared`; content JSON is fetched as static assets; user library data stays in IndexedDB.
+
+**Package exports:** `packages/shared/package.json` MUST expose `exports` and `types` for the public package surface. Vite workspace aliases in `packages/web` and `tools/pose-extractor` resolve `@capoeira/shared` to source TypeScript during dev so cross-imports work before publishing/build packaging.
 
 ---
 

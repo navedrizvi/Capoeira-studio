@@ -69,7 +69,7 @@ For MVP execution, use this simplified loop. The longer sections below are refer
 1. Foundation scaffold (npm workspaces)
 2. Zod schemas + TS engines + deterministic parser
 3. Ginga-in-browser proof
-4. Content authoring (7 moves)
+4. Movement Studio proof and content authoring (2 rendered moves plus glossary/connection seed)
 5. UI loop (parse → edit → play → save → export)
 6. Hardening
 
@@ -104,13 +104,13 @@ flowchart LR
 
     Packets --> Schemas["Zod schemas<br/>packages/shared/schemas"]
     Schemas --> TSEngines["TS engines<br/>motion / rhythm / parser"]
-    Schemas --> API["Hono API<br/>parse / library"]
+    Schemas --> Studio["Movement Studio<br/>source / trace / graph"]
     Schemas --> Web["React app<br/>editor / playback / renderer"]
     Schemas --> Content["Content JSON<br/>ontology / moves / toques"]
 
     TSEngines --> Web
-    TSEngines --> API
-    Content --> API
+    TSEngines --> Studio
+    Content --> Studio
     Content --> Web
     API --> Web
 
@@ -134,7 +134,7 @@ flowchart LR
 |---|---|---|---|
 | Schemas | `packages/shared/schemas` | little at first | everything downstream when schemas change |
 | TS engines | `packages/shared/engine` | API/web/content once schemas exist | playback, rendering |
-| API/parser/storage | `apps/api` | web/content after schemas exist | parse/edit/library integration |
+| Movement Studio | `tools/movement-studio` | web/content after schemas exist | content authoring and graph seed |
 | TS runtime/web | `packages/web`, renderer, editor | API/content after engines exist | user-facing artifacts and UX gates |
 | Content | `content/*`, `library/sequences` | most code streams after schemas exist | parser eval, human semantic gates |
 | Ops/review | `.github/*`, `ops/*` | almost everything | review throughput |
@@ -203,7 +203,7 @@ Default CR size target:
 - `packages/shared/schemas/**` is exclusive. Only one active schema CR at a time.
 - `packages/shared/engine/**` belongs to engine work; UI CRs consume it, not rewrite it.
 - `packages/web/src/stores/systemStatus.ts` is shared infrastructure; changes require coordination note.
-- `apps/api/src/parser/**` and `content/ontology/**` must coordinate when alias semantics change.
+- `packages/shared/src/parser/**` and `content/ontology/**` must coordinate when alias semantics change.
 - `content/moves/**` requires human review before shipping.
 - If two tasks need the same file, one waits or the task is rewritten. Agents do not resolve ownership by racing.
 
@@ -409,32 +409,12 @@ Commit only:
 ### 5.2 Recommended env layout
 
 ```bash
-# Local generation / local models
-OLLAMA_BASE_URL=http://localhost:11434
-LOCAL_CODE_MODEL=qwen3-coder:30b
-LOCAL_REVIEW_MODEL=deepseek-r1:32b
-
-# Premium review lanes
-OPENAI_API_KEY=
-GEMINI_API_KEY=
-
-# Optional routing/config
-REVIEW_USE_GOOGLE=true
-REVIEW_USE_CODEX=true
-REVIEW_BULK_MODE=true
-
-# Paths
-DATA_DIR=./content
-LIBRARY_DIR=./library
-ONTOLOGY_DIR=./content/ontology
-EVAL_DIR=./content/eval
-GATES_DIR=./spec/gates
-
-# Runtime / CLI
+# First-ship runtime defaults
 DEFAULT_TOQUE=sao_bento_grande_regional
-DEFAULT_RENDERER=stick
 APP_ENV=development
 ```
+
+First ship has no backend process and no filesystem-backed user library, so `.env.example` does not define `DATA_DIR`, `LIBRARY_DIR`, or similar path settings. Optional review-lane credentials are configured outside the shipped app runtime unless a later ops slice introduces explicit automation that needs them.
 
 ### 5.3 Secrets policy
 
@@ -516,8 +496,8 @@ Default build order (must match §3 MVP Build Order):
 
 1. scaffold (npm workspaces)
 2. Zod schemas + TS engines + deterministic parser
-3. ginga-in-browser proof
-4. content authoring (7 moves)
+3. Movement Studio source/trace proof
+4. content authoring (2 rendered moves plus glossary/connection seed)
 5. UI loop (parse → edit → play → save → export)
 6. hardening
 
@@ -812,9 +792,9 @@ Before implementation:
 
 ### BE-1 — Schema trust checkpoint
 After schema change:
-- Rust compile
-- JSON Schema generation
-- TS generation
+- TypeScript compile/typecheck
+- Zod schema round-trip tests
+- exported inferred type review
 - round-trip tests
 - migration impact review
 
@@ -1029,7 +1009,7 @@ Focus on:
 4. missed tests — especially integration tests and acceptance tests for risky slices
 5. cross-worktree coordination: does this PR silently break assumptions in a concurrently developed branch?
 6. spec/design/task-packet alignment — not just diff correctness
-7. schema contract integrity (Rust → TS → JSON Schema → zod)
+7. schema contract integrity (Zod schemas → inferred TypeScript types → validated content fixtures)
 8. Beat_Clock invariant: one clock per session, no parallel time sources
 
 Do not redesign the product. Stay within the task packet and requirements.

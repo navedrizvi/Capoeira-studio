@@ -1,6 +1,6 @@
 # Capoeira Sequencia Task Ledger
 
-Status: initial GitOps scaffold  
+Status: active MVP ledger
 Branch convention: `agent/<lane>/<task-id>`  
 Worktree convention: `../wt-<task-id-lowercase>`  
 
@@ -16,17 +16,17 @@ Use these queue states for every task packet:
 | `blocked` | Waiting on schema, merge, artifact, or human gate | blocker, next unblock action |
 | `done` | Merged or otherwise completed | commit/PR reference, checks run |
 
-Merge dependency CRs before consumer CRs: schema/contracts -> generated artifacts -> Rust reference engines/CLIs -> golden vectors -> TS engine equivalence -> API/web consumers -> user-facing integration -> content/polish.
+Merge dependency CRs before consumer CRs: schema/contracts -> TS pose/rhythm/parser helpers -> Movement Studio -> content JSON -> web consumers -> user-facing integration -> hardening.
 
 ## Workstreams
 
 | Workstream | Primary paths | Collision rule |
 |---|---|---|
-| Contracts | `crates/schema-types/**`, `crates/schema-gen/**`, generated schemas/types | exclusive; one active schema CR at a time |
-| Rust engines | `crates/motion-core/**`, `crates/rhythm-core/**`, `crates/cli-*` | motion/rhythm can split after schemas exist |
-| TS runtime/web | `packages/web/**`, `packages/shared/**` | `packages/web/src/engine/**` belongs to TS engine equivalence work |
-| API/parser/storage | `apps/api/**`, `cli/**` | parser changes coordinate with ontology changes |
-| Content | `content/**`, `library/sequences/**` | semantic and animated-move changes require human gates |
+| Contracts | `packages/shared/src/schemas/**`, schema tests, fixtures | exclusive; one active schema CR at a time |
+| TS engines/parser | `packages/shared/src/engine/**`, `packages/shared/src/parser/**` | motion/rhythm/parser can split after schemas exist |
+| Movement Studio | `tools/movement-studio/**` | source/trace/connection editor changes coordinate with schemas |
+| TS runtime/web | `packages/web/**` | consumes shared helpers; does not redefine schemas |
+| Content | `content/**`, `content/sources/**`, `content/reference-corpus/**` | semantic and rendered-move changes require human gates |
 | Ops/review | `scripts/**`, `.github/**`, `ops/**`, `spec/gates/**`, `spec/tasks/**` | gate semantics require explicit coordination |
 | Review/QA | `review/**`, artifact packs, acceptance tests | creates follow-up task packets, not loose notes |
 
@@ -41,12 +41,12 @@ Merge dependency CRs before consumer CRs: schema/contracts -> generated artifact
 
 ## Global Invariants
 
-- Rust schemas are the shared contract source of truth.
+- Zod schemas in `packages/shared` are the shared contract source of truth.
 - Beat clock is the single timing source for playback, audio, export, and previews.
 - Builder is the semantic authority for school-specific ontology.
 - No silent fallback: uncertainty and missing coverage must surface.
 - ML is additive; the product must remain coherent without ML.
-- CLI and UI behavior must stay aligned.
+- Movement Studio is core internal infrastructure for glossary construction, source provenance, MediaPipe trace drafts, manual correction, and connection authoring.
 - Secrets stay in local `.env`; only `.env.example` is committed.
 
 ## Slice 0: GitOps Bootstrap
@@ -55,7 +55,9 @@ Merge dependency CRs before consumer CRs: schema/contracts -> generated artifact
 |---|---|---|---|---|---|---|---|---|---|
 | OPS-001 | Repo hygiene and GitOps baseline | [OPS-001](task-packets/OPS-001.md) | done | Ops/review | Codex | `main` | `.github/**`, `ops/**`, `scripts/**`, `spec/tasks/**`, `justfile`, `.env.example`, `.gitignore` | none | local |
 
-Future task packets should be added interactively as work is selected. Do not pre-seed implementation tasks without builder approval.
+Current execution tracker: [docs/execution-plan-tracker.md](../../docs/execution-plan-tracker.md).
+
+Future task packets should be added interactively as work is selected. The next likely packet is `MVP-000` workspace scaffold from the execution tracker.
 
 ## Review Queue Use
 

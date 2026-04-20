@@ -1,0 +1,215 @@
+{
+  "id": "au",
+  "name": "Au",
+  "canonical_poses": [
+    {
+      "id": "CP1",
+      "label": "CP1 - start / exit",
+      "role": "start_exit",
+      "joints": {
+        "head": { "x": 0, "y": 1.72, "z": 0 },
+        "neck": { "x": 0, "y": 1.48, "z": 0 },
+        "left_shoulder": { "x": -0.24, "y": 1.42, "z": 0.02 },
+        "right_shoulder": { "x": 0.24, "y": 1.42, "z": 0.02 },
+        "left_elbow": { "x": -0.34, "y": 1.18, "z": 0.02 },
+        "right_elbow": { "x": 0.34, "y": 1.18, "z": 0.02 },
+        "left_wrist": { "x": -0.42, "y": 0.96, "z": 0.02 },
+        "right_wrist": { "x": 0.42, "y": 0.96, "z": 0.02 },
+        "pelvis": { "x": 0, "y": 0.96, "z": 0 },
+        "left_hip": { "x": -0.16, "y": 0.9, "z": 0 },
+        "right_hip": { "x": 0.16, "y": 0.9, "z": 0 },
+        "left_knee": { "x": -0.16, "y": 0.46, "z": 0 },
+        "right_knee": { "x": 0.16, "y": 0.46, "z": 0 },
+        "left_ankle": { "x": -0.18, "y": 0.02, "z": 0 },
+        "right_ankle": { "x": 0.18, "y": 0.02, "z": 0 }
+      },
+      "body": {
+        "ground_contacts": ["left_foot", "right_foot"],
+        "airborne_parts": ["left_hand", "right_hand"]
+      },
+      "angles": {
+        "rotation_degrees": 0,
+        "notes": "Neutral start/exit facing the viewer."
+      },
+      "phase": {
+        "entrada": "Standing preparation before entering the cartwheel.",
+        "exit": "Also serves as the family shape for the final recovery.",
+        "momentum": "creating",
+        "rhythm": "Beat 1: settle and prepare to tip into the entry."
+      }
+    },
+    {
+      "id": "CP2",
+      "label": "CP2 - one-hand entry",
+      "role": "entry_tilt",
+      "joints": {
+        "head": { "x": 0.16, "y": 0.72, "z": 0 },
+        "neck": { "x": 0.08, "y": 0.8, "z": 0 },
+        "left_shoulder": { "x": -0.1, "y": 0.9, "z": 0.02 },
+        "right_shoulder": { "x": 0.22, "y": 0.66, "z": 0.02 },
+        "left_elbow": { "x": -0.24, "y": 1.06, "z": 0.02 },
+        "right_elbow": { "x": 0.28, "y": 0.34, "z": 0.01 },
+        "left_wrist": { "x": -0.38, "y": 1.24, "z": 0 },
+        "right_wrist": { "x": 0.36, "y": 0.02, "z": 0 },
+        "pelvis": { "x": -0.28, "y": 0.98, "z": 0 },
+        "left_hip": { "x": -0.42, "y": 0.9, "z": 0 },
+        "right_hip": { "x": -0.16, "y": 1.06, "z": 0 },
+        "left_knee": { "x": -0.66, "y": 0.42, "z": 0 },
+        "right_knee": { "x": -0.46, "y": 1.42, "z": 0.01 },
+        "left_ankle": { "x": -0.86, "y": 0.04, "z": 0 },
+        "right_ankle": { "x": -0.76, "y": 1.72, "z": 0 }
+      },
+      "body": {
+        "ground_contacts": ["right_hand"],
+        "airborne_parts": ["left_hand", "left_foot", "right_foot"]
+      },
+      "angles": {
+        "rotation_degrees": 55,
+        "notes": "Reference pose 1: one hand supports the floor, torso tips sideways, and both legs sweep left with one high and one low."
+      },
+      "phase": {
+        "entrada": "Plant one hand and tip the body sideways as the legs begin to pass over.",
+        "momentum": "creating",
+        "rhythm": "Beat 2: commit weight into the planted hand and begin the leg sweep."
+      }
+    },
+    {
+      "id": "CP3",
+      "label": "CP3 - inverted support",
+      "role": "inversion",
+      "joints": {
+        "head": { "x": 0, "y": 0.42, "z": 0 },
+        "neck": { "x": 0, "y": 0.58, "z": 0 },
+        "left_shoulder": { "x": -0.22, "y": 0.48, "z": 0 },
+        "right_shoulder": { "x": 0.22, "y": 0.48, "z": 0 },
+        "left_elbow": { "x": -0.28, "y": 0.24, "z": 0 },
+        "right_elbow": { "x": 0.28, "y": 0.24, "z": 0 },
+        "left_wrist": { "x": -0.32, "y": 0.02, "z": 0 },
+        "right_wrist": { "x": 0.32, "y": 0.02, "z": 0 },
+        "pelvis": { "x": 0, "y": 1.2, "z": 0 },
+        "left_hip": { "x": -0.12, "y": 1.16, "z": 0 },
+        "right_hip": { "x": 0.12, "y": 1.16, "z": 0 },
+        "left_knee": { "x": -0.36, "y": 1.5, "z": 0 },
+        "right_knee": { "x": 0.36, "y": 1.5, "z": 0 },
+        "left_ankle": { "x": -0.58, "y": 1.78, "z": 0 },
+        "right_ankle": { "x": 0.58, "y": 1.78, "z": 0 }
+      },
+      "body": {
+        "ground_contacts": ["left_hand", "right_hand"],
+        "airborne_parts": ["left_foot", "right_foot"]
+      },
+      "angles": {
+        "rotation_degrees": 90,
+        "notes": "Peak inverted Au shape with both hands bearing weight and the legs open."
+      },
+      "phase": {
+        "momentum": "maintaining",
+        "rhythm": "Beat 3: pass through the inverted support without pausing."
+      }
+    },
+    {
+      "id": "CP4",
+      "label": "CP4 - one-hand exit",
+      "role": "exit_tilt",
+      "joints": {
+        "head": { "x": -0.16, "y": 0.72, "z": 0 },
+        "neck": { "x": -0.08, "y": 0.8, "z": 0 },
+        "left_shoulder": { "x": -0.22, "y": 0.66, "z": 0.02 },
+        "right_shoulder": { "x": 0.1, "y": 0.9, "z": 0.02 },
+        "left_elbow": { "x": -0.28, "y": 0.34, "z": 0.01 },
+        "right_elbow": { "x": 0.24, "y": 1.06, "z": 0.02 },
+        "left_wrist": { "x": -0.36, "y": 0.02, "z": 0 },
+        "right_wrist": { "x": 0.38, "y": 1.24, "z": 0 },
+        "pelvis": { "x": 0.28, "y": 0.98, "z": 0 },
+        "left_hip": { "x": 0.16, "y": 1.06, "z": 0 },
+        "right_hip": { "x": 0.42, "y": 0.9, "z": 0 },
+        "left_knee": { "x": 0.46, "y": 1.42, "z": 0.01 },
+        "right_knee": { "x": 0.66, "y": 0.42, "z": 0 },
+        "left_ankle": { "x": 0.76, "y": 1.72, "z": 0 },
+        "right_ankle": { "x": 0.86, "y": 0.04, "z": 0 }
+      },
+      "body": {
+        "ground_contacts": ["left_hand"],
+        "airborne_parts": ["right_hand", "left_foot", "right_foot"]
+      },
+      "angles": {
+        "rotation_degrees": 125,
+        "notes": "Reference pose 4: the opposite hand supports the floor while the body tips sideways and the legs sweep through to the exit."
+      },
+      "phase": {
+        "exit": "Catch the exit on one hand as the legs finish sweeping through.",
+        "momentum": "recovering",
+        "rhythm": "Beat 4: control the exit through the planted hand before stepping down."
+      }
+    },
+    {
+      "id": "CP1_STEP_EXIT",
+      "label": "CP1 - step exit",
+      "role": "step_exit",
+      "joints": {
+        "head": { "x": 0.22, "y": 1.72, "z": 0 },
+        "neck": { "x": 0.22, "y": 1.48, "z": 0 },
+        "left_shoulder": { "x": -0.02, "y": 1.42, "z": 0.02 },
+        "right_shoulder": { "x": 0.46, "y": 1.42, "z": 0.02 },
+        "left_elbow": { "x": -0.12, "y": 1.18, "z": 0.02 },
+        "right_elbow": { "x": 0.56, "y": 1.18, "z": 0.02 },
+        "left_wrist": { "x": -0.2, "y": 0.96, "z": 0.02 },
+        "right_wrist": { "x": 0.64, "y": 0.96, "z": 0.02 },
+        "pelvis": { "x": 0.22, "y": 0.96, "z": 0 },
+        "left_hip": { "x": 0.06, "y": 0.9, "z": 0 },
+        "right_hip": { "x": 0.38, "y": 0.9, "z": 0 },
+        "left_knee": { "x": -0.02, "y": 0.48, "z": 0 },
+        "right_knee": { "x": 0.48, "y": 0.46, "z": 0 },
+        "left_ankle": { "x": -0.08, "y": 0.02, "z": 0 },
+        "right_ankle": { "x": 0.54, "y": 0.02, "z": 0 }
+      },
+      "body": {
+        "ground_contacts": ["left_foot", "right_foot"],
+        "airborne_parts": ["left_hand", "right_hand"]
+      },
+      "angles": {
+        "rotation_degrees": 180,
+        "notes": "Standing recovery after crossing to the far side."
+      },
+      "phase": {
+        "exit": "Step out and recover upright.",
+        "momentum": "recovering",
+        "rhythm": "Beat 5: finish the Au and return to standing timing."
+      }
+    }
+  ],
+  "transitions": [
+    {
+      "id": "au_t1_cp1_to_cp2",
+      "from": "CP1",
+      "to": "CP2",
+      "description": "Tip from standing into the first hand placement.",
+      "momentum": "creating",
+      "rhythm_count": 1
+    },
+    {
+      "id": "au_t2_cp2_to_cp3",
+      "from": "CP2",
+      "to": "CP3",
+      "description": "Drive the legs over the hands into the inverted peak.",
+      "momentum": "maintaining",
+      "rhythm_count": 2
+    },
+    {
+      "id": "au_t3_cp3_to_cp4",
+      "from": "CP3",
+      "to": "CP4",
+      "description": "Pass through the hand support and begin landing on the far side.",
+      "momentum": "maintaining",
+      "rhythm_count": 3
+    },
+    {
+      "id": "au_t4_cp4_to_cp1_step_exit",
+      "from": "CP4",
+      "to": "CP1_STEP_EXIT",
+      "description": "Release the hands and step to a clean standing exit.",
+      "momentum": "recovering",
+      "rhythm_count": 4
+    }
+  ]
+}

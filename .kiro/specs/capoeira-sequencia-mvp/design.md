@@ -1,455 +1,252 @@
-# Design Document — Capoeira Sequencia MVP (v2)
+# Design Document - Capoeira Sequencia Beta MVP: Au Pose Strip (v5)
 
 ## 0. Overview
 
-The Capoeira Sequencia MVP is a local-first TypeScript application that takes a capoeirista's messy freeform class notes, parses them into structured move sequences via deterministic fuzzy matching, renders them as beat-correct stick-figure animation from a back-follow camera, lets the user iterate chip-by-chip, saves to a personal library, and exports shareable video clips.
+The beta MVP is a local TypeScript/SVG renderer for one movement: `au`. It takes one hand-authored JSON file, validates it, projects each canonical pose into a front-facing view, and renders one five-panel stick-figure strip in the browser. The camera is treated as if it is looking at the stick figure's face.
 
-**First shippable MVP:** solo mode, back-follow camera, São Bento Grande Regional, seven book-grounded animated moves, deterministic parser, graphics-only playback, local save/load, one notes field, Chrome silent WebM video export with tempo override. ~25–40 builder-days.
+The design intentionally removes the v4 broad scope: no parser, no relationship graph, no Movement Studio, no MediaPipe, no WebM export, no Rust/WASM, and no database. This beta starts the product at the smallest useful motion artifact.
 
-### Architecture
+## 1. Architecture
 
-**TypeScript-only for v1.** No Rust, no WASM, no compiled-language boundary.
-
-- **`packages/shared`** — Zod schemas (single source of truth), TypeScript motion engine, rhythm engine, shared types
-- **`packages/web`** — React + Vite frontend, Canvas renderer, PlaybackEngine, Sequence Editor, stores
-- **`apps/api`** — Hono backend for deterministic parsing, library CRUD, ontology serving
-- **`content/`** — Flat JSON: ontology, moves, toques, reference-corpus notes
-
-### Design Principles
-
-1. **Shortest path to proving the product.** One move, one toque, one view, end-to-end. Phase 0.5 ginga-in-browser proof before UI work.
-2. **Local-first, offline-first.** Two terminal tabs (api, web). No cloud, no LLM dependency. **First-ship operating model:** the delivered artifact is a localhost developer tool — the user runs `npm run dev` for both the Hono API (port 8000) and the Vite frontend (port 5173), then opens Chrome. No packaged desktop shell, no hosted deployment, no installer. Practitioners who use this are comfortable with a terminal.
-3. **Zod is the single source of truth.** All data contracts defined as Zod schemas. Types via `z.infer`. No generated files.
-4. **Deterministic parser.** Fuzzy match against aliases. Zero latency, offline, no provider dependency.
-5. **No silent fallback.** Every uncertainty surfaces through SystemStatus store → WarningsPanel.
-6. **Builder is the semantic authority.** Books enrich, never override.
-7. **BeatClock is the single timing source.** One clock per playback session.
-8. **Human review is load-bearing.** Every first-ship move passes the Gold Regional Standard rubric.
-
-### Success Criterion
-
-A practitioner types a solo sequencia → sees parsed sequence within 500ms → plays back-follow stick-figure animation with first frame < 1s → corrects chip-by-chip → saves with notes → reopens a week later → exports 30s silent WebM video in Chrome within 30s (optionally at a different tempo).
-
-This is an end-to-end UX target. Parser-core execution remains budgeted separately under `< 10ms`.
-
----
-
-## 1. System Topology
-
-```mermaid
-graph TB
-    subgraph Browser["Browser (React + Vite)"]
-        UI[React UI Layer]
-        SE[Sequence Editor]
-        BFV[Back-Follow View]
-        SFR[StickFigureRenderer]
-        PE[Playback Engine]
-        ME[Motion Engine TS]
-        RE[Rhythm Engine TS]
-        BC[BeatClock]
-        SS[SystemStatus store]
-        WP[WarningsPanel]
-
-        UI --> SE
-        UI --> BFV
-        UI --> WP
-        BFV --> SFR
-        PE --> BFV
-        PE --> SE
-        PE --> BC
-        BFV --> ME
-        SE --> ME
-        SE --> SS
-        BFV --> SS
-        SS --> WP
-    end
-
-    subgraph Backend["Node Backend (Hono)"]
-        API[Hono routes]
-        Parser[Deterministic Parser]
-        LibAPI[Library API]
-        SB[Storage Backend]
-
-        API --> Parser
-        API --> LibAPI
-        LibAPI --> SB
-    end
-
-    subgraph Shared["packages/shared"]
-        ZOD[Zod Schemas]
-        ME_MOD[Motion Engine Module]
-        RE_MOD[Rhythm Engine Module]
-    end
-
-    subgraph Content["Content (flat JSON)"]
-        ONT[Ontology 7 moves]
-        MOV[Move Library]
-        TQ[Toque: SBG Regional]
-        REF[Reference Corpus Notes]
-    end
-
-    ZOD --> UI
-    ZOD --> API
-    ME_MOD --> ME
-    RE_MOD --> RE
-    UI --> API
-    SB --> Content
-    Parser --> ONT
+```text
+content/movements/au.json
+        |
+        v
+local Hono server or equivalent static TypeScript server
+        |
+        v
+browser page
+        |
+        v
+TypeScript loader + schema validation
+        |
+        v
+projection helpers
+        |
+        v
+SVG stick-figure renderer
+        |
+        v
+front-view strip
 ```
 
-### Component Boundaries
+### Runtime Boundaries
 
-| # | Boundary | Contract |
-|---|---|---|
-| 1 | Schema | Zod schemas in `packages/shared` → `z.infer` types everywhere |
-| 2 | Engine | TS modules in `packages/shared` → imported by web and api |
-| 3 | REST API | Hono: `POST /parse`, `GET/POST/PUT/DELETE /library/*`, `GET /ontology`, `GET /health` |
-| 4 | Renderer | `Renderer.init/renderFrame/resize/dispose` interface |
-| 5 | Storage | `save/load/list/delete` via StorageBackend interface |
-
-### Runtime Processes (local dev)
-
-| Process | Command | Port |
-|---|---|---|
-| API | `npm run dev -w apps/api` | 8000 |
-| Web | `npm run dev -w packages/web` | 5173 |
-
----
+| Boundary | Responsibility |
+| --- | --- |
+| Content JSON | Filesystem source of truth for Au canonical poses |
+| Domain core | TypeScript types, validation, pose ordering, projection helpers |
+| Server | Serve static page and JSON from disk only |
+| Renderer | Convert canonical poses into SVG panels |
+| Browser page | Load movement, show the front-view strip, display errors |
 
 ## 2. Repository Layout
 
+The beta implementation should stay small. The exact package layout can follow the existing repo if already scaffolded, but the target shape is:
+
 ```text
-capoeira/
-├── package.json                      # npm workspaces root
-├── justfile
-├── .env.example
-├── .gitignore
-├── packages/
-│   ├── shared/                       # Zod schemas + engine modules
-│   │   └── src/
-│   │       ├── schemas/              # skeleton.ts, ontology.ts, rhythm.ts, sequence.ts, library.ts
-│   │       ├── engine/               # motion.ts, rhythm.ts, bones.ts, interpolate.ts, project.ts, constants.ts
-│   │       └── index.ts
-│   └── web/                          # React + Vite
-│       └── src/
-│           ├── components/           # SequenceEditor, PlaybackControls, ExportDialog (tempo override), PromptInput, WarningsPanel
-│           ├── renderers/            # types.ts, StickFigureRenderer.ts
-│           ├── playback/             # PlaybackEngine.ts
-│           ├── stores/               # systemStatus.ts, sequence.ts, ui.ts
-│           └── App.tsx
-├── apps/
-│   └── api/                          # Hono backend
-│       └── src/
-│           ├── main.ts
-│           ├── routes/               # parse.ts, library.ts, ontology.ts, health.ts
-│           ├── parser/               # fuzzyParser.ts, aliasResolver.ts
-│           └── storage/              # StorageBackend.ts, LocalJsonStorageBackend.ts
-├── content/
-│   ├── ontology/*.json
-│   ├── moves/*.json
-│   ├── toques/*.json
-│   ├── reference-corpus/first-ship/*.md
-│   └── eval/corpus.json
-├── library/sequences/
-├── exports/
-└── tests/
+content/
+  movements/
+    au.json
+
+src/
+  domain/
+    types.ts
+    schema.ts
+    au.ts
+  render/
+    project.ts
+    svgRenderer.ts
+  server.ts
+  client.ts
+
+public/
+  index.html
+  styles.css
+
+tests/
+  au-json.test.ts
+  projection.test.ts
+  renderer.test.ts
 ```
 
----
+If the repo already has `packages/shared` and `packages/web`, map `src/domain` into shared and `src/render` into the web app. Do not add a monorepo solely for beta if the simple layout is faster.
 
-## 3. Zod Schema Types
+## 3. Domain Data Shape
 
-Single source of truth. All types derived via `z.infer`.
+### Movement
+
+`Movement` is ordered data:
 
 ```typescript
-// packages/shared/src/schemas/skeleton.ts
-import { z } from 'zod';
-
-export const Vec3Schema = z.object({ x: z.number(), y: z.number(), z: z.number() });
-
-/** 18 joints. Index = identity. See JOINT_NAMES constant. */
-export const PoseSchema = z.object({
-  schema_version: z.number().int().positive(),
-  joints: z.array(Vec3Schema).length(18),
-});
-
-export const KeyframeSchema = z.object({
-  beat_offset: z.number().nonnegative(),
-  pose: PoseSchema,
-});
-
-export const MoveSchema = z.object({
-  schema_version: z.number().int().positive(),
-  id: z.string().min(1),
-  canonical_name: z.string().min(1),
-  duration_beats: z.number().positive(),
-  keyframes: z.array(KeyframeSchema).min(2),
-  entry_pose: PoseSchema,
-  exit_pose: PoseSchema,
-});
-
-export type Vec3 = z.infer<typeof Vec3Schema>;
-export type Pose = z.infer<typeof PoseSchema>;
-export type Keyframe = z.infer<typeof KeyframeSchema>;
-export type Move = z.infer<typeof MoveSchema>;
+type Movement = {
+  id: 'au';
+  name: 'Au';
+  canonical_poses: CanonicalPose[];
+  transitions: Transition[];
+};
 ```
 
-```typescript
-// packages/shared/src/schemas/rhythm.ts
-export const AtabaqueStrokeSchema = z.enum(['open', 'slap', 'bass', 'muted']);
-export const BerimbauStrokeSchema = z.enum(['dobrao', 'solta', 'presa', 'caxixi']);
-export const PandeiroStrokeSchema = z.enum(['open', 'slap', 'thumb_roll']);
+The `au` movement must contain exactly five pose entries:
 
-export const AtabaqueBeatEventSchema = z.object({
-  beat: z.number().nonnegative(),
-  instrument: z.literal('atabaque'),
-  note: AtabaqueStrokeSchema,
-  accent: z.boolean(),
-  velocity: z.number().min(0).max(1),
-});
-
-export const BerimbauBeatEventSchema = z.object({
-  beat: z.number().nonnegative(),
-  instrument: z.literal('berimbau'),
-  note: BerimbauStrokeSchema,
-  accent: z.boolean(),
-  velocity: z.number().min(0).max(1),
-});
-
-export const PandeiroBeatEventSchema = z.object({
-  beat: z.number().nonnegative(),
-  instrument: z.literal('pandeiro'),
-  note: PandeiroStrokeSchema,
-  accent: z.boolean(),
-  velocity: z.number().min(0).max(1),
-});
-
-export const BeatEventSchema = z.discriminatedUnion('instrument', [
-  AtabaqueBeatEventSchema,
-  BerimbauBeatEventSchema,
-  PandeiroBeatEventSchema,
-]);
-
-export const ToqueInstrumentPatternSchema = z.object({
-  bar_length: z.number().int().positive(),
-  events: z.array(BeatEventSchema),
-});
-
-export const ToqueSchema = z.object({
-  schema_version: z.number().int().positive(),
-  id: z.string().min(1),
-  display_name: z.string(),
-  lineage: z.string(),
-  tempo: z.object({
-    min_bpm: z.number().int().positive(),
-    default_bpm: z.number().int().positive(),
-    max_bpm: z.number().int().positive(),
-  }),
-  meter: z.object({
-    beats_per_bar: z.number().int().positive(),
-    subdivisions: z.number().int().positive(),
-  }),
-  instruments: z.object({
-    atabaque: ToqueInstrumentPatternSchema,
-    berimbau: ToqueInstrumentPatternSchema,
-    pandeiro: ToqueInstrumentPatternSchema,
-  }),
-  cultural_notes: z.string().nullable(),
-});
+```text
+CP1 -> CP2 -> CP3 -> CP4 -> CP1_STEP_EXIT
 ```
 
-```typescript
-// packages/shared/src/schemas/sequence.ts
-export const MoveRefSchema = z.object({
-  move_id: z.string().min(1),
-  confidence: z.number().min(0).max(1),
-  alternatives: z.array(z.object({ move_id: z.string(), confidence: z.number(), rationale: z.string().nullable() })),
-  annotations: z.array(z.string()),
-});
+### Canonical Pose
 
-export const SequenceSchema = z.object({
-  schema_version: z.number().int().positive(),
-  mode: z.literal('solo'),
-  toque_id: z.string(),
-  tempo_bpm: z.number().int().positive(),
-  moves: z.array(MoveRefSchema),
-});
+Each canonical pose contains:
+
+- `id`: stable canonical ID.
+- `label`: user-facing label.
+- `role`: `start_exit`, `entry_tilt`, `inversion`, `exit_tilt`, or `step_exit`.
+- `joints`: 15 named 3D points.
+- `body`: ground/air contact metadata.
+- `angles`: orientation and rotation metadata.
+- `phase`: entrada/exit/momentum/rhythm notes.
+
+### Transition
+
+Transitions are beta metadata. They are not rendered as animation yet.
+
+```typescript
+type Transition = {
+  id: string;
+  from: CanonicalPoseId;
+  to: CanonicalPoseId;
+  description?: string;
+  momentum?: 'creating' | 'maintaining' | 'recovering';
+  rhythm_count?: number | null;
+};
 ```
 
-```typescript
-// packages/shared/src/schemas/library.ts
-export const LibraryEntrySchema = z.object({
-  schema_version: z.number().int().positive(),
-  id: z.string().min(1),
-  name: z.string(),
-  tags: z.array(z.string()),
-  notes: z.string(),
-  original_prompt: z.string(),
-  sequence: SequenceSchema,
-  edit_history: z.array(z.object({
-    timestamp: z.string(),
-    action: z.enum(['swap', 'reorder', 'delete', 'insert']),
-    position: z.number().int().nonnegative(),
-    old_move_id: z.string().nullable(),
-    new_move_id: z.string().nullable(),
-  })),
-  created_at: z.string(),
-  updated_at: z.string(),
-});
-```
+## 4. Skeleton
+
+The beta uses 15 joints:
 
 ```typescript
-// packages/shared/src/schemas/ontology.ts
-export const OntologyEntrySchema = z.object({
-  schema_version: z.number().int().positive(),
-  id: z.string().min(1),
-  canonical_name: z.string(),
-  display_names: z.object({ portuguese: z.string(), english: z.string() }),
-  aliases: z.array(z.string()),
-  category: z.enum(['Ataque', 'Esquiva', 'Floreio', 'Ginga', 'Queda', 'Transicao']),
-  style_tags: z.array(z.string()),
-  default_duration_beats: z.number().positive(),
-  mechanics_summary: z.string().nullable(),
-  entry_pose_id: z.string().nullable(),
-  exit_pose_id: z.string().nullable(),
-  lineage_tags: z.array(z.string()),
-  review_status: z.enum(['AutoExtracted', 'BuilderValidated']),
-  has_animation: z.boolean(),
-  source_refs: z.array(z.object({
-    source_id: z.string(), source_title: z.string(), author: z.string(),
-    page: z.string().nullable(), section: z.string().nullable(),
-  })),
-});
-```
-
----
-
-## 4. Motion Engine (TypeScript)
-
-Pure TypeScript module in `packages/shared/src/engine/motion.ts`. ~200 lines.
-
-### 18-Joint Skeleton Constants
-
-```typescript
-// packages/shared/src/engine/constants.ts
-export const JOINT_NAMES = [
-  'Head', 'Neck', 'Chest',
-  'LeftShoulder', 'RightShoulder', 'LeftElbow', 'RightElbow', 'LeftWrist', 'RightWrist',
-  'Hip', 'LeftHip', 'RightHip', 'LeftKnee', 'RightKnee', 'LeftAnkle', 'RightAnkle',
-  'LeftFoot', 'RightFoot',
+const JOINT_NAMES = [
+  'head',
+  'neck',
+  'left_shoulder',
+  'right_shoulder',
+  'left_elbow',
+  'right_elbow',
+  'left_wrist',
+  'right_wrist',
+  'pelvis',
+  'left_hip',
+  'right_hip',
+  'left_knee',
+  'right_knee',
+  'left_ankle',
+  'right_ankle',
 ] as const;
-
-export const JOINT_COUNT = 18;
-
-/** 17 bone segments as [parentIndex, childIndex] pairs. */
-export const BONE_CONNECTIONS: [number, number][] = [
-  [0, 1], [1, 2], [2, 9],       // Head→Neck→Chest→Hip
-  [1, 3], [1, 4],               // Neck→Shoulders
-  [3, 5], [4, 6],               // Shoulders→Elbows
-  [5, 7], [6, 8],               // Elbows→Wrists
-  [9, 10], [9, 11],             // Hip→Hips
-  [10, 12], [11, 13],           // Hips→Knees
-  [12, 14], [13, 15],           // Knees→Ankles
-  [14, 16], [15, 17],           // Ankles→Feet
-];
 ```
 
-Canonical bone lengths in `CANONICAL_BONE_LENGTHS` Map. See LLD for exact values.
+Bone connections:
 
-### Interpolation
-
-Cubic Hermite spline. `h00*p0 + h10*m0 + h01*p1 + h11*m1`. Catmull-Rom tangents. Epsilon guard < 1e-9.
-
-### Bone-Length Enforcement
-
-BFS from Hip outward. Normalize direction, set child = parent + direction × canonical_length.
-
-### BackFollow Projection
-
-`X: joint.x + 0.15 * joint.z`, `Y: 1.0 - joint.y`. Normalize to [0,1] with 10% padding using a stable bounding box.
-
-**API:** `computeNormalizationBox(poses, camera)` computes the box once. `projectPose(pose, camera, box)` projects using that precomputed box. The box is computed once per move preview or once per loaded sequence playback/export session. Do not recompute per frame, do not hide mutable state.
-
----
-
-## 5. Rhythm Engine (TypeScript)
-
-```typescript
-export class BeatClock {
-  readonly msPerBeat: number;
-  constructor(tempoBpm: number) { this.msPerBeat = 60_000 / tempoBpm; }
-  beatToMs(beat: number): number { return beat * this.msPerBeat; }
-  msToBeat(ms: number): number { return ms / this.msPerBeat; }
-}
+```text
+head-neck
+neck-left_shoulder
+neck-right_shoulder
+left_shoulder-left_elbow-left_wrist
+right_shoulder-right_elbow-right_wrist
+neck-pelvis
+pelvis-left_hip-left_knee-left_ankle
+pelvis-right_hip-right_knee-right_ankle
 ```
 
-`generateBeatEvents`: validate toque structure (bar_length, event bounds, instrument presence), iterate instruments × beats, sort by beat then instrument. Deterministic. Stroke enum legality is enforced by Zod at schema parse time, not re-checked here.
+This is enough for readable stick figures and close to the user's OCR note. More joints can be added later only after the five-panel Au strip works.
 
----
+## 5. Projection
 
-## 6. Deterministic Parser
+Store joints as 3D `{ x, y, z }` in normalized movement space:
 
-Normalize whitespace and punctuation, preserve valid intra-alias hyphens/spaces, resolve longest matching alias spans first, then fuzzy-match unmatched spans against aliases. The parser must not fragment valid move aliases such as multi-word or hyphenated names before matching. No LLM, no network, no async. See LLD for exact algorithm.
+- `x`: left/right
+- `y`: up/down
+- `z`: depth, reserved for later camera work
 
-Hyphen is not treated as a blind split delimiter when it is part of a known alias form.
+Projection returns 2D `{ x, y }` points normalized to `[0, 1]` before SVG scaling.
 
----
+Front view:
 
-## 7. Renderer, Playback, Storage, SystemStatus
+```text
+project x -> screen x
+project y -> screen y
+```
 
-See LLD for exact contracts. Summary:
-- **StickFigureRenderer**: Canvas 2D, earth-tone palette, phosphor accent for machine state only.
-- **PlaybackEngine**: rAF loop, BeatClock, subscriber pattern. 30 fps target.
-- **StorageBackend**: atomic save via temp + rename. Local JSON files.
-- **SystemStatus**: zustand store, 5 warning kinds, single WarningsPanel.
+The beta does not need camera calibration, perspective projection, or per-frame normalization. Use a stable bounding box across all five poses so the figure does not jump in scale between panels.
 
-### Export
+## 6. Rendering
 
-Silent WebM video via MediaRecorder. Export dialog includes tempo (BPM) override so the user can export at a different tempo than they used during editing. Export tempo override applies only to the export job — it does not mutate the loaded sequence or current playback tempo. No GIF encoder in first ship.
+Rendering is SVG-first:
 
----
+- One `svg` per canonical pose panel.
+- One `g` for bones.
+- One `g` for joint markers.
+- One text label per panel.
+- One movement strip is a row of five SVGs.
 
-## 8. Testing Strategy
+Recommended defaults:
 
-Unit tests with specific examples as primary approach. Property tests (fast-check) for schema round-trips and engine determinism only. vitest for all TS.
+- White or warm off-white page background.
+- Dark neutral stroke for bones.
+- Slightly larger markers for grounded hands/feet if available from `body.ground_contacts`.
+- Keep the style plain; the goal is readability, not illustration.
 
----
+## 7. Local Serving
 
-## 8a. UX Guarantees (Explicit Contracts)
+Use Hono or an equivalent tiny TypeScript server:
 
-These are load-bearing UX contracts that implementation agents must not weaken:
+- `GET /` serves the page.
+- `GET /movements/au.json` serves the movement JSON from `content/movements/au.json`.
+- Static assets come from `public/` or the build output.
 
-1. **Parse transparency:** Every non-exact parse must surface either confidence score, alternative candidates, or unresolved span text back to the user via the chip strip and SystemStatus. No hidden interpretation — the user always knows what the parser did.
+The server must not mutate content. Editing Au happens by changing JSON on disk.
 
-2. **Degraded playback:** If one move in a sequence is missing animation data, the rest of the sequence remains visible and editable. The missing move renders as a placeholder with a `no_animation` warning. No hard failure, no blank canvas.
+## 8. Error Handling
 
-3. **Session consistency:** Preview, playback, and export use the same `computeNormalizationBox` → `projectPose` pipeline for the same loaded artifact. The user never sees one scale in preview and a different scale in export.
+Errors show in the page:
 
-4. **Save-trust:** After save, the saved sequence must round-trip identically on reload. This is primarily an internal correctness guarantee enforced by tests (`JSON.parse(JSON.stringify(entry))` identity). The UX surface is minimal: the loaded sequence must be visually identical to what was saved, and the save action should confirm success. No explicit "saved and verified" UI state is required in first ship — the trust comes from the round-trip tests, not a visible verification step.
+- JSON fetch failed
+- schema validation failed
+- missing canonical pose
+- wrong canonical pose order
+- missing joint
+- projection/render failure
 
-5. **Warning unification:** All user-visible anomalies enter through `SystemStatus` store → `WarningsPanel`. No side-channel banners, no hidden console errors, no component-local warning logic. This is the single warning path.
+No console-only failures for beta-critical load/render errors.
 
----
+## 9. Beta Success Criteria
 
-## 9. Error Handling
+The beta is successful when a fresh local run shows one row:
 
-| Scenario | Response |
-|---|---|
-| Empty prompt | 400 `empty_prompt` |
-| Unknown move token | Unresolved span in ParseResult |
-| Invalid content file | Reject with validation errors |
-| Move not found | Renderer shows placeholder + `no_animation` warning via SystemStatus. Rest of sequence remains visible/editable. |
-| Write failure | Atomic save ensures no corruption |
-| Export failure | Warning in SystemStatus |
+1. `Au - Front View`
 
----
+Each row has exactly five SVG panels:
 
-## Roadmap — Preserved, Not Deleted
+1. CP1 start/exit
+2. CP2 tilted hand entry
+3. CP3 inverted handstand
+4. CP4 tilted exit
+5. CP1 step exit
 
-### Phase 2: LLM Parser + Content Expansion + Multi-Angle Views + Suggestions + Eval + Authoring UI + Complex Notes
-### Phase 3: Rust/WASM Engines + CLI Toolkit
-### Phase 4: Jogo Mode + SyncBlocks + InteractionWindows
-### Phase 5: Sound Release (Web Audio bateria, AudioBackend, offline render)
-### Phase 6: MovementCritiqueModel + Automated Book Ingestion + Carybé
+The row is generated from `content/movements/au.json`.
 
-All acceptance criteria preserved in requirements.md roadmap section (R1–R15).
+## 10. Deferred Design
+
+These are explicitly later:
+
+- parser
+- sequence editor
+- save/load
+- export
+- audio/rhythm
+- capture/video tooling
+- pose editor
+- ML assistance
+- relationship graph
+- Rust/WASM
+- continuous animation
+- additional movements

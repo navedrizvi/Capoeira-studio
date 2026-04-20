@@ -8,7 +8,8 @@
 - [ ] Feature slice
 - [ ] Schema / contract
 - [ ] Parser / ontology
-- [ ] Rust core
+- [ ] Shared TS engine / parser
+- [ ] Movement Studio
 - [ ] UI / rendering
 - [ ] Export / playback
 - [ ] Storage / migration

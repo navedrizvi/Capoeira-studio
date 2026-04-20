@@ -1,215 +1,119 @@
-# Implementation Plan — Capoeira Sequencia MVP (v2)
+# Implementation Plan - Capoeira Sequencia Beta MVP: Au Pose Strip (v5)
 
 ## Overview
 
-TypeScript-only MVP. Zod schemas as source of truth. Deterministic parser. 18-joint skeleton. No Rust, no WASM, no LLM dependency.
+Build the smallest useful beta: one hand-authored `au` movement JSON file rendered as five front-facing SVG stick-figure panels. Keep the core in TypeScript. Ignore Rust for this beta.
 
-**Build order:** scaffold → Zod schemas + TS engines + deterministic parser → ginga-in-browser proof → content authoring (7 moves) → UI loop (parse → edit → play → save → export) → hardening.
+**Build order:** TypeScript domain schema -> hand-authored Au JSON -> front-view projection helpers -> SVG pose renderer -> loop over CPs to render a strip -> local server/page -> tests.
 
-**Export:** Silent WebM video via MediaRecorder with tempo override. No GIF in first ship.
+## Phase 0: Minimal Scaffold
 
-**Ops:** One branch per slice. `npm test` before merge. Human review on content and UX changes.
+- [ ] 1. Create beta project structure
+  - [ ] 1.1 Add or confirm `content/movements/`
+  - [ ] 1.2 Add TypeScript source folders for domain and rendering
+  - [ ] 1.3 Add a minimal local server entrypoint
+  - [ ] 1.4 Add a static browser page
+  - [ ] 1.5 Add test runner if one is not already present
+  - **Done when:** a local npm command can start the page shell.
+  - **Do not:** add Rust, WASM, database, parser, MediaPipe, or Movement Studio.
 
-**Testing:** Unit tests with specific examples as primary approach. Property tests (fast-check) for schema round-trips and engine determinism only. vitest for all TS.
+## Phase 1: Domain Types and Validation
 
----
+- [ ] 2. Define beta domain model
+  - [ ] 2.1 Create TypeScript types for `Vec3`, `JointName`, `Pose`, `CanonicalPose`, `Transition`, `Movement`, and `Sequence`
+  - [ ] 2.2 Define the 15-joint `JOINT_NAMES` constant
+  - [ ] 2.3 Define bone connections for stick-figure rendering
+  - [ ] 2.4 Add runtime validation for movement JSON
+  - [ ] 2.5 Validate that `au` has exactly five canonical poses in order
+  - **Done when:** malformed movement JSON fails before rendering.
 
-## Phase 0: Scaffold
+- [ ] 3. Add beta metadata fields
+  - [ ] 3.1 Add `body.ground_contacts`
+  - [ ] 3.2 Add `body.airborne_parts`
+  - [ ] 3.3 Add `angles.rotation_degrees`
+  - [ ] 3.4 Add `phase.entrada`, `phase.exit`, `phase.momentum`, and `phase.rhythm`
+  - [ ] 3.5 Ensure unknown future metadata can be ignored by the renderer
+  - **Done when:** Au JSON can describe body contact, angle, and phase without renderer coupling.
 
-- [ ] 1. Phase 0 — Scaffold
-  - [ ] 1.1 Initialize npm workspaces monorepo
-    Create the directory tree and configuration files.
-    **Files:**
-    - `package.json` — npm workspaces: `["packages/shared", "packages/web", "apps/api"]`
-    - `packages/shared/package.json` — dependencies: `zod`. Dev: `vitest`, `typescript`
-    - `packages/web/package.json` — dependencies: `react`, `react-dom`, `zustand`. Dev: `vite`, `@vitejs/plugin-react`, `vitest`, `typescript`
-    - `apps/api/package.json` — dependencies: `hono`, `zod`. Dev: `vitest`, `tsx`, `typescript`
-    - `justfile` — commands: `dev-api`, `dev-web`, `test`, `test-all`, `lint`, `build`
-    - `.env.example` — `DATA_DIR`, `LIBRARY_DIR`, `DEFAULT_TOQUE`, `APP_ENV`
-    - `.gitignore` — node_modules, dist, .env, exports/, .DS_Store
-    - Empty directories: `content/ontology/`, `content/moves/`, `content/toques/`, `content/reference-corpus/first-ship/`, `content/eval/`, `library/sequences/`, `exports/`, `tests/`
-    **Done when:** `npm install` succeeds, `npm test -w packages/shared` runs, all directories exist.
-    **DO NOT:** Add Rust, Cargo.toml, crates/, Python, Docker.
+## Phase 2: Hand-Authored Au JSON
 
-  - [ ] 1.2 Create CI workflow and PR template
-    **Files:** `.github/workflows/ci.yml` (lint, test-shared, test-web, test-api), `.github/pull_request_template.md`
-    **Done when:** CI YAML is valid, PR template exists.
+- [ ] 4. Author `content/movements/au.json`
+  - [ ] 4.1 Add movement metadata: `id: "au"`, `name: "Au"`
+  - [ ] 4.2 Add `CP1` start/exit standing pose
+  - [ ] 4.3 Add `CP2` tilted hand-reaching entry pose
+  - [ ] 4.4 Add `CP3` inverted handstand/peak support pose
+  - [ ] 4.5 Add `CP4` tilted exiting pose
+  - [ ] 4.6 Add `CP1_STEP_EXIT` standing step-exit pose
+  - [ ] 4.7 Add four transitions between adjacent poses
+  - **Done when:** the file validates and contains five complete 15-joint poses.
+  - **Do not:** build a pose editor before this file exists.
 
----
+- [ ] 5. Review Au pose readability
+  - [ ] 5.1 Confirm CP1 reads as standing start/exit
+  - [ ] 5.2 Confirm CP2 reads as hand-to-ground entry
+  - [ ] 5.3 Confirm CP3 reads as inverted support
+  - [ ] 5.4 Confirm CP4 reads as exit tilt
+  - [ ] 5.5 Confirm CP1_STEP_EXIT reads as a clean standing finish
+  - **Done when:** the five panels teach the coarse Au shape without animation.
 
-## Phase 1: Zod Schemas + TS Engines + Deterministic Parser
+## Phase 3: Projection and SVG Renderer
 
-- [ ] 2. Phase 1 — Core Modules
-  - [ ] 2.1 Zod schemas for all v1 types
-    **LLD Reference:** LLD-1.1 through LLD-1.5
-    **Files:** `packages/shared/src/schemas/skeleton.ts`, `rhythm.ts`, `sequence.ts`, `library.ts`, `ontology.ts`, `index.ts`
-    **Tests:** Round-trip for Pose (18 joints), Move (≥2 keyframes), Toque, Sequence, LibraryEntry, OntologyEntry. Invalid data rejected.
-    **Done when:** `npm test -w packages/shared` passes.
-    **DO NOT:** Add InteractionWindow, SyncBlock, p2_moves, NoteType, TimestampedNote, SessionNote, SuggestionPayload.
+- [ ] 6. Implement projection helpers
+  - [ ] 6.1 Project 3D joints to 2D front view
+  - [ ] 6.2 Compute one stable normalization box across all five Au poses
+  - [ ] 6.3 Return normalized 2D coordinates for every joint
+  - **Done when:** front projection produces 15 valid points for every canonical pose.
 
-  - [ ] 2.1a Rhythm schema refactor for typed beat events
-    Update `packages/shared/src/schemas/rhythm.ts` to use instrument-specific beat-event note types and a schema-validated `ToqueSchema`.
-    **Tests:** Invalid strokes fail at Zod parse time for each instrument, not only in engine validation tests.
-    **Done when:** Zod rejects invalid stroke values for atabaque, berimbau, and pandeiro.
+- [ ] 7. Implement SVG stick-figure renderer
+  - [ ] 7.1 Render bone lines from the bone connection list
+  - [ ] 7.2 Render joint markers
+  - [ ] 7.3 Render labels for CP1, CP2, CP3, CP4, and CP1 step exit
+  - [ ] 7.4 Optionally emphasize grounded hands/feet using contact metadata
+  - **Done when:** `renderPoseSvg` returns one readable SVG panel.
 
-  - [ ] 2.2 Skeleton constants and bone topology
-    **LLD Reference:** LLD-2.1
-    **File:** `packages/shared/src/engine/constants.ts`
-    **Exports:** `JOINT_NAMES` (18 with Chest), `JOINT_COUNT`, `BONE_CONNECTIONS` (17), `CANONICAL_BONE_LENGTHS`
-    **Tests:** Length assertions, Chest between Neck and Hip.
+- [ ] 8. Render movement strips
+  - [ ] 8.1 Implement `renderMovementStripSvg(movement, "front")`
+  - [ ] 8.2 Render five front-view panels in order
+  - **Done when:** the front row shows five panels from one JSON file.
 
-  - [ ] 2.3 Interpolation module
-    **LLD Reference:** LLD-2.2
-    **File:** `packages/shared/src/engine/interpolate.ts`
-    **Tests:** t=0 → p0, t=1 → p1, midpoint smooth, epsilon guard throws.
+## Phase 4: Local Page and Server
 
-  - [ ] 2.4 Bone-length enforcement
-    **LLD Reference:** LLD-2.3
-    **File:** `packages/shared/src/engine/bones.ts`
-    **Tests:** After enforcement, every bone within 0.001 of canonical.
+- [ ] 9. Serve content locally
+  - [ ] 9.1 Add a minimal Hono or equivalent local TypeScript server
+  - [ ] 9.2 Serve the static page
+  - [ ] 9.3 Serve `content/movements/au.json`
+  - [ ] 9.4 Show load/validation errors visibly on the page
+  - **Done when:** one command starts the app and the browser can fetch Au JSON.
 
-  - [ ] 2.5 BackFollow projection
-    **LLD Reference:** LLD-2.4
-    **File:** `packages/shared/src/engine/project.ts`
-    **Exports:** `computeNormalizationBox(poses, camera)` → `BoundingBox`, `projectPose(pose, camera, box)` → `ProjectedPose`
-    **Tests:** 18 joint pairs, 17 connections, all coords in [0,1]. Stable normalization: `computeNormalizationBox` called once, then multiple `projectPose` calls produce consistent framing. No mutable state hidden in module.
+- [ ] 10. Build the beta page
+  - [ ] 10.1 Load Au JSON on page start
+  - [ ] 10.2 Validate before rendering
+  - [ ] 10.3 Render "Au - Front View"
+  - [ ] 10.4 Keep the first screen as the usable renderer
+  - **Done when:** a fresh local run displays the front-view pose strip.
 
-  - [ ] 2.6 Motion engine (poseAt + sequencePoses)
-    **LLD Reference:** LLD-2.5
-    **File:** `packages/shared/src/engine/motion.ts`
-    **Tests:** Determinism (fast-check), valid poses at known beats, boundary blending, out-of-range → error.
+## Phase 5: Verification
 
-  - [ ] 2.7 Rhythm engine (BeatClock + generateBeatEvents)
-    **LLD Reference:** LLD-3.1
-    **File:** `packages/shared/src/engine/rhythm.ts`
-    **Tests:** BeatClock round-trip within 1e-9, deterministic events. Stroke legality is enforced by Zod at schema parse time (see 2.1a); `validateToque` checks structural/semantic consistency only (e.g. bar_length > 0, events within bar bounds). Test that `validateToque` does NOT re-check stroke enum values.
+- [ ] 11. Add tests
+  - [ ] 11.1 Test Au canonical pose order
+  - [ ] 11.2 Test every pose has all 15 joints
+  - [ ] 11.3 Test every transition points to existing canonical poses
+  - [ ] 11.4 Test front projection for all poses
+  - [ ] 11.5 Test renderer outputs five panels per strip
+  - **Done when:** beta tests pass locally.
 
-  - [ ] 2.8 Deterministic fuzzy parser
-    **LLD Reference:** LLD-4.1, LLD-4.2
-    **Files:** `apps/api/src/parser/aliasResolver.ts`, `apps/api/src/parser/fuzzyParser.ts`
-    **Tests:** Messy prompt resolves all 7 moves. Multi-word aliases resolve. Hyphenated aliases are not fragmented incorrectly. Empty → error. Unknown → unresolved span. No network, no async, parser core < 10ms. Tie-break: equal-distance candidates resolve deterministically per tie-break rules (exact > longest span > lower distance > longer alias > canonical ID lexical). Ontology loaded in canonical-ID sort order before building alias map.
+- [ ] 12. Manual beta check
+  - [ ] 12.1 Start the local server
+  - [ ] 12.2 Open the page in browser
+  - [ ] 12.3 Confirm front strip renders five images
+  - [ ] 12.4 Confirm no Rust, ML, parser, DB, back-view, or capture workflow is required
+  - **Done when:** the Au beta is ready for the next product slice.
 
----
+## Post-Beta Backlog
 
-## Phase 1.5: Ginga-in-Browser Proof
-
-- [ ] 3. Ginga-in-browser proof
-  **Depends on:** 2.1–2.7
-  **What:** Minimal HTML page that:
-  1. Loads ginga Move JSON.
-  2. Calls `poseAt` at several beats.
-  3. Projects via BackFollow using `computeNormalizationBox` + `projectPose`.
-  4. Renders one frame to Canvas using StickFigureRenderer.
-  5. Generates beat events and logs them.
-  **Human review:** Builder verifies stick figure looks like a ginga and beat events are correct.
-  **Done when:** Builder confirms. Go/no-go gate before UI work.
-  **DO NOT:** Build the full UI.
-
-- [ ] 3a. Gold path fixture bundle
-  **Depends on:** 3, 4.1 (ginga corpus note)
-  Create one blessed fixture bundle that serves as the single source of truth for all agents and review lanes:
-  1. `tests/fixtures/gold-path/prompt.txt` — the messy 7-move prompt
-  2. `tests/fixtures/gold-path/expected-parse.json` — expected ParseResult
-  3. `tests/fixtures/gold-path/ginga-library-entry.json` — one saved LibraryEntry
-  **Done when:** Fixture files exist and are used by parser tests and integration tests.
-  **Later add-on (after 5.10):** `tests/fixtures/gold-path/ginga-export-snapshot.webm` — reference export added once WebM export is implemented.
-
-- [ ] 3b. Single move end-to-end validation gate
-  **Depends on:** 3, 4.1 (ginga only)
-  One fully authored move (ginga) through the complete pipeline: corpus note → ontology JSON → move JSON → BackFollow preview → save/load round-trip. This flushes bad abstractions before multiplying by seven.
-  **Human review:** Builder confirms ginga passes Gold Regional Standard AND round-trips through save/load.
-  **Done when:** Builder signs off. Hard gate before bulk content authoring (4.2–4.3 for remaining 6 moves).
-
----
-
-## Phase 2: Content Authoring (7 Moves)
-
-- [ ] 4. Phase 2 — Content
-  - [ ] 4.1 Reference-corpus notes for 7 moves
-    **Files:** `content/reference-corpus/first-ship/{ginga,armada,queixada,bencao_kick,martelo,meia_lua_de_compasso,meia_lua_de_frente}.md`
-    **Each:** canonical id, aliases (class-note spellings), source pointers, mechanics summary, keyframe plan, rights metadata.
-    **Done when:** All 7 exist. Builder confirms usefulness.
-
-  - [ ] 4.2 Ontology JSON for 7 moves
-    **Files:** `content/ontology/{id}.json` × 7
-    **Each:** canonical name, aliases, category, mechanics_summary, source_refs, has_animation: true, review_status: BuilderValidated.
-    **Done when:** All validate against OntologyEntrySchema.
-
-  - [ ] 4.3 Move JSON for 7 moves
-    **Files:** `content/moves/{id}.json` × 7
-    **Each:** 18-joint poses, ≥ 2 keyframes, entry/exit poses, duration_beats.
-    **Human review:** Each move rendered in BackFollow and reviewed against Gold Regional Standard rubric (8 checkpoints).
-    **Done when:** All validate against MoveSchema. Builder signs off on each move.
-
-  - [ ] 4.4 São Bento Grande Regional toque JSON
-    **File:** `content/toques/sao_bento_grande_regional.json`
-    **Done when:** Validates against ToqueSchema. `generateBeatEvents` produces correct events.
-
-  - [ ] 4.5 Eval corpus seed
-    **File:** `content/eval/corpus.json`
-    **Done when:** Parser resolves all 7 moves from the messy prompt.
-
----
-
-## Phase 3: UI Loop (Parse → Edit → Play → Save → Export)
-
-- [ ] 5. Phase 3 — UI
-  - [ ] 5.1 Hono API routes
-    **Files:** `apps/api/src/routes/parse.ts`, `library.ts`, `ontology.ts`, `health.ts`, `main.ts`
-    **Done when:** API starts, routes respond, parse returns valid sequences.
-
-  - [ ] 5.2 Storage backend
-    **Files:** `apps/api/src/storage/StorageBackend.ts`, `LocalJsonStorageBackend.ts`
-    **Tests:** Save → load → identical. Atomic save. List, delete.
-
-  - [ ] 5.3 SystemStatus store + WarningsPanel
-    **Files:** `packages/web/src/stores/systemStatus.ts`, `packages/web/src/components/WarningsPanel/`
-    **Done when:** 5 warning kinds (`low_confidence_parse`, `unresolved_parse`, `no_animation`, `export_failure`, `incomplete_toque_pattern`). Warnings push and render. No other warning mechanism.
-
-  - [ ] 5.4 StickFigureRenderer
-    **LLD Reference:** LLD-6.2
-    **Done when:** Renders projected pose with correct colors, line widths, ground plane, downbeat flash.
-
-  - [ ] 5.5 PlaybackEngine
-    **LLD Reference:** LLD-5.1
-    **Done when:** play/pause/scrub work. Subscribers notified. rAF loop.
-
-  - [ ] 5.6 PromptInput + Parse flow
-    **Done when:** Type prompt → Parse → chip strip with confidence indicators. Chips with confidence `<= 0.70` render with warning styling and produce `low_confidence_parse` warnings. Unresolved spans produce `unresolved_parse` warnings through `SystemStatus`.
-
-  - [ ] 5.7 SequenceEditor (chip correction)
-    **Done when:** Swap, reorder, insert, delete. Inline move preview. Edit history.
-
-  - [ ] 5.8 BackFollow playback view
-    **Done when:** Canvas renders BackFollow driven by PlaybackEngine. Controls. Beat indicator. First frame < 1s.
-
-  - [ ] 5.9 Save/Load with notes
-    **Done when:** Save with name + tags + notes. Load from library. Persists across restarts.
-
-  - [ ] 5.10 WebM video export with tempo override
-    **Done when:** Export dialog with tempo (BPM) input. Tempo override is export-only — does not mutate loaded sequence or playback tempo. WebM via MediaRecorder within 30s for 30s sequence. Silent. Download triggers. No GIF encoder.
-
-  - [ ] 5.11 Human UX review
-    **Human review:** Builder tests full loop: messy prompt → correct chips → play → save → reload → export.
-    **Perf checks:** parser-core benchmark (< 10ms), end-to-end parse UX benchmark (< 500ms).
-    **Done when:** Builder confirms loop works and feels trustworthy.
-
----
-
-## Post-MVP Backlog — Preserved, Not Deleted
-
-- LLM-based parser with LLMProvider interface
-- Rust/WASM engines with golden-vector CI
-- Multi-angle views: Mirror, SideProfile, OverTheShoulder, Overhead
-- Jogo mode: P2 rendering, SyncBlocks, InteractionWindows
-- Sound release: Web Audio bateria, per-instrument controls, audio-bearing export
-- MovementCritiqueModel: local movement-domain ML, structured critique
-- Automated book ingestion: six-pass layered corpus
-- Carybé renderer: style transfer, ONNX, legal assessment
-- Suggestion engine: heuristic + ML upgrade, cold-start gate
-- Eval harness: 20+ labeled prompts, CI regression
-- Authoring tool UI: draggable joints, keyframe management
-- Complex notes: NoteType, TimestampedNote, SessionNote
-- CLI toolkit: Rust and TS CLIs with JSON I/O
-- Content expansion: 10–15+ moves, 4 toques, 100–150 ontology entries
-- Full ops apparatus: filesystem gates, three-lane review, worktree workflow, task ledger
+- Add a pose editor for canonical poses
+- Add rendered transitions between canonical poses
+- Add more movements after Au proves the data/render loop
+- Add rhythm/time playback
+- Add parser and glossary only after the render loop is trustworthy
+- Revisit Rust/WASM only after the TypeScript contract is stable
