@@ -1830,7 +1830,7 @@ git worktree remove ../wt-SCHEMA-004  # after merge
 
 ### Parallel CR delivery topology
 
-Parallelism follows the dataflow in `docs/capoeira_sequencia_ops_design.md`: Kiro specs → task packets → schema/contracts → Rust engines and CLIs → golden vectors → WASM adapters → API/web/content consumers → artifacts → selective review/human gates → merge or follow-up task packets.
+Parallelism follows the dataflow in `docs/capoeira_sequencia_ops_design.md`: requirements / design / tasks → task packets → schema/contracts → Rust engines and CLIs → golden vectors → WASM adapters → API/web/content consumers → artifacts → selective review/human gates → merge or follow-up task packets.
 
 **Workstreams and ownership:**
 

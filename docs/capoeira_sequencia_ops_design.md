@@ -2,7 +2,7 @@
 
 Status: working ops contract  
 Owner: builder  
-Audience: builder + local agents + premium review lanes  
+Audience: builder + implementation agents + review lanes  
 Repo mode: one canonical monorepo, many short-lived worktrees/branches  
 
 ---
@@ -48,7 +48,7 @@ For MVP execution, use this simplified loop. The longer sections below are refer
 
 ### The Five-Step Loop
 
-1. **Select one Kiro task.** Use the task list as the source of truth. Confirm task ID, allowed paths, required checks, and whether a human gate exists.
+1. **Select one task packet from the source-of-truth requirements/design/tasks stack.** Confirm task ID, allowed paths, required checks, and whether a human gate exists.
 2. **Work in one branch/worktree.** One task, one branch, one coherent PR/CR. No unrelated cleanup.
 3. **Run the local gate.** Run the smallest complete check set for the touched layer: Rust tests for Rust, TS lint/typecheck/vitest for TS, schema generation checks for contracts, golden tests when engines/CLIs move.
 4. **Route review by risk.** Small isolated changes need local checks and a concise PR note. User-facing, schema, parser, storage, playback/audio/rendering, export, ontology, or cross-boundary changes need artifact evidence and the routed review lane.
@@ -108,7 +108,7 @@ The goal is not to run as many agents as possible. The goal is to keep the criti
 
 ```mermaid
 flowchart LR
-    Kiro["Kiro specs<br/>requirements / design / tasks"] --> Packets["Task packets<br/>allowed paths + tests + gates"]
+    Specs["Requirements / design / tasks"] --> Packets["Task packets<br/>allowed paths + tests + gates"]
 
     Packets --> SchemaCR["Schema CRs<br/>crates/schema-types"]
     SchemaCR --> Gen["Generated contracts<br/>TS types + JSON Schema"]
@@ -285,10 +285,15 @@ These are coordination points. Move fast around them, not through them.
 
 ### Generation lanes
 
-**Primary code generation**
-- local LLM agents on the Mac
-- continuous unit-test-driven iteration
-- can run for long periods
+**Primary implementation lane**
+- main coding lane for first ship
+- owns most contract, engine, adapter, API, UI, and refactor work
+- chosen per slice based on quality, not ideology
+
+**Optional local lab lane**
+- cheap boilerplate, experiments, offline learning, and non-critical scaffolds
+- may assist, but is not a merge-critical dependency
+- never becomes the default writer for risky or cross-boundary slices
 
 ### Premium review lanes
 
@@ -321,7 +326,9 @@ These are coordination points. Move fast around them, not through them.
 Google AI Pro is excellent for **bulk review and app-level analysis**, but if you want to automate Gemini from code using `.env` keys, that means using the **Gemini API / AI Studio billing path**, which is separate from the Google AI Pro subscription. Do not assume your AI Pro subscription itself is the API credential. citeturn0search0turn0search1
 
 
-### Mac host operating policy (24/7 local agent mode)
+### Optional Mac host policy (24/7 local lab mode)
+
+This section matters only if the builder chooses to run local models or long-lived local automation. It is not a first-ship dependency.
 
 This project assumes the Mac may stay plugged in and run local agents for long stretches.
 
@@ -341,12 +348,13 @@ Rationale:
 
 ### Review responsibilities by layer
 
-**Local LLMs + deterministic tooling**
-- generate code
+**Implementation lane + deterministic tooling**
+- generate code in the routed implementation lane
 - run unit tests
 - run lint / typecheck / golden tests
 - run schema round-trip tests
 - run deterministic engine checks
+- run fast smoke tests where appropriate
 
 **Premium review lanes (Google + Codex)**
 - review integration-test results
@@ -394,7 +402,8 @@ repo/
     schema-gen/
     motion-core/
     rhythm-core/
-    motion-wasm/        # Phase 4 stub only
+    motion-wasm/        # Active MVP browser adapter
+    rhythm-wasm/        # Active MVP browser adapter
     cli-validate/
     cli-timeline/
     cli-project/
@@ -488,7 +497,7 @@ APP_ENV=development
 
 ## 6. Work model in one sentence
 
-**The builder or designated planning lane produces the task ledger from the requirements. Local agents implement one task at a time in isolated worktrees. Local tests gate every change. Serious review is preserved in GitHub PRs. Google does bulk high-level review. Codex does targeted code/refactor review. Humans approve semantics, UX, and rendering trust.**
+**The builder maintains the source-of-truth requirements/design/tasks stack. A designated planning lane turns that into task packets. A primary high-capability coding lane implements most slices in isolated worktrees. Local checks gate every change. Google reviews batched feature artifacts. Codex reviews code-risky slices. Humans approve semantics, UX, and rendering trust.**
 
 ---
 
@@ -809,8 +818,7 @@ Human review is required when the change affects:
 
 Only merge after:
 - local checks pass
-- required Google review completed
-- required Codex review completed
+- all review lanes required by the task packet completed
 - human checkpoint passed where needed
 
 Then:
@@ -1178,8 +1186,7 @@ A slice is done only when:
 - task packet scope was respected
 - local checks passed
 - required artifacts exist
-- required Google bulk review happened
-- required Codex review happened
+- all task-packet-routed review lanes completed
 - required human checkpoint passed
 - the change preserved the project invariants
 - the PR review trail is preserved in GitHub
@@ -1200,13 +1207,13 @@ Not when “the local model said it works.”
 8. create Google bulk-review artifact script
 9. create Codex targeted-review checklist
 10. add Mac 24/7 host setup notes (`prevent sleep on power adapter`, optional `caffeinate` wrapper)
-11. add review queue + backoff script for Gemini/Codex
+11. optionally add review queue + backoff script for Gemini/Codex if API-automated review is actually used
 12. run the first slice: **contracts spine + minimal parse → edit → visual play → visual export path**
 
 ---
 
 ## 16. Final rule
 
-**Local agents do the volume work. Google catches high-level feature bugs in bulk. Codex is the highest-reasoning code lane: it reviews specs/design/tasks, tightens integration tests, and coordinates risky cross-worktree changes. Humans guard semantics, UX, and trust. GitHub PRs preserve the memory.**
+**The primary implementation lane does the volume work. Google catches high-level feature bugs in batch. Codex is the strongest code-review lane for risky slices, test hardening, and cross-worktree coordination. Humans guard semantics, UX, and trust. GitHub PRs preserve the memory.**
 
 That is the operating system for this project.

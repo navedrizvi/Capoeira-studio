@@ -1850,7 +1850,7 @@ Parallelism follows the dataflow in `docs/capoeira_sequencia_ops_design.md`: Kir
 
 ### Primary agent lane + optional review lanes
 
-Kiro/Opus is the primary implementation lane for first ship. Local automated checks, Google AI Pro, and Codex are useful review accelerators when task scope and artifact quality justify them, but they are not required ceremony for every CR.
+A primary high-capability implementation lane owns first-ship execution. Local automated checks/agents, Google AI Pro, and Codex are selective accelerators routed by task risk and artifact quality, not required ceremony for every CR.
 
 | Lane | Responsibility |
 |---|---|
