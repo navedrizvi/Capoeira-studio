@@ -167,7 +167,7 @@ pub struct InteractionWindow {
 #[derive(Serialize, Deserialize, JsonSchema, TS, Clone, PartialEq, Debug)]
 pub struct Move {
     pub schema_version: u32,
-    pub id: String,                          // e.g. "ginga_basic"
+    pub id: String,                          // e.g. "ginga"
     pub canonical_name: String,              // e.g. "Ginga"
     pub duration_beats: f64,                 // e.g. 4.0
     pub keyframes: Vec<Keyframe>,            // MUST have >= 2 keyframes
@@ -526,6 +526,31 @@ pub mod errors;    // RhythmError
 pub mod validate;  // validate_toque
 ```
 
+### LLD-3.1b: `crates/rhythm-core/src/errors.rs`
+
+```rust
+use schema_types::errors::SchemaError;
+
+#[derive(Debug, Clone)]
+pub enum RhythmError {
+    Schema(SchemaError),
+    /// Toque JSON failed validation
+    InvalidToque { toque_id: String, reason: String },
+    /// A beat event references an unknown instrument
+    UnknownInstrument { instrument: String },
+    /// A beat event has an invalid note or stroke_type for its instrument
+    InvalidBeatEvent { instrument: String, note: String, stroke_type: Option<String> },
+    /// Tempo is outside the toque's allowed range
+    TempoOutOfRange { toque_id: String, tempo_bpm: u32, min_bpm: u32, max_bpm: u32 },
+}
+
+impl From<SchemaError> for RhythmError {
+    fn from(e: SchemaError) -> Self { RhythmError::Schema(e) }
+}
+```
+
+**Rule:** Use `RhythmError` for all rhythm-core validation and runtime errors. Do NOT invent new error types — use these variants.
+
 ### LLD-3.2: `crates/rhythm-core/src/clock.rs`
 
 ```rust
@@ -703,12 +728,12 @@ This is the exact format for golden-vector test fixtures that enforce TS ≡ Rus
 ```text
 tests/golden/
 ├── motion/
-│   ├── ginga_basic_beat_0.0.input.json     # Move JSON
-│   ├── ginga_basic_beat_0.0.expected.json   # Pose JSON (Rust CLI output)
-│   ├── ginga_basic_beat_0.5.input.json
-│   ├── ginga_basic_beat_0.5.expected.json
-│   ├── ginga_basic_beat_1.0.input.json
-│   ├── ginga_basic_beat_1.0.expected.json
+│   ├── ginga_beat_0.0.input.json     # Move JSON
+│   ├── ginga_beat_0.0.expected.json   # Pose JSON (Rust CLI output)
+│   ├── ginga_beat_0.5.input.json
+│   ├── ginga_beat_0.5.expected.json
+│   ├── ginga_beat_1.0.input.json
+│   ├── ginga_beat_1.0.expected.json
 │   └── ...
 ├── rhythm/
 │   ├── sao_bento_grande_80bpm_0_4.input.json   # { toque_path, tempo, beat_range }
@@ -729,7 +754,7 @@ tests/golden/
 ```json
 {
   "_fixture": "golden_motion_input",
-  "move_file": "content/moves/ginga_basic.json",
+  "move_file": "content/moves/ginga.json",
   "beat_offset": 0.5
 }
 ```
@@ -759,7 +784,7 @@ fn approx_eq(a: f64, b: f64) -> bool {
 
 1. **Rust is authority.** When Rust engine code changes, regenerate golden vectors:
    ```bash
-   cargo run --bin cli-pose-at-beat -- --move content/moves/ginga_basic.json --beat 0.5 > tests/golden/motion/ginga_basic_beat_0.5.expected.json
+   cargo run --bin cli-pose-at-beat -- --move content/moves/ginga.json --beat 0.5 > tests/golden/motion/ginga_beat_0.5.expected.json
    ```
 2. **WASM adapter must match.** The web test loads the same input, runs the WASM adapter, compares against the expected file within tolerance.
 3. **Never update golden vectors from TS output.** If TS diverges, fix the TS code, not the golden vectors.
@@ -1159,7 +1184,7 @@ export interface AudioBackend {
 | Caxixi | hit | noise | — | highpass 4000Hz | 0.06 | white |
 | Pandeiro | open | noise | — | bandpass 800Hz Q=1 | 0.2 | white |
 | Pandeiro | slap | noise | — | highpass 2000Hz | 0.08 | white |
-| Pandeiro | thumb | noise | — | bandpass 600Hz Q=2 | 0.15 | white tremolo 15Hz |
+| Pandeiro | thumb_roll | noise | — | bandpass 600Hz Q=2 | 0.15 | white tremolo 15Hz |
 
 **Scheduling contract:**
 1. Maintain a `scheduledUpTo` timestamp (wall-clock ms).
@@ -1484,7 +1509,7 @@ Every first-ship OntologyEntry must include `mechanics_summary`, `source_refs`, 
 ### LLD-13.2: Move file
 
 **Path pattern:** `content/moves/{move_id}.json`
-**Example:** `content/moves/ginga_basic.json`
+**Example:** `content/moves/ginga.json`
 
 The Move JSON matches the Rust `Move` struct exactly. See LLD-1.2 for the schema.
 
@@ -1524,9 +1549,9 @@ The Move JSON matches the Rust `Move` struct exactly. See LLD-1.2 for the schema
       "bar_length": 2,
       "events": [
         { "beat": 0.0, "note": "open", "stroke_type": null, "accent": true, "velocity": 0.9 },
-        { "beat": 0.5, "note": "thumb", "stroke_type": null, "accent": false, "velocity": 0.5 },
+        { "beat": 0.5, "note": "thumb_roll", "stroke_type": null, "accent": false, "velocity": 0.5 },
         { "beat": 1.0, "note": "slap", "stroke_type": null, "accent": false, "velocity": 0.7 },
-        { "beat": 1.5, "note": "thumb", "stroke_type": null, "accent": false, "velocity": 0.5 }
+        { "beat": 1.5, "note": "thumb_roll", "stroke_type": null, "accent": false, "velocity": 0.5 }
       ]
     }
   },

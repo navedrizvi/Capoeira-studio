@@ -436,6 +436,25 @@ pub struct ConflictEntry {
 pub struct ConflictSet { pub field_name: String, pub entries: Vec<ConflictEntry> }
 
 #[derive(Serialize, Deserialize, JsonSchema, TS, Clone, PartialEq, Debug)]
+pub struct SourceRef {
+    pub source_id: String,
+    pub source_title: String,
+    pub author: String,
+    pub page: Option<String>,
+    pub section: Option<String>,
+    pub corpus_layer: String,
+    pub rights: RightsMetadata,
+    pub review_status: ReviewStatus,
+}
+
+#[derive(Serialize, Deserialize, JsonSchema, TS, Clone, PartialEq, Debug)]
+pub struct RightsMetadata {
+    pub internal_only: bool,
+    pub allow_verbatim: bool,
+    pub max_quote_words: u32,
+}
+
+#[derive(Serialize, Deserialize, JsonSchema, TS, Clone, PartialEq, Debug)]
 pub struct OntologyEntry {
     pub schema_version: u32,
     pub id: String,
@@ -445,6 +464,7 @@ pub struct OntologyEntry {
     pub category: MoveCategory,
     pub style_tags: Vec<String>,
     pub default_duration_beats: f64,
+    pub mechanics_summary: Option<String>,
     pub entry_pose_id: Option<String>,
     pub exit_pose_id: Option<String>,
     pub is_interactive: bool,
@@ -455,7 +475,9 @@ pub struct OntologyEntry {
     pub review_status: ReviewStatus,
     pub has_animation: bool,
     pub conflict_sets: Vec<ConflictSet>,
+    pub source_refs: Vec<SourceRef>,
     pub illustration_refs: Vec<String>,
+    pub authoring_notes_ref: Option<String>,
 }
 
 // --- Toques / Rhythm ---
@@ -630,14 +652,14 @@ pub trait MotionEngine {
 
     fn sequence_poses(
         &self, moves: &[Move],
-        beat_range: Range<f64>, sample_rate: f64,
+        beat_range: (f64, f64), sample_rate: f64,
     ) -> Result<Vec<(f64, Pose)>, MotionError>;
 
     fn jogo_poses(
         &self,
         p1_moves: &[Move], p2_moves: &[Move],
         sync_blocks: &[SyncBlock],
-        beat_range: Range<f64>, sample_rate: f64,
+        beat_range: (f64, f64), sample_rate: f64,
     ) -> Result<Vec<(f64, Pose, Pose)>, MotionError>;
 
     fn project(&self, pose: &Pose, camera: CameraAngle) -> Result<ProjectedPose, MotionError>;
@@ -696,7 +718,7 @@ If the divergence is a legitimate change (e.g., improved interpolation), the Rus
 ```rust
 pub trait RhythmEngine {
     fn load_toque(&self, toque: &Toque) -> Result<ValidatedToque, RhythmError>;
-    fn beat_events(&self, toque: &ValidatedToque, tempo_bpm: u32, beat_range: Range<f64>) -> Vec<TimedBeatEvent>;
+    fn beat_events(&self, toque: &ValidatedToque, tempo_bpm: u32, beat_range: (f64, f64)) -> Vec<TimedBeatEvent>;
     fn create_beat_clock(&self, toque: &ValidatedToque, tempo_bpm: u32) -> BeatClock;
 }
 
@@ -1488,8 +1510,8 @@ Unit tests cover specific examples, edge cases, error conditions. Golden outputs
 ```text
 tests/golden/
 ├── motion/
-│   ├── ginga_basic.input.json
-│   ├── ginga_basic.expected-poses.json   # Rust CLI output, WASM adapter must match
+│   ├── ginga.input.json
+│   ├── ginga.expected-poses.json   # Rust CLI output, WASM adapter must match
 │   └── ...
 ├── rhythm/
 │   ├── sao_bento_grande.input.json
@@ -2131,7 +2153,7 @@ ginga-terminal:
     @echo ""
     @echo "=== Ginga pose at beat 0.5 ==="
     cargo run --bin cli-pose-at-beat -- \
-      --move content/moves/ginga_basic.json --beat 0.5
+      --move content/moves/ginga.json --beat 0.5
 ```
 
 ### Optional `docker-compose.yml` (CI/Linux only)
