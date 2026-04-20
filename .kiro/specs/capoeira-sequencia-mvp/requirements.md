@@ -2,9 +2,9 @@
 
 ## Introduction
 
-The Capoeira Sequencia MVP is a local-first web application that lets capoeira practitioners capture, visualize, iterate on, and share choreographed sequences of capoeira moves. A practitioner types a sequencia in freeform natural language — the messy shorthand scribbled during class — and the system parses it into a structured sequence, renders it as beat-correct single-player back-follow stick-figure animation, and lets the user iterate visually until the rendering matches what the instructor showed. Sequences are saved to a personal library with one freeform notes field and exported as shareable GIFs or visual clips.
+The Capoeira Sequencia MVP is a local-first web application that lets capoeira practitioners capture, visualize, iterate on, and share choreographed sequences of capoeira moves. A practitioner types a sequencia in freeform natural language — the messy shorthand scribbled during class — and the system parses it into a structured sequence, renders it as beat-correct single-player back-follow stick-figure animation, and lets the user iterate visually until the rendering matches what the instructor showed. Sequences are saved to a personal library with one freeform notes field and exported as shareable video clips.
 
-The first shippable MVP is intentionally small: **solo mode only, one-player back-follow camera (GTA/RPG-style camera behind the player's back), one toque (São Bento Grande Regional), seven animated moves (ginga, armada, queixada, bênção/`bencao_kick`, martelo, meia-lua de compasso, meia-lua de frente), graphics-only playback, local save/load, Chrome-tested visual export (GIF primary, webm secondary)**. Everything else is a post-MVP release.
+The first shippable MVP is intentionally small: **solo mode only, one-player back-follow camera (GTA/RPG-style camera behind the player's back), one toque (São Bento Grande Regional), seven animated moves (ginga, armada, queixada, bênção/`bencao_kick`, martelo, meia-lua de compasso, meia-lua de frente), graphics-only playback, local save/load, Chrome-tested silent WebM video export with tempo override**. Everything else is a post-MVP release.
 
 **Architecture:** TypeScript monorepo. React/Vite frontend with Canvas rendering, TypeScript motion and rhythm engines (~200–400 lines each), Hono backend for parsing and library management, Zod schemas as the single source of truth for all data contracts. No Rust, no WASM, no compiled-language boundary in v1. Rust/WASM engines are Phase 3 when cross-client determinism or headless rendering demands a compiled core.
 
@@ -14,7 +14,7 @@ The first shippable MVP is intentionally small: **solo mode only, one-player bac
 
 **Roadmap phases:**
 
-1. **First shippable MVP (~25–40 builder-days):** Solo back-follow graphics loop with seven book-grounded moves, one toque, first ontology, deterministic parser, chip correction, local save/load, one notes field, warnings, Chrome visual export. TypeScript-only.
+1. **First shippable MVP (~25–40 builder-days):** Solo back-follow graphics loop with seven book-grounded moves, one toque, first ontology, deterministic parser, chip correction, local save/load, one notes field, warnings, Chrome silent WebM video export with tempo override. TypeScript-only.
 2. **Content and UX expansion:** Batched move additions, fuller glossary, LLM-based parser, suggestions, richer notes, multi-angle solo views.
 3. **Rust/WASM engines:** Rust motion-core and rhythm-core for cross-client determinism, headless rendering, golden-vector CI.
 4. **Jogo and synchronization:** P2 rendering, SyncBlocks, InteractionWindows, Jogo view grid.
@@ -39,7 +39,7 @@ The first shippable MVP is intentionally small: **solo mode only, one-player bac
 
 Estimates are in **builder-days**. S = 1–2 days, M = 3–5 days, L = 6–10 days.
 
-**First shippable MVP: ~25–40 builder-days.** Covers Zod schemas, TS motion/rhythm engines, ginga-in-browser proof, one toque, seven human-aided book-grounded moves, first ontology, deterministic parser, chip editor, back-follow playback, save/load, Chrome visual export, WarningsPanel, and targeted unit + property tests.
+**First shippable MVP: ~25–40 builder-days.** Covers Zod schemas, TS motion/rhythm engines, ginga-in-browser proof, one toque, seven human-aided book-grounded moves, first ontology, deterministic parser, chip editor, back-follow playback, save/load, Chrome silent WebM video export with tempo override, WarningsPanel, and targeted unit + property tests.
 
 The primary implementation lane is the builder plus a high-capability coding/review model chosen per slice. Local agents, Codex, Google AI Pro, or other tools may be used depending on task risk, cost, and fit.
 
@@ -48,7 +48,7 @@ The primary implementation lane is the builder plus a high-capability coding/rev
 |--------|--------|-------|
 | Parser core latency | < 10ms | Deterministic alias resolution only, no network |
 | First frame after Play | < 1s | TS engine, no WASM cold start |
-| 30s GIF export | < 60s | Browser MediaRecorder + GIF encoder |
+| 30s WebM export | < 30s | Browser MediaRecorder, silent |
 | Frame rate | 30 fps | Canvas 2D stick figure |
 
 End-to-end perceived parse time, including frontend request/response and render/update, should remain under 500ms for first-ship inputs.
@@ -65,7 +65,7 @@ End-to-end perceived parse time, including frontend request/response and render/
 - **Ontology**: The vocabulary of move tokens with canonical names, aliases, categories, and metadata
 - **Motion_Engine**: TypeScript module (~200 lines) producing deterministic 3D poses via cubic Hermite interpolation and bone-length enforcement
 - **Rhythm_Engine**: TypeScript module (~150 lines) producing beat-event streams from toque patterns
-- **Parser**: Deterministic fuzzy matcher. Normalize → split → Levenshtein match against aliases. No LLM in v1.
+- **Parser**: Deterministic fuzzy matcher. Normalize input → resolve longest alias spans first → fuzzy-match remaining unmatched spans via Levenshtein. No LLM in v1.
 - **Back_Follow_View**: GTA/RPG-style camera behind and slightly above the player's back
 - **Gold_Regional_Standard**: Quality bar for movement content — see rubric in Introduction
 - **MovementCritiqueModel**: Post-MVP movement-domain ML layer for local critique
@@ -95,6 +95,7 @@ End-to-end perceived parse time, including frontend request/response and render/
 6. Rust/WASM engines
 7. CLI toolkit (logic lives in TS modules; CLIs extractable later)
 8. InteractionWindow, SyncBlock, p2_moves, NoteType enum, TimestampedNote, SessionNote, SuggestionPayload — these schema types ship when their features ship
+9. GIF export (add later if users request it; WebM is the first-ship format)
 
 ---
 
@@ -133,7 +134,7 @@ End-to-end perceived parse time, including frontend request/response and render/
 3. Bone-length enforcement: after correction, every bone matches canonical length within 0.001.
 4. Deterministic: identical inputs → identical output. No randomness, no mutable state.
 5. Sequence boundary blending: linear interpolation over 0.25 beats at move boundaries.
-6. BackFollow projection produces 18 normalized [0,1] 2D coordinate pairs using a stable normalization box computed for the loaded move preview or loaded sequence playback/export session, not per-frame normalization.
+6. BackFollow projection: `computeNormalizationBox(poses, camera)` computes a stable bounding box once per move preview or sequence session. `projectPose(pose, camera, box)` produces 18 normalized [0,1] 2D coordinate pairs using that precomputed box. No per-frame recomputation, no hidden mutable state.
 
 ### Req 4: Rhythm Engine
 
@@ -142,7 +143,7 @@ End-to-end perceived parse time, including frontend request/response and render/
 **Acceptance Criteria:**
 1. `generateBeatEvents(toque, tempoBpm, beatRange)` returns deterministic sorted events.
 2. BeatClock: `beatToMs(b) = b * msPerBeat`, round-trip within 1e-9.
-3. Typed stroke validation per instrument. Unknown notes/strokes → error, not silent skip.
+3. Typed stroke validation per instrument at schema parse time via Zod. `validateToque` handles structural/semantic consistency only (bar_length, event bounds, instrument presence) — it does NOT re-check stroke enum values.
 4. Allowed strokes: atabaque (`open`, `slap`, `bass`, `muted`), berimbau (`dobrao`, `solta`, `presa`, `caxixi`), pandeiro (`open`, `slap`, `thumb_roll`).
 
 ### Req 5: 18-Joint Skeleton
@@ -167,6 +168,7 @@ End-to-end perceived parse time, including frontend request/response and render/
 5. No timeout, no retries, no network dependency.
 6. Parser-core execution completes synchronously in < 10ms.
 7. `"jinga armada quesada bencao martelo mi-lua compasso mia lua frent"` resolves all 7 moves.
+8. Deterministic tie-break: exact > longest span > lower edit distance > longer alias > canonical ID lexical order. Output is stable regardless of ontology load order.
 
 ### Req 7: Typed Beat Event Strokes
 
@@ -236,26 +238,30 @@ Beat events are schema-validated using instrument-specific note types; invalid s
 3. Save/load/list/delete via StorageBackend interface.
 4. Saved sequences retrievable after app restart.
 
-### Req 13: GIF Export
+### Req 13: Video Export
 
-**Effort: M.** GIF primary, webm secondary.
+**Effort: S.** Silent WebM video via MediaRecorder with tempo override.
 
 **Acceptance Criteria:**
-1. Export captures BackFollow Canvas frames.
-2. GIF export completes within 60s for a 30-second sequence.
-3. WebM via MediaRecorder as secondary option.
-4. Silent export in first ship.
-5. Download triggers automatically.
+1. Export captures BackFollow Canvas frames as WebM video via MediaRecorder.
+2. Export dialog lets user set tempo (BPM) for the exported video, independent of the playback tempo used during editing.
+3. Export tempo override applies only to the export job. It does not mutate the loaded sequence, the current playback tempo, or any editor state.
+4. WebM export completes within 30s for a 30-second sequence.
+5. Silent export in first ship.
+6. Download triggers automatically.
+7. GIF export is not in first ship. Can be added later if users request it.
 
 ### Req 14: WarningsPanel
 
 **Effort: S.** Single zustand store + single WarningsPanel component.
 
 **Acceptance Criteria:**
-1. Warning kinds: `low_confidence_parse`, `no_animation`, `export_failure`, `incomplete_toque_pattern`.
+1. Warning kinds: `low_confidence_parse`, `unresolved_parse`, `no_animation`, `export_failure`, `incomplete_toque_pattern`.
 2. Every anomaly pushes a Warning to the store.
 3. WarningsPanel renders all active warnings.
 4. No toast notifications, no console-only warnings that bypass the store.
+5. "Move not found" (move_id in sequence but no Move JSON loaded) maps to `no_animation` warning kind. The renderer shows a placeholder for that move; the rest of the sequence remains visible and editable.
+6. Unresolved parse spans (no alias match found) map to `unresolved_parse` warning kind. The chip strip shows the raw span text; the warning includes the unresolved text and its position in the input.
 
 ### Req 15: Simplified Ops
 

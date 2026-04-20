@@ -265,17 +265,38 @@ BFS from Hip (index 9). For each bone: normalize direction, child = parent + dir
 ```typescript
 export type CameraAngle = 'backFollow';
 
+export interface BoundingBox {
+  minX: number; maxX: number;
+  minY: number; maxY: number;
+}
+
 export interface ProjectedPose {
   joints: Array<[number, number]>; // 18 pairs, normalized [0, 1]
   connections: Array<[number, number]>; // 17 bone index pairs
 }
 
-export function projectPose(pose: Pose, camera: CameraAngle): ProjectedPose;
+/**
+ * Compute a stable normalization box from a set of poses.
+ * Call ONCE per move preview or ONCE per loaded sequence playback/export session.
+ * The box includes 10% padding on all sides.
+ */
+export function computeNormalizationBox(poses: Pose[], camera: CameraAngle): BoundingBox;
+
+/**
+ * Project a single pose using a precomputed normalization box.
+ * The box MUST come from computeNormalizationBox — do not recompute per frame.
+ */
+export function projectPose(pose: Pose, camera: CameraAngle, box: BoundingBox): ProjectedPose;
 ```
 
-**BackFollow:** X = `joint.x + 0.15 * joint.z`, Y = `1.0 - joint.y`. Normalize to [0,1] with 10% padding using a stable normalization box computed once per move preview or once per loaded sequence playback/export session.
+**BackFollow:** X = `joint.x + 0.15 * joint.z`, Y = `1.0 - joint.y`. Normalize to [0,1] using the precomputed `BoundingBox` with 10% padding.
 
-**DO NOT:** Use full 3D projection matrix. Return pixel coordinates. Normalize independently per frame.
+**Normalization lifecycle:**
+- Move preview: `computeNormalizationBox` with all keyframe poses of the previewed move.
+- Sequence playback/export: `computeNormalizationBox` with representative poses sampled across the full sequence.
+- The same box instance is reused for every `projectPose` call within that session.
+
+**DO NOT:** Use full 3D projection matrix. Return pixel coordinates. Normalize independently per frame. Recompute the box per frame. Hide mutable normalization state inside the module.
 
 ### LLD-2.5: `packages/shared/src/engine/motion.ts`
 
@@ -330,10 +351,14 @@ export function generateBeatEvents(toque: Toque, tempoBpm: number, beatRange: [n
 ```
 
 **`generateBeatEvents`:**
-1. `validateToque` first — throws on unknown instruments or invalid notes.
+1. `validateToque` first — checks structural/semantic consistency (bar_length > 0, events within bar bounds, valid instrument names). Stroke legality is already enforced by Zod at schema parse time; `validateToque` does NOT re-validate stroke enum values.
 2. For each instrument, for each beat in range at pattern resolution: check modulo bar_length.
 3. Create TimedBeatEvent with `wallClockMs = new BeatClock(tempoBpm).beatToMs(beat)`.
 4. Sort by beat ascending, then instrument name.
+
+**Stroke validation responsibility split:**
+- **Schema time (Zod):** Invalid stroke enum values (e.g. `'rim'` for atabaque) are rejected by `BeatEventSchema` discriminated union. This is the ONLY place stroke legality is checked.
+- **Runtime (`validateToque`):** Structural checks only — bar_length, event beat bounds, instrument presence. Does NOT duplicate stroke enum validation.
 
 **Allowed notes:** atabaque: open/slap/bass/muted. berimbau: dobrao/solta/presa/caxixi. pandeiro: open/slap/thumb_roll.
 
@@ -363,6 +388,15 @@ export function resolveAlias(token: string, ontology: Map<string, OntologyEntry>
 3. If no exact: compute Levenshtein to each alias. Best distance ≤ 2 → confidence `1.0 - (distance * 0.15)`.
 4. No match → return null.
 
+**Tie-break rules (deterministic ordering when multiple candidates score equally):**
+1. Exact match beats fuzzy match.
+2. Longer exact alias span beats shorter (multi-word alias wins over single-word).
+3. Lower edit distance beats higher.
+4. Longer alias string beats shorter (more specific alias preferred).
+5. Lexicographically earlier canonical ID wins as final tiebreaker.
+
+These rules ensure parser output is stable regardless of ontology file load order.
+
 UI warning styling treats confidence `<= 0.70` as low-confidence so the weakest accepted fuzzy matches are surfaced.
 
 ### LLD-4.2: `apps/api/src/parser/fuzzyParser.ts`
@@ -382,6 +416,8 @@ export function parsePrompt(prompt: string, ontology: Map<string, OntologyEntry>
 2. Normalize: collapse whitespace, trim.
 3. Normalize separators (comma, slash, arrow words, newlines) into boundary candidates, but preserve hyphens/spaces that may belong to valid aliases. Resolve the longest alias spans first across the normalized token stream before fuzzy fallback on unmatched spans.
 4. For each token: `resolveAlias`. Matched → MoveRef. Unmatched → unresolvedSpan.
+
+**Ontology load order:** Sort ontology entries by canonical ID (lexicographic ascending) before building the alias map. This makes parser tie behavior stable and diff reviews cleaner.
 
 **DO NOT:** Blindly split on `-` before alias matching.
 **DO NOT:** Reduce parsing to one-token-at-a-time matching when a multi-token alias exists.
@@ -535,6 +571,12 @@ export const useSystemStatus = create<{
 
 Every anomaly → push Warning. WarningsPanel renders. No other warning mechanism.
 
+**Warning kind mapping:**
+- `low_confidence_parse`: fuzzy match with confidence ≤ 0.70
+- `no_animation`: move_id resolved but no Move JSON loaded (renderer shows placeholder; rest of sequence stays visible/editable)
+- `incomplete_toque_pattern`: toque validation found structural issues
+- `export_failure`: MediaRecorder or download failed
+
 ---
 
 ## LLD-9: Content File Formats
@@ -591,10 +633,11 @@ Builder-authored summary.
 
 ```
 1. PlaybackControls.onClick → PlaybackEngine.play()
-2. rAF loop: performance.now() → BeatClock.msToBeat → currentBeat
-3. Notify subscribers: onBeatUpdate(beat, wallMs)
-4. StickFigureRenderer: poseAt(move, localBeat) → projectPose(pose, 'backFollow') → renderFrame()
-5. SequenceEditor: highlight current MoveChip
+2. PlaybackEngine.loadSequence already called computeNormalizationBox(sampledPoses, 'backFollow') → stored box
+3. rAF loop: performance.now() → BeatClock.msToBeat → currentBeat
+4. Notify subscribers: onBeatUpdate(beat, wallMs)
+5. StickFigureRenderer: poseAt(move, localBeat) → projectPose(pose, 'backFollow', box) → renderFrame()
+6. SequenceEditor: highlight current MoveChip
 ```
 
 ### Trace B: User types prompt and clicks Parse
@@ -602,11 +645,15 @@ Builder-authored summary.
 ```
 1. PromptInput.onSubmit → POST /parse { prompt }
 2. Server: parsePrompt(prompt, ontology)
-   a. Normalize → split → fuzzy match each token
-   b. "jinga" → ginga (0.85), "armada" → armada (1.0), etc.
-   c. Return ParseResult
+   a. Normalize whitespace/punctuation, preserve valid intra-alias hyphens/spaces
+   b. Resolve longest matching alias spans first across normalized input
+      "mi-lua compasso" → meia_lua_de_compasso (0.85), "armada" → armada (1.0)
+   c. Fuzzy-match remaining unmatched spans: "jinga" → ginga (0.85), etc.
+   d. Unmatched remainder → unresolvedSpan
+   e. Return ParseResult with per-move confidence + unresolved spans
 3. Frontend: store sequence → render ChipStrip
-4. Low-confidence chips get warning border
+4. Low-confidence chips (≤ 0.70) get warning border
+5. Unresolved spans → SystemStatus warning
 ```
 
 ---

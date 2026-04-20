@@ -8,9 +8,9 @@ Started: ____-__-__
 
 ## Summary
 
-~25–40 builder-days across 8 calendar weeks. TypeScript-only MVP. Zod schemas as source of truth. Deterministic parser. 18-joint skeleton. No Rust, no WASM, no LLM dependency.
+~25–40 builder-days across 8 calendar weeks. TypeScript-only MVP. Zod schemas as source of truth. Deterministic parser. 18-joint skeleton. No Rust, no WASM, no LLM dependency. Silent WebM video export with tempo override (no GIF).
 
-**Total estimated builder hours: 55–80h**
+**Total estimated builder hours: 57–84h**
 
 **Your schedule:** Weekdays ~6h total (Mon–Fri, late evenings). Weekends ~12h total (Sat–Sun). ~18h/week max.
 
@@ -104,17 +104,27 @@ Started: ____-__-__
 **Capacity: 18h (6h weeknights + 12h weekend)**
 
 ### 3. Ginga-in-browser proof (primary coding lane builds, YOU judge)
-- [ ] Minimal page: load ginga Move JSON → poseAt → project → render one Canvas frame
+- [ ] Minimal page: load ginga Move JSON → poseAt → computeNormalizationBox → projectPose → render one Canvas frame
 - [ ] Log beat events for São Bento Grande Regional
 - [ ] Builder verifies: stick figure looks like a ginga, beat events at correct times
 - **Your hours: 1–2h** (weeknight — run it, judge it)
+
+### 3a. Gold path fixture bundle (primary coding lane)
+- [ ] Blessed fixture: messy prompt, expected parse output, ginga library entry
+- [ ] Export snapshot added later after 5.10 (WebM export)
+- **Your hours: 0.5h** (weeknight review)
+
+### 3b. Single move end-to-end validation gate (YOU)
+- [ ] Ginga through full pipeline: corpus note → ontology → move JSON → preview → save/load round-trip
+- [ ] Hard gate before bulk content authoring
+- **Your hours: 1–2h** (weekend)
 
 ### 4.1 Reference-corpus notes for 7 moves (YOU)
 - [ ] 7 markdown files under content/reference-corpus/first-ship/
 - [ ] Each: canonical id, aliases, mechanics summary, source pointers, keyframe plan
 - **Your hours: 8–12h** (full weekend — domain work, reading books)
 
-**Week 3 spend: ~9–14h**
+**Week 3 spend: ~11–17h**
 
 ---
 
@@ -154,7 +164,7 @@ Started: ____-__-__
 - **Your hours: 1h** (weeknight review)
 
 ### 5.3 SystemStatus store + WarningsPanel (primary coding lane)
-- [ ] 4 warning kinds, zustand store, single panel
+- [ ] 5 warning kinds (`low_confidence_parse`, `unresolved_parse`, `no_animation`, `export_failure`, `incomplete_toque_pattern`), zustand store, single panel
 - **Your hours: 0.5h** (weeknight review)
 
 ### 5.4 StickFigureRenderer (primary coding lane)
@@ -166,7 +176,7 @@ Started: ____-__-__
 - **Your hours: 1–2h** (weekend — verify timing)
 
 ### 5.6 PromptInput + Parse flow (primary coding lane)
-- [ ] Type → Parse → chip strip. Confidence `<= 0.70` → warning styling. Unresolved spans → SystemStatus.
+- [ ] Type → Parse → chip strip. Confidence `<= 0.70` → `low_confidence_parse` warning. Unresolved spans → `unresolved_parse` warning via SystemStatus.
 - **Your hours: 1–2h** (weeknight review)
 
 ### 5.7 SequenceEditor — chip correction (primary coding lane)
@@ -181,9 +191,9 @@ Started: ____-__-__
 - [ ] Save with name + tags + notes string. Load from library. Persists across restarts.
 - **Your hours: 1h** (weeknight review)
 
-### 5.10 GIF + WebM export (primary coding lane)
-- [ ] GIF within 60s for 30s sequence. WebM via MediaRecorder. Silent. Download triggers.
-- **Your hours: 1–2h** (weeknight review)
+### 5.10 WebM video export with tempo override (primary coding lane)
+- [ ] Export dialog with tempo (BPM) input. Tempo override is export-only (does not mutate sequence or playback). WebM via MediaRecorder within 30s for 30s sequence. Silent. Download triggers.
+- **Your hours: 1h** (weeknight review)
 
 ### 5.11 Human UX review (YOU)
 - [ ] Full loop: messy prompt → correct chips → play → save → reload → export
@@ -199,8 +209,8 @@ Started: ____-__-__
 
 ### Integration testing + bug fixes (primary coding lane + you)
 - [ ] E2E smoke: parse → save → load → verify identical
-- [ ] CLI pipeline: parse route returns valid sequences
-- [ ] Export: non-empty GIF/webm produced
+- [ ] API smoke script: parse route returns valid sequences via HTTP
+- [ ] Export: non-empty WebM produced
 - **Your hours: 4–6h** (weekend)
 
 ### Final human review (YOU)
@@ -220,11 +230,11 @@ Started: ____-__-__
 |------|-------|-----------|
 | 1 | Scaffold + Zod schemas | 6–8h |
 | 2 | TS engines + parser | 9–11h |
-| 3 | Ginga proof + corpus | 9–14h |
+| 3 | Ginga proof + fixture + E2E gate + corpus | 11–17h |
 | 4–5 | Content authoring (7 moves) | 18–26h |
 | 6–7 | UI loop | 15–22h |
 | 8 | Hardening | 6–9h |
-| **Total** | | **55–80h** |
+| **Total** | | **57–84h** |
 
 ---
 
@@ -253,6 +263,8 @@ Started: ____-__-__
 | 2 | 2.7 Rhythm engine | not started | | | |
 | 2 | 2.8 Parser | not started | | | |
 | 3 | 3. Ginga proof | not started | | | |
+| 3 | 3a. Gold path fixture | not started | | | |
+| 3 | 3b. Single move E2E gate | not started | | | |
 | 3 | 4.1 Corpus notes | not started | | | |
 | 4–5 | 4.2–4.5 Content | not started | | | |
 | 6–7 | 5.1–5.11 UI loop | not started | | | |

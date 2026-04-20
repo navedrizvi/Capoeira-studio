@@ -2,9 +2,9 @@
 
 ## 0. Overview
 
-The Capoeira Sequencia MVP is a local-first TypeScript application that takes a capoeirista's messy freeform class notes, parses them into structured move sequences via deterministic fuzzy matching, renders them as beat-correct stick-figure animation from a back-follow camera, lets the user iterate chip-by-chip, saves to a personal library, and exports shareable GIFs.
+The Capoeira Sequencia MVP is a local-first TypeScript application that takes a capoeirista's messy freeform class notes, parses them into structured move sequences via deterministic fuzzy matching, renders them as beat-correct stick-figure animation from a back-follow camera, lets the user iterate chip-by-chip, saves to a personal library, and exports shareable video clips.
 
-**First shippable MVP:** solo mode, back-follow camera, São Bento Grande Regional, seven book-grounded animated moves, deterministic parser, graphics-only playback, local save/load, one notes field, Chrome visual export (GIF primary, webm secondary). ~25–40 builder-days.
+**First shippable MVP:** solo mode, back-follow camera, São Bento Grande Regional, seven book-grounded animated moves, deterministic parser, graphics-only playback, local save/load, one notes field, Chrome silent WebM video export with tempo override. ~25–40 builder-days.
 
 ### Architecture
 
@@ -18,7 +18,7 @@ The Capoeira Sequencia MVP is a local-first TypeScript application that takes a 
 ### Design Principles
 
 1. **Shortest path to proving the product.** One move, one toque, one view, end-to-end. Phase 0.5 ginga-in-browser proof before UI work.
-2. **Local-first, offline-first.** Two terminal tabs (api, web). No cloud, no LLM dependency.
+2. **Local-first, offline-first.** Two terminal tabs (api, web). No cloud, no LLM dependency. **First-ship operating model:** the delivered artifact is a localhost developer tool — the user runs `npm run dev` for both the Hono API (port 8000) and the Vite frontend (port 5173), then opens Chrome. No packaged desktop shell, no hosted deployment, no installer. Practitioners who use this are comfortable with a terminal.
 3. **Zod is the single source of truth.** All data contracts defined as Zod schemas. Types via `z.infer`. No generated files.
 4. **Deterministic parser.** Fuzzy match against aliases. Zero latency, offline, no provider dependency.
 5. **No silent fallback.** Every uncertainty surfaces through SystemStatus store → WarningsPanel.
@@ -28,7 +28,7 @@ The Capoeira Sequencia MVP is a local-first TypeScript application that takes a 
 
 ### Success Criterion
 
-A practitioner types a solo sequencia → sees parsed sequence within 500ms → plays back-follow stick-figure animation with first frame < 1s → corrects chip-by-chip → saves with notes → reopens a week later → exports 30s silent GIF in Chrome within 60s.
+A practitioner types a solo sequencia → sees parsed sequence within 500ms → plays back-follow stick-figure animation with first frame < 1s → corrects chip-by-chip → saves with notes → reopens a week later → exports 30s silent WebM video in Chrome within 30s (optionally at a different tempo).
 
 This is an end-to-end UX target. Parser-core execution remains budgeted separately under `< 10ms`.
 
@@ -132,7 +132,7 @@ capoeira/
 │   │       └── index.ts
 │   └── web/                          # React + Vite
 │       └── src/
-│           ├── components/           # SequenceEditor, PlaybackControls, ExportDialog, PromptInput, WarningsPanel
+│           ├── components/           # SequenceEditor, PlaybackControls, ExportDialog (tempo override), PromptInput, WarningsPanel
 │           ├── renderers/            # types.ts, StickFigureRenderer.ts
 │           ├── playback/             # PlaybackEngine.ts
 │           ├── stores/               # systemStatus.ts, sequence.ts, ui.ts
@@ -366,7 +366,9 @@ BFS from Hip outward. Normalize direction, set child = parent + direction × can
 
 ### BackFollow Projection
 
-`X: joint.x + 0.15 * joint.z`, `Y: 1.0 - joint.y`. Normalize to [0,1] with 10% padding using a stable bounding box computed once for the loaded move preview or loaded sequence playback/export session. Do not recompute normalization independently per frame.
+`X: joint.x + 0.15 * joint.z`, `Y: 1.0 - joint.y`. Normalize to [0,1] with 10% padding using a stable bounding box.
+
+**API:** `computeNormalizationBox(poses, camera)` computes the box once. `projectPose(pose, camera, box)` projects using that precomputed box. The box is computed once per move preview or once per loaded sequence playback/export session. Do not recompute per frame, do not hide mutable state.
 
 ---
 
@@ -381,7 +383,7 @@ export class BeatClock {
 }
 ```
 
-`generateBeatEvents`: validate toque strokes, iterate instruments × beats, sort by beat then instrument. Deterministic.
+`generateBeatEvents`: validate toque structure (bar_length, event bounds, instrument presence), iterate instruments × beats, sort by beat then instrument. Deterministic. Stroke enum legality is enforced by Zod at schema parse time, not re-checked here.
 
 ---
 
@@ -399,13 +401,33 @@ See LLD for exact contracts. Summary:
 - **StickFigureRenderer**: Canvas 2D, earth-tone palette, phosphor accent for machine state only.
 - **PlaybackEngine**: rAF loop, BeatClock, subscriber pattern. 30 fps target.
 - **StorageBackend**: atomic save via temp + rename. Local JSON files.
-- **SystemStatus**: zustand store, 4 warning kinds, single WarningsPanel.
+- **SystemStatus**: zustand store, 5 warning kinds, single WarningsPanel.
+
+### Export
+
+Silent WebM video via MediaRecorder. Export dialog includes tempo (BPM) override so the user can export at a different tempo than they used during editing. Export tempo override applies only to the export job — it does not mutate the loaded sequence or current playback tempo. No GIF encoder in first ship.
 
 ---
 
 ## 8. Testing Strategy
 
 Unit tests with specific examples as primary approach. Property tests (fast-check) for schema round-trips and engine determinism only. vitest for all TS.
+
+---
+
+## 8a. UX Guarantees (Explicit Contracts)
+
+These are load-bearing UX contracts that implementation agents must not weaken:
+
+1. **Parse transparency:** Every non-exact parse must surface either confidence score, alternative candidates, or unresolved span text back to the user via the chip strip and SystemStatus. No hidden interpretation — the user always knows what the parser did.
+
+2. **Degraded playback:** If one move in a sequence is missing animation data, the rest of the sequence remains visible and editable. The missing move renders as a placeholder with a `no_animation` warning. No hard failure, no blank canvas.
+
+3. **Session consistency:** Preview, playback, and export use the same `computeNormalizationBox` → `projectPose` pipeline for the same loaded artifact. The user never sees one scale in preview and a different scale in export.
+
+4. **Save-trust:** After save, the saved sequence must round-trip identically on reload. This is primarily an internal correctness guarantee enforced by tests (`JSON.parse(JSON.stringify(entry))` identity). The UX surface is minimal: the loaded sequence must be visually identical to what was saved, and the save action should confirm success. No explicit "saved and verified" UI state is required in first ship — the trust comes from the round-trip tests, not a visible verification step.
+
+5. **Warning unification:** All user-visible anomalies enter through `SystemStatus` store → `WarningsPanel`. No side-channel banners, no hidden console errors, no component-local warning logic. This is the single warning path.
 
 ---
 
@@ -416,7 +438,7 @@ Unit tests with specific examples as primary approach. Property tests (fast-chec
 | Empty prompt | 400 `empty_prompt` |
 | Unknown move token | Unresolved span in ParseResult |
 | Invalid content file | Reject with validation errors |
-| Move not found | Renderer shows placeholder + warning |
+| Move not found | Renderer shows placeholder + `no_animation` warning via SystemStatus. Rest of sequence remains visible/editable. |
 | Write failure | Atomic save ensures no corruption |
 | Export failure | Warning in SystemStatus |
 

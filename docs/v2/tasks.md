@@ -6,6 +6,8 @@ TypeScript-only MVP. Zod schemas as source of truth. Deterministic parser. 18-jo
 
 **Build order:** scaffold → Zod schemas + TS engines + deterministic parser → ginga-in-browser proof → content authoring (7 moves) → UI loop (parse → edit → play → save → export) → hardening.
 
+**Export:** Silent WebM video via MediaRecorder with tempo override. No GIF in first ship.
+
 **Ops:** One branch per slice. `npm test` before merge. Human review on content and UX changes.
 
 **Testing:** Unit tests with specific examples as primary approach. Property tests (fast-check) for schema round-trips and engine determinism only. vitest for all TS.
@@ -69,7 +71,8 @@ TypeScript-only MVP. Zod schemas as source of truth. Deterministic parser. 18-jo
   - [ ] 2.5 BackFollow projection
     **LLD Reference:** LLD-2.4
     **File:** `packages/shared/src/engine/project.ts`
-    **Tests:** 18 joint pairs, 17 connections, all coords in [0,1], and stable normalization box across a loaded move/sequence so repeated frame projection does not change apparent scale/camera framing when pose extents stay within the precomputed box.
+    **Exports:** `computeNormalizationBox(poses, camera)` → `BoundingBox`, `projectPose(pose, camera, box)` → `ProjectedPose`
+    **Tests:** 18 joint pairs, 17 connections, all coords in [0,1]. Stable normalization: `computeNormalizationBox` called once, then multiple `projectPose` calls produce consistent framing. No mutable state hidden in module.
 
   - [ ] 2.6 Motion engine (poseAt + sequencePoses)
     **LLD Reference:** LLD-2.5
@@ -79,12 +82,12 @@ TypeScript-only MVP. Zod schemas as source of truth. Deterministic parser. 18-jo
   - [ ] 2.7 Rhythm engine (BeatClock + generateBeatEvents)
     **LLD Reference:** LLD-3.1
     **File:** `packages/shared/src/engine/rhythm.ts`
-    **Tests:** BeatClock round-trip within 1e-9, deterministic events, invalid stroke → error.
+    **Tests:** BeatClock round-trip within 1e-9, deterministic events. Stroke legality is enforced by Zod at schema parse time (see 2.1a); `validateToque` checks structural/semantic consistency only (e.g. bar_length > 0, events within bar bounds). Test that `validateToque` does NOT re-check stroke enum values.
 
   - [ ] 2.8 Deterministic fuzzy parser
     **LLD Reference:** LLD-4.1, LLD-4.2
     **Files:** `apps/api/src/parser/aliasResolver.ts`, `apps/api/src/parser/fuzzyParser.ts`
-    **Tests:** Messy prompt resolves all 7 moves. Multi-word aliases resolve. Hyphenated aliases are not fragmented incorrectly. Empty → error. Unknown → unresolved span. No network, no async, parser core < 10ms.
+    **Tests:** Messy prompt resolves all 7 moves. Multi-word aliases resolve. Hyphenated aliases are not fragmented incorrectly. Empty → error. Unknown → unresolved span. No network, no async, parser core < 10ms. Tie-break: equal-distance candidates resolve deterministically per tie-break rules (exact > longest span > lower distance > longer alias > canonical ID lexical). Ontology loaded in canonical-ID sort order before building alias map.
 
 ---
 
@@ -95,12 +98,27 @@ TypeScript-only MVP. Zod schemas as source of truth. Deterministic parser. 18-jo
   **What:** Minimal HTML page that:
   1. Loads ginga Move JSON.
   2. Calls `poseAt` at several beats.
-  3. Projects via BackFollow.
+  3. Projects via BackFollow using `computeNormalizationBox` + `projectPose`.
   4. Renders one frame to Canvas using StickFigureRenderer.
   5. Generates beat events and logs them.
   **Human review:** Builder verifies stick figure looks like a ginga and beat events are correct.
   **Done when:** Builder confirms. Go/no-go gate before UI work.
   **DO NOT:** Build the full UI.
+
+- [ ] 3a. Gold path fixture bundle
+  **Depends on:** 3, 4.1 (ginga corpus note)
+  Create one blessed fixture bundle that serves as the single source of truth for all agents and review lanes:
+  1. `tests/fixtures/gold-path/prompt.txt` — the messy 7-move prompt
+  2. `tests/fixtures/gold-path/expected-parse.json` — expected ParseResult
+  3. `tests/fixtures/gold-path/ginga-library-entry.json` — one saved LibraryEntry
+  4. `tests/fixtures/gold-path/ginga-export-snapshot.webm` — reference export (generated after 5.10)
+  **Done when:** Fixture files exist and are used by parser tests and integration tests.
+
+- [ ] 3b. Single move end-to-end validation gate
+  **Depends on:** 3, 4.1 (ginga only)
+  One fully authored move (ginga) through the complete pipeline: corpus note → ontology JSON → move JSON → BackFollow preview → save/load round-trip. This flushes bad abstractions before multiplying by seven.
+  **Human review:** Builder confirms ginga passes Gold Regional Standard AND round-trips through save/load.
+  **Done when:** Builder signs off. Hard gate before bulk content authoring (4.2–4.3 for remaining 6 moves).
 
 ---
 
@@ -168,8 +186,8 @@ TypeScript-only MVP. Zod schemas as source of truth. Deterministic parser. 18-jo
   - [ ] 5.9 Save/Load with notes
     **Done when:** Save with name + tags + notes. Load from library. Persists across restarts.
 
-  - [ ] 5.10 GIF + WebM export
-    **Done when:** GIF within 60s for 30s sequence. WebM via MediaRecorder. Silent. Download triggers.
+  - [ ] 5.10 WebM video export with tempo override
+    **Done when:** Export dialog with tempo (BPM) input. WebM via MediaRecorder within 30s for 30s sequence. Silent. Download triggers. No GIF encoder.
 
   - [ ] 5.11 Human UX review
     **Human review:** Builder tests full loop: messy prompt → correct chips → play → save → reload → export.
