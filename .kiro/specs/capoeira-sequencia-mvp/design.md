@@ -4,45 +4,49 @@
 
 The Capoeira Sequencia MVP is a local-first polyglot application that takes a capoeirista's messy freeform class notes, parses them into structured move sequences, renders them as beat-correct stick-figure animation, lets the user iterate chip-by-chip until the rendering matches what the instructor showed, saves to a personal library with notes, and exports shareable clips.
 
-The **first shippable MVP** is deliberately narrow: solo mode, side-profile camera, São Bento Grande Regional only, three animated moves (ginga, armada, esquiva lateral), graphics-only playback, local save/load, one notes field, visible warnings, and Chrome-tested visual export. The larger product roadmap remains designed here as phased work: multi-angle rendering, jogo/P2/SyncBlocks, fuller glossary and suggestions, audio, book ingestion, authoring UI, eval harness, and Carybé. Scope reduction means phase sequencing, not deletion.
+The **first shippable MVP** is deliberately narrow in UI and playback surface: solo mode, one-player back-follow camera (GTA/RPG-style camera behind the player's back), São Bento Grande Regional only, seven book-grounded animated moves (ginga, armada, queixada, bênção, martelo, meia-lua de compasso, meia-lua de frente), graphics-only playback, local save/load, one notes field, visible warnings, and Chrome-tested visual export. The larger product roadmap remains designed here as phased work: multi-angle rendering, jogo/P2/SyncBlocks, fuller glossary and suggestions, audio, Capoeira_Mestre_Surveyor movement-domain feedback, automated book ingestion, authoring UI, eval harness, and Carybé. Scope reduction means phase sequencing, not deletion.
 
 **No information loss rule:** first-ship design sections must identify the smallest implementation path while preserving the larger design contracts as post-MVP subsections. Agent-facing contracts should say what is active now and what is deferred; they should not remove future capabilities unless the requirements explicitly reject them.
 
 ### Language split (load-bearing architectural decision)
 
 - **Rust (`crates/`)** — pure deterministic core. `schema-types` is the source of truth for all data contracts and generates TypeScript types (`ts-rs`) and JSON Schema (`schemars`). `motion-core` and `rhythm-core` own all engine math, invoked at the command line via CLIs (`cli-validate`, `cli-timeline`, `cli-project`, `cli-pose-at-beat`, `cli-render-plan`, `cli-export-plan`) and compiled to WASM for browser use. The earlier separate hand-written TypeScript engine-port plan is retired to avoid permanent dual maintenance.
-- **TypeScript (`packages/web`, `apps/api`, `cli/`)** — everything the user interacts with plus thin engine adapters. React frontend, Canvas-based renderers (stick figure first; Carybé via ONNX Runtime Web / WebGPU post-MVP), Playback Engine, Sequence Editor, post-MVP Authoring Tool, post-MVP Web Audio synthesis, and a small Hono backend providing `/parse`, `/library/*`, and first-ship routes. Parser uses `zod` structured validation through an `LLMProvider` interface; hosted providers and Ollama are adapters, with provider selection via env config.
-- **Offline pipelines (`pipelines/`, post-MVP)** — Carybé model training (outputs ONNX) and book ingestion. May use Python. Never in user runtime.
+- **TypeScript (`packages/web`, `apps/api`, `cli/`)** — everything the user interacts with plus thin engine adapters. React frontend, Canvas-based renderers (stick figure first; Carybé via ONNX Runtime Web / WebGPU post-MVP), Playback Engine, Sequence Editor, post-MVP Authoring Tool UI, post-MVP Web Audio synthesis, and a small Hono backend providing `/parse`, `/library/*`, and first-ship routes. Parser uses `zod` structured validation through an `LLMProvider` interface; hosted providers and Ollama are adapters, with provider selection via env config.
+- **Curated content (`content/`)** — first-ship ontology, move JSON, toque JSON, and reference-corpus notes. Book-grounded authoring is content work with CLI validation and human review, not a separate runtime service.
+- **Offline/domain pipelines (`pipelines/`, post-MVP automation)** — Carybé model training (outputs ONNX), automated book ingestion, and Capoeira_Mestre_Surveyor movement-domain training/evaluation. May use Python. Never in first-ship user runtime. Any later local critique runtime is behind an explicit interface and produces advisory output only.
 
 ### Success criterion
 
-First shippable MVP: a practitioner types a solo sequencia using the initial three-move vocabulary → sees a parsed structured sequence within **3 seconds** when the configured LLM provider is available → visually plays it in side profile to São Bento Grande Regional timing, with optional minimal drum cue and first frame rendering within **1 second** of pressing play → iterates chip-by-chip → saves with one notes field → reopens a week later → exports a 30-second silent visual clip or GIF in Chrome within **60 seconds**.
+First shippable MVP: a practitioner types a solo sequencia using the initial seven-move vocabulary → sees a parsed structured sequence within **3 seconds** when the configured LLM provider is available → visually plays it from a one-player back-follow camera to São Bento Grande Regional timing, with optional minimal drum cue and first frame rendering within **1 second** of pressing play → iterates chip-by-chip → saves with one notes field → reopens a week later → exports a 30-second silent visual clip or GIF in Chrome within **60 seconds**.
 
 Post-MVP sound release: the same flow also plays a serviceable sound palette to the selected toque, maintains audio-visual sync, exposes sound controls and missing-audio warnings, and exports clips with synchronized audio. The default palette should point toward capoeira bateria where useful; authentic recorded berimbau/bateria and experimental palettes are later sound packs.
 
 ### Design principles
 
-1. **Shortest path to proving the product.** One move, one toque, one view, graphics-first end-to-end, then scale. A Phase 0.5 ginga-in-terminal checkpoint (console logs of beat events and poses at correct timestamps) precedes *any* UI work.
+1. **Shortest path to proving the product.** One move, one toque, one view, graphics-first end-to-end, then scale to the seven book-grounded initial moves. A Phase 0.5 ginga-in-terminal checkpoint (console logs of beat events and poses at correct timestamps) precedes *any* UI work.
 2. **Strong core, flexible shell.** Rust engines survive later phases without rewrites. Browser code consumes them through WASM adapters so engine math has one implementation.
 3. **Local-first, offline-first.** No cloud dependency. Three terminal tabs (api, web, ollama) are the dev setup. Docker is optional, for CI/Linux only.
 4. **Composable toolkit.** Every core capability is a CLI tool with JSON I/O. The UI is a presentation layer.
-5. **ML is additive.** Stick-figure renderer and first-ship editing work without any trained model. Carybé remains a preserved roadmap target with an explicit fallback.
+5. **ML is assistive, never authoritative.** Stick-figure renderer and first-ship editing work without any trained model. LLMs may help summarize book mechanics and propose rough keyframes. Later, the Capoeira_Mestre_Surveyor may critique rendered movement locally. In every phase, builder review decides canonical content. Carybé remains a preserved roadmap target with an explicit fallback.
 6. **No silent fallback.** Every uncertainty surfaces through a single `SystemStatus` store rendered by a single `WarningsPanel` — not five scattered warning patterns.
 7. **Builder is the semantic authority.** Books enrich, never override.
 8. **Beat_Clock is the single timing source.** One clock per playback session. Animation, visual beat indicators, optional DrumCue, export, editor preview, and post-MVP audio all read from it.
 9. **Rust is the engine implementation; WASM is the browser bridge.** Golden-vector CI tests enforce that browser adapters match Rust CLI output within tolerance.
-10. **Human review is load-bearing.** User-facing surfaces pass batched UX checkpoints. Animated move verification happens in batches and from every camera angle available in the current phase.
+10. **Human review is load-bearing.** User-facing surfaces pass batched UX checkpoints. Animated move verification happens in a close builder loop until each first-ship move reaches the Gold Regional Standard for form, technique, rhythm, and back-follow camera readability.
 
 ### MVP core vs. stretch
 
 | First Shippable MVP Core | Preserved Roadmap / Later |
 |---|---|
-| Stick-figure renderer | Book ingestion pipeline |
-| Parse → edit → side-profile visual play → visual export loop | Carybé renderer interface, disabled/fallback state, ML model training, and interactive renderer |
+| Stick-figure renderer | Automated book ingestion pipeline |
+| Parse → edit → back-follow visual play → visual export loop | Carybé renderer interface, disabled/fallback state, ML model training, and interactive renderer |
 | Correction-data capture | Alias candidate extraction from corrections |
-| Sequence library with notes + timestamps | Cross-reference ingestion (LCB, Assunção, Lewis, Downey) |
+| Sequence library with notes + timestamps | Large-scale cross-reference ingestion (LCB, Assunção, Lewis, Downey) |
 | One freeform notes field | Jogo/timestamped/session notes |
-| Three hand-authored moves and one toque | Move library glossary, 10–15 animated moves, 4 toques, 100–150 ontology entries |
+| Seven book-grounded hand-authored moves and one toque | Move library glossary, 10–15+ animated moves, 4 toques, 100–150 ontology entries |
+| First ontology + curated reference-corpus notes | Automated PDF extraction, hybrid retrieval, provenance lens |
+| Gold Regional Standard human loop for first moves | Broader style/lineage variants after MVP |
+| Human movement critique by builder | Capoeira_Mestre_Surveyor local critique + Movement_Domain_Learnings |
 | CLI toolkit needed for Phase 0.5 and first loop | Full CLI parity, headless export, eval CLI |
 | Optional minimal drum cue | Post-MVP sound layer, authentic sample packs, techno/experimental sound palettes, and audio-bearing export |
 | WarningsPanel from day 1 | Trained ML suggestion model, provenance lens, trace mode, mandinga view, street roda mode |
@@ -56,7 +60,7 @@ graph TB
     subgraph Browser["Browser (React + TypeScript)"]
         UI[React UI Layer]
         SE[Sequence Editor]
-        VG[Side View first<br/>View Grid post-MVP]
+        VG[Back-Follow View first<br/>View Grid post-MVP]
         SFR[StickFigureRenderer]
         CR[CarybeRenderer<br/>post-MVP ONNX Runtime Web / WebGPU]
         AL[Audio Layer<br/>post-MVP Web Audio API]
@@ -65,7 +69,7 @@ graph TB
         RE_WASM[Rhythm Engine WASM adapter<br/>golden-tested vs Rust CLI]
         SS[SystemStatus store]
         WP[WarningsPanel]
-        AT[Authoring Tool<br/>post-MVP manual draggable joints]
+        AT[Authoring Tool UI<br/>post-MVP manual draggable joints]
         GL[Move Library Glossary<br/>post-MVP]
 
         UI --> SE
@@ -136,13 +140,18 @@ graph TB
         TQ[Toque Catalog]
         LIB[Sequence Library]
         EV[Eval Corpus]
-        ILL[Illustrations stretch]
+        REF[Reference Corpus<br/>first-ship curated notes]
+        ILL[Illustrations / extracted assets<br/>post-MVP automation]
     end
 
-    subgraph Pipelines["Offline Pipelines (pipelines/) — POST-MVP"]
-        BIP[Book Ingestion<br/>may use Python]
+    subgraph Pipelines["Offline Pipelines (pipelines/) — POST-MVP AUTOMATION"]
+        BIP[Automated Book Ingestion<br/>may use Python]
+        CMS[Capoeira Mestre/Surveyor<br/>movement-domain critique]
         CT[Carybé Training<br/>may use Python<br/>exports ONNX]
         BIP --> ONT
+        BIP --> CMS
+        CMS --> MOV
+        CMS --> ONT
         CT -.ONNX.-> CR
     end
 
@@ -155,6 +164,8 @@ graph TB
     SB --> LIB
     SB --> ONT
     Parser --> ONT
+    REF --> ONT
+    REF --> MOV
     ME_WASM --> MOV
     RE_WASM --> TQ
 
@@ -228,7 +239,7 @@ capoeira/
 │   │   │   │   ├── NotesMode/        # Single textarea first; richer notes post-MVP
 │   │   │   │   ├── PlaybackControls/
 │   │   │   │   ├── ExportDialog/
-│   │   │   │   ├── AuthoringTool/    # Post-MVP
+│   │   │   │   ├── AuthoringTool/    # Post-MVP UI
 │   │   │   │   ├── PromptInput/
 │   │   │   │   └── WarningsPanel/
 │   │   │   ├── renderers/
@@ -296,7 +307,9 @@ capoeira/
 │   ├── moves/_schema.json  +  *.json
 │   ├── poses/_schema.json  +  *.json
 │   ├── toques/_schema.json  +  *.json
-│   ├── illustrations/                # Post-MVP: book-ingestion output
+│   ├── reference-corpus/             # First-ship curated mechanics/provenance notes
+│   ├── movement-domain/              # Post-MVP Surveyor learnings and critique training data
+│   ├── illustrations/                # Post-MVP: automated book-ingestion assets
 │   └── eval/
 │       ├── corpus.json
 │       └── results/
@@ -305,6 +318,7 @@ capoeira/
 ├── exports/
 ├── pipelines/                        # Offline, post-MVP
 │   ├── ingest/
+│   ├── surveyor/
 │   └── carybe/
 ├── tests/
 │   └── golden/
@@ -629,7 +643,7 @@ pub trait MotionEngine {
     fn project(&self, pose: &Pose, camera: CameraAngle) -> Result<ProjectedPose, MotionError>;
 }
 
-pub enum CameraAngle { SideProfile, Mirror, OverTheShoulder, Overhead }
+pub enum CameraAngle { BackFollow, SideProfile, Mirror, OverTheShoulder, Overhead }
 
 pub struct ProjectedPose {
     pub joints: [(f64, f64); 17],
@@ -637,7 +651,9 @@ pub struct ProjectedPose {
 }
 ```
 
-**First-ship camera:** `SideProfile` only. `Mirror`, `OverTheShoulder`, and `Overhead` remain in the enum/roadmap but are not required to render correctly until their post-MVP projection slices.
+**First-ship camera:** `BackFollow` only. This is a one-player GTA/RPG-style camera behind and slightly above the player's back, looking forward along the player's facing/movement direction. `SideProfile`, `Mirror`, `OverTheShoulder`, and `Overhead` remain in the enum/roadmap but are not required to render correctly until their post-MVP projection slices.
+
+**BackFollow projection contract:** The camera must make stance width, guard, torso orientation, ground contact, weight transfer, forward steps, retreats, pivots, rasteiras, fintas/feints, and vingativa-style entries readable. This view is iterated with the builder as part of the movement-authoring loop; projection math passing tests is not enough.
 
 **Interpolation:** cubic Hermite spline between keyframes. Bone-length correction pass after interpolation — each bone rescaled to canonical length while preserving joint angles. Tangent estimation must guard against near-zero keyframe spacing: if the denominator is smaller than `1e-9`, return a validation error or use a documented linear fallback rather than dividing by an unstable value.
 
@@ -748,7 +764,7 @@ export interface ColorScheme {
 }
 
 export interface ViewConfig {
-  cameraAngle: 'mirror' | 'overTheShoulder' | 'sideProfile' | 'overhead';
+  cameraAngle: 'backFollow' | 'mirror' | 'overTheShoulder' | 'sideProfile' | 'overhead';
   flipHorizontal: boolean;
   showGroundPlane: boolean;
 }
@@ -887,7 +903,7 @@ POST /parse
 Content-Type: application/json
 
 {
-  "prompt": "ginga, armada, esquiva lateral, au, ginga",
+  "prompt": "jinga, armada, quesada, bencao, martelo, mi-lua compasso, mia lua frent",
   "mode": "solo",
   "context": {
     "preferred_toque": "sao_bento_grande_regional",
@@ -1064,7 +1080,7 @@ sequenceDiagram
 
     Note over User,FF: First ship quick path — Chrome browser-native, silent visual
     User->>UI: Export (quick)
-    UI->>FE: Start MediaRecorder on side-profile Canvas
+    UI->>FE: Start MediaRecorder on Back-Follow Canvas
     FE->>FE: Play sequence, capture stream
     FE-->>UI: webm Blob or GIF frames
     UI->>User: Download file
@@ -1083,7 +1099,7 @@ sequenceDiagram
     UI->>User: Download file
 ```
 
-**Quick path (first-ship default):** `MediaRecorder` captures the side-profile Canvas to webm in Chrome. GIF export may use captured frames or a client-side GIF encoder. First-ship export is silent even if the optional DrumCue exists.
+**Quick path (first-ship default):** `MediaRecorder` captures the Back-Follow Canvas to webm in Chrome. GIF export may use captured frames or a client-side GIF encoder. First-ship export is silent even if the optional DrumCue exists.
 
 **Reproducible path (post-MVP):** CLI-orchestrated for determinism, batch exports, headless CI smoke tests. Requires ffmpeg.
 
@@ -1122,7 +1138,7 @@ All commands: JSON in, JSON out; exit 0/1/2; machine-readable errors on stderr; 
 **Pipe composability example:**
 
 ```bash
-echo "ginga armada esquiva" | parse \
+echo "jinga armada quesada bencao martelo mi-lua compasso mia lua frent" | parse \
   | cli-validate \
   | cli-timeline --toque sao_bento_grande_regional --tempo 80 \
   | cli-render-plan --views solo
@@ -1166,7 +1182,7 @@ erDiagram
 ```mermaid
 flowchart TD
     Start([User opens app]) --> Empty[Empty state:<br/>'Type a sequencia from class']
-    Empty --> Type[User types:<br/>'ginga armada esquiva au ginga']
+    Empty --> Type[User types:<br/>'jinga armada quesada bencao martelo mi-lua compasso mia lua frent']
     Type --> Submit[Click Parse]
     Submit --> Parsing[Loading: 1-3s<br/>LLM structured output]
     Parsing --> Chips[ChipStrip renders<br/>colored by confidence]
@@ -1178,7 +1194,7 @@ flowchart TD
     Alts --> Swap[User swaps or confirms]
     Swap --> Ready
     Ready --> Play[User clicks Play]
-    Play --> FirstFrame[First frame &lt; 1s<br/>Atabaque + berimbau<br/>Multi-view in lockstep]
+    Play --> FirstFrame[First frame &lt; 1s<br/>back-follow stick figure<br/>beat indicator visible]
     FirstFrame --> Watch[User watches, scrubs,<br/>iterates if needed]
     Watch --> Save[User clicks Save]
     Save --> Dialog[Name + tags + notes dialog]
@@ -1194,20 +1210,55 @@ flowchart TD
     List --> Filter[Filter by tag/toque/mode]
     Filter --> Pick[User picks a saved entry]
     Pick --> Load[Sequence loads into<br/>PlaybackEngine + Editor]
-    Load --> Play[Play across views]
+    Load --> Play[Play back-follow view]
     Play --> Edit{Needs<br/>edit?}
     Edit -->|Yes| ChipEdit[Swap / reorder / insert / delete]
     Edit -->|No| ExportClick[Click Export]
     ChipEdit --> Play
-    ExportClick --> Opts[ExportDialog:<br/>format, views, layout, style]
-    Opts --> Path{Quick or<br/>reproducible?}
-    Path -->|Quick| MR[MediaRecorder<br/>captures Canvas + audio]
-    Path -->|Repro| CLI[CLI pipeline<br/>+ ffmpeg mux]
+    ExportClick --> Opts[ExportDialog:<br/>format and clip length]
+    Opts --> MR[MediaRecorder<br/>captures Back-Follow Canvas]
     MR --> Download([Download file])
-    CLI --> Download
 ```
 
-### Flow C: Authoring a new move
+Post-MVP export restores the fuller ExportDialog surface: selectable views, grid layout, renderer/style selection when more than one renderer exists, quick vs reproducible path, and ffmpeg/audio muxing for audio-bearing export. First ship narrows the flow, but the export architecture keeps the larger path.
+
+### Flow C: Book-grounded move authoring
+
+```mermaid
+flowchart TD
+    Start([Builder selects move]) --> Corpus[Review reference-corpus notes<br/>book mechanics + illustration refs]
+    Corpus --> Draft[LLM may draft mechanics summary<br/>and rough keyframe plan]
+    Draft --> Move[Create or load Move JSON]
+    Move --> Refine[Builder edits 17-joint keyframes<br/>direct JSON first ship]
+    Refine --> Beats[Set beat offsets<br/>numeric fields in JSON]
+    Beats --> IW{Interactive<br/>move?}
+    IW -->|Yes| Windows[Define InteractionWindows:<br/>start/end beat, threat joint,<br/>threat direction, responses]
+    IW -->|No| Meta[Set metadata:<br/>name, aliases, category, tags]
+    Windows --> Meta
+    Meta --> Preview[Preview with StickFigureRenderer]
+    Preview --> Valid{Schema<br/>valid?}
+    Valid -->|No| Fix[Show errors inline, fix]
+    Fix --> Refine
+    Valid -->|Yes| Human[🔴 HUMAN GATE: verify Back-Follow View<br/>for first ship; all available angles later]
+    Human --> Export[Save content/moves/&lt;id&gt;.json<br/>and content/ontology/&lt;id&gt;.json]
+    Export --> Done([Move in library])
+```
+
+### Flow C2: Gold Regional Standard movement loop
+
+```mermaid
+flowchart TD
+    Draft[Draft move keyframes] --> Render[Render in Back-Follow View<br/>with São Bento Grande timing]
+    Render --> Review[Builder reviews form, guard,<br/>weight transfer, footwork, rhythm]
+    Review --> Good{Gold Regional<br/>Standard?}
+    Good -->|No| Revise[Revise poses, timing,<br/>camera distance/height]
+    Revise --> Render
+    Good -->|Yes| Approve[Mark move BuilderValidated<br/>and GoldRegionalApproved]
+```
+
+Every first-ship animated move passes this loop before it is treated as shippable content. The loop is especially important for steps, forward movement, rasteiras, fintas/feints, and vingativa-style entries because these depend on body orientation, ground contact, weight transfer, and rhythm, not just keyframe interpolation.
+
+### Flow C3: Post-MVP visual Authoring Tool UI (preserved)
 
 ```mermaid
 flowchart TD
@@ -1220,14 +1271,16 @@ flowchart TD
     IW -->|Yes| Windows[Define InteractionWindows:<br/>start/end beat, threat joint,<br/>threat direction, responses]
     IW -->|No| Meta[Set metadata:<br/>name, aliases, category, tags]
     Windows --> Meta
-    Meta --> Preview[Preview with StickFigureRenderer]
+    Meta --> Preview[Preview animation<br/>in active camera views]
     Preview --> Valid{Schema<br/>valid?}
     Valid -->|No| Fix[Show errors inline, fix]
     Fix --> Refine
-    Valid -->|Yes| Human[🔴 HUMAN GATE: verify from ALL<br/>available camera angles]
+    Valid -->|Yes| Human[HUMAN GATE: verify from<br/>all active camera angles]
     Human --> Export[Export to content/moves/&lt;id&gt;.json]
     Export --> Done([Move in library])
 ```
+
+This flow is not part of first ship. It is preserved so the visual Authoring Tool does not disappear from the roadmap when the first seven moves are hand-authored directly from corpus notes and human correction.
 
 ### Flow D: Human verification gate (filesystem-authoritative)
 
@@ -1282,7 +1335,7 @@ Each property uses `fast-check` (TS adapters/API) or `proptest` (Rust) with ≥1
 
 ### P5. Motion Engine Produces Valid Poses
 
-*For any* valid Move (≥2 keyframes) and beat offset ∈ [0, duration_beats], `pose_at` produces a Pose with 17 joints, all finite 3D coords. Projection through any camera angle yields 17 finite 2D pairs.
+*For any* valid Move (≥2 keyframes) and beat offset ∈ [0, duration_beats], `pose_at` produces a Pose with 17 joints, all finite 3D coords. Projection through `BackFollow` yields 17 finite 2D pairs in first ship; future camera angles use the same property as they activate.
 **Validates:** 3.1, 3.2, 3.8.
 
 ### P6. Bone-Length Invariant
@@ -1460,8 +1513,8 @@ tests/golden/
 1. **Parse → Edit → Save:** prompt → sequence → save → load → verify identical.
 2. **Parse → Play:** prompt → PlaybackEngine load → verify beat events generated.
 3. **Save → Export:** saved sequence → export webm/GIF → verify file exists, non-empty, valid.
-4. **Ontology → Editor:** load ontology → verify initial three moves resolve by canonical name and aliases. Glossary E2E is post-MVP.
-5. **CLI Pipeline:** `echo "ginga armada" | parse | cli-validate | cli-timeline` — each stage valid JSON.
+4. **Ontology → Editor:** load ontology → verify initial seven moves resolve by canonical name and aliases, including messy class-note spellings. Glossary E2E is post-MVP.
+5. **CLI Pipeline:** `echo "jinga armada quesada bencao martelo mi-lua compasso mia lua frent" | parse | cli-validate | cli-timeline` — each stage valid JSON.
 
 ### Eval harness (parser-specific)
 
@@ -1475,15 +1528,17 @@ Post-MVP gold corpus of 20+ labeled prompt-expected pairs, seeded from real corr
   "entries": [
     {
       "id": "eval-001",
-      "prompt": "ginga armada esquiva lateral au ginga",
+      "prompt": "jinga armada quesada bencao martelo mi-lua compasso mia lua frent",
       "expected_sequence": {
         "mode": "solo",
         "p1_moves": [
           {"move_id": "ginga", "modifiers": []},
           {"move_id": "armada", "modifiers": []},
-          {"move_id": "esquiva_lateral", "modifiers": []},
-          {"move_id": "au", "modifiers": []},
-          {"move_id": "ginga", "modifiers": []}
+          {"move_id": "queixada", "modifiers": []},
+          {"move_id": "bencao_kick", "modifiers": []},
+          {"move_id": "martelo", "modifiers": []},
+          {"move_id": "meia_lua_de_compasso", "modifiers": []},
+          {"move_id": "meia_lua_de_frente", "modifiers": []}
         ]
       },
       "source": "class_notes_2024_03_15",
@@ -1510,7 +1565,64 @@ Post-MVP gold corpus of 20+ labeled prompt-expected pairs, seeded from real corr
 
 ---
 
-## 21. Book Ingestion Pipeline Design (Post-MVP)
+## 21. Reference Corpus, Capoeira Mestre/Surveyor, and Book Ingestion Design
+
+### First-ship curated corpus workflow
+
+The first ship does not wait for automated PDF ingestion or ML critique, but it does use books as movement evidence. For the initial seven moves, content authors create one curated note file per move under `content/reference-corpus/first-ship/`.
+
+Each note file records:
+
+- canonical move id and aliases, including class-note spellings;
+- source book title/author/page or section where available;
+- short mechanics summary in the builder's words;
+- illustration or photo references when available;
+- suggested keyframe beats and body-shape checkpoints;
+- rights metadata (`internal_only`, `allow_verbatim`, `max_quote_words`);
+- builder review status and rationale.
+
+The LLM may help summarize source mechanics and propose rough keyframe checkpoints, but its output is a draft. The builder validates the mechanics, edits Move/Pose JSON, previews the stick figure, and only then marks the OntologyEntry and Move as `BuilderValidated`.
+
+The later system is the **Capoeira_Mestre_Surveyor**, not just "book ingestion." It is a generic movement-domain layer trained/evaluated from the source corpus plus local builder-approved movement reviews. It studies the rendered motion itself and gives advisory feedback while the builder remains the movement authority.
+
+Core seed sources:
+
+| Source | Role in Mestre/Surveyor |
+|---|---|
+| *Capoeira 100* | Primary move ontology, photos/illustrations, mechanics spine |
+| *The Little Capoeira Book* | Bridge vocabulary, normalization, pedagogy/context |
+| *Capoeira Conditioning* | Movement-domain body mechanics, conditioning, strength/range constraints |
+
+The Movement_Domain_Learnings store captures what the project learns while authoring and reviewing moves: form errors, approved corrections, rejected critiques, body-size/range considerations, jump-height variability, ground contact, guard, weight transfer, rhythm, and camera-readability lessons. These learnings become future training/evaluation data. They do not silently mutate Move JSON.
+
+Initial move set:
+
+| Canonical id | Canonical name | Required aliases |
+|---|---|---|
+| `ginga` | Ginga | `ginga`, `jinga`, `ginga basica`, `base` |
+| `armada` | Armada | `armada` |
+| `queixada` | Queixada | `queixada`, `quesada` |
+| `bencao_kick` | Bênção | `bênção`, `bencao`, `bencao kick` |
+| `martelo` | Martelo | `martelo` |
+| `meia_lua_de_compasso` | Meia-lua de compasso | `meia-lua de compasso`, `meia lua de compasso`, `mi-lua compasso` |
+| `meia_lua_de_frente` | Meia-lua de frente | `meia-lua de frente`, `meia lua de frente`, `mia lua frent` |
+
+### Automated ingestion pipeline (post-MVP)
+
+### Capoeira Mestre/Surveyor local critique loop (post-MVP)
+
+```mermaid
+flowchart TD
+    Render[Rendered move clip<br/>or sampled Pose stream] --> Surveyor[Capoeira Mestre/Surveyor<br/>movement-domain model]
+    Surveyor --> Critique[Structured critique:<br/>issue, beats, joints, evidence,<br/>source refs, confidence, suggested fix]
+    Critique --> Builder[Builder reviews locally]
+    Builder -->|Approve| Learn[Append Movement_Domain_Learning<br/>and optional Move revision task]
+    Builder -->|Reject| Reject[Record rejected critique<br/>with rationale]
+    Learn --> Future[Future model eval/training<br/>and authoring guidance]
+    Reject --> Future
+```
+
+Critique is flexible but constrained: bodies differ in limb length, size, flexibility, explosiveness, jump height, and school style, so the model must avoid pretending there is one exact silhouette. At the same time, capoeira movement has exact domain constraints: timing, groundedness, direction, entry/exit continuity, weight transfer, guard, rhythm, and recognizable technique. The Surveyor exists to help keep that balance improving over time.
 
 ### Illustration analysis pipeline (Capoeira 100 is the spine)
 
@@ -1561,19 +1673,21 @@ flowchart TD
 }
 ```
 
-### Five-pass ingestion order
+### Six-pass ingestion order
 
 | Pass | Layer | Sources | Purpose |
 |---|---|---|---|
 | 1 | **Ontology spine** | Capoeira 100 (deepest), Little Capoeira Book (normalizer) | Move names, aliases, mechanics, illustrations |
-| 2 | **Lineage** | Assunção, Lewis | Region, chronology, style distinctions, rituals |
-| 3 | **Coach** | Downey (Learning Capoeira), Nestor Capoeira (Street-Smart Song) | Pedagogy, malícia, confidence, tone |
-| 4 | **Renderer** | Carybé (O jogo da capoeira), Forsythe (Improvisation Technologies), Burrows (Choreographer's Handbook) | Visual tokens, motion traces, compositional heuristics |
-| 5 | **Accent (post-MVP)** | Rose (Black Noise), Eshun (More Brilliant Than the Sun), Amado (Bahia de Todos os Santos), Dixon (Digital Performance) | Sonic/urban/Bahian atmosphere, UI mood |
+| 2 | **Movement domain** | Capoeira 100, Little Capoeira Book, Capoeira Conditioning, builder-approved local learnings | Body mechanics, conditioning, range/size variability, local movement critique |
+| 3 | **Lineage** | Assunção, Lewis | Region, chronology, style distinctions, rituals |
+| 4 | **Coach** | Downey (Learning Capoeira), Nestor Capoeira (Street-Smart Song) | Pedagogy, malícia, confidence, tone |
+| 5 | **Renderer** | Carybé (O jogo da capoeira), Forsythe (Improvisation Technologies), Burrows (Choreographer's Handbook) | Visual tokens, motion traces, compositional heuristics |
+| 6 | **Accent (post-MVP)** | Rose (Black Noise), Eshun (More Brilliant Than the Sun), Amado (Bahia de Todos os Santos), Dixon (Digital Performance) | Sonic/urban/Bahian atmosphere, UI mood |
 
 ### Chunking strategy per layer
 
 - **Ontology:** one move / drill / glossary item per chunk.
+- **Movement domain:** one movement-quality concept, body-mechanics cue, conditioning constraint, or builder-approved critique per chunk.
 - **Lineage / coach:** one argument or scene (~300–700 words).
 - **Renderer (image-rich):** caption + image + surrounding explanation kept together.
 - **Accent:** smaller 150–400 word chunks, low-authority weight.
@@ -1673,7 +1787,7 @@ This design references the canonical ops contract at `docs/capoeira_sequencia_op
 
 Every task in `spec/tasks/task-packets/` contains:
 
-- Task ID (class-prefixed: `SCHEMA-*`, `RUST-*`, `ENGINE-TS-*`, `PARSER-*`, `PLAYBACK-*`, `UI-*`, `EXPORT-*`, `STORAGE-*`, `EVAL-*`, `UX-*`, `OPS-*`, `CONTENT-*`, `CARY-*`, `INGEST-*`)
+- Task ID (class-prefixed: `SCHEMA-*`, `RUST-*`, `ENGINE-TS-*`, `PARSER-*`, `PLAYBACK-*`, `UI-*`, `EXPORT-*`, `STORAGE-*`, `EVAL-*`, `UX-*`, `OPS-*`, `CONTENT-*`, `CORPUS-*`, `SURVEY-*`, `CARY-*`, `INGEST-*`)
 - Slice name + linked requirements
 - Allowed files/directories (agent must respect boundaries)
 - Exact inputs/contracts + exact outputs
@@ -1741,12 +1855,12 @@ Kiro/Opus is the primary implementation lane for first ship. Local automated che
 | UX-0 Interaction framing | Before coding new surface — MVP core vs stretch, simplest useful interaction, uncertainty visibility |
 | UX-1 Static state review | Mocked states — loading, empty, ambiguous, no-animation, no-audio, export-failure |
 | UX-2 First interactive review | Human tests parse → chip → preview → swap → replay → save → load |
-| UX-3 Visual trust review | Screenshot/clip bundle — multi-angle usefulness, active-beat visibility, accent sparseness, warmth, honesty of placeholders |
+| UX-3 Visual trust review | Screenshot/clip bundle — Back-Follow camera usefulness, active-beat visibility, footwork/forward-motion readability, accent sparseness, warmth, honesty of placeholders |
 | UX-4 Correction workflow review | Human runs full messy-prompt-through-export loop; **if awkward, not done** |
 
-### Critical all-angles-per-move rule
+### Critical camera-and-movement review rule
 
-**No animated move ships to the glossary without human sign-off from every available camera angle** (side profile minimum; mirror, over-the-shoulder, overhead as those projections come online). The human tags each verified move with aliases discovered during review. This is the ontology verification gate.
+**No first-ship animated move ships without human sign-off in Back-Follow View.** The builder reviews the rendered motion against the Gold Regional Standard: form, technique, guard, weight transfer, ground contact, entry/exit continuity, and rhythmic legibility. Side profile, mirror/front, alternate over-the-shoulder, and overhead review become required as those projections come online. The human tags each verified move with aliases discovered during review. This is the ontology and movement-form verification gate.
 
 ### Filesystem-authoritative human gates
 
@@ -2229,7 +2343,8 @@ Run this checklist:
 - Did the system hide any uncertainty or missing content?
 - Does the aesthetic feel minimal / machinic / Bahia-regional?
 - Is there any decorative element that does not serve a functional purpose?
-- For move-content gates: does the animation look correct from ALL available camera angles?
+- For first-ship move-content gates: does the animation meet Gold Regional Standard in Back-Follow View?
+- For later camera slices: does the animation look correct from all available camera angles?
 ```
 
 ### Worktree workflow (step-by-step)
@@ -2278,6 +2393,7 @@ just wt-remove SCHEMA-001
 | Python | Runtime path | Offline pipelines only (`pipelines/`, post-MVP) |
 | SystemStatus | Scattered warnings per subsystem | Single store + WarningsPanel + UI treatment matrix |
 | Export | ffmpeg only | MediaRecorder Chrome quick path first; ffmpeg reproducible path post-MVP |
+| MVP content | Smaller content baseline | Seven book-grounded moves, first ontology, curated reference-corpus notes, builder validation |
 | Performance budget | Implicit | Explicit table, tracked as perf regression trigger |
 | Non-goals | Implicit | Explicit list in requirements |
 | Human gates | WhatsApp-only | Filesystem-authoritative; WhatsApp/email/desktop optional |
@@ -2285,7 +2401,7 @@ just wt-remove SCHEMA-001
 | Build order | Python-service first | Contracts spine → engines → terminal proof → UI |
 | Carybé tier | Stretch | Preserved post-MVP roadmap; first ship uses stick-figure only |
 
-**Zero requirements removed. Zero properties removed. Zero designed-in-but-deferred items removed.** Scope is phased, not erased. The intentional product-contract changes are: first ship is narrowed to the shippable loop, browser engine math moves to WASM instead of a duplicate TS port, hosted LLM providers may be primary while Ollama remains supported, and human gates are batched to protect builder review bandwidth.
+**Zero requirements removed. Zero properties removed. Zero designed-in-but-deferred items removed.** Scope is phased, not erased. The intentional product-contract changes are: first ship is narrowed in UI/playback surface, browser engine math moves to WASM instead of a duplicate TS port, hosted LLM providers may be primary while Ollama remains supported, book-grounded ontology/authoring is part of MVP content, fully automated ingestion remains later, and human gates are batched to protect builder review bandwidth.
 
 ---
 

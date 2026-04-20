@@ -37,7 +37,7 @@ Each section below specifies ONE module. For each module you get:
 // Re-export everything from submodules
 pub mod skeleton;   // Joint, JointId, Vec3, Pose, Keyframe, InteractionWindow, Move
 pub mod ontology;   // DisplayName, MoveCategory, Lineage, ReviewStatus, InteractionRole,
-                    // ConflictEntry, ConflictSet, OntologyEntry
+                    // SourceRef, RightsMetadata, ConflictEntry, ConflictSet, OntologyEntry
 pub mod rhythm;     // BeatEvent, InstrumentPattern, TempoSpec, Meter, TempoChangePoint,
                     // HumanizationParams, Toque
 pub mod sequence;   // SequenceMode, AlternativeMove, MoveRef, SyncBlock, Sequence
@@ -463,9 +463,10 @@ impl DefaultMotionEngine {
 ```rust
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum CameraAngle {
+    BackFollow,      // First-ship: GTA/RPG-style camera behind player
     Mirror,           // Front-facing, horizontally flipped
-    OverTheShoulder,  // Third-person behind-and-above
-    SideProfile,      // 2D side view (simplest projection)
+    OverTheShoulder,  // Alternate third-person behind-and-above angle, post-MVP
+    SideProfile,      // 2D side view, post-MVP
     Overhead,         // Bird's-eye floor view
 }
 
@@ -489,12 +490,15 @@ pub fn project_pose(pose: &Pose, camera: CameraAngle) -> Result<ProjectedPose, M
 
 | Angle | X mapping | Y mapping | Notes |
 |-------|-----------|-----------|-------|
-| `SideProfile` | `joint.z` (depth becomes horizontal) | `1.0 - joint.y` (flip Y for canvas) | Simplest. Implement first. |
+| `BackFollow` | `joint.x` with deterministic depth cue from `joint.z` | `1.0 - joint.y` plus optional deterministic depth lift for far footwork | First-ship camera. Behind the player's back, slightly elevated, aligned to facing/movement direction. Must make guard, weight transfer, ground contact, forward steps, rasteiras, fintas/feints, and vingativa-style entries readable enough for human review. |
 | `Mirror` | `1.0 - joint.x` (flip horizontal) | `1.0 - joint.y` | Front-facing mirror view |
 | `OverTheShoulder` | `joint.x + 0.3 * joint.z` | `1.0 - joint.y + 0.15 * joint.z` | Pseudo-perspective from behind |
+| `SideProfile` | `joint.z` (depth becomes horizontal) | `1.0 - joint.y` (flip Y for canvas) | Side-view projection, post-MVP |
 | `Overhead` | `joint.x` | `joint.z` | Bird's-eye, Y axis ignored |
 
 After raw projection, normalize all coordinates to [0.0, 1.0] by finding min/max across all 17 joints and scaling. Add 10% padding on each side.
+
+**First-ship projection gate:** `BackFollow` is the only projection required to be production-usable before the first ship. Other camera angles may exist as enum variants and may return typed `not_implemented_for_first_ship` errors until their roadmap slices activate.
 
 **DO NOT:**
 - Use a full 3D projection matrix — these are simplified pedagogical projections, not photorealistic camera models
@@ -681,7 +685,7 @@ Every Rust CLI follows this exact contract:
 
 ### LLD-4.5: `crates/cli-project/src/main.rs`
 
-**Input:** `--pose FILE --camera ANGLE` (ANGLE = `mirror|ots|side|overhead`)
+**Input:** `--pose FILE --camera ANGLE` (ANGLE = `back-follow|backFollow|mirror|ots|side|overhead`)
 **Behavior:**
 1. Load Pose JSON from file.
 2. Call `project_pose(pose, camera_angle)`.
@@ -711,8 +715,8 @@ tests/golden/
 │   ├── sao_bento_grande_80bpm_0_4.expected.json # TimedBeatEvent[] from Rust CLI
 │   └── ...
 ├── project/
-│   ├── ginga_beat_0.5_side.input.json    # { pose_path, camera }
-│   ├── ginga_beat_0.5_side.expected.json # ProjectedPose from Rust CLI
+│   ├── ginga_beat_0.5_back_follow.input.json    # { pose_path, camera }
+│   ├── ginga_beat_0.5_back_follow.expected.json # ProjectedPose from Rust CLI
 │   └── ...
 └── cli/
     ├── validate/
@@ -786,7 +790,7 @@ export interface MotionEngine {
   project(pose: Pose, camera: CameraAngle): ProjectedPose;
 }
 
-export type CameraAngle = 'mirror' | 'overTheShoulder' | 'sideProfile' | 'overhead';
+export type CameraAngle = 'backFollow' | 'mirror' | 'overTheShoulder' | 'sideProfile' | 'overhead';
 
 export interface ProjectedPose {
   joints: Array<[number, number]>; // 17 [x, y] pairs, normalized [0, 1]
@@ -801,7 +805,7 @@ export function createMotionEngine(): MotionEngine;
 - Convert generated TypeScript schema types to the WASM binding input shape
 - Convert WASM outputs back to generated TypeScript schema types
 - Map Rust errors into typed frontend errors
-- Support first-ship `sideProfile` projection
+- Support first-ship `backFollow` projection
 - Preserve post-MVP API shape for `jogoPoses`, but it may throw a typed `not_implemented_for_first_ship` error until the jogo task activates
 
 **DO NOT:**
@@ -999,7 +1003,7 @@ export interface ColorScheme {
 }
 
 export interface ViewConfig {
-  cameraAngle: 'mirror' | 'overTheShoulder' | 'sideProfile' | 'overhead';
+  cameraAngle: 'backFollow' | 'mirror' | 'overTheShoulder' | 'sideProfile' | 'overhead';
   flipHorizontal: boolean;
   showGroundPlane: boolean;
 }
@@ -1438,6 +1442,7 @@ export const useSystemStatus = create<SystemStatusState>((set) => ({
   "category": "Ginga",
   "style_tags": ["fundamental", "base"],
   "default_duration_beats": 4.0,
+  "mechanics_summary": "Alternating base movement with weight transfer, guarded torso, and triangular stepping pattern. Exact first-ship wording is builder-authored from reference-corpus notes.",
   "entry_pose_id": "ginga_left_base",
   "exit_pose_id": "ginga_left_base",
   "is_interactive": false,
@@ -1448,9 +1453,33 @@ export const useSystemStatus = create<SystemStatusState>((set) => ({
   "review_status": "BuilderValidated",
   "has_animation": true,
   "conflict_sets": [],
-  "illustration_refs": []
+  "source_refs": [
+    {
+      "source_id": "capoeira100",
+      "source_title": "Capoeira 100",
+      "author": "Gerard Taylor",
+      "page": null,
+      "section": null,
+      "corpus_layer": "ontology",
+      "rights": { "internal_only": true, "allow_verbatim": false, "max_quote_words": 25 },
+      "review_status": "BuilderValidated"
+    }
+  ],
+  "illustration_refs": [],
+  "authoring_notes_ref": "content/reference-corpus/first-ship/ginga.md"
 }
 ```
+
+**First-ship OntologyEntry files required:**
+- `content/ontology/ginga.json` — aliases include `jinga`
+- `content/ontology/armada.json`
+- `content/ontology/queixada.json` — aliases include `quesada`
+- `content/ontology/bencao_kick.json` — aliases include `bênção`, `bencao`, `bencao kick`
+- `content/ontology/martelo.json`
+- `content/ontology/meia_lua_de_compasso.json` — aliases include `meia-lua de compasso`, `meia lua de compasso`, `mi-lua compasso`
+- `content/ontology/meia_lua_de_frente.json` — aliases include `meia-lua de frente`, `meia lua de frente`, `mia lua frent`
+
+Every first-ship OntologyEntry must include `mechanics_summary`, `source_refs`, `authoring_notes_ref`, `entry_pose_id`, `exit_pose_id`, and `has_animation: true`. LLM-generated mechanics or keyframe text is draft-only until the builder marks the entry `BuilderValidated`.
 
 ### LLD-13.2: Move file
 
@@ -1508,7 +1537,116 @@ The Move JSON matches the Rust `Move` struct exactly. See LLD-1.2 for the schema
 }
 ```
 
-### LLD-13.4: Eval corpus file
+### LLD-13.4: Reference-corpus note file
+
+**Path pattern:** `content/reference-corpus/first-ship/{move_id}.md`
+**Example:** `content/reference-corpus/first-ship/queixada.md`
+
+```markdown
+# Queixada
+
+canonical_id: queixada
+aliases: queixada, quesada
+review_status: BuilderValidated
+
+## Source Pointers
+
+- Capoeira 100, Gerard Taylor, page/section: TBD, rights: internal_only
+- Little Capoeira Book, Nestor Capoeira, page/section: TBD, rights: internal_only
+- Capoeira Conditioning, page/section: TBD, rights: internal_only
+
+## Mechanics Summary
+
+Builder-authored summary in original words. Do not paste long copyrighted excerpts.
+
+## Keyframe Plan
+
+- beat 0.0: entry stance and guard
+- beat 0.5: chamber / setup
+- beat 1.0: kicking leg arc checkpoint
+- beat 1.5: recovery / exit pose
+
+## Human Review
+
+- reviewer:
+- date:
+- rationale:
+```
+
+**Contract:** these markdown files are source notes for humans and agents. They are not runtime data. Runtime data lives in `content/ontology/*.json` and `content/moves/*.json`. Do not copy substantial verbatim book text into these files; store page/section references and builder-authored summaries. Movement-domain notes from *Capoeira Conditioning* or local review should be summarized as builder-authored mechanics/conditioning cues, not as copied text.
+
+### LLD-13.5: Movement-domain learning file
+
+**Path pattern:** `content/movement-domain/learnings/{learning_id}.json`
+**Phase:** Post-MVP Capoeira_Mestre_Surveyor. First ship may create the directory only; do not require these files before CONTENT-001.
+
+```json
+{
+  "schema_version": "1.0.0",
+  "learning_id": "mdl-ginga-weight-transfer-001",
+  "move_id": "ginga",
+  "source": {
+    "kind": "builder_review",
+    "source_refs": [
+      { "source_id": "capoeira100", "page": null, "section": null },
+      { "source_id": "capoeira_conditioning", "page": null, "section": null }
+    ]
+  },
+  "domain_area": "weight_transfer",
+  "body_variability": {
+    "applies_across_body_sizes": true,
+    "notes": "Allow stance width variation; preserve visible weight shift and grounded recovery."
+  },
+  "observation": "Ginga should show alternating weight transfer and guard continuity, not just lateral foot placement.",
+  "approved_guidance": "When reviewing rendered ginga, check that the hips and support leg carry the beat change before the stepping foot completes.",
+  "review_status": "BuilderValidated",
+  "created_at": "2026-04-19T12:00:00Z"
+}
+```
+
+**Contract:** Movement_Domain_Learnings are append-only knowledge records unless superseded by a later learning. They never silently rewrite `content/moves/*.json`; they inform future authoring, tests, critique prompts, and model training/evaluation.
+
+### LLD-13.6: Capoeira Mestre/Surveyor critique output
+
+**Path pattern:** `review/movement-critiques/{critique_id}.json`
+**Phase:** Post-MVP. Produced by the Capoeira_Mestre_Surveyor when asked to inspect a rendered clip or sampled Pose stream.
+
+```json
+{
+  "schema_version": "1.0.0",
+  "critique_id": "crit-ginga-001",
+  "move_id": "ginga",
+  "input_ref": {
+    "kind": "pose_stream",
+    "path": "review/artifacts/ginga_back_follow_pose_stream.json",
+    "camera": "backFollow"
+  },
+  "findings": [
+    {
+      "severity": "advisory",
+      "domain_area": "guard_continuity",
+      "beat_range": [1.0, 1.5],
+      "affected_joints": ["left_wrist", "right_wrist", "sternum"],
+      "issue": "Guard appears to drop during the weight shift.",
+      "evidence": "Hands descend relative to sternum while support changes.",
+      "source_refs": [
+        { "source_id": "capoeira100", "page": null, "section": null }
+      ],
+      "confidence": 0.68,
+      "suggested_revision": "Raise forearms through the transition; preserve torso-facing continuity."
+    }
+  ],
+  "model": {
+    "name": "capoeira_mestre_surveyor",
+    "version": "untrained-or-local-placeholder"
+  },
+  "review_status": "PendingBuilderReview"
+}
+```
+
+**Contract:** Surveyor critique is advisory. It can create review artifacts and candidate Movement_Domain_Learnings, but builder approval is required before any critique becomes canonical guidance or changes Move/Pose JSON.
+
+### LLD-13.7: Eval corpus file
 
 **Path:** `content/eval/corpus.json`
 
@@ -1518,7 +1656,7 @@ The Move JSON matches the Rust `Move` struct exactly. See LLD-1.2 for the schema
   "entries": [
     {
       "id": "eval-001",
-      "prompt": "ginga armada esquiva lateral au ginga",
+      "prompt": "jinga armada quesada bencao martelo mi-lua compasso mia lua frent",
       "expected_sequence": {
         "mode": "Solo",
         "toque_id": "sao_bento_grande_regional",
@@ -1526,9 +1664,11 @@ The Move JSON matches the Rust `Move` struct exactly. See LLD-1.2 for the schema
         "p1_moves": [
           { "move_id": "ginga", "modifiers": [], "confidence": 1.0, "alternatives": [], "annotations": [] },
           { "move_id": "armada", "modifiers": [], "confidence": 1.0, "alternatives": [], "annotations": [] },
-          { "move_id": "esquiva_lateral", "modifiers": [], "confidence": 1.0, "alternatives": [], "annotations": [] },
-          { "move_id": "au", "modifiers": [], "confidence": 1.0, "alternatives": [], "annotations": [] },
-          { "move_id": "ginga", "modifiers": [], "confidence": 1.0, "alternatives": [], "annotations": [] }
+          { "move_id": "queixada", "modifiers": [], "confidence": 1.0, "alternatives": [], "annotations": [] },
+          { "move_id": "bencao_kick", "modifiers": [], "confidence": 1.0, "alternatives": [], "annotations": [] },
+          { "move_id": "martelo", "modifiers": [], "confidence": 1.0, "alternatives": [], "annotations": [] },
+          { "move_id": "meia_lua_de_compasso", "modifiers": [], "confidence": 1.0, "alternatives": [], "annotations": [] },
+          { "move_id": "meia_lua_de_frente", "modifiers": [], "confidence": 1.0, "alternatives": [], "annotations": [] }
         ],
         "p2_moves": null,
         "sync_blocks": []
@@ -1570,10 +1710,9 @@ These are step-by-step traces of the critical user flows, showing exactly which 
       ii. projected = motionEngine.project(pose, view.cameraAngle)
       iii. renderer.renderFrame({ projectedPoses: [projected], ... })
 
-6. SynthAudioBackend.onBeatUpdate(beat, wallMs):
-   a. Get upcoming events: rhythmEngine.beatEvents(toque, tempo, [beat, beat + 0.1])
-   b. Filter events not yet scheduled
-   c. For each event: create oscillator nodes, schedule at correct AudioContext time
+6. Optional DrumCue / post-MVP audio subscriber:
+   a. First ship may emit a lightweight beat cue only.
+   b. Full SynthAudioBackend scheduling is post-MVP sound release.
 
 7. SequenceEditor.onBeatUpdate(beat, wallMs):
    a. Determine which MoveChip corresponds to current beat
@@ -1583,26 +1722,28 @@ These are step-by-step traces of the critical user flows, showing exactly which 
 ### LLD-14.2: Trace — User types prompt and clicks Parse
 
 ```
-1. User types "ginga armada esquiva lat au" in PromptInput
+1. User types "jinga armada quesada bencao martelo mi-lua compasso mia lua frent" in PromptInput
 2. User clicks Parse button
 3. PromptInput.onSubmit():
-   a. POST /parse { prompt: "ginga armada esquiva lat au", mode: "solo" }
+   a. POST /parse { prompt: "jinga armada quesada bencao martelo mi-lua compasso mia lua frent", mode: "solo" }
 
 4. Server: apps/api/src/routes/parse.ts handles POST /parse:
    a. Validate request body with zod ParseRequest schema
-   b. Call parsePrompt(prompt, ontology, ollamaProvider)
+   b. Call parsePrompt(prompt, ontology, configuredProvider)
 
 5. parsePrompt() [apps/api/src/parser/parser.ts]:
-   a. Pre-process: normalize → split on delimiters → ["ginga", "armada", "esquiva", "lat", "au"]
+   a. Pre-process: normalize → split on delimiters → ["jinga", "armada", "quesada", "bencao", "martelo", "mi-lua compasso", "mia lua frent"]
    b. Alias resolution:
-      - "ginga" → exact match → ginga (confidence 1.0)
+      - "jinga" → alias match → ginga (confidence 0.95)
       - "armada" → exact match → armada (confidence 1.0)
-      - "esquiva" → partial match → esquiva_lateral (confidence 0.8, fuzzy)
-      - "lat" → no match → unresolved span
-      - "au" → exact match → au (confidence 1.0)
+      - "quesada" → alias match → queixada (confidence 0.95)
+      - "bencao" → alias match → bencao_kick (confidence 0.95)
+      - "martelo" → exact match → martelo (confidence 1.0)
+      - "mi-lua compasso" → alias match → meia_lua_de_compasso (confidence 0.9)
+      - "mia lua frent" → fuzzy alias match → meia_lua_de_frente (confidence 0.8)
    c. LLM call: send pre-processed tokens + ontology to the configured `LLMProvider`
    d. LLM returns structured Sequence JSON
-   e. Post-process: merge confidences, flag "esquiva" as ambiguous (0.8 < threshold? no, 0.8 >= 0.7)
+   e. Post-process: merge confidences, preserve original aliases in annotations, flag any token below threshold
    f. Return ParseResult
 
 6. Frontend receives 200 response:
