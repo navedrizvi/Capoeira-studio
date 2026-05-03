@@ -27,7 +27,7 @@ User-facing glossary order:
 Required supporting movements:
 
 1. `Cocorinha`, referenced by Ginga CP2 / middle step
-2. `Esquiva gelada`, referenced by Queixada CP2; owner shorthand also appeared as `Esquiva gelato`
+2. `Esquiva Gelato`, referenced by Queixada after the Step Fienta setup CP; owner shorthand also appeared as `Esquiva gelato`
 
 ## Current Phase 2 Continuation
 
@@ -35,14 +35,15 @@ Phase 2 is still active. Phase 3 browser work, animation, ML, parser, and captur
 
 Current buildout order:
 
-1. Rework `Queixada`: current CP2 is not acceptable; it should become a proper `Esquiva Gelato`. Current CP3 should become or reference `Fienta Hand`, one concrete hand fienta variant.
-2. Add `Au Sem Mao`.
-3. Add/support `Esquiva Gelato`.
-4. Add/support `Fienta Hand`.
-5. Add `Martelo`.
-6. Add `Armada`.
-7. Add `Chapa`.
-8. Add `Meia Lua de Compasso` (`mia lua compasso`).
+1. Rework `Queixada`: insert/reference `Step Fienta` between CP1 and the low evasion; keep the low evasion named `Esquiva Gelato`.
+2. Add/support `au_de_uma_mao` (`Au de uma mão`), the one-hand cartwheel.
+3. Add/support `au_sem_mao` (`Au sem mão`), the no-hand/aerial cartwheel.
+4. Add/support `Esquiva Gelato`.
+5. Add/support `Step Fienta`.
+6. Add `Martelo`.
+7. Add `Armada`.
+8. Add `Chapa`.
+9. Add `Meia Lua de Compasso` (`mia lua compasso`).
 
 ## Pattern-Language Rule
 
@@ -55,7 +56,9 @@ Known parity:
 | `ginga` | opposite |
 | `meia_lua_de_frente` | same |
 | `queixada` | opposite |
-| `au` | same after additive update: right-leg-back ginga entry + existing five core Au CPs + right-leg-back ginga exit, seven CPs total |
+| `au` | same after additive update; regular two-hand cartwheel with right-leg-back ginga entry + existing five core Au CPs + right-leg-back ginga exit, seven CPs total |
+| `au_de_uma_mao` | contextual; one-hand cartwheel |
+| `au_sem_mao` | contextual; no-hand/aerial cartwheel |
 
 The Au update is not a rewrite of the existing movement. Preserve the five core CPs that already render, add the new ginga start and end CPs around them, then update the integration test expectations and root README rendered strip in the same change.
 

@@ -7,49 +7,98 @@
     "front"
   ],
   "domain_contract": "pose_atoms -> reversible_movement_function -> resolved_render_view",
+  "projection_scope": "global_universe",
   "pose_interface": {
-    "entry": "GINGA_ENTRY_RLB",
+    "entry": "GINGA_RLB",
     "through": [
-      "ESQUIVA_GELADA",
-      "QUEIXADA_PICO"
+      "STEP_FIENTA",
+      "ESQUIVA_GELATO",
+      "Q_CP3",
+      "Q_LOAD",
+      "Q_CP4",
+      "Q_CP5"
     ],
     "exit": "GINGA_LLB"
   },
   "pose_atoms": [
     {
-      "id": "GINGA_ENTRY_RLB",
-      "slug": "queixada-ginga-entry-rlb",
-      "label": "Ginga Entry - right leg back",
-      "role": "ginga_entry",
+      "id": "GINGA_RLB",
+      "ordinal": 1,
+      "slug": "queixada-cp1-ginga-rlb",
+      "label": "Ginga (right leg back)",
+      "role": "ginga_stance",
       "files": {
-        "front": "front/queixada-ginga-entry-rlb.svg"
+        "front": "front/queixada-cp1-ginga-rlb.svg"
       }
     },
     {
-      "id": "ESQUIVA_GELADA",
-      "slug": "queixada-esquiva-gelada",
-      "label": "Esquiva Gelada - low side evasion",
+      "id": "STEP_FIENTA",
+      "ordinal": 2,
+      "slug": "queixada-cp2-step-fienta",
+      "label": "Step Fienta placeholder",
+      "role": "step_feint",
+      "files": {
+        "front": "front/queixada-cp2-step-fienta.svg"
+      }
+    },
+    {
+      "id": "ESQUIVA_GELATO",
+      "ordinal": 3,
+      "slug": "queixada-cp3-esquiva-gelato",
+      "label": "Esquiva Gelato",
       "role": "evasion",
       "files": {
-        "front": "front/queixada-esquiva-gelada.svg"
+        "front": "front/queixada-cp3-esquiva-gelato.svg"
       }
     },
     {
-      "id": "QUEIXADA_PICO",
-      "slug": "queixada-queixada-pico",
-      "label": "Queixada - peak arc",
+      "id": "Q_CP3",
+      "ordinal": 4,
+      "slug": "queixada-cp4-q-cp3",
+      "label": "Queixada cross step",
+      "role": "kick_prepare",
+      "files": {
+        "front": "front/queixada-cp4-q-cp3.svg"
+      }
+    },
+    {
+      "id": "Q_LOAD",
+      "ordinal": 5,
+      "slug": "queixada-cp5-q-load",
+      "label": "Queixada loading",
+      "role": "kick_start",
+      "files": {
+        "front": "front/queixada-cp5-q-load.svg"
+      }
+    },
+    {
+      "id": "Q_CP4",
+      "ordinal": 6,
+      "slug": "queixada-cp6-q-cp4",
+      "label": "Queixada peak arc",
       "role": "kick_peak",
       "files": {
-        "front": "front/queixada-queixada-pico.svg"
+        "front": "front/queixada-cp6-q-cp4.svg"
+      }
+    },
+    {
+      "id": "Q_CP5",
+      "ordinal": 7,
+      "slug": "queixada-cp7-q-cp5",
+      "label": "Queixada recovery",
+      "role": "kick_recovery",
+      "files": {
+        "front": "front/queixada-cp7-q-cp5.svg"
       }
     },
     {
       "id": "GINGA_LLB",
-      "slug": "queixada-ginga-llb",
-      "label": "Ginga - left leg back",
-      "role": "ginga_base",
+      "ordinal": 8,
+      "slug": "queixada-cp8-ginga-llb",
+      "label": "Ginga (left leg back)",
+      "role": "ginga_stance",
       "files": {
-        "front": "front/queixada-ginga-llb.svg"
+        "front": "front/queixada-cp8-ginga-llb.svg"
       }
     }
   ],

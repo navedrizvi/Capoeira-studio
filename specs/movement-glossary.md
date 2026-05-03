@@ -15,35 +15,38 @@ Completed earlier Phase 2 foundation:
 2. Add `ginga` as a `cyclic_oscillation`.
 3. Add supporting `cocorinha`.
 4. Add `meia_lua_de_frente`.
-5. Add supporting `esquiva_gelada`.
+5. Add supporting `esquiva_gelato`.
 6. Add `queixada`.
 
 Current Phase 2 buildout:
 
-1. Rework `queixada`: CP2 is currently not acceptable and should become a proper `esquiva_gelato`; CP3 should become/reference `fienta_hand`, one concrete hand fienta variant.
-2. Add `au_sem_mao`.
-3. Add/support `esquiva_gelato`.
-4. Add/support `fienta_hand`.
-5. Add `martelo`.
-6. Add `armada`.
-7. Add `chapa`.
-8. Add `meia_lua_de_compasso`.
+1. Rework `queixada`: insert/reference `step_fienta` between CP1 and the low evasion; keep the low evasion named `esquiva_gelato`.
+2. Add/support `au_de_uma_mao`, the one-hand Au/cartwheel.
+3. Add/support `au_sem_mao`, the no-hand Au/aerial cartwheel.
+4. Add/support `esquiva_gelato`.
+5. Add/support `step_fienta`.
+6. Add `martelo`.
+7. Add `armada`.
+8. Add `chapa`.
+9. Add `meia_lua_de_compasso`.
 
 Phase 3 browser work, animation, ML, parser, and capture pipelines remain later work.
 
 ## Glossary Table
 
+Keep movement-family rows adjacent when possible. The Au family is ordered from regular two-hand cartwheel, to one-hand cartwheel, to no-hand/aerial cartwheel.
+
 | Movement Name | Portuguese | Category | Entry -> Exit Stance | Notes | Status |
 | --- | --- | --- | --- | --- | --- |
-| Au | Au | acrobatics | same after update | Existing rendered move; Phase 2 update is additive: right-leg-back ginga entry + existing five core Au CPs + right-leg-back ginga exit, seven CPs total | Done |
+| Au | Au | acrobatics | same after update | Regular two-hand cartwheel. Existing rendered move; Phase 2 update is additive: right-leg-back ginga entry + existing five core Au CPs + right-leg-back ginga exit, seven CPs total | Done |
+| Au de uma mão | Au de uma mão | acrobatics | same | One-hand cartwheel; JSON id `au_de_uma_mao`; reuses regular Au except the peak CP keeps only one hand grounded | Done |
+| Au sem mão | Au sem mão | acrobatics | same | No-hand cartwheel / aerial; JSON id `au_sem_mao`; CP3, CP4, and CP5 keep both hands airborne | Done |
 | Ginga | Ginga | transition | opposite / cyclic | Base oscillation; right leg back -> Cocorinha -> left leg back | Done |
 | Meia Lua de Frente | Meia Lua de Frente | kick | same | Owner alias: `mia lua frent`; starts and ends right-leg-back in the current pattern | Done |
-| Queixada | Queixada | kick | opposite | Owner aliases: `quesada`, `Quesada`; needs Phase 2 rework: CP2 should be Esquiva Gelato and CP3 should become/reference Fienta Hand | WIP |
+| Queixada | Queixada | kick | opposite | Owner aliases: `quesada`, `Quesada`; now inserts `Step Fienta` between CP1 and `Esquiva Gelato`, with Step Fienta still placeholder quality | WIP |
 | Cocorinha | Cocorinha | evasion | contextual | Supporting movement; Ginga CP2 / middle step | Done |
-| Esquiva Gelada | Esquiva Gelada | evasion | contextual | Existing support movement; current Queixada CP2 is not good enough and should be replaced by the new Esquiva Gelato target | WIP |
-| Esquiva Gelato | Esquiva Gelato | evasion | contextual | New Phase 2 support target for Queixada CP2; owner shorthand/name to preserve | WIP |
-| Fienta Hand | Fienta Hand | feint | contextual | New Phase 2 support target for Queixada CP3; one concrete hand fienta variant, not the whole fienta family | WIP |
-| Au Sem Mao | Au Sem Mao | acrobatics | contextual | No-hand Au variation; Phase 2 target | WIP |
+| Esquiva Gelato | Esquiva Gelato | evasion | contextual | Phase 2 support movement for Queixada low evasion; use only this term/id | Done |
+| Step Fienta | Step Fienta | feint | contextual | Placeholder support movement now inserted into Queixada; owner will compose/refine the concrete step fienta CP next | WIP |
 | Esquiva Lateral | Esquiva Lateral | evasion | contextual | Side evasion family | Planned |
 | Esquiva Baixa | Esquiva Baixa | evasion | contextual | Low evasion family | Planned |
 | Negativa | Negativa | ground | contextual | Grounded defensive connector | Planned |

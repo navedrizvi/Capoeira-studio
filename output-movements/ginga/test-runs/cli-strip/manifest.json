@@ -20,35 +20,40 @@
   "pose_atoms": [
     {
       "id": "GINGA_RLB",
-      "slug": "ginga-ginga-rlb",
+      "ordinal": 1,
+      "slug": "ginga-cp1-ginga-rlb",
       "label": "Ginga (right leg back)",
       "role": "ginga_stance",
       "files": {}
     },
     {
       "id": "COCORINHA",
-      "slug": "ginga-cocorinha",
+      "ordinal": 2,
+      "slug": "ginga-cp2-cocorinha",
       "label": "Cocorinha - squat evasion",
       "role": "evasion",
       "files": {}
     },
     {
       "id": "GINGA_LLB",
-      "slug": "ginga-ginga-llb",
+      "ordinal": 3,
+      "slug": "ginga-cp3-ginga-llb",
       "label": "Ginga (left leg back)",
       "role": "ginga_stance",
       "files": {}
     },
     {
       "id": "COCORINHA",
-      "slug": "ginga-cocorinha",
+      "ordinal": 4,
+      "slug": "ginga-cp4-cocorinha",
       "label": "Cocorinha - squat evasion",
       "role": "evasion",
       "files": {}
     },
     {
       "id": "GINGA_RLB",
-      "slug": "ginga-ginga-rlb",
+      "ordinal": 5,
+      "slug": "ginga-cp5-ginga-rlb",
       "label": "Ginga (right leg back)",
       "role": "ginga_stance",
       "files": {}

@@ -36,14 +36,15 @@ owner pattern language -> multi-movement universe -> CLI-rendered glossary strip
 
 Active Phase 2 now continues with:
 
-1. Rework `Queixada`: CP2 should become a proper Esquiva Gelato; CP3 should model/reference `Fienta Hand` as one fienta variant.
-2. Add `Au Sem Mao`.
-3. Add/support `Esquiva Gelato`.
-4. Add/support `Fienta Hand`.
-5. Add `Martelo`.
-6. Add `Armada`.
-7. Add `Chapa`.
-8. Add `Meia Lua de Compasso`.
+1. Rework `Queixada`: insert/reference `Step Fienta` between CP1 and the low evasion; keep the low evasion named `Esquiva Gelato`.
+2. Add/support `au_de_uma_mao` (`Au de uma mão`), the one-hand cartwheel.
+3. Add/support `au_sem_mao` (`Au sem mão`), the no-hand/aerial cartwheel.
+4. Add/support `Esquiva Gelato`.
+5. Add/support `Step Fienta`.
+6. Add `Martelo`.
+7. Add `Armada`.
+8. Add `Chapa`.
+9. Add `Meia Lua de Compasso`.
 
 Do not expand Phase 2 into Phase 3 browser work, animation, parser, database product, MediaPipe capture pipeline, Rust/WASM engine, Movement Studio, hosted browser app, or ML workflow unless the specs are updated first.
 

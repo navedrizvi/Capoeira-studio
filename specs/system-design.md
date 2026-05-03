@@ -94,14 +94,15 @@ Phase 2 known pattern facts:
 
 | Movement | Composition Signature | Required Notes |
 | --- | --- | --- |
-| `au` | same after update | Add right-leg-back ginga entry and exit around the existing five core Au CPs; seven CPs total. |
+| `au` | same after update | Regular two-hand cartwheel. Add right-leg-back ginga entry and exit around the existing five core Au CPs; seven CPs total. |
+| `au_de_uma_mao` | contextual | One-hand cartwheel; Phase 2 Au-family target. |
+| `au_sem_mao` | contextual | No-hand cartwheel / aerial; Phase 2 Au-family target. |
 | `ginga` | opposite / cyclic | Pattern is right leg back -> Cocorinha -> left leg back. |
 | `meia_lua_de_frente` | same | Owner shorthand: `mia lua frent`; starts and ends right-leg-back in the current pattern. |
-| `queixada` | opposite | Owner shorthand: `quesada` / `Quesada`; needs Phase 2 rework so CP2 is Esquiva Gelato and CP3 is or references Fienta Hand. |
+| `queixada` | opposite | Owner shorthand: `quesada` / `Quesada`; now inserts a placeholder `step_fienta` CP before `esquiva_gelato`, then continues into the kick arc. |
 | `cocorinha` | contextual | Supporting movement referenced by Ginga. |
-| `esquiva_gelada` / `esquiva_gelato` | contextual | Supporting movement family for Queixada CP2; new Phase 2 target should model Esquiva Gelato cleanly. |
-| `fienta_hand` | contextual | Supporting hand fienta variant for Queixada CP3. |
-| `au_sem_mao` | contextual | No-hand Au variation; Phase 2 target. |
+| `esquiva_gelato` | contextual | Supporting low evasion after Step Fienta; Phase 2 target should model Esquiva Gelato cleanly. |
+| `step_fienta` | contextual | Supporting placeholder setup CP inserted between Queixada CP1 and Esquiva Gelato. |
 | `martelo` | contextual | Round kick family; Phase 2 target. |
 | `armada` | opposite | Spinning standing kick; Phase 2 target. |
 | `chapa` | same | Side/pushing kick family; Phase 2 target. |
@@ -116,6 +117,8 @@ Normal tests render into system temp directories. Committed README preview artif
 ```bash
 npm run render:readme
 ```
+
+`render:readme` cleans the dedicated committed artifact directories before regenerating them, so stale SVG files are removed instead of lingering beside the current manifest.
 
 When CP count, CP order, output path, render logic, or movement content changes, agents must update:
 
@@ -140,14 +143,15 @@ multi-movement universe
 
 The current concrete Phase 2 steps are:
 
-1. Rework `queixada`: CP2 is currently bad and should become a proper Esquiva Gelato; CP3 should become/reference `fienta_hand`, one concrete hand fienta variant.
-2. Add `au_sem_mao`.
-3. Add/support `esquiva_gelato`.
-4. Add/support `fienta_hand`.
-5. Add `martelo`.
-6. Add `armada`.
-7. Add `chapa`.
-8. Add `meia_lua_de_compasso`.
+1. Rework `queixada`: keep the low evasion named `esquiva_gelato`, insert a placeholder `step_fienta` CP before it, then refine the Step Fienta CP as one concrete step fienta variant.
+2. Add/support `au_de_uma_mao`, the one-hand cartwheel.
+3. Add/support `au_sem_mao`, the no-hand/aerial cartwheel.
+4. Add/support `esquiva_gelato`.
+5. Add/support `step_fienta`.
+6. Add `martelo`.
+7. Add `armada`.
+8. Add `chapa`.
+9. Add `meia_lua_de_compasso`.
 
 ## Phase 3 Target Architecture
 

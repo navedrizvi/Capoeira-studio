@@ -42,9 +42,10 @@ This is the "type signature" that makes later movement composition work.
 | --- | --- | --- | --- |
 | `ginga` | `Ginga` | opposite / cyclic oscillation | Composes as right leg back -> Cocorinha -> left leg back |
 | `meia_lua_de_frente` | `mia lua frent` | same | Starts right leg back and returns right leg back |
-| `queixada` | `quesada`, `Quesada` | opposite | Rework target: CP2 should be Esquiva Gelato; CP3 should be or reference Fienta Hand |
-| `au` | `Au` | same after update | Add right-leg-back ginga start and right-leg-back ginga end around the existing five core Au CPs, for seven CPs total |
-| `au_sem_mao` | `Au Sem Mao` | contextual | No-hand Au variation, Phase 2 target |
+| `queixada` | `quesada`, `Quesada` | opposite | Rework target: insert/reference Step Fienta between CP1 and Esquiva Gelato |
+| `au` | `Au` | same after update | Regular two-hand cartwheel; add right-leg-back ginga start and right-leg-back ginga end around the existing five core Au CPs, for seven CPs total |
+| `au_de_uma_mao` | `Au de uma mão` | contextual | One-hand cartwheel; Phase 2 Au-family target |
+| `au_sem_mao` | `Au sem mão` | contextual | No-hand cartwheel / aerial; Phase 2 Au-family target |
 | `martelo` | `Martelo` | contextual | Round kick family, Phase 2 target |
 | `armada` | `Armada` | opposite | Spinning standing kick, Phase 2 target |
 | `chapa` | `Chapa` | same | Side/pushing kick family, Phase 2 target |
@@ -57,8 +58,8 @@ Some pattern steps are moves themselves. Preserve this structurally:
 | Parent | Step / CP | Referenced Movement |
 | --- | --- | --- |
 | `ginga` | CP2 / middle step | `cocorinha` |
-| `queixada` | CP2 | `esquiva_gelato` |
-| `queixada` | CP3 | `fienta_hand` |
+| `queixada` | CP2 | `step_fienta` |
+| `queixada` | CP3 | `esquiva_gelato` |
 
 Structured metadata should use `MovementPattern.steps[].movement_ref`, not prose-only notes.
 

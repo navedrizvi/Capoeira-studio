@@ -1,6 +1,6 @@
 # Phase 3 Handoff - Principal Engineer Review
 
-Status as reviewed: Phase 2 implementation is present in code and content, but the canonical specs still describe a Phase 1/early Phase 2 world in several places. This document is a handoff only. It does not implement fixes.
+Status as updated: Phase 2 implementation is present in code and content. The top-level scope docs now describe the multi-movement universe, while some older lower-level MVP notes still preserve Phase 1 examples as historical context.
 
 Read this after `specs/phase-2-handoff.md` and before starting any Phase 3 work.
 
@@ -11,25 +11,28 @@ The runtime pipeline in the repo is:
 ```text
 content/movements/universe.json
   -> TypeScript structural validation
-  -> Au-only semantic validation
+  -> generic transition-chain validation
   -> ResolvedMovement
   -> global 3D-to-2D projection
   -> static SVG panels and strips
   -> manifest.json and index.html
 ```
 
-The content file currently defines 17 pose atoms and 6 movements:
+The content file currently defines 23 pose atoms and 9 movements:
 
 1. `au`
-2. `ginga`
-3. `cocorinha`
-4. `meia_lua_de_frente`
-5. `queixada`
-6. `esquiva_gelada`
+2. `au_de_uma_mao`
+3. `au_sem_mao`
+4. `ginga`
+5. `cocorinha`
+6. `meia_lua_de_frente`
+7. `queixada`
+8. `esquiva_gelato`
+9. `step_fienta`
 
 The architecture is clean and small: domain types, schema parsing, projection, SVG rendering, and CLI orchestration are separated. The project has zero runtime dependencies and is still the right shape for a local domain-modeling tool.
 
-Important working-tree note: at review time, `content/movements/universe.json` and `output-movements/meia_lua_de_frente/test-runs/cli-strip/meia_lua_de_frente-front-strip.svg` are already modified. The modified `universe.json` has Meia Lua de Frente transition IDs ordered correctly as `mlf_t1` through `mlf_t5`. Treat those as existing user/worktree changes, not as changes introduced by this handoff.
+Historical review note: an earlier review saw local edits to `content/movements/universe.json` and `output-movements/meia_lua_de_frente/test-runs/cli-strip/meia_lua_de_frente-front-strip.svg`. Those edits are now part of the current baseline; do not treat this note as an instruction to preserve unrelated working-tree changes.
 
 ## 2. What Is Good
 
@@ -41,23 +44,23 @@ Important working-tree note: at review time, `content/movements/universe.json` a
 
 ## 3. Highest Priority Bugs And Risks
 
-### 3.1 Hardcoded "Au" strip aria-label
+### 3.1 Resolved: hardcoded "Au" strip aria-label
 
 File: `src/render/svgRenderer.ts:107`
 
-`renderMovementStripSvg` emits:
+Earlier review found that `renderMovementStripSvg` emitted:
 
 ```text
 aria-label="Au front view pose strip"
 ```
 
-This is wrong for every non-Au movement. A Ginga or Queixada strip is labeled as Au for assistive tech and for any tests that inspect accessibility text.
+This was wrong for every non-Au movement. A Ginga or Queixada strip was labeled as Au for assistive tech and for any tests that inspect accessibility text.
 
-Recommended fix: derive the label from `movement.name` or `movement.id` and escape it.
+Current state: the label is derived from `movement.name` and escaped. Keep renderer tests covering movement-specific strip labels.
 
 ### 3.2 Spec staleness is the largest project risk
 
-The spec pack still contains stale Phase 1 details and outdated file references. This matters because agents are explicitly instructed to use the specs as the implementation contract.
+The top-level specs now point at the current multi-movement universe, but parts of the older MVP pack still contain Phase 1 examples. This matters because agents are explicitly instructed to use the specs as the implementation contract.
 
 Known stale claims:
 
@@ -66,119 +69,89 @@ Known stale claims:
 | Runtime source is `content/movements/au.json` | Runtime source is `content/movements/universe.json` |
 | Au is 5 CPs: `CP1`, `CP2`, `CP3`, `CP4`, `CP1_STEP_EXIT` | Au is 7 references: `GINGA_RLB`, `AU_CP2` to `AU_CP6`, `GINGA_RLB` |
 | Direction is only `left_to_right` or `right_to_left` | `neutral` is also accepted |
-| The beta is one Au strip only | Code/content now render six movement definitions |
-| `system-design.md` content table references `au.json` | It should reference `universe.json` |
-| `00-agent-brief.md` source of truth says runtime content is `content/movements/au.json` | Current file is `content/movements/universe.json` |
-| `requirements.md`, `design.md`, `lld-module-contracts.md`, and `tasks.md` still mention Phase 1 CP IDs | The JSON uses `GINGA_RLB`, `AU_CP2` through `AU_CP6`, and shared support poses |
+| The beta is one Au strip only | Code/content now render nine movement definitions |
+| `mvp-resource-capture-plan.md` and parts of the lower MVP pack still preserve Phase 1 Au examples | Current runtime source is the multi-movement `universe.json` |
+| Some lower-level sections still mention Phase 1 CP IDs | Current Au JSON uses `GINGA_RLB`, `AU_CP2` through `AU_CP6`, and shared support poses |
 
-There is also a scope conflict:
+The top-level scope decision has been made: `AGENTS.md`, `specs/README.md`, `specs/system-design.md`, and `specs/capoeira-sequencia-mvp/00-agent-brief.md` are the current Phase 2 entry points and describe the multi-movement CLI universe.
 
-- Root `AGENTS.md` says current beta scope is the narrow Au pipeline.
-- `specs/README.md` says Phase 2 is active and multi-movement.
-- The actual implementation is already multi-movement static rendering.
-
-Recommended fix: make one explicit decision. Either refresh the `specs/capoeira-sequencia-mvp/` pack to match the current six-movement universe, or mark the old Phase 1/early Phase 2 documents deprecated and promote `system-design.md`, `phase-2-handoff.md`, and this handoff as the current contract.
+Recommended follow-up: either refresh the remaining lower MVP sections to match the current universe, or label their Phase 1 examples explicitly as historical scaffolding.
 
 Do this before feature work. Stale specs will cause future agents to generate code against a model that no longer exists.
 
-### 3.3 Au-specific validation sits in generic paths
+### 3.3 Resolved with cleanup: Au-specific validation no longer drives the generic runtime path
 
 Files:
 
-- `src/cli.ts:31-35`
 - `src/domain/schema.ts:345-370`
 - `src/domain/schema.ts:484-488`
 - `src/domain/au.ts`
 
-The generic path special-cases Au:
+The earlier risk was that generic movement parsing and CLI rendering could become an Au-specific branch garden. That has been addressed for the runtime path:
 
-- CLI runs `assertAuCanonicalOrder` and `assertTransitions` only when `movement.id === 'au'`.
-- `assertTransitions` is named generically but hardcodes `AU_CANONICAL_ORDER`.
-- `parseMovementJson(input, id = "au")` defaults to Au and only applies semantic validation for Au.
-- The generic helper `movementPoseOrder` lives in `src/domain/au.ts`.
+- CLI loads `universe.json` through `parseCapoeiraUniverseJson`, then resolves the requested movement by id.
+- `assertUniverseReferences` runs generic transition-chain validation for every movement while parsing the universe.
+- Tests now prove that a non-Au transition-chain mismatch is rejected.
 
-This is the beginning of a god-object/if-chain problem. When Queixada, Meia Lua de Frente, and Ginga need custom invariants, the CLI should not grow movement-specific branches.
+What remains is cleanup, not a Phase 3 blocker:
 
-Recommended direction:
+- `movementPoseOrder` is generic but still lives in `src/domain/au.ts`.
+- `assertTransitions` is a legacy Au-named export that now delegates to the generic chain validator.
+- `parseMovementJson(input, id = "au")` is still an Au-biased helper used by `loadAu()` and Au-specific tests.
+- `getAuPose` is unused and can probably be removed.
 
-```text
-src/domain/movementOrder.ts
-  movementPoseOrder(movement)
-  expectedTransitionPairs(movement)
-
-src/domain/validators.ts
-  validateMovement(movement, universe)
-  registry:
-    au -> validateAu
-    ginga -> validateGinga
-    meia_lua_de_frente -> validateMeiaLuaDeFrente
-    queixada -> validateQueixada
-    default -> validateGenericMovement
-```
-
-At minimum, add a generic transition-chain validator derived from `pose_interface`:
+Current state: a generic transition-chain validator is derived from `pose_interface`:
 
 ```text
 entry -> through[0] -> through[1] -> ... -> exit
 ```
 
-That generic check should run for every movement.
+That generic check runs for every movement. If Phase 3 introduces movement-specific semantic invariants, add them behind a validator registry or facade; do not put movement-specific branches back into CLI orchestration.
 
-### 3.4 Non-Au transition chains are not enforced by tests or validation
+### 3.4 Resolved: non-Au transition chains are enforced by tests and validation
 
-The current working-tree `universe.json` has all six transition chains ordered correctly, including Meia Lua de Frente. The repo did not catch the previous MLF `mlf_t3`/`mlf_t4` hazard because only Au receives semantic transition validation.
-
-Recommended fix: add validation and tests that verify transition count and ordered `from`/`to` pairs for every movement.
+The current `universe.json` has all current movement transition chains ordered correctly, including Meia Lua de Frente. Generic transition-chain validation and table tests now verify transition count and ordered `from`/`to` pairs for every movement.
 
 ## 4. Medium Priority Findings
 
-### 4.1 Tests are Au-centered
+### 4.1 Partially resolved: movement coverage is broad, but still uneven
 
 Current coverage:
 
-- `tests/au-json.test.ts` validates Au and a synthetic cyclic movement.
-- `tests/projection.test.ts` projects only Au.
-- `tests/renderer.test.ts` checks only that the Au strip has seven panels.
-- `tests/cli.test.ts` checks only Au panel and strip files.
+- `tests/au-json.test.ts` table-tests pose order and transition-chain correctness for every current movement, and includes the non-Au rejection case.
+- `tests/projection.test.ts` projects every pose atom in the universe through the global projection box.
+- `tests/renderer.test.ts` checks panel count, strip width, and movement-specific strip aria labels for every current movement.
+- `tests/cli.test.ts` checks strip output, `manifest.json`, and `index.html` existence for every current movement.
 
-Ginga, Cocorinha, Meia Lua de Frente, Queixada, and Esquiva Gelada have almost no direct behavioral coverage.
+Remaining gaps:
 
-Recommended fix: create a `loadUniverse()` and `loadMovement(id)` helper, then table-test all six movements for:
+- `tests/au-json.test.ts` still has an Au-centered filename even though it now covers the universe.
+- Panel-mode CLI coverage is still Au-only.
+- There are no golden SVG/frame snapshots.
+- Movement-specific semantic tests beyond the Au family are still thin.
 
-- pose order from `pose_interface`
-- transition chain correctness
-- all 15 joints on every resolved pose
-- strip panel count
-- strip width formula
-- expected files from CLI
-- `manifest.json` and `index.html` existence
+### 4.2 Renderer correctness still needs deeper structural tests
 
-### 4.2 Renderer correctness is barely tested
+The renderer is the product surface. Current tests cover every movement for strip panel count, width, and movement-specific aria labels. Missing renderer coverage:
 
-The renderer is the product surface, but current tests only verify panel count.
-
-Missing renderer coverage:
-
-- strip aria-label includes the movement name/id
 - individual pose SVG aria-label and `data-pose-id`
 - ground contact rings and grounded hand/foot markers
 - label text escaping
 - XML escaping for pose labels and movement names
-- strip width formula: `panelCount * width + (panelCount - 1) * gap`
 - single-pose or short movement behavior
 
 Recommended fix: add focused structural assertions first, then add golden SVG snapshots for at least Au and Meia Lua de Frente.
 
-### 4.3 Projection tests do not match CLI projection scope
+### 4.3 Mostly resolved: projection tests now cover CLI projection scope
 
 The CLI intentionally computes a global projection box from `universe.pose_atoms` so shared poses render consistently across movements.
 
-`renderMovementStripSvg(movement, 'front')` without a box computes a movement-local projection box. Current renderer tests use this default path, so tests can pass while CLI output changes because of a global projection change.
+Current projection and renderer tests use the global universe projection box, so the main CLI-equivalent path is covered.
 
-Recommended fix: renderer tests should cover both paths:
+Remaining useful coverage:
 
-1. local movement box for pure renderer behavior
-2. global universe box for CLI-equivalent behavior
+- local movement box for pure renderer behavior
+- projection edge cases: empty input, single pose, flat/extreme coordinates
 
 Golden tests should use the CLI-equivalent path.
 
@@ -207,7 +180,7 @@ git diff --exit-code output-movements README.md
 
 ### 4.5 CLI help and output are Au-centric
 
-`src/cli.ts:198-205` only documents `au`, even though six movements are available. The default output path also repeats the movement ID:
+`src/cli.ts:198-205` only documents `au`, even though the current universe has multiple movements available. The default output path also repeats the movement ID:
 
 ```text
 output-movements/${movement}/${movement}/stick-figure
@@ -215,16 +188,15 @@ output-movements/${movement}/${movement}/stick-figure
 
 Recommended fix: list all valid movement IDs in help, or read them from the universe before printing help if that stays cheap. Consider simplifying the default output path.
 
-### 4.6 `index.html` and manifest are under-tested
+### 4.6 Partially resolved: `index.html` and manifest coverage exists but is shallow
 
-The CLI writes `manifest.json` and `index.html`, but tests do not assert either file exists or contains correct movement-specific data.
+The CLI strip integration test now asserts `manifest.json` and `index.html` exist for every current movement, and verifies movement id/name, output mode, pose count, and strip path in the manifest.
 
-Recommended fix: extend CLI integration tests to verify:
+Remaining gaps:
 
-- `manifest.json` exists and parses
-- `manifest.movement_id` and `manifest.pose_atoms.length` are correct
-- `index.html` exists
 - strip and panel paths referenced by the manifest exist
+- `index.html` content is not inspected for movement-specific escaping or referenced files
+- panel-mode manifest coverage is still Au-only
 
 ### 4.7 HTML escaping is incomplete
 
@@ -237,8 +209,6 @@ Recommended fix: add an HTML escape helper for `renderIndexHtml`, or constrain m
 ## 5. Low Priority Findings
 
 ### 5.1 `Q_LOAD` has a top-level `notes` field that is silently dropped
-
-File: `content/movements/universe.json:1709`
 
 `Q_LOAD` contains:
 
@@ -292,12 +262,15 @@ Recommended fix: either parse and validate them when Phase 3 needs composition, 
 
 | Movement | Pose references | Transitions | Pattern | Current notes |
 | --- | ---: | ---: | --- | --- |
-| `au` | 7 | 6 | yes | Only movement with semantic validation |
+| `au` | 7 | 6 | yes | Carries Au-specific canonical-order helper/test |
+| `au_de_uma_mao` | 7 | 6 | yes | One-hand Au variant |
+| `au_sem_mao` | 7 | 6 | yes | No-hand/aerial Au variant |
 | `ginga` | 5 | 4 | yes | Cyclic oscillation, entry equals exit |
 | `cocorinha` | 3 | 2 | no | Entry/exit uses `AU_CP2`; review whether that is semantically intentional |
 | `meia_lua_de_frente` | 6 | 5 | yes | Working tree transition IDs now match logical order |
-| `queixada` | 7 | 6 | yes | Uses `Q_LOAD`; top-level notes currently dropped |
-| `esquiva_gelada` | 3 | 2 | no | Support movement |
+| `queixada` | 8 | 7 | yes | Inserts Step Fienta before Esquiva Gelato; uses `Q_LOAD`; top-level notes currently dropped |
+| `esquiva_gelato` | 3 | 2 | no | Support movement |
+| `step_fienta` | 3 | 2 | yes | Placeholder support movement |
 
 ### 6.2 Meia Lua de Frente transition ordering
 
@@ -317,26 +290,49 @@ mlf_t4: MLF_CP3 -> MLF_CP5
 mlf_t5: MLF_CP5 -> GINGA_RLB
 ```
 
-This still needs generic transition-chain validation and tests so it stays fixed.
+Generic transition-chain validation and table tests now lock this order. Keep this note as historical context for why the MLF order matters.
 
 ### 6.3 Projection ignores z
 
 The pose data is already `Vec3`, but front projection uses x/y and discards z. That is acceptable for static front strips. It is not enough for animation quality, side views, camera rotation, or depth-aware foot/leg interpretation.
 
+### 6.4 Phase 3 core requirement: glossary transition map
+
+The next core domain goal is to map transitions between different movements and sequences from the movement glossary. The current `Transition` model only describes adjacent pose flow inside one movement. Phase 3 needs a separate inter-movement transition layer that can answer:
+
+- which glossary movement can follow another movement
+- which sequence can follow another sequence
+- whether the connection is same-side, opposite-side, cyclic, reversible, awkward, or forbidden
+- what entry/exit stance, rhythm, momentum, and support movement constraints make the connection valid
+- which transition notes are pedagogical hints versus hard domain rules
+
+This must be treated as a production domain concern, not UI garnish. As the glossary scales, the product will need a real movement/sequence graph so composition, animation, validation, browsing, and later authoring tools all agree on the same transition rules.
+
+Recommended data direction:
+
+```text
+Movement.pose_interface/transitions
+  -> intra-movement pose flow
+
+MovementTransitionMap
+  -> inter-movement compatibility from glossary movement A to glossary movement B
+  -> optional sequence-to-sequence compatibility
+  -> constraints: stance parity, rhythm, momentum, directionality, lineage/style, support movements
+```
+
 ## 7. Phase 3A - Hygiene Before Features
 
 Do this before animation or browser work:
 
-1. Fix the strip aria-label bug.
-2. Move generic `movementPoseOrder` out of `src/domain/au.ts`.
-3. Add a generic transition-chain validator for every movement.
-4. Replace CLI Au-specific validation branching with a validator registry or generic validation facade.
-5. Decide the spec-pack truth: update stale specs or deprecate them explicitly.
-6. Update `system-design.md` to reference `universe.json` and current Phase 2 reality.
-7. Update CLI help text for all current movements.
-8. Resolve `Q_LOAD.notes` by adding it to the type/parser or removing it from JSON.
-9. Add tests for all six movements.
-10. Split pure tests from artifact generation, or add a generated-artifact freshness check to CI.
+1. Decide the spec-pack truth: update stale lower-level MVP sections or label their Phase 1 examples explicitly as historical scaffolding.
+2. Move generic helpers out of `src/domain/au.ts`, or rename that module so `movementPoseOrder` is not hiding in an Au file.
+3. Remove or rename legacy Au-biased helpers such as `assertTransitions` and `parseMovementJson(input, id = "au")` if they are no longer needed.
+4. Update CLI help text for all current movements.
+5. Resolve `Q_LOAD.notes` by adding it to the type/parser or moving/removing it from JSON.
+6. Split pure tests from artifact generation, or add a generated-artifact freshness check to CI.
+7. Expand remaining renderer/CLI structural tests and add golden snapshots.
+8. Parse and validate `sequences`/`dialogues`, or reject non-empty arrays until Phase 3 composition lands.
+9. Start the glossary transition map as a first-class domain artifact before broader composition or browser work.
 
 ## 8. Phase 3B - Deterministic Animation Pipeline
 
@@ -500,16 +496,17 @@ Do not let the ML pipeline become the project. It is a quality layer on top of a
 
 Add tests in this order:
 
-1. Generic transition-chain validation across all movements.
-2. Renderer aria-label regression test for non-Au movement.
-3. CLI integration table for all six movement IDs.
-4. Manifest and index existence/contents tests.
-5. Projection edge cases: empty input, single pose, flat/extreme coordinates, non-Au movement.
-6. Renderer structural tests for labels, grounded markers, escaping, and strip width.
-7. Golden SVG snapshots for at least Au and Meia Lua de Frente.
-8. MotionClip schema tests when animation lands.
-9. Golden frame tests for deterministic animation.
-10. Artifact freshness check in CI if output SVGs remain committed.
+1. Add schema tests for the glossary transition map.
+2. Add `sequences`/`dialogues` parser behavior tests: parse valid content or reject non-empty arrays explicitly.
+3. Add CLI panel-mode integration for every current movement ID.
+4. Add manifest referenced-path tests for strip and panel outputs.
+5. Add index HTML escaping/content tests.
+6. Add projection edge cases: empty input, single pose, flat/extreme coordinates, non-Au movement.
+7. Add renderer structural tests for labels, grounded markers, escaping, and short movement behavior.
+8. Add golden SVG snapshots for at least Au and Meia Lua de Frente.
+9. Add MotionClip schema tests when animation lands.
+10. Add golden frame tests for deterministic animation.
+11. Add artifact freshness check in CI if output SVGs remain committed.
 
 ## 11. CI Plan
 
@@ -555,6 +552,6 @@ Then do the Phase 3A hygiene list before starting animation work.
 
 ## 13. Summary
 
-The code quality is not the problem. The core is small, readable, and thoughtfully layered. The main risk is contract drift: specs, validation, tests, and current content no longer tell the same story.
+The code quality is not the problem. The core is small, readable, and thoughtfully layered. The main risk is contract drift: specs, validation, tests, and current content need to keep telling the same story as the glossary expands.
 
-Fix the contract first. Then remove Au-coupling from generic paths. Then build deterministic beat-indexed animation. Treat CondMDI as an offline quality experiment, not as the foundation.
+Fix the contract first. Then make the glossary transition map a real domain artifact. Then build deterministic beat-indexed animation. Treat CondMDI as an offline quality experiment, not as the foundation.

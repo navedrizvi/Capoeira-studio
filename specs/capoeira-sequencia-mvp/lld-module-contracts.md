@@ -576,9 +576,10 @@ type MovementPattern = {
 | --- | --- | --- |
 | `ginga` | `Ginga` | `opposite` |
 | `meia_lua_de_frente` | `mia lua frent` | `same` |
-| `queixada` | `quesada`, `Quesada` | `opposite`; rework CP2 as Esquiva Gelato and CP3 as Fienta Hand |
-| `au` | `Au` | `same` after additive seven-CP ginga entry/exit update |
-| `au_sem_mao` | `Au Sem Mao` | `contextual` |
+| `queixada` | `quesada`, `Quesada` | `opposite`; rework CP2 as Esquiva Gelato and CP3 as Step Fienta |
+| `au` | `Au` | `same` after additive seven-CP ginga entry/exit update; regular two-hand cartwheel |
+| `au_de_uma_mao` | `Au de uma mão` | `contextual`; one-hand cartwheel |
+| `au_sem_mao` | `Au sem mão` | `contextual`; no-hand/aerial cartwheel |
 | `martelo` | `Martelo` | `contextual` |
 | `armada` | `Armada` | `opposite` |
 | `chapa` | `Chapa` | `same` |
@@ -589,8 +590,8 @@ Known submovement references:
 | Parent Movement | Step / CP | `movement_ref` |
 | --- | --- | --- |
 | `ginga` | CP2 / middle step | `cocorinha` |
-| `queixada` | CP2 | `esquiva_gelato` |
-| `queixada` | CP3 | `fienta_hand` |
+| `queixada` | CP2 | `step_fienta` |
+| `queixada` | CP3 | `esquiva_gelato` |
 
 ### Do Not
 

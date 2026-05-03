@@ -2,13 +2,21 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 import { AU_CANONICAL_ORDER } from '../src/domain/au.js';
-import { parseCapoeiraUniverseJson, parseMovementJson, resolveMovement } from '../src/domain/schema.js';
+import { parseCapoeiraUniverseJson, resolveMovement } from '../src/domain/schema.js';
 import { JOINT_NAMES } from '../src/domain/types.js';
-import { loadAu } from './helpers.js';
+import { loadAu, loadUniverse } from './helpers.js';
 
-async function loadUniverse() {
-  return parseCapoeiraUniverseJson(JSON.parse(await readFile('content/movements/universe.json', 'utf8')));
-}
+const EXPECTED_MOVEMENT_POSE_ORDERS = new Map([
+  ['au', ['GINGA_RLB', 'AU_CP2', 'AU_CP3', 'AU_CP4', 'AU_CP5', 'AU_CP6', 'GINGA_RLB']],
+  ['au_de_uma_mao', ['GINGA_RLB', 'AU_CP2', 'AU_CP3', 'AU_DE_UMA_MAO_CP4', 'AU_DE_UMA_MAO_CP5', 'AU_CP6', 'GINGA_RLB']],
+  ['au_sem_mao', ['GINGA_RLB', 'AU_CP2', 'AU_SEM_MAO_CP3', 'AU_SEM_MAO_CP4', 'AU_SEM_MAO_CP5', 'AU_CP6', 'GINGA_RLB']],
+  ['ginga', ['GINGA_RLB', 'COCORINHA', 'GINGA_LLB', 'COCORINHA', 'GINGA_RLB']],
+  ['cocorinha', ['AU_CP2', 'COCORINHA', 'AU_CP2']],
+  ['meia_lua_de_frente', ['GINGA_RLB', 'MLF_CP2', 'MLF_CP4', 'MLF_CP3', 'MLF_CP6', 'MLF_CP5', 'GINGA_RLB']],
+  ['queixada', ['GINGA_RLB', 'STEP_FIENTA', 'ESQUIVA_GELATO', 'Q_CP3', 'Q_LOAD', 'Q_CP4', 'Q_CP5', 'GINGA_LLB']],
+  ['esquiva_gelato', ['GINGA_RLB', 'ESQUIVA_GELATO', 'GINGA_RLB']],
+  ['step_fienta', ['GINGA_RLB', 'STEP_FIENTA', 'GINGA_RLB']],
+] as const);
 
 test('au JSON validates and keeps canonical pose order', async () => {
   const movement = await loadAu();
@@ -28,6 +36,34 @@ test('movement references shared pose atoms instead of embedding flat keyframes'
     through: ['AU_CP2', 'AU_CP3', 'AU_CP4', 'AU_CP5', 'AU_CP6'],
     exit: 'GINGA_RLB',
   });
+});
+
+test('current movement universe resolves expected pose and transition chains', async () => {
+  const universe = await loadUniverse();
+  assert.deepEqual(universe.movements.map((movement) => movement.id), [...EXPECTED_MOVEMENT_POSE_ORDERS.keys()]);
+
+  for (const [movementId, expectedPoseOrder] of EXPECTED_MOVEMENT_POSE_ORDERS) {
+    const movement = resolveMovement(universe, movementId);
+    assert.deepEqual(movement.pose_atoms.map((pose) => pose.id), expectedPoseOrder, movementId);
+    assert.equal(movement.transitions.length, expectedPoseOrder.length - 1, movementId);
+    movement.transitions.forEach((transition, index) => {
+      assert.equal(transition.from, expectedPoseOrder[index], `${movementId} transition ${index + 1} from`);
+      assert.equal(transition.to, expectedPoseOrder[index + 1], `${movementId} transition ${index + 1} to`);
+    });
+  }
+});
+
+test('universe parser rejects non-Au transition chains that diverge from pose interface order', async () => {
+  const raw = JSON.parse(await readFile('content/movements/universe.json', 'utf8')) as any;
+  const queixadaIndex = raw.movements.findIndex((movement: { id: string }) => movement.id === 'queixada');
+  assert.notEqual(queixadaIndex, -1);
+  const queixada = raw.movements[queixadaIndex];
+  queixada.transitions[0] = { ...queixada.transitions[0], from: 'Q_CP5', to: 'Q_CP4' };
+
+  assert.throws(
+    () => parseCapoeiraUniverseJson(raw),
+    new RegExp(`movements\\[${queixadaIndex}\\]\\.transitions\\[0\\] must connect GINGA_RLB to STEP_FIENTA`),
+  );
 });
 
 test('structural universe parser supports cyclic oscillation movements', async () => {
@@ -61,4 +97,25 @@ test('AU_CP3 and AU_CP5 match reference silhouettes', async () => {
   assert.ok(cp5);
   assert.deepEqual(cp3.body.ground_contacts, ['right_hand']);
   assert.deepEqual(cp5.body.ground_contacts, ['left_hand']);
+});
+
+test('Au family variants encode one-hand and no-hand contact differences', async () => {
+  const universe = await loadUniverse();
+  const auDeUmaMao = resolveMovement(universe, 'au_de_uma_mao');
+  const auSemMao = resolveMovement(universe, 'au_sem_mao');
+
+  for (const poseId of ['AU_CP3', 'AU_DE_UMA_MAO_CP4', 'AU_DE_UMA_MAO_CP5']) {
+    const pose = auDeUmaMao.pose_atoms.find((candidate) => candidate.id === poseId);
+    assert.ok(pose, poseId);
+    assert.deepEqual(pose.body.ground_contacts, ['right_hand'], poseId);
+    assert.ok(pose.body.airborne_parts.includes('left_hand'), poseId);
+  }
+
+  for (const poseId of ['AU_SEM_MAO_CP3', 'AU_SEM_MAO_CP4', 'AU_SEM_MAO_CP5']) {
+    const pose = auSemMao.pose_atoms.find((candidate) => candidate.id === poseId);
+    assert.ok(pose, poseId);
+    assert.deepEqual(pose.body.ground_contacts.filter((part) => part.endsWith('_hand')), [], poseId);
+    assert.ok(pose.body.airborne_parts.includes('left_hand'), poseId);
+    assert.ok(pose.body.airborne_parts.includes('right_hand'), poseId);
+  }
 });

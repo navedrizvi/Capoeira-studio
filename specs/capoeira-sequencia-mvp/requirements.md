@@ -34,6 +34,7 @@ The beta domain uses these concepts:
 - **Movement**: a reversible parameterized function over pose atoms, expressed by a pose interface plus transitions between adjacent referenced poses.
 - **Movement Composition**: the higher-level activity/featureset of turning pattern language, user sketches/photos, CP selection, and movement selection into structured capoeira artifacts.
 - **Sequence**: the concrete low-level domain object produced by movement composition, shaped as `Start -> Movement -> Transition -> Movement -> Transition -> End` for future expansion.
+- **Movement/Sequence Transition Map**: the Phase 3 domain graph that records which glossary movements and sequences can connect to each other, with stance, rhythm, momentum, directionality, lineage, and support-movement constraints.
 - **Dialogue**: paired sequences coupled through a shared roda state.
 - **Rhythm**: the type contract that tells the domain which movement compositions are well-formed in context.
 - **Lineage**: a dialect over the same grammar, defining idiomatic style without replacing the underlying pose atoms.
@@ -206,19 +207,32 @@ Movement composition is the domain-level name for this feature set. It includes 
 The pattern notes introduce two supporting movement definitions that must be representable in the domain:
 
 1. `Cocorinha` is Ginga's CP2/middle step. Ginga composes as `right leg back -> Cocorinha -> left leg back`.
-2. `Esquiva gelada` is Queixada's CP2 defensive step and should be added as its own movement in the universe. Owner shorthand may appear as `Esquiva gelato`.
+2. `Esquiva Gelato` is Queixada's low defensive step after `Step Fienta` and should be added as its own movement in the universe. Owner shorthand may appear as `Esquiva gelato`.
 
 The current Phase 2 continuation updates that plan:
 
-1. Rework `Queixada`: CP2 should be a proper `Esquiva Gelato`, and CP3 should become or reference `Fienta Hand`, one concrete hand fienta variant.
-2. Add `Au Sem Mao`.
-3. Add/support `Esquiva Gelato`.
-4. Add/support `Fienta Hand`.
-5. Add `Martelo`.
-6. Add `Armada`.
-7. Add `Chapa`.
-8. Add `Meia Lua de Compasso` (`mia lua compasso`).
+1. Rework `Queixada`: insert/reference `Step Fienta` between CP1 and the low evasion; keep the low evasion named `Esquiva Gelato`.
+2. Add/support `au_de_uma_mao` (`Au de uma mão`), the one-hand cartwheel.
+3. Add/support `au_sem_mao` (`Au sem mão`), the no-hand/aerial cartwheel.
+4. Add/support `Esquiva Gelato`.
+5. Add/support `Step Fienta`.
+6. Add `Martelo`.
+7. Add `Armada`.
+8. Add `Chapa`.
+9. Add `Meia Lua de Compasso` (`mia lua compasso`).
 
 These supporting movements do not replace the current glossary order. They are named movement and submovement references needed to model the Phase 2 movement set honestly.
 
 The browser/server architecture described in older plans is a Phase 3 target, not current beta behavior. It should wait until multiple movements render correctly through the CLI.
+
+### Phase 3 Core Domain Requirement: Glossary Transition Mapping
+
+The next production-grade domain goal is to map transitions between different movements and sequences from the movement glossaries. This is separate from the existing per-movement pose transition chain. The current chain answers "how do the poses inside this movement connect?"; Phase 3 must also answer "which movement or sequence can come next, and under what constraints?"
+
+Acceptance criteria for the Phase 3 transition map:
+
+1. The domain has a first-class data shape for inter-movement and sequence-to-sequence compatibility.
+2. Each mapped transition records source, target, directionality/reversibility, entry/exit stance compatibility, rhythm/beat compatibility, momentum intent, and any required support movement or setup pose.
+3. The map can distinguish recommended, possible, awkward, and forbidden transitions without relying on prose-only notes.
+4. Validation rejects references to unknown movements/sequences and can flag obvious stance or rhythm mismatches.
+5. The map becomes the shared source for future composition, animation, browsing, and authoring workflows as the glossary grows.

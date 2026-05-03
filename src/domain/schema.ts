@@ -355,19 +355,30 @@ export function assertAuCanonicalOrder(movement: ResolvedMovement): void {
 }
 
 export function assertTransitions(movement: ResolvedMovement): void {
-  if (movement.transitions.length !== AU_CANONICAL_ORDER.length - 1) {
-    fail(`au must contain exactly ${AU_CANONICAL_ORDER.length - 1} transitions`);
+  assertMovementTransitionChain(movement, 'au');
+}
+
+function assertMovementTransitionChain(movement: Movement | ResolvedMovement, path: string): void {
+  const poseOrder = movementPoseOrder(movement);
+  const expectedTransitionCount = Math.max(poseOrder.length - 1, 0);
+  if (movement.transitions.length !== expectedTransitionCount) {
+    fail(`${path} must contain exactly ${expectedTransitionCount} transitions`);
   }
 
-  const poseIds = new Set(movement.pose_atoms.map((pose) => pose.id));
   movement.transitions.forEach((transition, index) => {
+    const expectedFrom = poseOrder[index];
+    const expectedTo = poseOrder[index + 1];
+    if (transition.from !== expectedFrom || transition.to !== expectedTo) {
+      fail(`${path}.transitions[${index}] must connect ${expectedFrom} to ${expectedTo}`);
+    }
+  });
+}
+
+function assertResolvedTransitionPoseReferences(movement: ResolvedMovement): void {
+  const poseIds = new Set(movement.pose_atoms.map((pose) => pose.id));
+  movement.transitions.forEach((transition) => {
     if (!poseIds.has(transition.from)) fail(`${transition.id}.from references a missing pose atom`);
     if (!poseIds.has(transition.to)) fail(`${transition.id}.to references a missing pose atom`);
-    const expectedFrom = AU_CANONICAL_ORDER[index];
-    const expectedTo = AU_CANONICAL_ORDER[index + 1];
-    if (transition.from !== expectedFrom || transition.to !== expectedTo) {
-      fail(`transition ${index + 1} must connect ${expectedFrom} to ${expectedTo}`);
-    }
   });
 }
 
@@ -429,6 +440,7 @@ function assertUniverseReferences(universe: CapoeiraUniverse): void {
         fail(`${path}.transitions[${transitionIndex}].to references missing pose atom ${transition.to}`);
       }
     });
+    assertMovementTransitionChain(movement, path);
     movement.pattern?.steps.forEach((step, stepIndex) => {
       if (step.movement_ref && !movementIds.has(step.movement_ref)) {
         fail(`${path}.pattern.steps[${stepIndex}].movement_ref references missing movement ${step.movement_ref}`);
@@ -485,5 +497,6 @@ export function parseMovementJson(input: unknown, id: string = "au"): ResolvedMo
   const movement = resolveMovement(parseCapoeiraUniverseJson(input), id);
   if (id === "au") assertAuCanonicalOrder(movement);
   if (id === "au") assertTransitions(movement);
+  assertResolvedTransitionPoseReferences(movement);
   return movement;
 }

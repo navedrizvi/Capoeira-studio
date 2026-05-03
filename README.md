@@ -29,12 +29,13 @@ Default output:
 ```text
 output-movements/au/au/stick-figure/
   front/
-    au-ginga-rlb.svg
-    au-au-cp2.svg
-    au-au-cp3.svg
-    au-au-cp4.svg
-    au-au-cp5.svg
-    au-au-cp6.svg
+    au-cp1-ginga-rlb.svg
+    au-cp2-au-cp2.svg
+    au-cp3-au-cp3.svg
+    au-cp4-au-cp4.svg
+    au-cp5-au-cp5.svg
+    au-cp6-au-cp6.svg
+    au-cp7-ginga-rlb.svg
   au-front-strip.svg
   manifest.json
   index.html
@@ -42,25 +43,26 @@ output-movements/au/au/stick-figure/
 
 The domain data lives in `content/movements/universe.json`. Pose atoms are stored once at the top level; movements reference them through a reversible `pose_interface` before the CLI resolves them for rendering.
 
-Phase 2 expanded the universe to include `Ginga`, `Meia Lua de Frente`, `Queixada`, `Cocorinha`, and `Esquiva Gelada`. It now continues with Queixada rework plus placeholder glossary entries for Au Sem Mao, Esquiva Gelato, Fienta Hand, Martelo, Armada, Chapa, and Meia Lua de Compasso.
+Phase 2 expanded the universe to include `Ginga`, `Meia Lua de Frente`, `Queixada`, `Cocorinha`, `Esquiva Gelato`, `Step Fienta`, `Au de uma mão`, and `Au sem mão`. It now continues with Queixada rework plus placeholder glossary entries for Martelo, Armada, Chapa, and Meia Lua de Compasso.
 
 ## Movement Glossary
 
-Rows without render artifacts are empty Phase 2 placeholders.
+Rows without render artifacts are empty Phase 2 placeholders. Au-family rows stay grouped as regular, one-hand, then no-hand/aerial.
 
-| Movement | Render | SVGs |
-| --- | --- | --- |
-| Au | <img src="output-movements/au/test-runs/cli-strip/au-front-strip.svg" alt="Au front pose strip"> | `output-movements/au/test-runs/cli-strip/au-front-strip.svg` |
-| Ginga | <img src="output-movements/ginga/test-runs/cli-strip/ginga-front-strip.svg" alt="Ginga front pose strip"> | `output-movements/ginga/test-runs/cli-strip/ginga-front-strip.svg` |
-| Meia Lua de Frente | <img src="output-movements/meia_lua_de_frente/test-runs/cli-strip/meia_lua_de_frente-front-strip.svg" alt="Meia Lua de Frente front pose strip"> | `output-movements/meia_lua_de_frente/test-runs/cli-strip/meia_lua_de_frente-front-strip.svg` |
-| Queixada | <img src="output-movements/queixada/test-runs/cli-strip/queixada-front-strip.svg" alt="Queixada front pose strip"> | `output-movements/queixada/test-runs/cli-strip/queixada-front-strip.svg` |
-| Au Sem Mao |  |  |
-| Esquiva Gelato |  |  |
-| Fienta Hand |  |  |
-| Martelo |  |  |
-| Armada |  |  |
-| Chapa |  |  |
-| Meia Lua de Compasso |  |  |
+| Movement | Render |
+| --- | --- |
+| Ginga | <img src="output-movements/ginga/test-runs/cli-strip/ginga-front-strip.svg" alt="Ginga front pose strip"> |
+| Au | <img src="output-movements/au/test-runs/cli-strip/au-front-strip.svg" alt="Au front pose strip"> |
+| Au de uma mão | <img src="output-movements/au_de_uma_mao/test-runs/cli-strip/au_de_uma_mao-front-strip.svg" alt="Au de uma mão front pose strip"> |
+| Au sem mão | <img src="output-movements/au_sem_mao/test-runs/cli-strip/au_sem_mao-front-strip.svg" alt="Au sem mão front pose strip"> |
+| Meia Lua de Frente | <img src="output-movements/meia_lua_de_frente/test-runs/cli-strip/meia_lua_de_frente-front-strip.svg" alt="Meia Lua de Frente front pose strip"> |
+| Esquiva Gelato | <img src="output-movements/esquiva_gelato/test-runs/cli-strip/esquiva_gelato-front-strip.svg" alt="Esquiva Gelato front pose strip"> |
+| Step Fienta | <img src="output-movements/step_fienta/test-runs/cli-strip/step_fienta-front-strip.svg" alt="Step Fienta front pose strip"> |
+| Queixada WIP | <img src="output-movements/queixada/test-runs/cli-strip/queixada-front-strip.svg" alt="Queixada front pose strip"> |
+| Martelo |  |
+| Chapa |  |
+| Armada |  |
+| Meia Lua de Compasso |  |
 
 ## Full Refresh & Testing
 
@@ -70,7 +72,7 @@ To run the full validation pipeline (build, test, and refresh all README artifac
 npm test
 ```
 
-Normal integration tests render to system temp directories; the `npm test` pipeline is now configured to automatically trigger `render:readme` upon success, ensuring the root README never points at stale movement art.
+Normal integration tests render to system temp directories; the `npm test` pipeline is now configured to automatically trigger `render:readme` upon success. The README artifact refresh cleans its dedicated output directories before regenerating, so stale movement art does not linger beside the current manifest.
 
 Run only the README artifact refresh:
 

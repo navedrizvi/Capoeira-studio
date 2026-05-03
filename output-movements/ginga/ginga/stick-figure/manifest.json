@@ -7,59 +7,65 @@
     "front"
   ],
   "domain_contract": "pose_atoms -> reversible_movement_function -> resolved_render_view",
+  "projection_scope": "global_universe",
   "pose_interface": {
-    "entry": "GINGA_ENTRY_RLB",
+    "entry": "GINGA_RLB",
     "through": [
       "COCORINHA",
       "GINGA_LLB",
       "COCORINHA"
     ],
-    "exit": "GINGA_ENTRY_RLB"
+    "exit": "GINGA_RLB"
   },
   "pose_atoms": [
     {
-      "id": "GINGA_ENTRY_RLB",
-      "slug": "ginga-ginga-entry-rlb",
-      "label": "Ginga Entry - right leg back",
-      "role": "ginga_entry",
+      "id": "GINGA_RLB",
+      "ordinal": 1,
+      "slug": "ginga-cp1-ginga-rlb",
+      "label": "Ginga (right leg back)",
+      "role": "ginga_stance",
       "files": {
-        "front": "front/ginga-ginga-entry-rlb.svg"
+        "front": "front/ginga-cp1-ginga-rlb.svg"
       }
     },
     {
       "id": "COCORINHA",
-      "slug": "ginga-cocorinha",
+      "ordinal": 2,
+      "slug": "ginga-cp2-cocorinha",
       "label": "Cocorinha - squat evasion",
       "role": "evasion",
       "files": {
-        "front": "front/ginga-cocorinha.svg"
+        "front": "front/ginga-cp2-cocorinha.svg"
       }
     },
     {
       "id": "GINGA_LLB",
-      "slug": "ginga-ginga-llb",
-      "label": "Ginga - left leg back",
-      "role": "ginga_base",
+      "ordinal": 3,
+      "slug": "ginga-cp3-ginga-llb",
+      "label": "Ginga (left leg back)",
+      "role": "ginga_stance",
       "files": {
-        "front": "front/ginga-ginga-llb.svg"
+        "front": "front/ginga-cp3-ginga-llb.svg"
       }
     },
     {
       "id": "COCORINHA",
-      "slug": "ginga-cocorinha",
+      "ordinal": 4,
+      "slug": "ginga-cp4-cocorinha",
       "label": "Cocorinha - squat evasion",
       "role": "evasion",
       "files": {
-        "front": "front/ginga-cocorinha.svg"
+        "front": "front/ginga-cp4-cocorinha.svg"
       }
     },
     {
-      "id": "GINGA_ENTRY_RLB",
-      "slug": "ginga-ginga-entry-rlb",
-      "label": "Ginga Entry - right leg back",
-      "role": "ginga_entry",
+      "id": "GINGA_RLB",
+      "ordinal": 5,
+      "slug": "ginga-cp5-ginga-rlb",
+      "label": "Ginga (right leg back)",
+      "role": "ginga_stance",
       "files": {
-        "front": "front/ginga-ginga-entry-rlb.svg"
+        "front": "front/ginga-cp5-ginga-rlb.svg"
       }
     }
   ],

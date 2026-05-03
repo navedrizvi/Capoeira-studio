@@ -1,0 +1,83 @@
+{
+  "movement_id": "au_sem_mao",
+  "movement_name": "Au sem mao",
+  "renderer": "stick-figure-svg",
+  "output_mode": "strip",
+  "generated_views": [
+    "front"
+  ],
+  "domain_contract": "pose_atoms -> reversible_movement_function -> resolved_render_view",
+  "projection_scope": "global_universe",
+  "pose_interface": {
+    "entry": "GINGA_RLB",
+    "through": [
+      "AU_CP2",
+      "AU_SEM_MAO_CP3",
+      "AU_SEM_MAO_CP4",
+      "AU_SEM_MAO_CP5",
+      "AU_CP6"
+    ],
+    "exit": "GINGA_RLB"
+  },
+  "pose_atoms": [
+    {
+      "id": "GINGA_RLB",
+      "ordinal": 1,
+      "slug": "au_sem_mao-cp1-ginga-rlb",
+      "label": "Ginga (right leg back)",
+      "role": "ginga_stance",
+      "files": {}
+    },
+    {
+      "id": "AU_CP2",
+      "ordinal": 2,
+      "slug": "au_sem_mao-cp2-au-cp2",
+      "label": "Au standing preparation",
+      "role": "start_exit",
+      "files": {}
+    },
+    {
+      "id": "AU_SEM_MAO_CP3",
+      "ordinal": 3,
+      "slug": "au_sem_mao-cp3-au-sem-mao-cp3",
+      "label": "Au sem mao aerial entry",
+      "role": "aerial_entry",
+      "files": {}
+    },
+    {
+      "id": "AU_SEM_MAO_CP4",
+      "ordinal": 4,
+      "slug": "au_sem_mao-cp4-au-sem-mao-cp4",
+      "label": "Au sem mao aerial peak",
+      "role": "aerial_inversion",
+      "files": {}
+    },
+    {
+      "id": "AU_SEM_MAO_CP5",
+      "ordinal": 5,
+      "slug": "au_sem_mao-cp5-au-sem-mao-cp5",
+      "label": "Au sem mao aerial exit",
+      "role": "aerial_exit",
+      "files": {}
+    },
+    {
+      "id": "AU_CP6",
+      "ordinal": 6,
+      "slug": "au_sem_mao-cp6-au-cp6",
+      "label": "Au standing recovery",
+      "role": "step_exit",
+      "files": {}
+    },
+    {
+      "id": "GINGA_RLB",
+      "ordinal": 7,
+      "slug": "au_sem_mao-cp7-ginga-rlb",
+      "label": "Ginga (right leg back)",
+      "role": "ginga_stance",
+      "files": {}
+    }
+  ],
+  "strips": {
+    "front": "au_sem_mao-front-strip.svg"
+  }
+}

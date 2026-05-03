@@ -11,7 +11,8 @@
   "pose_interface": {
     "entry": "GINGA_RLB",
     "through": [
-      "ESQUIVA_GELADA",
+      "STEP_FIENTA",
+      "ESQUIVA_GELATO",
       "Q_CP3",
       "Q_LOAD",
       "Q_CP4",
@@ -22,49 +23,64 @@
   "pose_atoms": [
     {
       "id": "GINGA_RLB",
-      "slug": "queixada-ginga-rlb",
+      "ordinal": 1,
+      "slug": "queixada-cp1-ginga-rlb",
       "label": "Ginga (right leg back)",
       "role": "ginga_stance",
       "files": {}
     },
     {
-      "id": "ESQUIVA_GELADA",
-      "slug": "queixada-esquiva-gelada",
-      "label": "Esquiva Gelada",
+      "id": "STEP_FIENTA",
+      "ordinal": 2,
+      "slug": "queixada-cp2-step-fienta",
+      "label": "Step Fienta placeholder",
+      "role": "step_feint",
+      "files": {}
+    },
+    {
+      "id": "ESQUIVA_GELATO",
+      "ordinal": 3,
+      "slug": "queixada-cp3-esquiva-gelato",
+      "label": "Esquiva Gelato",
       "role": "evasion",
       "files": {}
     },
     {
       "id": "Q_CP3",
-      "slug": "queixada-q-cp3",
+      "ordinal": 4,
+      "slug": "queixada-cp4-q-cp3",
       "label": "Queixada cross step",
       "role": "kick_prepare",
       "files": {}
     },
     {
       "id": "Q_LOAD",
-      "slug": "queixada-q-load",
+      "ordinal": 5,
+      "slug": "queixada-cp5-q-load",
       "label": "Queixada loading",
       "role": "kick_start",
       "files": {}
     },
     {
       "id": "Q_CP4",
-      "slug": "queixada-q-cp4",
+      "ordinal": 6,
+      "slug": "queixada-cp6-q-cp4",
       "label": "Queixada peak arc",
       "role": "kick_peak",
       "files": {}
     },
     {
       "id": "Q_CP5",
-      "slug": "queixada-q-cp5",
+      "ordinal": 7,
+      "slug": "queixada-cp7-q-cp5",
       "label": "Queixada recovery",
       "role": "kick_recovery",
       "files": {}
     },
     {
       "id": "GINGA_LLB",
-      "slug": "queixada-ginga-llb",
+      "ordinal": 8,
+      "slug": "queixada-cp8-ginga-llb",
       "label": "Ginga (left leg back)",
       "role": "ginga_stance",
       "files": {}

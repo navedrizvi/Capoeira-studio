@@ -508,6 +508,506 @@
       }
     },
     {
+      "id": "AU_DE_UMA_MAO_CP4",
+      "label": "Au one-hand peak",
+      "role": "one_hand_inversion",
+      "joints": {
+        "head": {
+          "x": 0,
+          "y": 0.42,
+          "z": 0
+        },
+        "neck": {
+          "x": 0,
+          "y": 0.58,
+          "z": 0
+        },
+        "left_shoulder": {
+          "x": -0.22,
+          "y": 0.48,
+          "z": 0
+        },
+        "right_shoulder": {
+          "x": 0.22,
+          "y": 0.48,
+          "z": 0
+        },
+        "left_elbow": {
+          "x": 0.1,
+          "y": 0.5,
+          "z": 0.06
+        },
+        "right_elbow": {
+          "x": 0.28,
+          "y": 0.24,
+          "z": 0
+        },
+        "left_wrist": {
+          "x": 0.48,
+          "y": 0.5,
+          "z": 0.08
+        },
+        "right_wrist": {
+          "x": 0.32,
+          "y": 0.02,
+          "z": 0
+        },
+        "pelvis": {
+          "x": 0,
+          "y": 1.2,
+          "z": 0
+        },
+        "left_hip": {
+          "x": -0.12,
+          "y": 1.16,
+          "z": 0
+        },
+        "right_hip": {
+          "x": 0.12,
+          "y": 1.16,
+          "z": 0
+        },
+        "left_knee": {
+          "x": -0.36,
+          "y": 1.5,
+          "z": 0
+        },
+        "right_knee": {
+          "x": 0.36,
+          "y": 1.5,
+          "z": 0
+        },
+        "left_ankle": {
+          "x": -0.58,
+          "y": 1.78,
+          "z": 0
+        },
+        "right_ankle": {
+          "x": 0.58,
+          "y": 1.78,
+          "z": 0
+        }
+      },
+      "body": {
+        "ground_contacts": [
+          "right_hand"
+        ],
+        "airborne_parts": [
+          "left_hand",
+          "left_foot",
+          "right_foot"
+        ]
+      },
+      "angles": {
+        "rotation_degrees": 90,
+        "notes": "One-hand Au peak: right hand supports the floor while the left hand stays lifted sideways around the 3 o clock line."
+      },
+      "phase": {
+        "momentum": "maintaining",
+        "rhythm": "Beat 3: pass through the inverted peak on one supporting hand."
+      }
+    },
+    {
+      "id": "AU_DE_UMA_MAO_CP5",
+      "label": "Au one-hand exit",
+      "role": "one_hand_exit",
+      "joints": {
+        "head": {
+          "x": -0.22,
+          "y": 0.9,
+          "z": 0
+        },
+        "neck": {
+          "x": -0.08,
+          "y": 0.78,
+          "z": 0
+        },
+        "left_shoulder": {
+          "x": -0.1,
+          "y": 0.58,
+          "z": 0.02
+        },
+        "right_shoulder": {
+          "x": 0.04,
+          "y": 0.84,
+          "z": 0.02
+        },
+        "left_elbow": {
+          "x": -0.28,
+          "y": 0.88,
+          "z": 0.08
+        },
+        "right_elbow": {
+          "x": -0.06,
+          "y": 0.45,
+          "z": 0.04
+        },
+        "left_wrist": {
+          "x": -0.48,
+          "y": 1.12,
+          "z": 0.1
+        },
+        "right_wrist": {
+          "x": -0.16,
+          "y": 0.04,
+          "z": 0
+        },
+        "pelvis": {
+          "x": 0.22,
+          "y": 0.66,
+          "z": 0
+        },
+        "left_hip": {
+          "x": 0.14,
+          "y": 0.58,
+          "z": 0
+        },
+        "right_hip": {
+          "x": 0.34,
+          "y": 0.66,
+          "z": 0
+        },
+        "left_knee": {
+          "x": 0.38,
+          "y": 0.24,
+          "z": 0
+        },
+        "right_knee": {
+          "x": 0.68,
+          "y": 0.8,
+          "z": 0.01
+        },
+        "left_ankle": {
+          "x": 0.56,
+          "y": 0.06,
+          "z": 0
+        },
+        "right_ankle": {
+          "x": 1.02,
+          "y": 0.72,
+          "z": 0
+        }
+      },
+      "body": {
+        "ground_contacts": [
+          "right_hand"
+        ],
+        "airborne_parts": [
+          "left_hand",
+          "left_foot",
+          "right_foot"
+        ]
+      },
+      "angles": {
+        "rotation_degrees": 125,
+        "notes": "One-hand Au exit: the same supporting hand from the entry stays grounded while the body moves through the landing side."
+      },
+      "phase": {
+        "exit": "Keep the same supporting hand grounded while the body moves through the exit side.",
+        "momentum": "recovering",
+        "rhythm": "Beat 4: control the one-hand exit before stepping down."
+      }
+    },
+    {
+      "id": "AU_SEM_MAO_CP3",
+      "label": "Au sem mao aerial entry",
+      "role": "aerial_entry",
+      "joints": {
+        "head": {
+          "x": 0.22,
+          "y": 0.62,
+          "z": 0
+        },
+        "neck": {
+          "x": 0.08,
+          "y": 0.7,
+          "z": 0
+        },
+        "left_shoulder": {
+          "x": -0.04,
+          "y": 0.77,
+          "z": 0.02
+        },
+        "right_shoulder": {
+          "x": 0.1,
+          "y": 0.56,
+          "z": 0.02
+        },
+        "left_elbow": {
+          "x": 0.24,
+          "y": 0.94,
+          "z": 0.02
+        },
+        "right_elbow": {
+          "x": 0.34,
+          "y": 0.56,
+          "z": 0.08
+        },
+        "left_wrist": {
+          "x": 0.48,
+          "y": 1.12,
+          "z": 0
+        },
+        "right_wrist": {
+          "x": 0.58,
+          "y": 0.72,
+          "z": 0.1
+        },
+        "pelvis": {
+          "x": -0.18,
+          "y": 0.82,
+          "z": 0
+        },
+        "left_hip": {
+          "x": -0.3,
+          "y": 0.88,
+          "z": 0
+        },
+        "right_hip": {
+          "x": -0.18,
+          "y": 0.72,
+          "z": 0
+        },
+        "left_knee": {
+          "x": -0.7,
+          "y": 1.18,
+          "z": 0
+        },
+        "right_knee": {
+          "x": -0.46,
+          "y": 0.34,
+          "z": 0.01
+        },
+        "left_ankle": {
+          "x": -1.08,
+          "y": 1.52,
+          "z": 0
+        },
+        "right_ankle": {
+          "x": -0.62,
+          "y": 0.08,
+          "z": 0
+        }
+      },
+      "body": {
+        "ground_contacts": [],
+        "airborne_parts": [
+          "left_hand",
+          "right_hand",
+          "left_foot",
+          "right_foot"
+        ]
+      },
+      "angles": {
+        "rotation_degrees": 55,
+        "notes": "Aerial entry derived from Au CP3: the right hand lifts away from the floor so momentum carries the body into flight."
+      },
+      "phase": {
+        "entrada": "Tip into the aerial cartwheel without planting the first hand.",
+        "momentum": "creating",
+        "rhythm": "Beat 2: commit to the jump and keep both hands airborne."
+      }
+    },
+    {
+      "id": "AU_SEM_MAO_CP4",
+      "label": "Au sem mao aerial peak",
+      "role": "aerial_inversion",
+      "joints": {
+        "head": {
+          "x": 0,
+          "y": 0.42,
+          "z": 0
+        },
+        "neck": {
+          "x": 0,
+          "y": 0.58,
+          "z": 0
+        },
+        "left_shoulder": {
+          "x": -0.22,
+          "y": 0.48,
+          "z": 0
+        },
+        "right_shoulder": {
+          "x": 0.22,
+          "y": 0.48,
+          "z": 0
+        },
+        "left_elbow": {
+          "x": -0.52,
+          "y": 0.5,
+          "z": 0.08
+        },
+        "right_elbow": {
+          "x": 0.52,
+          "y": 0.5,
+          "z": 0.08
+        },
+        "left_wrist": {
+          "x": -0.82,
+          "y": 0.5,
+          "z": 0.1
+        },
+        "right_wrist": {
+          "x": 0.82,
+          "y": 0.5,
+          "z": 0.1
+        },
+        "pelvis": {
+          "x": 0,
+          "y": 1.2,
+          "z": 0
+        },
+        "left_hip": {
+          "x": -0.12,
+          "y": 1.16,
+          "z": 0
+        },
+        "right_hip": {
+          "x": 0.12,
+          "y": 1.16,
+          "z": 0
+        },
+        "left_knee": {
+          "x": -0.36,
+          "y": 1.5,
+          "z": 0
+        },
+        "right_knee": {
+          "x": 0.36,
+          "y": 1.5,
+          "z": 0
+        },
+        "left_ankle": {
+          "x": -0.58,
+          "y": 1.78,
+          "z": 0
+        },
+        "right_ankle": {
+          "x": 0.58,
+          "y": 1.78,
+          "z": 0
+        }
+      },
+      "body": {
+        "ground_contacts": [],
+        "airborne_parts": [
+          "left_hand",
+          "right_hand",
+          "left_foot",
+          "right_foot"
+        ]
+      },
+      "angles": {
+        "rotation_degrees": 90,
+        "notes": "No-hand Au peak: both hands stay clear of the floor while the legs pass through the inverted cartwheel arc."
+      },
+      "phase": {
+        "momentum": "maintaining",
+        "rhythm": "Beat 3: float through the peak without hand support."
+      }
+    },
+    {
+      "id": "AU_SEM_MAO_CP5",
+      "label": "Au sem mao aerial exit",
+      "role": "aerial_exit",
+      "joints": {
+        "head": {
+          "x": -0.22,
+          "y": 0.9,
+          "z": 0
+        },
+        "neck": {
+          "x": -0.08,
+          "y": 0.78,
+          "z": 0
+        },
+        "left_shoulder": {
+          "x": -0.1,
+          "y": 0.58,
+          "z": 0.02
+        },
+        "right_shoulder": {
+          "x": 0.04,
+          "y": 0.84,
+          "z": 0.02
+        },
+        "left_elbow": {
+          "x": -0.34,
+          "y": 0.74,
+          "z": 0.08
+        },
+        "right_elbow": {
+          "x": 0.18,
+          "y": 1.12,
+          "z": 0.02
+        },
+        "left_wrist": {
+          "x": -0.58,
+          "y": 0.96,
+          "z": 0.1
+        },
+        "right_wrist": {
+          "x": 0.28,
+          "y": 1.4,
+          "z": 0
+        },
+        "pelvis": {
+          "x": 0.22,
+          "y": 0.66,
+          "z": 0
+        },
+        "left_hip": {
+          "x": 0.14,
+          "y": 0.58,
+          "z": 0
+        },
+        "right_hip": {
+          "x": 0.34,
+          "y": 0.66,
+          "z": 0
+        },
+        "left_knee": {
+          "x": 0.38,
+          "y": 0.24,
+          "z": 0
+        },
+        "right_knee": {
+          "x": 0.68,
+          "y": 0.8,
+          "z": 0.01
+        },
+        "left_ankle": {
+          "x": 0.56,
+          "y": 0.06,
+          "z": 0
+        },
+        "right_ankle": {
+          "x": 1.02,
+          "y": 0.72,
+          "z": 0
+        }
+      },
+      "body": {
+        "ground_contacts": [],
+        "airborne_parts": [
+          "left_hand",
+          "right_hand",
+          "left_foot",
+          "right_foot"
+        ]
+      },
+      "angles": {
+        "rotation_degrees": 125,
+        "notes": "Aerial exit derived from Au CP5: the left hand stays lifted instead of catching the floor."
+      },
+      "phase": {
+        "exit": "Recover from the aerial phase without touching a hand down.",
+        "momentum": "recovering",
+        "rhythm": "Beat 4: descend from the flight path and prepare to step out."
+      }
+    },
+    {
       "id": "GINGA_RLB",
       "label": "Ginga (right leg back)",
       "role": "ginga_stance",
@@ -605,6 +1105,107 @@
       "phase": {
         "momentum": "maintaining",
         "rhythm": "Ginga base."
+      }
+    },
+    {
+      "id": "STEP_FIENTA",
+      "label": "Step Fienta placeholder",
+      "role": "step_feint",
+      "joints": {
+        "head": {
+          "x": 0.08,
+          "y": 1.18,
+          "z": 0
+        },
+        "neck": {
+          "x": 0.06,
+          "y": 1,
+          "z": 0
+        },
+        "left_shoulder": {
+          "x": -0.18,
+          "y": 0.98,
+          "z": 0.04
+        },
+        "right_shoulder": {
+          "x": 0.28,
+          "y": 0.94,
+          "z": 0.04
+        },
+        "left_elbow": {
+          "x": -0.42,
+          "y": 0.86,
+          "z": 0.12
+        },
+        "right_elbow": {
+          "x": 0.5,
+          "y": 1.08,
+          "z": 0.12
+        },
+        "left_wrist": {
+          "x": -0.68,
+          "y": 0.72,
+          "z": 0.18
+        },
+        "right_wrist": {
+          "x": 0.72,
+          "y": 1.24,
+          "z": 0.18
+        },
+        "pelvis": {
+          "x": -0.05,
+          "y": 0.5,
+          "z": 0
+        },
+        "left_hip": {
+          "x": 0.05,
+          "y": 0.45,
+          "z": 0
+        },
+        "right_hip": {
+          "x": -0.15,
+          "y": 0.45,
+          "z": 0
+        },
+        "left_knee": {
+          "x": 0.2,
+          "y": 0.2,
+          "z": 0
+        },
+        "right_knee": {
+          "x": -0.1,
+          "y": 0.25,
+          "z": 0.1
+        },
+        "left_ankle": {
+          "x": 0.3,
+          "y": 0,
+          "z": -0.1
+        },
+        "right_ankle": {
+          "x": -0.2,
+          "y": 0.5,
+          "z": 1
+        }
+      },
+      "body": {
+        "ground_contacts": [
+          "left_foot",
+          "right_foot"
+        ],
+        "airborne_parts": [
+          "left_hand",
+          "right_hand"
+        ]
+      },
+      "angles": {
+        "rotation_degrees": 0,
+        "notes": "Placeholder step fienta CP inserted between ginga and Esquiva Gelato for Queixada composition."
+      },
+      "phase": {
+        "entrada": "Show the step feint before dropping into Esquiva Gelato.",
+        "momentum": "creating",
+        "rhythm": "Step Fienta placeholder beat."
       }
     },
     {
@@ -808,99 +1409,99 @@
       }
     },
     {
-      "id": "ESQUIVA_GELADA",
-      "label": "Esquiva Gelada",
+      "id": "ESQUIVA_GELATO",
+      "label": "Esquiva Gelato",
       "role": "evasion",
       "joints": {
         "head": {
-          "x": -0.15,
-          "y": 0.75,
-          "z": 0.1
-        },
-        "neck": {
-          "x": -0.15,
-          "y": 0.55,
-          "z": 0.1
-        },
-        "left_shoulder": {
-          "x": -0.35,
-          "y": 0.5,
-          "z": 0.15
-        },
-        "right_shoulder": {
           "x": 0.05,
-          "y": 0.5,
-          "z": 0.15
-        },
-        "left_elbow": {
-          "x": -0.45,
-          "y": 0.25,
-          "z": 0.25
-        },
-        "right_elbow": {
-          "x": 0.15,
-          "y": 0.35,
-          "z": 0.25
-        },
-        "left_wrist": {
-          "x": -0.55,
-          "y": 0.02,
+          "y": 1.08,
           "z": 0.35
         },
+        "neck": {
+          "x": 0.03,
+          "y": 0.9,
+          "z": 0.25
+        },
+        "left_shoulder": {
+          "x": -0.05,
+          "y": 0.84,
+          "z": 0.25
+        },
+        "right_shoulder": {
+          "x": 0.08,
+          "y": 0.84,
+          "z": -0.05
+        },
+        "left_elbow": {
+          "x": -0.16,
+          "y": 1.03,
+          "z": 0.2
+        },
+        "right_elbow": {
+          "x": 0.18,
+          "y": 1.02,
+          "z": -0.1
+        },
+        "left_wrist": {
+          "x": -0.03,
+          "y": 1.2,
+          "z": 0.18
+        },
         "right_wrist": {
-          "x": 0.05,
-          "y": 0.75,
-          "z": 0.4
+          "x": 0.09,
+          "y": 1.18,
+          "z": -0.12
         },
         "pelvis": {
-          "x": 0.15,
-          "y": 0.4,
+          "x": 0,
+          "y": 0.44,
           "z": 0
         },
         "left_hip": {
-          "x": 0.05,
-          "y": 0.34,
-          "z": 0
+          "x": -0.04,
+          "y": 0.42,
+          "z": 0.12
         },
         "right_hip": {
-          "x": 0.25,
-          "y": 0.34,
-          "z": 0
+          "x": 0.04,
+          "y": 0.42,
+          "z": -0.12
         },
         "left_knee": {
-          "x": -0.25,
+          "x": -0.02,
           "y": 0.18,
-          "z": 0.2
+          "z": 0.18
         },
         "right_knee": {
-          "x": 0.55,
-          "y": 0.18,
-          "z": 0.2
+          "x": 0.03,
+          "y": 0.16,
+          "z": -0.16
         },
         "left_ankle": {
-          "x": -0.45,
+          "x": -0.04,
           "y": 0.02,
-          "z": 0.1
+          "z": 0.2
         },
         "right_ankle": {
-          "x": 0.75,
+          "x": 0.04,
           "y": 0.02,
-          "z": 0.1
+          "z": -0.18
         }
       },
       "body": {
         "ground_contacts": [
           "left_foot",
-          "right_foot",
-          "left_hand"
+          "right_foot"
         ],
         "airborne_parts": [
+          "left_hand",
           "right_hand"
         ]
       },
       "angles": {
-        "rotation_degrees": 0,
-        "notes": "Low side evasion also known as Esquiva gelato."
+        "rotation_degrees": 90,
+        "notes": "Low side evasion turned to the practitioner's right, with stacked profile legs and both hands in a folded guard."
       },
       "phase": {
         "momentum": "maintaining",
@@ -909,7 +1510,7 @@
     },
     {
       "id": "MLF_CP2",
-      "label": "Meia Lua step in",
+      "label": "right leg step in",
       "role": "kick_prepare",
       "joints": {
         "head": {
@@ -1113,79 +1714,79 @@
       "role": "kick_recovery",
       "joints": {
         "head": {
-          "x": 0.1,
+          "x": 0,
           "y": 1.5,
           "z": 0
         },
         "neck": {
-          "x": 0.1,
+          "x": 0,
           "y": 1.3,
           "z": 0
         },
         "left_shoulder": {
-          "x": 0.3,
+          "x": -0.2,
           "y": 1.25,
           "z": 0
         },
         "right_shoulder": {
-          "x": -0.1,
+          "x": 0.2,
           "y": 1.25,
           "z": 0
         },
         "left_elbow": {
-          "x": 0.25,
+          "x": -0.15,
           "y": 1.1,
           "z": 0
         },
         "right_elbow": {
-          "x": -0.05,
+          "x": 0.15,
           "y": 1.1,
           "z": 0
         },
         "left_wrist": {
-          "x": 0.2,
+          "x": -0.1,
           "y": 1.3,
           "z": 0
         },
         "right_wrist": {
-          "x": 0,
+          "x": 0.1,
           "y": 1.3,
           "z": 0
         },
         "pelvis": {
-          "x": 0.1,
-          "y": 0.85,
-          "z": 0
-        },
-        "left_hip": {
-          "x": 0.2,
-          "y": 0.8,
-          "z": 0
-        },
-        "right_hip": {
           "x": 0,
           "y": 0.8,
           "z": 0
         },
+        "left_hip": {
+          "x": -0.15,
+          "y": 0.75,
+          "z": 0
+        },
+        "right_hip": {
+          "x": 0.15,
+          "y": 0.75,
+          "z": 0
+        },
         "left_knee": {
-          "x": 0.32,
-          "y": 0.38,
+          "x": -0.2,
+          "y": 0.4,
           "z": 0
         },
         "right_knee": {
-          "x": 0.02,
-          "y": 0.65,
-          "z": 0.8
+          "x": 0.2,
+          "y": 0.4,
+          "z": 0
         },
         "left_ankle": {
-          "x": 0.36,
+          "x": -0.18,
           "y": 0.02,
           "z": 0
         },
         "right_ankle": {
-          "x": -0.08,
-          "y": 0.35,
-          "z": 1.0
+          "x": 0.18,
+          "y": 0.02,
+          "z": 0
         }
       },
       "body": {
@@ -1205,6 +1806,106 @@
       "phase": {
         "momentum": "recovering",
         "rhythm": "Beat 5"
+      }
+    },
+    {
+      "id": "MLF_CP6",
+      "label": "Meia Lua side extension",
+      "role": "kick_follow_through",
+      "joints": {
+        "head": {
+          "x": -0.02,
+          "y": 1.55,
+          "z": 0
+        },
+        "neck": {
+          "x": 0,
+          "y": 1.35,
+          "z": 0
+        },
+        "left_shoulder": {
+          "x": -0.18,
+          "y": 1.28,
+          "z": 0
+        },
+        "right_shoulder": {
+          "x": 0.22,
+          "y": 1.28,
+          "z": 0
+        },
+        "left_elbow": {
+          "x": -0.42,
+          "y": 1.48,
+          "z": 0
+        },
+        "right_elbow": {
+          "x": 0.38,
+          "y": 1.48,
+          "z": 0
+        },
+        "left_wrist": {
+          "x": -0.52,
+          "y": 1.68,
+          "z": 0
+        },
+        "right_wrist": {
+          "x": 0.48,
+          "y": 1.68,
+          "z": 0
+        },
+        "pelvis": {
+          "x": 0,
+          "y": 0.82,
+          "z": 0
+        },
+        "left_hip": {
+          "x": 0.16,
+          "y": 0.8,
+          "z": 0
+        },
+        "right_hip": {
+          "x": -0.14,
+          "y": 0.78,
+          "z": 0
+        },
+        "left_knee": {
+          "x": -0.34,
+          "y": 1.08,
+          "z": 0.08
+        },
+        "right_knee": {
+          "x": -0.12,
+          "y": 0.39,
+          "z": 0
+        },
+        "left_ankle": {
+          "x": -0.56,
+          "y": 0.68,
+          "z": 0.14
+        },
+        "right_ankle": {
+          "x": -0.15,
+          "y": 0.02,
+          "z": 0
+        }
+      },
+      "body": {
+        "ground_contacts": [
+          "right_foot"
+        ],
+        "airborne_parts": [
+          "left_foot",
+          "left_hand",
+          "right_hand"
+        ]
+      },
+      "angles": {
+        "rotation_degrees": 0,
+        "notes": "Left leg crosses the body through the circular kick path with the knee still bent before recovery."
+      },
+      "phase": {
+        "momentum": "maintaining",
+        "rhythm": "Side extension before landing."
       }
     },
     {
@@ -1820,6 +2521,224 @@
       }
     },
     {
+      "id": "au_de_uma_mao",
+      "name": "Au de uma mao",
+      "kind": "reversible_pose_function",
+      "parameters": {
+        "direction": "left_to_right",
+        "view": "front"
+      },
+      "pose_interface": {
+        "entry": "GINGA_RLB",
+        "through": [
+          "AU_CP2",
+          "AU_CP3",
+          "AU_DE_UMA_MAO_CP4",
+          "AU_DE_UMA_MAO_CP5",
+          "AU_CP6"
+        ],
+        "exit": "GINGA_RLB"
+      },
+      "inverse": {
+        "id": "au_de_uma_mao_inverse",
+        "pose_interface": {
+          "entry": "GINGA_RLB",
+          "through": [
+            "AU_CP6",
+            "AU_DE_UMA_MAO_CP5",
+            "AU_DE_UMA_MAO_CP4",
+            "AU_CP3",
+            "AU_CP2"
+          ],
+          "exit": "GINGA_RLB"
+        }
+      },
+      "rhythm_contract": "beta_even_7",
+      "lineage_dialect": "neutral_beta",
+      "transitions": [
+        {
+          "id": "aum_t0",
+          "from": "GINGA_RLB",
+          "to": "AU_CP2",
+          "description": "Establish ginga base and prepare to tip into one-hand Au.",
+          "momentum": "creating",
+          "rhythm_count": 0
+        },
+        {
+          "id": "aum_t1",
+          "from": "AU_CP2",
+          "to": "AU_CP3",
+          "description": "Tip from standing into the first hand-supported entry.",
+          "momentum": "creating",
+          "rhythm_count": 1
+        },
+        {
+          "id": "aum_t2",
+          "from": "AU_CP3",
+          "to": "AU_DE_UMA_MAO_CP4",
+          "description": "Drive the legs over the single supporting hand.",
+          "momentum": "maintaining",
+          "rhythm_count": 2
+        },
+        {
+          "id": "aum_t3",
+          "from": "AU_DE_UMA_MAO_CP4",
+          "to": "AU_DE_UMA_MAO_CP5",
+          "description": "Keep the same hand connected while the body moves into the one-hand exit.",
+          "momentum": "maintaining",
+          "rhythm_count": 3
+        },
+        {
+          "id": "aum_t4",
+          "from": "AU_DE_UMA_MAO_CP5",
+          "to": "AU_CP6",
+          "description": "Release the support and step to standing recovery.",
+          "momentum": "recovering",
+          "rhythm_count": 4
+        },
+        {
+          "id": "aum_t5",
+          "from": "AU_CP6",
+          "to": "GINGA_RLB",
+          "description": "Recover into the ginga flow.",
+          "momentum": "recovering",
+          "rhythm_count": 5
+        }
+      ],
+      "pattern": {
+        "owner_aliases": [
+          "Au de uma mao"
+        ],
+        "start_end_parity": "same",
+        "steps": [
+          {
+            "id": "au_de_uma_mao-p1",
+            "label": "Ginga entry",
+            "ginga_side": "right_back"
+          },
+          {
+            "id": "au_de_uma_mao-p2",
+            "label": "Au de uma mao",
+            "canonical_pose_ref": "AU_DE_UMA_MAO_CP4"
+          },
+          {
+            "id": "au_de_uma_mao-p3",
+            "label": "Ginga exit",
+            "ginga_side": "right_back"
+          }
+        ]
+      }
+    },
+    {
+      "id": "au_sem_mao",
+      "name": "Au sem mao",
+      "kind": "reversible_pose_function",
+      "parameters": {
+        "direction": "left_to_right",
+        "view": "front"
+      },
+      "pose_interface": {
+        "entry": "GINGA_RLB",
+        "through": [
+          "AU_CP2",
+          "AU_SEM_MAO_CP3",
+          "AU_SEM_MAO_CP4",
+          "AU_SEM_MAO_CP5",
+          "AU_CP6"
+        ],
+        "exit": "GINGA_RLB"
+      },
+      "inverse": {
+        "id": "au_sem_mao_inverse",
+        "pose_interface": {
+          "entry": "GINGA_RLB",
+          "through": [
+            "AU_CP6",
+            "AU_SEM_MAO_CP5",
+            "AU_SEM_MAO_CP4",
+            "AU_SEM_MAO_CP3",
+            "AU_CP2"
+          ],
+          "exit": "GINGA_RLB"
+        }
+      },
+      "rhythm_contract": "beta_even_7",
+      "lineage_dialect": "neutral_beta",
+      "transitions": [
+        {
+          "id": "asm_t0",
+          "from": "GINGA_RLB",
+          "to": "AU_CP2",
+          "description": "Establish ginga base and load momentum for the no-hand Au.",
+          "momentum": "creating",
+          "rhythm_count": 0
+        },
+        {
+          "id": "asm_t1",
+          "from": "AU_CP2",
+          "to": "AU_SEM_MAO_CP3",
+          "description": "Jump into the aerial entry without planting the first hand.",
+          "momentum": "creating",
+          "rhythm_count": 1
+        },
+        {
+          "id": "asm_t2",
+          "from": "AU_SEM_MAO_CP3",
+          "to": "AU_SEM_MAO_CP4",
+          "description": "Float through the no-hand inverted peak.",
+          "momentum": "maintaining",
+          "rhythm_count": 2
+        },
+        {
+          "id": "asm_t3",
+          "from": "AU_SEM_MAO_CP4",
+          "to": "AU_SEM_MAO_CP5",
+          "description": "Descend through the aerial exit without catching the floor by hand.",
+          "momentum": "maintaining",
+          "rhythm_count": 3
+        },
+        {
+          "id": "asm_t4",
+          "from": "AU_SEM_MAO_CP5",
+          "to": "AU_CP6",
+          "description": "Step out to a clean standing recovery.",
+          "momentum": "recovering",
+          "rhythm_count": 4
+        },
+        {
+          "id": "asm_t5",
+          "from": "AU_CP6",
+          "to": "GINGA_RLB",
+          "description": "Recover into the ginga flow.",
+          "momentum": "recovering",
+          "rhythm_count": 5
+        }
+      ],
+      "pattern": {
+        "owner_aliases": [
+          "Au sem mao"
+        ],
+        "start_end_parity": "same",
+        "steps": [
+          {
+            "id": "au_sem_mao-p1",
+            "label": "Ginga entry",
+            "ginga_side": "right_back"
+          },
+          {
+            "id": "au_sem_mao-p2",
+            "label": "Au sem mao",
+            "canonical_pose_ref": "AU_SEM_MAO_CP4"
+          },
+          {
+            "id": "au_sem_mao-p3",
+            "label": "Ginga exit",
+            "ginga_side": "right_back"
+          }
+        ]
+      }
+    },
+    {
       "id": "ginga",
       "name": "Ginga",
       "kind": "cyclic_oscillation",
@@ -1956,6 +2875,7 @@
           "MLF_CP2",
           "MLF_CP4",
           "MLF_CP3",
+          "MLF_CP6",
           "MLF_CP5"
         ],
         "exit": "GINGA_RLB"
@@ -1966,6 +2886,7 @@
           "entry": "GINGA_RLB",
           "through": [
             "MLF_CP5",
+            "MLF_CP6",
             "MLF_CP3",
             "MLF_CP4",
             "MLF_CP2"
@@ -1997,14 +2918,20 @@
         {
           "id": "mlf_t4",
           "from": "MLF_CP3",
-          "to": "MLF_CP5",
+          "to": "MLF_CP6",
           "rhythm_count": 4
         },
         {
           "id": "mlf_t5",
+          "from": "MLF_CP6",
+          "to": "MLF_CP5",
+          "rhythm_count": 5
+        },
+        {
+          "id": "mlf_t6",
           "from": "MLF_CP5",
           "to": "GINGA_RLB",
-          "rhythm_count": 5
+          "rhythm_count": 6
         }
       ],
       "pattern": {
@@ -2042,7 +2969,8 @@
       "pose_interface": {
         "entry": "GINGA_RLB",
         "through": [
-          "ESQUIVA_GELADA",
+          "STEP_FIENTA",
+          "ESQUIVA_GELATO",
           "Q_CP3",
           "Q_LOAD",
           "Q_CP4",
@@ -2059,7 +2987,8 @@
             "Q_CP4",
             "Q_LOAD",
             "Q_CP3",
-            "ESQUIVA_GELADA"
+            "ESQUIVA_GELATO",
+            "STEP_FIENTA"
           ],
           "exit": "GINGA_RLB"
         }
@@ -2070,38 +2999,51 @@
         {
           "id": "q_t1",
           "from": "GINGA_RLB",
-          "to": "ESQUIVA_GELADA",
+          "to": "STEP_FIENTA",
+          "momentum": "creating",
           "rhythm_count": 1
         },
         {
           "id": "q_t2",
-          "from": "ESQUIVA_GELADA",
-          "to": "Q_CP3",
+          "from": "STEP_FIENTA",
+          "to": "ESQUIVA_GELATO",
+          "momentum": "creating",
           "rhythm_count": 2
         },
         {
           "id": "q_t3",
-          "from": "Q_CP3",
-          "to": "Q_LOAD",
+          "from": "ESQUIVA_GELATO",
+          "to": "Q_CP3",
+          "momentum": "maintaining",
           "rhythm_count": 3
         },
         {
           "id": "q_t4",
-          "from": "Q_LOAD",
-          "to": "Q_CP4",
+          "from": "Q_CP3",
+          "to": "Q_LOAD",
+          "momentum": "maintaining",
           "rhythm_count": 4
         },
         {
           "id": "q_t5",
-          "from": "Q_CP4",
-          "to": "Q_CP5",
+          "from": "Q_LOAD",
+          "to": "Q_CP4",
+          "momentum": "maintaining",
           "rhythm_count": 5
         },
         {
           "id": "q_t6",
+          "from": "Q_CP4",
+          "to": "Q_CP5",
+          "momentum": "recovering",
+          "rhythm_count": 6
+        },
+        {
+          "id": "q_t7",
           "from": "Q_CP5",
           "to": "GINGA_LLB",
-          "rhythm_count": 6
+          "momentum": "recovering",
+          "rhythm_count": 7
         }
       ],
       "pattern": {
@@ -2118,16 +3060,21 @@
           },
           {
             "id": "q-p2",
-            "label": "Esquiva gelada",
-            "movement_ref": "esquiva_gelada"
+            "label": "Step Fienta",
+            "movement_ref": "step_fienta"
           },
           {
             "id": "q-p3",
+            "label": "Esquiva Gelato",
+            "movement_ref": "esquiva_gelato"
+          },
+          {
+            "id": "q-p4",
             "label": "Kick arc",
             "canonical_pose_ref": "Q_CP4"
           },
           {
-            "id": "q-p4",
+            "id": "q-p5",
             "label": "Left back",
             "ginga_side": "left_back"
           }
@@ -2135,8 +3082,8 @@
       }
     },
     {
-      "id": "esquiva_gelada",
-      "name": "Esquiva Gelada",
+      "id": "esquiva_gelato",
+      "name": "Esquiva Gelato",
       "kind": "reversible_pose_function",
       "parameters": {
         "direction": "neutral",
@@ -2145,16 +3092,16 @@
       "pose_interface": {
         "entry": "GINGA_RLB",
         "through": [
-          "ESQUIVA_GELADA"
+          "ESQUIVA_GELATO"
         ],
         "exit": "GINGA_RLB"
       },
       "inverse": {
-        "id": "esquiva_gelada_inverse",
+        "id": "esquiva_gelato_inverse",
         "pose_interface": {
           "entry": "GINGA_RLB",
           "through": [
-            "ESQUIVA_GELADA"
+            "ESQUIVA_GELATO"
           ],
           "exit": "GINGA_RLB"
         }
@@ -2163,20 +3110,87 @@
       "lineage_dialect": "neutral_beta",
       "transitions": [
         {
-          "id": "eg_t1_rlb_to_gelada",
+          "id": "eg_t1_rlb_to_gelato",
           "from": "GINGA_RLB",
-          "to": "ESQUIVA_GELADA",
+          "to": "ESQUIVA_GELATO",
           "momentum": "maintaining",
           "rhythm_count": 1
         },
         {
-          "id": "eg_t2_gelada_to_rlb",
-          "from": "ESQUIVA_GELADA",
+          "id": "eg_t2_gelato_to_rlb",
+          "from": "ESQUIVA_GELATO",
           "to": "GINGA_RLB",
           "momentum": "recovering",
           "rhythm_count": 2
         }
       ]
+    },
+    {
+      "id": "step_fienta",
+      "name": "Step Fienta",
+      "kind": "reversible_pose_function",
+      "parameters": {
+        "direction": "neutral",
+        "view": "front"
+      },
+      "pose_interface": {
+        "entry": "GINGA_RLB",
+        "through": [
+          "STEP_FIENTA"
+        ],
+        "exit": "GINGA_RLB"
+      },
+      "inverse": {
+        "id": "step_fienta_inverse",
+        "pose_interface": {
+          "entry": "GINGA_RLB",
+          "through": [
+            "STEP_FIENTA"
+          ],
+          "exit": "GINGA_RLB"
+        }
+      },
+      "rhythm_contract": "beta_even_7",
+      "lineage_dialect": "neutral_beta",
+      "transitions": [
+        {
+          "id": "sf_t1_rlb_to_step_fienta",
+          "from": "GINGA_RLB",
+          "to": "STEP_FIENTA",
+          "momentum": "creating",
+          "rhythm_count": 1
+        },
+        {
+          "id": "sf_t2_step_fienta_to_rlb",
+          "from": "STEP_FIENTA",
+          "to": "GINGA_RLB",
+          "momentum": "recovering",
+          "rhythm_count": 2
+        }
+      ],
+      "pattern": {
+        "owner_aliases": [
+          "Step Fienta"
+        ],
+        "start_end_parity": "same",
+        "steps": [
+          {
+            "id": "sf-p1",
+            "label": "Ginga entry",
+            "ginga_side": "right_back"
+          },
+          {
+            "id": "sf-p2",
+            "label": "Step Fienta",
+            "canonical_pose_ref": "STEP_FIENTA"
+          },
+          {
+            "id": "sf-p3",
+            "label": "Ginga exit",
+            "ginga_side": "right_back"
+          }
+        ]
+      }
     }
   ],
   "sequences": [],

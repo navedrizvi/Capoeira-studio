@@ -1,0 +1,53 @@
+{
+  "movement_id": "step_fienta",
+  "movement_name": "Step Fienta",
+  "renderer": "stick-figure-svg",
+  "output_mode": "both",
+  "generated_views": [
+    "front"
+  ],
+  "domain_contract": "pose_atoms -> reversible_movement_function -> resolved_render_view",
+  "projection_scope": "global_universe",
+  "pose_interface": {
+    "entry": "GINGA_RLB",
+    "through": [
+      "STEP_FIENTA"
+    ],
+    "exit": "GINGA_RLB"
+  },
+  "pose_atoms": [
+    {
+      "id": "GINGA_RLB",
+      "ordinal": 1,
+      "slug": "step_fienta-cp1-ginga-rlb",
+      "label": "Ginga (right leg back)",
+      "role": "ginga_stance",
+      "files": {
+        "front": "front/step_fienta-cp1-ginga-rlb.svg"
+      }
+    },
+    {
+      "id": "STEP_FIENTA",
+      "ordinal": 2,
+      "slug": "step_fienta-cp2-step-fienta",
+      "label": "Step Fienta placeholder",
+      "role": "step_feint",
+      "files": {
+        "front": "front/step_fienta-cp2-step-fienta.svg"
+      }
+    },
+    {
+      "id": "GINGA_RLB",
+      "ordinal": 3,
+      "slug": "step_fienta-cp3-ginga-rlb",
+      "label": "Ginga (right leg back)",
+      "role": "ginga_stance",
+      "files": {
+        "front": "front/step_fienta-cp3-ginga-rlb.svg"
+      }
+    }
+  ],
+  "strips": {
+    "front": "step_fienta-front-strip.svg"
+  }
+}

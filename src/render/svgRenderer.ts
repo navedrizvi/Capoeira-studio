@@ -104,7 +104,7 @@ export function renderMovementStripSvg(
   }).join('');
 
   return [
-    `<svg xmlns="http://www.w3.org/2000/svg" width="${stripWidth}" height="${height}" viewBox="0 0 ${stripWidth} ${height}" role="img" aria-label="Au ${escapeXml(view)} view pose strip" data-strip-view="${escapeXml(view)}">`,
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${stripWidth}" height="${height}" viewBox="0 0 ${stripWidth} ${height}" role="img" aria-label="${escapeXml(movement.name)} ${escapeXml(view)} view pose strip" data-strip-view="${escapeXml(view)}">`,
     panels,
     '</svg>',
   ].join('');

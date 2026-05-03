@@ -14,6 +14,7 @@
       "MLF_CP2",
       "MLF_CP4",
       "MLF_CP3",
+      "MLF_CP6",
       "MLF_CP5"
     ],
     "exit": "GINGA_RLB"
@@ -21,42 +22,56 @@
   "pose_atoms": [
     {
       "id": "GINGA_RLB",
-      "slug": "meia_lua_de_frente-ginga-rlb",
+      "ordinal": 1,
+      "slug": "meia_lua_de_frente-cp1-ginga-rlb",
       "label": "Ginga (right leg back)",
       "role": "ginga_stance",
       "files": {}
     },
     {
       "id": "MLF_CP2",
-      "slug": "meia_lua_de_frente-mlf-cp2",
-      "label": "Meia Lua step in",
+      "ordinal": 2,
+      "slug": "meia_lua_de_frente-cp2-mlf-cp2",
+      "label": "right leg step in",
       "role": "kick_prepare",
       "files": {}
     },
     {
       "id": "MLF_CP4",
-      "slug": "meia_lua_de_frente-mlf-cp4",
+      "ordinal": 3,
+      "slug": "meia_lua_de_frente-cp3-mlf-cp4",
       "label": "Meia Lua peak arc",
       "role": "kick_peak",
       "files": {}
     },
     {
       "id": "MLF_CP3",
-      "slug": "meia_lua_de_frente-mlf-cp3",
+      "ordinal": 4,
+      "slug": "meia_lua_de_frente-cp4-mlf-cp3",
       "label": "Meia Lua leg lift",
       "role": "kick_start",
       "files": {}
     },
     {
+      "id": "MLF_CP6",
+      "ordinal": 5,
+      "slug": "meia_lua_de_frente-cp5-mlf-cp6",
+      "label": "Meia Lua side extension",
+      "role": "kick_follow_through",
+      "files": {}
+    },
+    {
       "id": "MLF_CP5",
-      "slug": "meia_lua_de_frente-mlf-cp5",
+      "ordinal": 6,
+      "slug": "meia_lua_de_frente-cp6-mlf-cp5",
       "label": "Meia Lua landing",
       "role": "kick_recovery",
       "files": {}
     },
     {
       "id": "GINGA_RLB",
-      "slug": "meia_lua_de_frente-ginga-rlb",
+      "ordinal": 7,
+      "slug": "meia_lua_de_frente-cp7-ginga-rlb",
       "label": "Ginga (right leg back)",
       "role": "ginga_stance",
       "files": {}

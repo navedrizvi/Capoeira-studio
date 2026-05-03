@@ -7,39 +7,76 @@
     "front"
   ],
   "domain_contract": "pose_atoms -> reversible_movement_function -> resolved_render_view",
+  "projection_scope": "global_universe",
   "pose_interface": {
-    "entry": "GINGA_ENTRY_RLB",
+    "entry": "GINGA_RLB",
     "through": [
-      "MEIA_LUA_PICO"
+      "MLF_CP2",
+      "MLF_CP4",
+      "MLF_CP3",
+      "MLF_CP5"
     ],
-    "exit": "GINGA_ENTRY_RLB"
+    "exit": "GINGA_RLB"
   },
   "pose_atoms": [
     {
-      "id": "GINGA_ENTRY_RLB",
-      "slug": "meia_lua_de_frente-ginga-entry-rlb",
-      "label": "Ginga Entry - right leg back",
-      "role": "ginga_entry",
+      "id": "GINGA_RLB",
+      "ordinal": 1,
+      "slug": "meia_lua_de_frente-cp1-ginga-rlb",
+      "label": "Ginga (right leg back)",
+      "role": "ginga_stance",
       "files": {
-        "front": "front/meia_lua_de_frente-ginga-entry-rlb.svg"
+        "front": "front/meia_lua_de_frente-cp1-ginga-rlb.svg"
       }
     },
     {
-      "id": "MEIA_LUA_PICO",
-      "slug": "meia_lua_de_frente-meia-lua-pico",
-      "label": "Meia Lua de Frente - peak arc",
+      "id": "MLF_CP2",
+      "ordinal": 2,
+      "slug": "meia_lua_de_frente-cp2-mlf-cp2",
+      "label": "Meia Lua step in",
+      "role": "kick_prepare",
+      "files": {
+        "front": "front/meia_lua_de_frente-cp2-mlf-cp2.svg"
+      }
+    },
+    {
+      "id": "MLF_CP4",
+      "ordinal": 3,
+      "slug": "meia_lua_de_frente-cp3-mlf-cp4",
+      "label": "Meia Lua peak arc",
       "role": "kick_peak",
       "files": {
-        "front": "front/meia_lua_de_frente-meia-lua-pico.svg"
+        "front": "front/meia_lua_de_frente-cp3-mlf-cp4.svg"
       }
     },
     {
-      "id": "GINGA_ENTRY_RLB",
-      "slug": "meia_lua_de_frente-ginga-entry-rlb",
-      "label": "Ginga Entry - right leg back",
-      "role": "ginga_entry",
+      "id": "MLF_CP3",
+      "ordinal": 4,
+      "slug": "meia_lua_de_frente-cp4-mlf-cp3",
+      "label": "Meia Lua leg lift",
+      "role": "kick_start",
       "files": {
-        "front": "front/meia_lua_de_frente-ginga-entry-rlb.svg"
+        "front": "front/meia_lua_de_frente-cp4-mlf-cp3.svg"
+      }
+    },
+    {
+      "id": "MLF_CP5",
+      "ordinal": 5,
+      "slug": "meia_lua_de_frente-cp5-mlf-cp5",
+      "label": "Meia Lua landing",
+      "role": "kick_recovery",
+      "files": {
+        "front": "front/meia_lua_de_frente-cp5-mlf-cp5.svg"
+      }
+    },
+    {
+      "id": "GINGA_RLB",
+      "ordinal": 6,
+      "slug": "meia_lua_de_frente-cp6-ginga-rlb",
+      "label": "Ginga (right leg back)",
+      "role": "ginga_stance",
+      "files": {
+        "front": "front/meia_lua_de_frente-cp6-ginga-rlb.svg"
       }
     }
   ],

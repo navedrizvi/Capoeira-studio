@@ -94,17 +94,19 @@ Default CLI output:
 ```text
 output-movements/au/au/stick-figure/
   front/
-    au-cp1.svg
-    au-cp2.svg
-    au-cp3.svg
-    au-cp4.svg
-    au-cp1-step-exit.svg
+    au-cp1-ginga-rlb.svg
+    au-cp2-au-cp2.svg
+    au-cp3-au-cp3.svg
+    au-cp4-au-cp4.svg
+    au-cp5-au-cp5.svg
+    au-cp6-au-cp6.svg
+    au-cp7-ginga-rlb.svg
   au-front-strip.svg
   manifest.json
   index.html
 ```
 
-Committed Phase 1 example artifacts:
+Committed README example artifacts:
 
 ```text
 output-movements/au/test-runs/cli-strip/
@@ -114,11 +116,13 @@ output-movements/au/test-runs/cli-strip/
 
 output-movements/au/test-runs/cli-panels/
   front/
-    au-cp1.svg
-    au-cp2.svg
-    au-cp3.svg
-    au-cp4.svg
-    au-cp1-step-exit.svg
+    au-cp1-ginga-rlb.svg
+    au-cp2-au-cp2.svg
+    au-cp3-au-cp3.svg
+    au-cp4-au-cp4.svg
+    au-cp5-au-cp5.svg
+    au-cp6-au-cp6.svg
+    au-cp7-ginga-rlb.svg
   manifest.json
   index.html
 ```
@@ -143,18 +147,20 @@ output-movements/au/test-runs/cli-panels/
   - [x] 11.8 Add pattern-language metadata for front/back hands and legs before choosing final CP boundaries
   - [ ] 11.9 Consider a simple static pattern-language SVG render that mirrors the owner's notebook notation
   - [x] 11.10 Add `Cocorinha` as its own movement and reference it from Ginga CP2/middle step
-  - [x] 11.11 Add `Esquiva gelada` as its own movement, preserve owner shorthand `Esquiva gelato`, and reference it from Queixada CP2
+  - [x] 11.11 Add `Esquiva Gelato` as its own movement and reference it from Queixada
   - [x] 11.12 Update existing `au` additively to seven CPs: add a right-leg-back ginga entry CP before the existing five core Au CPs and a right-leg-back ginga exit CP after them
   - [x] 11.13 When the seven-CP Au update lands, update `AU_CANONICAL_ORDER`, Au semantic validation, CLI integration expectations, generated output artifacts, and the root README render in the same change
-  - [ ] 11.14 Rework `Queixada`: replace current poor CP2 with `Esquiva Gelato`
-  - [ ] 11.15 Rework `Queixada`: make CP3 become or reference `Fienta Hand`
-  - [ ] 11.16 Add `Au Sem Mao` as a Phase 2 glossary movement
-  - [ ] 11.17 Add/support `Esquiva Gelato` as a Phase 2 support movement
-  - [ ] 11.18 Add/support `Fienta Hand` as one hand fienta variant
-  - [ ] 11.19 Add `Martelo` as a Phase 2 glossary movement
-  - [ ] 11.20 Add `Armada` as a Phase 2 glossary movement
-  - [ ] 11.21 Add `Chapa` as a Phase 2 glossary movement
-  - [ ] 11.22 Add `Meia Lua de Compasso` as a Phase 2 glossary movement
+  - [ ] 11.14 Rework `Queixada`: refine current `Esquiva Gelato` CP quality
+  - [x] 11.15 Rework `Queixada`: insert a placeholder `Step Fienta` CP between CP1 and `Esquiva Gelato`
+  - [x] 11.16 Keep the Au family grouped in glossary/spec tables as regular `au`, one-hand `au_de_uma_mao`, then no-hand/aerial `au_sem_mao`
+  - [x] 11.17 Add/support `au_de_uma_mao` (`Au de uma mão`) as the one-hand cartwheel Phase 2 glossary movement
+  - [x] 11.18 Add/support `au_sem_mao` (`Au sem mão`) as the no-hand/aerial cartwheel Phase 2 glossary movement
+  - [x] 11.19 Add/support `Esquiva Gelato` as a Phase 2 support movement
+  - [ ] 11.20 Refine `Step Fienta` from placeholder into one concrete step fienta variant
+  - [ ] 11.21 Add `Martelo` as a Phase 2 glossary movement
+  - [ ] 11.22 Add `Armada` as a Phase 2 glossary movement
+  - [ ] 11.23 Add `Chapa` as a Phase 2 glossary movement
+  - [ ] 11.24 Add `Meia Lua de Compasso` as a Phase 2 glossary movement
 
 - [ ] 12. Authoring and motion quality
   - [ ] 12.1 Add a pose authoring workflow or lightweight editor

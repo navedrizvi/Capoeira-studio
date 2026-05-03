@@ -1,0 +1,53 @@
+{
+  "movement_id": "esquiva_gelato",
+  "movement_name": "Esquiva Gelato",
+  "renderer": "stick-figure-svg",
+  "output_mode": "both",
+  "generated_views": [
+    "front"
+  ],
+  "domain_contract": "pose_atoms -> reversible_movement_function -> resolved_render_view",
+  "projection_scope": "global_universe",
+  "pose_interface": {
+    "entry": "GINGA_RLB",
+    "through": [
+      "ESQUIVA_GELATO"
+    ],
+    "exit": "GINGA_RLB"
+  },
+  "pose_atoms": [
+    {
+      "id": "GINGA_RLB",
+      "ordinal": 1,
+      "slug": "esquiva_gelato-cp1-ginga-rlb",
+      "label": "Ginga (right leg back)",
+      "role": "ginga_stance",
+      "files": {
+        "front": "front/esquiva_gelato-cp1-ginga-rlb.svg"
+      }
+    },
+    {
+      "id": "ESQUIVA_GELATO",
+      "ordinal": 2,
+      "slug": "esquiva_gelato-cp2-esquiva-gelato",
+      "label": "Esquiva Gelato",
+      "role": "evasion",
+      "files": {
+        "front": "front/esquiva_gelato-cp2-esquiva-gelato.svg"
+      }
+    },
+    {
+      "id": "GINGA_RLB",
+      "ordinal": 3,
+      "slug": "esquiva_gelato-cp3-ginga-rlb",
+      "label": "Ginga (right leg back)",
+      "role": "ginga_stance",
+      "files": {
+        "front": "front/esquiva_gelato-cp3-ginga-rlb.svg"
+      }
+    }
+  ],
+  "strips": {
+    "front": "esquiva_gelato-front-strip.svg"
+  }
+}

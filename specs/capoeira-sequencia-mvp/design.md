@@ -188,9 +188,9 @@ This is a modeling layer, not a parser. If implemented, keep the first version a
 Confirmed Phase 2 submovement references:
 
 - Ginga CP2/middle step references `Cocorinha`, so Ginga composes as `right leg back -> Cocorinha -> left leg back`.
-- Queixada CP2 should reference a proper `Esquiva Gelato`; the current CP2 is not acceptable.
-- Queixada CP3 should become or reference `Fienta Hand`, one concrete hand fienta variant.
-- Current Phase 2 targets also include `Au Sem Mao`, `Martelo`, `Armada`, `Chapa`, and `Meia Lua de Compasso`.
+- Queixada inserts `Step Fienta` between CP1 and the proper `Esquiva Gelato` low evasion.
+- `Step Fienta` remains a placeholder CP until the owner composes the concrete variant.
+- Current Phase 2 targets also include the Au family variants `au_de_uma_mao` (`Au de uma mão`, one-hand cartwheel) and `au_sem_mao` (`Au sem mão`, no-hand/aerial cartwheel), plus `Martelo`, `Armada`, `Chapa`, and `Meia Lua de Compasso`.
 
 ## 4. Skeleton
 
@@ -282,11 +282,13 @@ Default output:
 ```text
 output-movements/au/au/stick-figure/
   front/
-    au-cp1.svg
-    au-cp2.svg
-    au-cp3.svg
-    au-cp4.svg
-    au-cp1-step-exit.svg
+    au-cp1-ginga-rlb.svg
+    au-cp2-au-cp2.svg
+    au-cp3-au-cp3.svg
+    au-cp4-au-cp4.svg
+    au-cp5-au-cp5.svg
+    au-cp6-au-cp6.svg
+    au-cp7-ginga-rlb.svg
   au-front-strip.svg
   manifest.json
   index.html

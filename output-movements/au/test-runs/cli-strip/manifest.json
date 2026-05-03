@@ -22,49 +22,56 @@
   "pose_atoms": [
     {
       "id": "GINGA_RLB",
-      "slug": "au-ginga-rlb",
+      "ordinal": 1,
+      "slug": "au-cp1-ginga-rlb",
       "label": "Ginga (right leg back)",
       "role": "ginga_stance",
       "files": {}
     },
     {
       "id": "AU_CP2",
-      "slug": "au-au-cp2",
+      "ordinal": 2,
+      "slug": "au-cp2-au-cp2",
       "label": "Au standing preparation",
       "role": "start_exit",
       "files": {}
     },
     {
       "id": "AU_CP3",
-      "slug": "au-au-cp3",
+      "ordinal": 3,
+      "slug": "au-cp3-au-cp3",
       "label": "Au one-hand entry",
       "role": "entry_tilt",
       "files": {}
     },
     {
       "id": "AU_CP4",
-      "slug": "au-au-cp4",
+      "ordinal": 4,
+      "slug": "au-cp4-au-cp4",
       "label": "Au inverted support",
       "role": "inversion",
       "files": {}
     },
     {
       "id": "AU_CP5",
-      "slug": "au-au-cp5",
+      "ordinal": 5,
+      "slug": "au-cp5-au-cp5",
       "label": "Au one-hand exit",
       "role": "exit_tilt",
       "files": {}
     },
     {
       "id": "AU_CP6",
-      "slug": "au-au-cp6",
+      "ordinal": 6,
+      "slug": "au-cp6-au-cp6",
       "label": "Au standing recovery",
       "role": "step_exit",
       "files": {}
     },
     {
       "id": "GINGA_RLB",
-      "slug": "au-ginga-rlb",
+      "ordinal": 7,
+      "slug": "au-cp7-ginga-rlb",
       "label": "Ginga (right leg back)",
       "role": "ginga_stance",
       "files": {}

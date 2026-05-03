@@ -7,39 +7,43 @@
     "front"
   ],
   "domain_contract": "pose_atoms -> reversible_movement_function -> resolved_render_view",
+  "projection_scope": "global_universe",
   "pose_interface": {
-    "entry": "CP1",
+    "entry": "AU_CP2",
     "through": [
       "COCORINHA"
     ],
-    "exit": "CP1"
+    "exit": "AU_CP2"
   },
   "pose_atoms": [
     {
-      "id": "CP1",
-      "slug": "cocorinha-cp1",
-      "label": "CP1 - start / exit",
+      "id": "AU_CP2",
+      "ordinal": 1,
+      "slug": "cocorinha-cp1-au-cp2",
+      "label": "Au standing preparation",
       "role": "start_exit",
       "files": {
-        "front": "front/cocorinha-cp1.svg"
+        "front": "front/cocorinha-cp1-au-cp2.svg"
       }
     },
     {
       "id": "COCORINHA",
-      "slug": "cocorinha-cocorinha",
+      "ordinal": 2,
+      "slug": "cocorinha-cp2-cocorinha",
       "label": "Cocorinha - squat evasion",
       "role": "evasion",
       "files": {
-        "front": "front/cocorinha-cocorinha.svg"
+        "front": "front/cocorinha-cp2-cocorinha.svg"
       }
     },
     {
-      "id": "CP1",
-      "slug": "cocorinha-cp1",
-      "label": "CP1 - start / exit",
+      "id": "AU_CP2",
+      "ordinal": 3,
+      "slug": "cocorinha-cp3-au-cp2",
+      "label": "Au standing preparation",
       "role": "start_exit",
       "files": {
-        "front": "front/cocorinha-cp1.svg"
+        "front": "front/cocorinha-cp3-au-cp2.svg"
       }
     }
   ],

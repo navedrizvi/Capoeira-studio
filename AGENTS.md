@@ -10,6 +10,6 @@ Current beta scope:
 hand-authored universe JSON -> TypeScript validation -> SVG projection -> front-view movement glossary strips
 ```
 
-Phase 2 is active. Current Phase 2 work stays CLI/filesystem-first and focuses on the explicit movement glossary buildout in `specs/movement-glossary.md`: Queixada rework, Au Sem Mao, Esquiva Gelato, Fienta Hand, Martelo, Armada, Chapa, and Meia Lua de Compasso.
+Phase 2 is active. Current Phase 2 work stays CLI/filesystem-first and focuses on the explicit movement glossary buildout in `specs/movement-glossary.md`: Queixada rework, Au de uma mão, Au sem mão, Esquiva Gelato, Fienta Hand, Martelo, Armada, Chapa, and Meia Lua de Compasso.
 
 Do not expand into Phase 3 browser work, animation, parser, LLM provider, MediaPipe, Rust/WASM, database, Movement Studio, or broad glossary work beyond the explicit Phase 2 glossary list unless the spec pack changes first.

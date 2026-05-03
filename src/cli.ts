@@ -2,7 +2,7 @@
 
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { parseCapoeiraUniverseJson, resolveMovement, assertAuCanonicalOrder, assertTransitions } from './domain/schema.js';
+import { parseCapoeiraUniverseJson, resolveMovement } from './domain/schema.js';
 import { computeProjectionBox } from './render/project.js';
 import { renderMovementStripSvg, renderPoseSvgFromCanonical } from './render/svgRenderer.js';
 import type { View } from './render/svgRenderer.js';
@@ -28,14 +28,7 @@ async function main(): Promise<void> {
   // regardless of which movement strip they appear in.
   const box = computeProjectionBox(universe.pose_atoms);
 
-  // Replicate specific validation from schema.ts
-  if (movement.id === 'au') {
-    assertAuCanonicalOrder(movement);
-    assertTransitions(movement);
-  }
-
   const outRoot = path.resolve(process.cwd(), options.outDir);
-  const poseOrder = movement.pose_atoms.map((pose) => pose.id);
   const written: string[] = [];
   const writes: Array<Promise<void>> = [];
   
@@ -48,13 +41,14 @@ async function main(): Promise<void> {
     domain_contract: 'pose_atoms -> reversible_movement_function -> resolved_render_view',
     projection_scope: 'global_universe',
     pose_interface: movement.pose_interface,
-    pose_atoms: movement.pose_atoms.map((pose) => ({
+    pose_atoms: movement.pose_atoms.map((pose, index) => ({
       id: pose.id,
-      slug: poseSlug(movement.id, pose.id),
+      ordinal: index + 1,
+      slug: panelSlug(movement.id, pose.id, index),
       label: pose.label,
       role: pose.role,
       files: shouldWritePanels(options.mode)
-        ? Object.fromEntries(options.views.map((view) => [view, `${view}/${poseSlug(movement.id, pose.id)}.svg`]))
+        ? Object.fromEntries(options.views.map((view) => [view, `${view}/${panelSlug(movement.id, pose.id, index)}.svg`]))
         : {},
     })),
     strips: shouldWriteStrip(options.mode)
@@ -71,7 +65,7 @@ async function main(): Promise<void> {
       await mkdir(viewDir, { recursive: true });
       for (const [index, pose] of movement.pose_atoms.entries()) {
         const poseId = pose.id;
-        const fileName = `${poseSlug(movement.id, poseId)}.svg`;
+        const fileName = `${panelSlug(movement.id, poseId, index)}.svg`;
         const outputPath = path.join(viewDir, fileName);
         const sequentialLabel = `CP ${index + 1} - ${pose.label}`;
         writes.push(writeFile(outputPath, renderPoseSvgFromCanonical(pose, box, { labelOverride: sequentialLabel }), 'utf8'));
@@ -91,7 +85,7 @@ async function main(): Promise<void> {
   written.push(manifestPath);
 
   const indexPath = path.join(outRoot, 'index.html');
-  writes.push(writeFile(indexPath, renderIndexHtml(movement.id, options.views, options.mode, poseOrder), 'utf8'));
+  writes.push(writeFile(indexPath, renderIndexHtml(movement.id, options.views, options.mode, movement.pose_atoms), 'utf8'));
   written.push(indexPath);
 
   await Promise.all(writes);
@@ -156,16 +150,16 @@ function renderIndexHtml(
   movementId: string,
   views: View[],
   mode: OutputMode,
-  poseOrder: readonly string[],
+  poses: readonly { id: string }[],
 ): string {
   const sections = views.map((view) => {
     const label = `${movementId.toUpperCase()} - Front View`;
     if (shouldWriteStrip(mode)) {
       return `<section><h2>${label}</h2><img src="./${movementId}-${view}-strip.svg" alt="${label} pose strip"></section>`;
     }
-    const panels = poseOrder.map((poseId) => {
-      const fileName = `${view}/${poseSlug(movementId, poseId)}.svg`;
-      return `<img src="./${fileName}" alt="${label} ${poseId}">`;
+    const panels = poses.map((pose, index) => {
+      const fileName = `${view}/${panelSlug(movementId, pose.id, index)}.svg`;
+      return `<img src="./${fileName}" alt="${label} CP ${index + 1} ${pose.id}">`;
     }).join('');
     return `<section><h2>${label}</h2><div class="panel-grid">${panels}</div></section>`;
   }).join('\n');
@@ -205,8 +199,8 @@ Examples:
 `);
 }
 
-function poseSlug(movementId: string, poseId: string): string {
-  return `${movementId}-${poseId.toLowerCase().replaceAll('_', '-')}`;
+function panelSlug(movementId: string, poseId: string, index: number): string {
+  return `${movementId}-cp${index + 1}-${poseId.toLowerCase().replaceAll('_', '-')}`;
 }
 
 function shouldWritePanels(mode: OutputMode): boolean {
