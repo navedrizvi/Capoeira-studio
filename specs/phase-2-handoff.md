@@ -29,6 +29,21 @@ Required supporting movements:
 1. `Cocorinha`, referenced by Ginga CP2 / middle step
 2. `Esquiva gelada`, referenced by Queixada CP2; owner shorthand also appeared as `Esquiva gelato`
 
+## Current Phase 2 Continuation
+
+Phase 2 is still active. Phase 3 browser work, animation, ML, parser, and capture pipelines stay parked.
+
+Current buildout order:
+
+1. Rework `Queixada`: current CP2 is not acceptable; it should become a proper `Esquiva Gelato`. Current CP3 should become or reference `Fienta Hand`, one concrete hand fienta variant.
+2. Add `Au Sem Mao`.
+3. Add/support `Esquiva Gelato`.
+4. Add/support `Fienta Hand`.
+5. Add `Martelo`.
+6. Add `Armada`.
+7. Add `Chapa`.
+8. Add `Meia Lua de Compasso` (`mia lua compasso`).
+
 ## Pattern-Language Rule
 
 The owner's "same end" / "opposite end" notation is a type signature for composition. It maps directly to whether `pose_interface.entry` and `pose_interface.exit` are the same ginga-side state or opposite ginga-side states.

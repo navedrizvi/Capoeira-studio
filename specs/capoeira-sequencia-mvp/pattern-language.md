@@ -68,7 +68,8 @@ This parity matters because later composition can use it before the exact CP geo
 | Parent Movement | Pattern Step / CP | Referenced Movement | Meaning |
 | --- | --- | --- | --- |
 | `Ginga` | CP2 / middle step | `Cocorinha` | Ginga passes through Cocorinha between right-leg-back and left-leg-back positions |
-| `Queixada` | CP2 | `Esquiva gelada` / `Esquiva gelato` | Queixada passes through an Esquiva defensive position before completing the kick pattern |
+| `Queixada` | CP2 | `Esquiva Gelato` | Current CP2 is not acceptable; replace it with a proper Esquiva Gelato support movement |
+| `Queixada` | CP3 | `Fienta Hand` | Model one concrete hand fienta variant; do not try to cover the whole fienta family at once |
 
 These references should be structured metadata, not just prose. A future `MovementPattern.steps[].movement_ref` field should point to the supporting movement id once that movement exists in the universe.
 

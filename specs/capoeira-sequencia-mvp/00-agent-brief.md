@@ -9,15 +9,17 @@ This spec pack is intentionally agent-neutral. The canonical files live under `s
 Phase 1 built the smallest useful beta: a local TypeScript/SVG renderer for one movement, `au`.
 
 ```text
-content/movements/au.json
+content/movements/universe.json
   -> runtime validation
   -> front-view projection
-  -> five-panel SVG stick-figure strip
+  -> CLI-rendered SVG stick-figure strips
 ```
 
 Phase 2 is now active. It keeps the CLI/filesystem renderer but expands the domain through the owner's pattern language, starting with `Ginga`, `Meia Lua de Frente`, and `Queixada`, plus required supporting movements `Cocorinha` and `Esquiva gelada`.
 
 Before Ginga is authored as a full movement, update `au` additively: add a right-leg-back ginga entry CP before the existing five core Au CPs and a right-leg-back ginga exit CP after them. The Phase 2 Au strip should then have seven CPs total, with integration expectations and root README rendered output updated in the same change.
+
+Current Phase 2 continues beyond that foundation. The active work is: rework `Queixada` so CP2 is a proper `Esquiva Gelato` and CP3 is or references `Fienta Hand`; then add `Au Sem Mao`, `Esquiva Gelato`, `Fienta Hand`, `Martelo`, `Armada`, `Chapa`, and `Meia Lua de Compasso`.
 
 The first output should remain usable rendered movement artifacts. No landing page, no marketing shell, no broad app scaffold.
 
@@ -30,7 +32,7 @@ Do not add these to the beta unless the requirements change:
 - MediaPipe or video capture
 - database, auth, accounts, or hosted backend
 - Movement Studio
-- broad glossary implementation beyond the explicit Phase 2 planning glossary
+- broad glossary implementation beyond the explicit Phase 2 movement list in `../movement-glossary.md`
 - Carybe or historical-art stylization
 - animation interpolation beyond the currently authored canonical panels
 
@@ -45,7 +47,7 @@ Do not add these to the beta unless the requirements change:
 - Phase 2 movement glossary: `../movement-glossary.md`
 - Phase 2 pattern language: `../pattern-language.md` and `pattern-language.md`
 - Au content readability: `mvp-resource-capture-plan.md`
-- Runtime content: `content/movements/au.json`
+- Runtime content: `content/movements/universe.json`
 
 If older docs disagree with this pack, follow this pack.
 

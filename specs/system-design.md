@@ -28,20 +28,20 @@ owner movement intent
   -> root README rendered movement glossary artifacts
 ```
 
-Phase 1 uses one source file:
+The current CLI uses one source file:
 
 ```text
-content/movements/au.json
+content/movements/universe.json
 ```
 
-Phase 2 will evolve this into a multi-movement universe while keeping the same local CLI/filesystem shape.
+Phase 2 continues to evolve this multi-movement universe while keeping the same local CLI/filesystem shape. Phase 3 browser work, animation, ML, parser, and capture pipelines remain later work.
 
 ## Runtime Boundaries
 
 | Layer | Current Files | Responsibility |
 | --- | --- | --- |
 | Specs | `specs/` | Product and system contract. This file is the central architecture overview. |
-| Content | `content/movements/au.json` | Filesystem source of truth for pose atoms, movements, rhythms, lineages, and future sequences. |
+| Content | `content/movements/universe.json` | Filesystem source of truth for pose atoms, movements, rhythms, lineages, and future sequences. |
 | Domain Types | `src/domain/types.ts` | Pure TypeScript domain vocabulary: pose atoms, movements, pattern metadata, sequences, dialogues, rhythms, lineages. |
 | Validation | `src/domain/schema.ts` | Structural validation, movement resolution, and movement-specific semantic checks. |
 | Content Helpers | `src/domain/au.ts` | Au-specific order and lookup helpers until the universe generalizes. |
@@ -97,9 +97,15 @@ Phase 2 known pattern facts:
 | `au` | same after update | Add right-leg-back ginga entry and exit around the existing five core Au CPs; seven CPs total. |
 | `ginga` | opposite / cyclic | Pattern is right leg back -> Cocorinha -> left leg back. |
 | `meia_lua_de_frente` | same | Owner shorthand: `mia lua frent`; starts and ends right-leg-back in the current pattern. |
-| `queixada` | opposite | Owner shorthand: `quesada` / `Quesada`; CP2 references Esquiva gelada / `Esquiva gelato`. |
+| `queixada` | opposite | Owner shorthand: `quesada` / `Quesada`; needs Phase 2 rework so CP2 is Esquiva Gelato and CP3 is or references Fienta Hand. |
 | `cocorinha` | contextual | Supporting movement referenced by Ginga. |
-| `esquiva_gelada` | contextual | Supporting movement referenced by Queixada. |
+| `esquiva_gelada` / `esquiva_gelato` | contextual | Supporting movement family for Queixada CP2; new Phase 2 target should model Esquiva Gelato cleanly. |
+| `fienta_hand` | contextual | Supporting hand fienta variant for Queixada CP3. |
+| `au_sem_mao` | contextual | No-hand Au variation; Phase 2 target. |
+| `martelo` | contextual | Round kick family; Phase 2 target. |
+| `armada` | opposite | Spinning standing kick; Phase 2 target. |
+| `chapa` | same | Side/pushing kick family; Phase 2 target. |
+| `meia_lua_de_compasso` | opposite | Owner shorthand: `mia lua compasso`; Phase 2 target. |
 
 ## Rendering And Artifacts
 
@@ -132,15 +138,16 @@ multi-movement universe
   -> rendered strip per selected movement
 ```
 
-The next concrete steps are:
+The current concrete Phase 2 steps are:
 
-1. Refresh `au` additively to seven CPs with ginga entry/exit.
-2. Add `ginga` as a cyclic oscillation.
-3. Add `cocorinha` as a support movement.
-4. Add `meia_lua_de_frente`.
-5. Add `esquiva_gelada` as a support movement.
-6. Add `queixada`.
-7. Extend CLI selection from `au` to any validated movement id.
+1. Rework `queixada`: CP2 is currently bad and should become a proper Esquiva Gelato; CP3 should become/reference `fienta_hand`, one concrete hand fienta variant.
+2. Add `au_sem_mao`.
+3. Add/support `esquiva_gelato`.
+4. Add/support `fienta_hand`.
+5. Add `martelo`.
+6. Add `armada`.
+7. Add `chapa`.
+8. Add `meia_lua_de_compasso`.
 
 ## Phase 3 Target Architecture
 

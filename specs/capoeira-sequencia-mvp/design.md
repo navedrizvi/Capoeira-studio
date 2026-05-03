@@ -4,14 +4,14 @@
 
 ## 0. Overview
 
-The beta MVP is a local TypeScript/SVG renderer for one movement: `au`. It takes one hand-authored JSON capoeira universe, validates shared pose atoms plus the movement function that references them, resolves `au` into a render view, projects each pose atom into a front-facing view, and writes static SVG plus HTML preview files to disk. The camera is treated as if it is looking at the stick figure's face.
+The beta MVP is a local TypeScript/SVG renderer for a hand-authored capoeira movement universe. It validates shared pose atoms plus movement functions that reference them, resolves a requested movement into a render view, projects each pose atom into a front-facing view, and writes static SVG plus HTML preview files to disk. The camera is treated as if it is looking at the stick figure's face.
 
 The design intentionally removes the v4 broad scope: no parser, no relationship graph, no Movement Studio, no MediaPipe, no WebM export, no Rust/WASM, and no database. This beta starts the product at the smallest useful motion artifact.
 
 ## 1. Architecture
 
 ```text
-content/movements/au.json
+content/movements/universe.json
         |
         v
 CLI entrypoint (src/cli.ts)
@@ -188,7 +188,9 @@ This is a modeling layer, not a parser. If implemented, keep the first version a
 Confirmed Phase 2 submovement references:
 
 - Ginga CP2/middle step references `Cocorinha`, so Ginga composes as `right leg back -> Cocorinha -> left leg back`.
-- Queixada CP2 references `Esquiva gelada` (owner shorthand: `Esquiva gelato`), which should be represented as its own movement in the universe.
+- Queixada CP2 should reference a proper `Esquiva Gelato`; the current CP2 is not acceptable.
+- Queixada CP3 should become or reference `Fienta Hand`, one concrete hand fienta variant.
+- Current Phase 2 targets also include `Au Sem Mao`, `Martelo`, `Armada`, `Chapa`, and `Meia Lua de Compasso`.
 
 ## 4. Skeleton
 
@@ -267,7 +269,7 @@ Recommended defaults:
 
 ## 7. CLI Output And Static Viewing
 
-The current beta does not run a local server. The CLI reads `content/movements/au.json` from disk and writes a static output directory.
+The current beta does not run a local server. The CLI reads `content/movements/universe.json` from disk and writes a static output directory.
 
 Default command:
 
@@ -325,7 +327,7 @@ For the Phase 1 beta, each row has exactly five SVG panels:
 4. CP4 tilted exit
 5. CP1 step exit
 
-The row is generated from `content/movements/au.json`.
+The row is generated from `content/movements/universe.json`.
 
 For the Phase 2 Au refresh, success changes to a seven-panel Au row: right-leg-back ginga entry, the original five core Au CPs, and right-leg-back ginga exit. The integration tests, output artifacts, and root README render must update with that content change.
 

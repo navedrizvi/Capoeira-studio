@@ -1013,127 +1013,27 @@
       "role": "kick_start",
       "joints": {
         "head": {
-          "x": -0.1,
+          "x": 0.1,
           "y": 1.5,
           "z": 0
         },
         "neck": {
-          "x": -0.1,
+          "x": 0.1,
           "y": 1.3,
           "z": 0
         },
         "left_shoulder": {
-          "x": -0.3,
+          "x": 0.3,
           "y": 1.25,
           "z": 0
         },
         "right_shoulder": {
-          "x": 0.1,
-          "y": 1.25,
-          "z": 0
-        },
-        "left_elbow": {
-          "x": -0.25,
-          "y": 1.1,
-          "z": 0
-        },
-        "right_elbow": {
-          "x": 0.05,
-          "y": 1.1,
-          "z": 0
-        },
-        "left_wrist": {
-          "x": -0.2,
-          "y": 1.3,
-          "z": 0
-        },
-        "right_wrist": {
-          "x": 0,
-          "y": 1.3,
-          "z": 0
-        },
-        "pelvis": {
           "x": -0.1,
-          "y": 0.85,
-          "z": 0
-        },
-        "left_hip": {
-          "x": -0.2,
-          "y": 0.8,
-          "z": 0
-        },
-        "right_hip": {
-          "x": 0,
-          "y": 0.8,
-          "z": 0
-        },
-        "left_knee": {
-          "x": -0.2,
-          "y": 0.4,
-          "z": 0
-        },
-        "right_knee": {
-          "x": 0.1,
-          "y": 1,
-          "z": 0
-        },
-        "left_ankle": {
-          "x": -0.22,
-          "y": 0.02,
-          "z": 0
-        },
-        "right_ankle": {
-          "x": 0.2,
-          "y": 1.3,
-          "z": 0.1
-        }
-      },
-      "body": {
-        "ground_contacts": [
-          "left_foot"
-        ],
-        "airborne_parts": [
-          "right_foot",
-          "left_hand",
-          "right_hand"
-        ]
-      },
-      "angles": {
-        "rotation_degrees": 0,
-        "notes": "Right leg starting the outside-to-inside arc."
-      },
-      "phase": {
-        "momentum": "maintaining",
-        "rhythm": "Beat 3"
-      }
-    },
-    {
-      "id": "MLF_CP5",
-      "label": "Meia Lua landing",
-      "role": "kick_recovery",
-      "joints": {
-        "head": {
-          "x": -0.2,
-          "y": 1.5,
-          "z": 0
-        },
-        "neck": {
-          "x": -0.2,
-          "y": 1.3,
-          "z": 0
-        },
-        "left_shoulder": {
-          "x": -0.4,
-          "y": 1.25,
-          "z": 0
-        },
-        "right_shoulder": {
-          "x": 0,
           "y": 1.25,
           "z": 0
         },
         "left_elbow": {
-          "x": -0.35,
+          "x": 0.25,
           "y": 1.1,
           "z": 0
         },
@@ -1143,49 +1043,149 @@
           "z": 0
         },
         "left_wrist": {
-          "x": -0.3,
+          "x": 0.2,
           "y": 1.3,
           "z": 0
         },
         "right_wrist": {
-          "x": -0.1,
+          "x": 0,
           "y": 1.3,
           "z": 0
         },
         "pelvis": {
-          "x": -0.2,
+          "x": 0.1,
           "y": 0.85,
           "z": 0
         },
         "left_hip": {
-          "x": -0.3,
+          "x": 0.2,
           "y": 0.8,
           "z": 0
         },
         "right_hip": {
-          "x": -0.1,
+          "x": 0,
           "y": 0.8,
           "z": 0
         },
         "left_knee": {
-          "x": -0.3,
-          "y": 0.4,
+          "x": 0.3,
+          "y": 1,
           "z": 0
         },
         "right_knee": {
           "x": 0,
-          "y": 0.6,
+          "y": 0.4,
           "z": 0
         },
         "left_ankle": {
-          "x": -0.32,
+          "x": 0.4,
+          "y": 1.3,
+          "z": 0.1
+        },
+        "right_ankle": {
+          "x": -0.02,
+          "y": 0.02,
+          "z": 0
+        }
+      },
+      "body": {
+        "ground_contacts": [
+          "right_foot"
+        ],
+        "airborne_parts": [
+          "left_foot",
+          "left_hand",
+          "right_hand"
+        ]
+      },
+      "angles": {
+        "rotation_degrees": 0,
+        "notes": "Anatomical left leg (image right) sweeping through the arc."
+      },
+      "phase": {
+        "momentum": "maintaining",
+        "rhythm": "Beat 4"
+      }
+    },
+    {
+      "id": "MLF_CP5",
+      "label": "Meia Lua landing",
+      "role": "kick_recovery",
+      "joints": {
+        "head": {
+          "x": 0.1,
+          "y": 1.5,
+          "z": 0
+        },
+        "neck": {
+          "x": 0.1,
+          "y": 1.3,
+          "z": 0
+        },
+        "left_shoulder": {
+          "x": 0.3,
+          "y": 1.25,
+          "z": 0
+        },
+        "right_shoulder": {
+          "x": -0.1,
+          "y": 1.25,
+          "z": 0
+        },
+        "left_elbow": {
+          "x": 0.25,
+          "y": 1.1,
+          "z": 0
+        },
+        "right_elbow": {
+          "x": -0.05,
+          "y": 1.1,
+          "z": 0
+        },
+        "left_wrist": {
+          "x": 0.2,
+          "y": 1.3,
+          "z": 0
+        },
+        "right_wrist": {
+          "x": 0,
+          "y": 1.3,
+          "z": 0
+        },
+        "pelvis": {
+          "x": 0.1,
+          "y": 0.85,
+          "z": 0
+        },
+        "left_hip": {
+          "x": 0.2,
+          "y": 0.8,
+          "z": 0
+        },
+        "right_hip": {
+          "x": 0,
+          "y": 0.8,
+          "z": 0
+        },
+        "left_knee": {
+          "x": 0.32,
+          "y": 0.38,
+          "z": 0
+        },
+        "right_knee": {
+          "x": 0.02,
+          "y": 0.65,
+          "z": 0.8
+        },
+        "left_ankle": {
+          "x": 0.36,
           "y": 0.02,
           "z": 0
         },
         "right_ankle": {
-          "x": 0.1,
-          "y": 0.2,
-          "z": 0
+          "x": -0.08,
+          "y": 0.35,
+          "z": 1.0
         }
       },
       "body": {
@@ -1200,7 +1200,7 @@
       },
       "angles": {
         "rotation_degrees": 0,
-        "notes": "Completing the arc and landing."
+        "notes": "Left leg lands in front while the right leg trails back in depth."
       },
       "phase": {
         "momentum": "recovering",
@@ -1413,94 +1413,94 @@
       "role": "kick_peak",
       "joints": {
         "head": {
-          "x": -0.25,
+          "x": 0.25,
           "y": 1.65,
           "z": 0
         },
         "neck": {
-          "x": -0.25,
+          "x": 0.25,
           "y": 1.41,
           "z": 0
         },
         "left_shoulder": {
-          "x": -0.45,
+          "x": 0.45,
           "y": 1.35,
           "z": 0.02
         },
         "right_shoulder": {
-          "x": -0.05,
+          "x": 0.05,
           "y": 1.35,
           "z": 0.02
         },
         "left_elbow": {
-          "x": -0.55,
+          "x": 0.55,
           "y": 1.11,
           "z": 0.02
         },
         "right_elbow": {
-          "x": 0.05,
+          "x": -0.05,
           "y": 1.11,
           "z": 0.02
         },
         "left_wrist": {
-          "x": -0.63,
+          "x": 0.63,
           "y": 0.89,
           "z": 0.02
         },
         "right_wrist": {
-          "x": 0.13,
+          "x": -0.13,
           "y": 0.89,
           "z": 0.02
         },
         "pelvis": {
-          "x": -0.2,
-          "y": 0.9,
+          "x": 0,
+          "y": 0.85,
           "z": 0
         },
         "left_hip": {
-          "x": -0.36,
-          "y": 0.84,
+          "x": 0.15,
+          "y": 0.8,
           "z": 0
         },
         "right_hip": {
-          "x": -0.04,
-          "y": 0.84,
+          "x": -0.15,
+          "y": 0.8,
           "z": 0
         },
         "left_knee": {
-          "x": -0.36,
-          "y": 0.4,
-          "z": 0
-        },
-        "right_knee": {
-          "x": 0.16,
+          "x": 0.5,
           "y": 1.3,
           "z": 0.1
         },
-        "left_ankle": {
-          "x": -0.38,
-          "y": 0.02,
+        "right_knee": {
+          "x": -0.15,
+          "y": 0.4,
           "z": 0
         },
-        "right_ankle": {
-          "x": 0.4,
+        "left_ankle": {
+          "x": 1.1,
           "y": 1.65,
           "z": 0.2
+        },
+        "right_ankle": {
+          "x": -0.15,
+          "y": 0.02,
+          "z": 0
         }
       },
       "body": {
         "ground_contacts": [
-          "left_foot"
+          "right_foot"
         ],
         "airborne_parts": [
-          "right_foot",
+          "left_foot",
           "left_hand",
           "right_hand"
         ]
       },
       "angles": {
         "rotation_degrees": 0,
-        "notes": "Peak arc of the front half-moon kick."
+        "notes": "Peak arc of the anatomical left leg (image right) kick."
       },
       "phase": {
         "momentum": "maintaining",
@@ -1606,6 +1606,107 @@
         "momentum": "maintaining",
         "rhythm": "Peak moment of the outside-to-inside kick."
       }
+    },
+    {
+      "id": "Q_LOAD",
+      "label": "Queixada loading",
+      "role": "kick_start",
+      "joints": {
+        "head": {
+          "x": 0,
+          "y": 1.15,
+          "z": 0
+        },
+        "neck": {
+          "x": 0,
+          "y": 1,
+          "z": 0
+        },
+        "left_shoulder": {
+          "x": -0.2,
+          "y": 0.95,
+          "z": 0
+        },
+        "right_shoulder": {
+          "x": 0.2,
+          "y": 0.95,
+          "z": 0
+        },
+        "left_elbow": {
+          "x": 0.1,
+          "y": 0.8,
+          "z": 0.1
+        },
+        "right_elbow": {
+          "x": -0.3,
+          "y": 0.8,
+          "z": 0
+        },
+        "left_wrist": {
+          "x": 0.2,
+          "y": 1.1,
+          "z": 0.2
+        },
+        "right_wrist": {
+          "x": -0.5,
+          "y": 1,
+          "z": 0.2
+        },
+        "pelvis": {
+          "x": 0,
+          "y": 0.55,
+          "z": 0
+        },
+        "left_hip": {
+          "x": -0.1,
+          "y": 0.5,
+          "z": 0
+        },
+        "right_hip": {
+          "x": 0.1,
+          "y": 0.5,
+          "z": 0
+        },
+        "left_knee": {
+          "x": -0.5,
+          "y": 0.9,
+          "z": 0.1
+        },
+        "left_ankle": {
+          "x": -0.9,
+          "y": 1.3,
+          "z": 0.2
+        },
+        "right_knee": {
+          "x": 0.1,
+          "y": 0.25,
+          "z": 0
+        },
+        "right_ankle": {
+          "x": 0.1,
+          "y": 0,
+          "z": 0
+        }
+      },
+      "body": {
+        "ground_contacts": [
+          "right_foot"
+        ],
+        "airborne_parts": [
+          "left_foot",
+          "left_hand",
+          "right_hand"
+        ]
+      },
+      "angles": {
+        "rotation_degrees": 0,
+        "notes": "Shiv Tandav style loading pose for Queixada."
+      },
+      "phase": {
+        "momentum": "maintaining",
+        "rhythm": "Beat 3.5"
+      },
+      "notes": "Refined loading pose, 9:30 position."
     }
   ],
   "movements": [
@@ -1853,8 +1954,8 @@
         "entry": "GINGA_RLB",
         "through": [
           "MLF_CP2",
-          "MLF_CP3",
           "MLF_CP4",
+          "MLF_CP3",
           "MLF_CP5"
         ],
         "exit": "GINGA_RLB"
@@ -1865,8 +1966,8 @@
           "entry": "GINGA_RLB",
           "through": [
             "MLF_CP5",
-            "MLF_CP4",
             "MLF_CP3",
+            "MLF_CP4",
             "MLF_CP2"
           ],
           "exit": "GINGA_RLB"
@@ -1884,18 +1985,18 @@
         {
           "id": "mlf_t2",
           "from": "MLF_CP2",
-          "to": "MLF_CP3",
+          "to": "MLF_CP4",
           "rhythm_count": 2
         },
         {
           "id": "mlf_t3",
-          "from": "MLF_CP3",
-          "to": "MLF_CP4",
+          "from": "MLF_CP4",
+          "to": "MLF_CP3",
           "rhythm_count": 3
         },
         {
           "id": "mlf_t4",
-          "from": "MLF_CP4",
+          "from": "MLF_CP3",
           "to": "MLF_CP5",
           "rhythm_count": 4
         },
@@ -1943,6 +2044,7 @@
         "through": [
           "ESQUIVA_GELADA",
           "Q_CP3",
+          "Q_LOAD",
           "Q_CP4",
           "Q_CP5"
         ],
@@ -1955,6 +2057,7 @@
           "through": [
             "Q_CP5",
             "Q_CP4",
+            "Q_LOAD",
             "Q_CP3",
             "ESQUIVA_GELADA"
           ],
@@ -1979,20 +2082,26 @@
         {
           "id": "q_t3",
           "from": "Q_CP3",
-          "to": "Q_CP4",
+          "to": "Q_LOAD",
           "rhythm_count": 3
         },
         {
           "id": "q_t4",
-          "from": "Q_CP4",
-          "to": "Q_CP5",
+          "from": "Q_LOAD",
+          "to": "Q_CP4",
           "rhythm_count": 4
         },
         {
           "id": "q_t5",
+          "from": "Q_CP4",
+          "to": "Q_CP5",
+          "rhythm_count": 5
+        },
+        {
+          "id": "q_t6",
           "from": "Q_CP5",
           "to": "GINGA_LLB",
-          "rhythm_count": 5
+          "rhythm_count": 6
         }
       ],
       "pattern": {

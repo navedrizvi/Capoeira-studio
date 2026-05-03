@@ -94,11 +94,11 @@ Joint coordinates SHOULD be stored as 3D points so the front-view projection has
 
 ## Functional Requirements
 
-### Req 1: Au Data File
+### Req 1: Universe Data File
 
 **Acceptance Criteria:**
 
-1. A single Au domain JSON file exists at `content/movements/au.json`.
+1. A single domain JSON file exists at `content/movements/universe.json`.
 2. The file validates against the beta TypeScript schema.
 3. Phase 1 contains exactly five top-level `pose_atoms` in this order: `CP1`, `CP2`, `CP3`, `CP4`, `CP1_STEP_EXIT`.
 4. The `au` movement references those atoms through `pose_interface`, not through embedded `canonical_poses`.
@@ -135,7 +135,7 @@ Joint coordinates SHOULD be stored as 3D points so the front-view projection has
 **Acceptance Criteria:**
 
 1. The beta can be run locally with `npm run cli -- au`.
-2. The CLI reads `content/movements/au.json` from disk.
+2. The CLI reads `content/movements/universe.json` from disk.
 3. The CLI validates the universe JSON before rendering.
 4. The CLI writes a directory containing SVG files, `manifest.json`, and a self-contained `index.html` viewer.
 5. The user opens the generated `index.html` directly; no local server is required for the current beta.
@@ -208,6 +208,17 @@ The pattern notes introduce two supporting movement definitions that must be rep
 1. `Cocorinha` is Ginga's CP2/middle step. Ginga composes as `right leg back -> Cocorinha -> left leg back`.
 2. `Esquiva gelada` is Queixada's CP2 defensive step and should be added as its own movement in the universe. Owner shorthand may appear as `Esquiva gelato`.
 
-These supporting movements do not replace the three-move glossary order. They are named submovement references needed to model Ginga and Queixada honestly.
+The current Phase 2 continuation updates that plan:
+
+1. Rework `Queixada`: CP2 should be a proper `Esquiva Gelato`, and CP3 should become or reference `Fienta Hand`, one concrete hand fienta variant.
+2. Add `Au Sem Mao`.
+3. Add/support `Esquiva Gelato`.
+4. Add/support `Fienta Hand`.
+5. Add `Martelo`.
+6. Add `Armada`.
+7. Add `Chapa`.
+8. Add `Meia Lua de Compasso` (`mia lua compasso`).
+
+These supporting movements do not replace the current glossary order. They are named movement and submovement references needed to model the Phase 2 movement set honestly.
 
 The browser/server architecture described in older plans is a Phase 3 target, not current beta behavior. It should wait until multiple movements render correctly through the CLI.

@@ -12,8 +12,8 @@
     "entry": "GINGA_RLB",
     "through": [
       "MLF_CP2",
-      "MLF_CP3",
       "MLF_CP4",
+      "MLF_CP3",
       "MLF_CP5"
     ],
     "exit": "GINGA_RLB"
@@ -34,17 +34,17 @@
       "files": {}
     },
     {
-      "id": "MLF_CP3",
-      "slug": "meia_lua_de_frente-mlf-cp3",
-      "label": "Meia Lua leg lift",
-      "role": "kick_start",
-      "files": {}
-    },
-    {
       "id": "MLF_CP4",
       "slug": "meia_lua_de_frente-mlf-cp4",
       "label": "Meia Lua peak arc",
       "role": "kick_peak",
+      "files": {}
+    },
+    {
+      "id": "MLF_CP3",
+      "slug": "meia_lua_de_frente-mlf-cp3",
+      "label": "Meia Lua leg lift",
+      "role": "kick_start",
       "files": {}
     },
     {

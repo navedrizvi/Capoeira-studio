@@ -42,8 +42,13 @@ This is the "type signature" that makes later movement composition work.
 | --- | --- | --- | --- |
 | `ginga` | `Ginga` | opposite / cyclic oscillation | Composes as right leg back -> Cocorinha -> left leg back |
 | `meia_lua_de_frente` | `mia lua frent` | same | Starts right leg back and returns right leg back |
-| `queixada` | `quesada`, `Quesada` | opposite | Includes Esquiva gelada / owner shorthand `Esquiva gelato` + step + kick |
+| `queixada` | `quesada`, `Quesada` | opposite | Rework target: CP2 should be Esquiva Gelato; CP3 should be or reference Fienta Hand |
 | `au` | `Au` | same after update | Add right-leg-back ginga start and right-leg-back ginga end around the existing five core Au CPs, for seven CPs total |
+| `au_sem_mao` | `Au Sem Mao` | contextual | No-hand Au variation, Phase 2 target |
+| `martelo` | `Martelo` | contextual | Round kick family, Phase 2 target |
+| `armada` | `Armada` | opposite | Spinning standing kick, Phase 2 target |
+| `chapa` | `Chapa` | same | Side/pushing kick family, Phase 2 target |
+| `meia_lua_de_compasso` | `mia lua compasso` | opposite | Spinning compass kick, Phase 2 target |
 
 ## Submovement References
 
@@ -52,7 +57,8 @@ Some pattern steps are moves themselves. Preserve this structurally:
 | Parent | Step / CP | Referenced Movement |
 | --- | --- | --- |
 | `ginga` | CP2 / middle step | `cocorinha` |
-| `queixada` | CP2 | `esquiva_gelada` (`Esquiva gelato` in owner shorthand) |
+| `queixada` | CP2 | `esquiva_gelato` |
+| `queixada` | CP3 | `fienta_hand` |
 
 Structured metadata should use `MovementPattern.steps[].movement_ref`, not prose-only notes.
 

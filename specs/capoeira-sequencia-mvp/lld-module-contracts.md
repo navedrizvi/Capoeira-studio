@@ -449,11 +449,11 @@ A source browser loader and Hono or equivalent local server are not implemented 
 - Add LLM or ML endpoints.
 - Generate pose data at runtime.
 
-## LLD-9: Au JSON Contract
+## LLD-9: Universe JSON Contract
 
 ### File
 
-`content/movements/au.json`
+`content/movements/universe.json`
 
 ### Required Shape
 
@@ -576,15 +576,21 @@ type MovementPattern = {
 | --- | --- | --- |
 | `ginga` | `Ginga` | `opposite` |
 | `meia_lua_de_frente` | `mia lua frent` | `same` |
-| `queixada` | `quesada`, `Quesada` | `opposite` |
+| `queixada` | `quesada`, `Quesada` | `opposite`; rework CP2 as Esquiva Gelato and CP3 as Fienta Hand |
 | `au` | `Au` | `same` after additive seven-CP ginga entry/exit update |
+| `au_sem_mao` | `Au Sem Mao` | `contextual` |
+| `martelo` | `Martelo` | `contextual` |
+| `armada` | `Armada` | `opposite` |
+| `chapa` | `Chapa` | `same` |
+| `meia_lua_de_compasso` | `mia lua compasso` | `opposite` |
 
 Known submovement references:
 
 | Parent Movement | Step / CP | `movement_ref` |
 | --- | --- | --- |
 | `ginga` | CP2 / middle step | `cocorinha` |
-| `queixada` | CP2 | `esquiva_gelada` (`Esquiva gelato` owner shorthand) |
+| `queixada` | CP2 | `esquiva_gelato` |
+| `queixada` | CP3 | `fienta_hand` |
 
 ### Do Not
 

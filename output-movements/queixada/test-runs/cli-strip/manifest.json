@@ -13,6 +13,7 @@
     "through": [
       "ESQUIVA_GELADA",
       "Q_CP3",
+      "Q_LOAD",
       "Q_CP4",
       "Q_CP5"
     ],
@@ -38,6 +39,13 @@
       "slug": "queixada-q-cp3",
       "label": "Queixada cross step",
       "role": "kick_prepare",
+      "files": {}
+    },
+    {
+      "id": "Q_LOAD",
+      "slug": "queixada-q-load",
+      "label": "Queixada loading",
+      "role": "kick_start",
       "files": {}
     },
     {

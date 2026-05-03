@@ -4,7 +4,7 @@ Local TypeScript core for rendering capoeira pose atoms through movement functio
 
 Current specs start at `specs/README.md`. The centralized architecture doc is `specs/system-design.md`; Phase 2 planning lives in `specs/phase-2-handoff.md`, `specs/movement-glossary.md`, and `specs/pattern-language.md`.
 
-## Au Beta CLI
+## CLI Rendering
 
 Render the beta Au stick-figure canonical poses:
 
@@ -40,11 +40,13 @@ output-movements/au/au/stick-figure/
   index.html
 ```
 
-The domain data lives in `content/movements/au.json`. Pose atoms are stored once at the top level; movements reference them through a reversible `pose_interface` before the CLI resolves them for rendering.
+The domain data lives in `content/movements/universe.json`. Pose atoms are stored once at the top level; movements reference them through a reversible `pose_interface` before the CLI resolves them for rendering.
 
-Phase 2 expanded the universe to include `Ginga`, `Meia Lua de Frente`, `Queixada`, `Cocorinha`, and `Esquiva Gelada`.
+Phase 2 expanded the universe to include `Ginga`, `Meia Lua de Frente`, `Queixada`, `Cocorinha`, and `Esquiva Gelada`. It now continues with Queixada rework plus placeholder glossary entries for Au Sem Mao, Esquiva Gelato, Fienta Hand, Martelo, Armada, Chapa, and Meia Lua de Compasso.
 
 ## Movement Glossary
+
+Rows without render artifacts are empty Phase 2 placeholders.
 
 | Movement | Render | SVGs |
 | --- | --- | --- |
@@ -52,6 +54,13 @@ Phase 2 expanded the universe to include `Ginga`, `Meia Lua de Frente`, `Queixad
 | Ginga | <img src="output-movements/ginga/test-runs/cli-strip/ginga-front-strip.svg" alt="Ginga front pose strip"> | `output-movements/ginga/test-runs/cli-strip/ginga-front-strip.svg` |
 | Meia Lua de Frente | <img src="output-movements/meia_lua_de_frente/test-runs/cli-strip/meia_lua_de_frente-front-strip.svg" alt="Meia Lua de Frente front pose strip"> | `output-movements/meia_lua_de_frente/test-runs/cli-strip/meia_lua_de_frente-front-strip.svg` |
 | Queixada | <img src="output-movements/queixada/test-runs/cli-strip/queixada-front-strip.svg" alt="Queixada front pose strip"> | `output-movements/queixada/test-runs/cli-strip/queixada-front-strip.svg` |
+| Au Sem Mao |  |  |
+| Esquiva Gelato |  |  |
+| Fienta Hand |  |  |
+| Martelo |  |  |
+| Armada |  |  |
+| Chapa |  |  |
+| Meia Lua de Compasso |  |  |
 
 ## Full Refresh & Testing
 

@@ -4,7 +4,7 @@
 
 ## Current Repo State
 
-The beta Au slice is implemented as a local TypeScript CLI and SVG renderer. The active source of truth is `content/movements/au.json`, shaped as a small capoeira universe:
+The beta CLI slice is implemented as a local TypeScript CLI and SVG renderer. The active source of truth is `content/movements/universe.json`, shaped as a small capoeira universe:
 
 ```text
 pose_atoms -> reversible_movement_function -> resolved_render_view -> SVG output
@@ -146,6 +146,15 @@ output-movements/au/test-runs/cli-panels/
   - [x] 11.11 Add `Esquiva gelada` as its own movement, preserve owner shorthand `Esquiva gelato`, and reference it from Queixada CP2
   - [x] 11.12 Update existing `au` additively to seven CPs: add a right-leg-back ginga entry CP before the existing five core Au CPs and a right-leg-back ginga exit CP after them
   - [x] 11.13 When the seven-CP Au update lands, update `AU_CANONICAL_ORDER`, Au semantic validation, CLI integration expectations, generated output artifacts, and the root README render in the same change
+  - [ ] 11.14 Rework `Queixada`: replace current poor CP2 with `Esquiva Gelato`
+  - [ ] 11.15 Rework `Queixada`: make CP3 become or reference `Fienta Hand`
+  - [ ] 11.16 Add `Au Sem Mao` as a Phase 2 glossary movement
+  - [ ] 11.17 Add/support `Esquiva Gelato` as a Phase 2 support movement
+  - [ ] 11.18 Add/support `Fienta Hand` as one hand fienta variant
+  - [ ] 11.19 Add `Martelo` as a Phase 2 glossary movement
+  - [ ] 11.20 Add `Armada` as a Phase 2 glossary movement
+  - [ ] 11.21 Add `Chapa` as a Phase 2 glossary movement
+  - [ ] 11.22 Add `Meia Lua de Compasso` as a Phase 2 glossary movement
 
 - [ ] 12. Authoring and motion quality
   - [ ] 12.1 Add a pose authoring workflow or lightweight editor

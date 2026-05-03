@@ -18,6 +18,7 @@ This `specs/` directory is the canonical source of truth for product and impleme
 10. `capoeira-sequencia-mvp/pattern-language.md` when working directly from the image-derived Phase 2 movement notes
 
 Use `mvp-resource-capture-plan.md` only when working on Au content quality or pose readability.
+Use `phase-3-handoff.md` only for later Phase 3 planning. It is not the current Phase 2 execution contract.
 
 ## Current Scope
 
@@ -33,9 +34,18 @@ Phase 2 is active:
 owner pattern language -> multi-movement universe -> CLI-rendered glossary strips
 ```
 
-Active Phase 2 movement order is `Ginga`, `Meia Lua de Frente`, then `Queixada`, with `Cocorinha` and `Esquiva gelada` as required supporting movement definitions.
+Active Phase 2 now continues with:
 
-Do not expand Phase 2 into a parser, database product, MediaPipe capture pipeline, Rust/WASM engine, Movement Studio, hosted browser app, or ML workflow unless the specs are updated first.
+1. Rework `Queixada`: CP2 should become a proper Esquiva Gelato; CP3 should model/reference `Fienta Hand` as one fienta variant.
+2. Add `Au Sem Mao`.
+3. Add/support `Esquiva Gelato`.
+4. Add/support `Fienta Hand`.
+5. Add `Martelo`.
+6. Add `Armada`.
+7. Add `Chapa`.
+8. Add `Meia Lua de Compasso`.
+
+Do not expand Phase 2 into Phase 3 browser work, animation, parser, database product, MediaPipe capture pipeline, Rust/WASM engine, Movement Studio, hosted browser app, or ML workflow unless the specs are updated first.
 
 ## Agent Rules
 
