@@ -46,10 +46,10 @@ export type Vec2 = {
   y: number;
 };
 
-export type CanonicalPoseId = 'CP1' | 'CP2' | 'CP3' | 'CP4' | 'CP1_STEP_EXIT';
-export type MovementId = 'au';
-export type RhythmId = 'beta_even_5';
-export type LineageId = 'neutral_beta';
+export type CanonicalPoseId = string;
+export type MovementId = string;
+export type RhythmId = string;
+export type LineageId = string;
 
 export type BodyPart =
   | 'head'
@@ -61,9 +61,13 @@ export type BodyPart =
   | 'right_knee'
   | 'pelvis';
 
-export type PoseRole = 'start_exit' | 'entry_tilt' | 'inversion' | 'exit_tilt' | 'step_exit';
+export type PoseRole = string;
 
 export type Momentum = 'creating' | 'maintaining' | 'recovering';
+export type MovementKind = 'reversible_pose_function' | 'cyclic_oscillation';
+export type GingaSide = 'left_back' | 'right_back';
+export type PatternLimb = 'left_hand' | 'right_hand' | 'left_leg' | 'right_leg';
+export type StartEndParity = 'same' | 'opposite';
 
 export type PhaseMetadata = {
   entrada?: string;
@@ -91,8 +95,6 @@ export type CanonicalPose = Pose & {
   role: PoseRole;
 };
 
-export type PoseAtom = CanonicalPose;
-
 export type PoseInterface = {
   entry: CanonicalPoseId;
   through: CanonicalPoseId[];
@@ -109,29 +111,49 @@ export type Transition = {
 };
 
 export type MovementParameters = {
-  direction: 'left_to_right' | 'right_to_left';
+  direction: 'left_to_right' | 'right_to_left' | 'neutral';
   view: 'front';
+};
+
+export type MovementPatternStep = {
+  id: string;
+  label: string;
+  ginga_side?: GingaSide;
+  front_limbs: PatternLimb[];
+  back_limbs: PatternLimb[];
+  movement_ref?: MovementId;
+  canonical_pose_ref?: CanonicalPoseId;
+  notes?: string;
+};
+
+export type MovementPattern = {
+  owner_aliases: string[];
+  start_end_parity: StartEndParity;
+  steps: MovementPatternStep[];
+  notes?: string;
 };
 
 export type Movement = {
   id: MovementId;
-  name: 'Au';
-  kind: 'reversible_pose_function';
+  name: string;
+  kind: MovementKind;
   parameters: MovementParameters;
   pose_interface: PoseInterface;
-  inverse: {
-    id: `${MovementId}_inverse`;
+  inverse?: {
+    id: string;
     pose_interface: PoseInterface;
   };
   rhythm_contract: RhythmId;
   lineage_dialect: LineageId;
   transitions: Transition[];
+  pattern?: MovementPattern;
 };
 
 export type ResolvedMovement = Movement & {
-  pose_atoms: PoseAtom[];
+  pose_atoms: CanonicalPose[];
 };
 
+// Movement composition is the higher-level authoring activity; Sequence is the concrete domain object it produces.
 export type Sequence = {
   id: string;
   movement_refs: MovementId[];
@@ -165,7 +187,7 @@ export type Lineage = {
 export type CapoeiraUniverse = {
   id: 'capoeira-beta-universe';
   name: string;
-  pose_atoms: PoseAtom[];
+  pose_atoms: CanonicalPose[];
   movements: Movement[];
   sequences: Sequence[];
   dialogues: Dialogue[];

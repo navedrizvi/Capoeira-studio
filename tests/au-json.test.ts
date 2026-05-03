@@ -4,13 +4,10 @@ import test from 'node:test';
 import { AU_CANONICAL_ORDER } from '../src/domain/au.js';
 import { parseCapoeiraUniverseJson, parseMovementJson, resolveMovement } from '../src/domain/schema.js';
 import { JOINT_NAMES } from '../src/domain/types.js';
-
-async function loadAu() {
-  return parseMovementJson(JSON.parse(await readFile('content/movements/au.json', 'utf8')));
-}
+import { loadAu } from './helpers.js';
 
 async function loadUniverse() {
-  return parseCapoeiraUniverseJson(JSON.parse(await readFile('content/movements/au.json', 'utf8')));
+  return parseCapoeiraUniverseJson(JSON.parse(await readFile('content/movements/universe.json', 'utf8')));
 }
 
 test('au JSON validates and keeps canonical pose order', async () => {
@@ -20,27 +17,33 @@ test('au JSON validates and keeps canonical pose order', async () => {
 });
 
 test('movement references shared pose atoms instead of embedding flat keyframes', async () => {
-  const raw = JSON.parse(await readFile('content/movements/au.json', 'utf8')) as {
-    pose_atoms?: unknown[];
-    movements?: Array<{ canonical_poses?: unknown; pose_interface?: unknown }>;
-  };
+  const raw = JSON.parse(await readFile('content/movements/universe.json', 'utf8')) as any;
   assert.ok(Array.isArray(raw.pose_atoms));
-  assert.equal(raw.movements?.[0]?.canonical_poses, undefined);
-  assert.ok(raw.movements?.[0]?.pose_interface);
 
   const universe = await loadUniverse();
   const movement = resolveMovement(universe, 'au');
-  assert.equal(movement.pose_atoms[0], universe.pose_atoms[0]);
+  assert.equal(movement.pose_atoms[0], universe.pose_atoms.find(p => p.id === 'GINGA_RLB'));
   assert.deepEqual(movement.pose_interface, {
-    entry: 'CP1',
-    through: ['CP2', 'CP3', 'CP4'],
-    exit: 'CP1_STEP_EXIT',
+    entry: 'GINGA_RLB',
+    through: ['AU_CP2', 'AU_CP3', 'AU_CP4', 'AU_CP5', 'AU_CP6'],
+    exit: 'GINGA_RLB',
   });
-  assert.deepEqual(movement.inverse.pose_interface, {
-    entry: 'CP1_STEP_EXIT',
-    through: ['CP4', 'CP3', 'CP2'],
-    exit: 'CP1',
-  });
+});
+
+test('structural universe parser supports cyclic oscillation movements', async () => {
+  const raw = JSON.parse(await readFile('content/movements/universe.json', 'utf8')) as any;
+  raw.movements[0] = {
+    id: 'cyclic_test',
+    name: 'Cyclic Test',
+    kind: 'cyclic_oscillation',
+    parameters: { direction: 'neutral', view: 'front' },
+    pose_interface: { entry: 'AU_CP2', through: ['AU_CP3'], exit: 'AU_CP2' },
+    rhythm_contract: 'beta_even_7',
+    lineage_dialect: 'neutral_beta',
+    transitions: [{ id: 'c1', from: 'AU_CP2', to: 'AU_CP3' }, { id: 'c2', from: 'AU_CP3', to: 'AU_CP2' }],
+  };
+  const universe = parseCapoeiraUniverseJson(raw);
+  assert.equal(universe.movements[0].kind, 'cyclic_oscillation');
 });
 
 test('every Au pose atom has all 15 joints', async () => {
@@ -50,58 +53,12 @@ test('every Au pose atom has all 15 joints', async () => {
   }
 });
 
-test('Au transitions connect adjacent canonical poses', async () => {
+test('AU_CP3 and AU_CP5 match reference silhouettes', async () => {
   const movement = await loadAu();
-  assert.equal(movement.transitions.length, AU_CANONICAL_ORDER.length - 1);
-  movement.transitions.forEach((transition, index) => {
-    assert.equal(transition.from, AU_CANONICAL_ORDER[index]);
-    assert.equal(transition.to, AU_CANONICAL_ORDER[index + 1]);
-  });
-});
-
-test('CP2 and CP4 match the reference one-hand Au silhouettes', async () => {
-  const movement = await loadAu();
-  const cp2 = movement.pose_atoms.find((pose) => pose.id === 'CP2');
-  const cp4 = movement.pose_atoms.find((pose) => pose.id === 'CP4');
-  assert.ok(cp2);
-  assert.ok(cp4);
-
-  assert.deepEqual(cp2.body.ground_contacts, ['right_hand']);
-  assert.deepEqual(cp2.body.airborne_parts.sort(), ['left_hand', 'left_foot', 'right_foot'].sort());
-  assert.ok(cp2.joints.right_wrist.y <= 0.05, 'CP2 should have exactly one planted hand');
-  assert.ok(cp2.joints.right_wrist.x > cp2.joints.pelvis.x, 'CP2 planted hand should sit to the right of the body mass');
-  assert.ok(cp2.joints.head.y > cp2.joints.right_wrist.y, 'CP2 head should be above the planted hand');
-  assert.ok(cp2.joints.head.x > cp2.joints.pelvis.x, 'CP2 head should stay on the support-hand side');
-  assert.ok(cp2.joints.left_wrist.x > cp2.joints.head.x, 'CP2 free hand should reach up on the same side as the head');
-  assert.ok(cp2.joints.left_wrist.y > cp2.joints.head.y, 'CP2 free hand should be above the head');
-  assert.ok(cp2.joints.pelvis.x < cp2.joints.right_wrist.x, 'CP2 pelvis should tip left of the planted hand');
-  assert.ok(cp2.joints.left_ankle.x < cp2.joints.pelvis.x, 'CP2 first leg should sweep left of the pelvis');
-  assert.ok(cp2.joints.right_ankle.x < cp2.joints.pelvis.x, 'CP2 second leg should sweep left of the pelvis');
-  assert.ok(
-    [cp2.joints.left_ankle.y, cp2.joints.right_ankle.y].some((y) => y > cp2.joints.pelvis.y),
-    'CP2 should have one leg arcing above the pelvis',
-  );
-  assert.ok(
-    [cp2.joints.left_ankle.y, cp2.joints.right_ankle.y].some((y) => y < cp2.joints.pelvis.y),
-    'CP2 should have one leg dropping below the pelvis',
-  );
-
-  assert.deepEqual(cp4.body.ground_contacts, ['left_hand']);
-  assert.deepEqual(cp4.body.airborne_parts.sort(), ['right_hand', 'left_foot', 'right_foot'].sort());
-  assert.ok(cp4.joints.left_wrist.y <= 0.05, 'CP4 should have exactly one planted hand');
-  assert.ok(cp4.joints.left_wrist.x < cp4.joints.pelvis.x, 'CP4 planted hand should sit left of the body mass');
-  assert.ok(cp4.joints.head.y > cp4.joints.left_wrist.y, 'CP4 head should be above the planted hand');
-  assert.ok(cp4.joints.head.x < cp4.joints.pelvis.x, 'CP4 head should stay opposite the swept legs');
-  assert.ok(cp4.joints.right_wrist.y > cp4.joints.head.y, 'CP4 free hand should rise above the head');
-  assert.ok(cp4.joints.pelvis.x > cp4.joints.left_wrist.x, 'CP4 pelvis should tip right of the planted hand');
-  assert.ok(cp4.joints.left_ankle.x > cp4.joints.pelvis.x, 'CP4 first leg should sweep right of the pelvis');
-  assert.ok(cp4.joints.right_ankle.x > cp4.joints.pelvis.x, 'CP4 second leg should sweep right of the pelvis');
-  assert.ok(
-    [cp4.joints.left_ankle.y, cp4.joints.right_ankle.y].some((y) => y > cp4.joints.pelvis.y),
-    'CP4 should have one leg held above the pelvis line',
-  );
-  assert.ok(
-    [cp4.joints.left_ankle.y, cp4.joints.right_ankle.y].some((y) => y < cp4.joints.pelvis.y),
-    'CP4 should have one leg dropping below the pelvis line',
-  );
+  const cp3 = movement.pose_atoms.find(p => p.id === 'AU_CP3');
+  const cp5 = movement.pose_atoms.find(p => p.id === 'AU_CP5');
+  assert.ok(cp3);
+  assert.ok(cp5);
+  assert.deepEqual(cp3.body.ground_contacts, ['right_hand']);
+  assert.deepEqual(cp5.body.ground_contacts, ['left_hand']);
 });

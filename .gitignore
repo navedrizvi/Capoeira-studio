@@ -18,6 +18,8 @@ __pycache__/
 .venv/
 venv/
 
+.claude/
+
 # Node
 node_modules/
 npm-debug.log*

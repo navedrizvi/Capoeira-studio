@@ -1,0 +1,68 @@
+{
+  "movement_id": "meia_lua_de_frente",
+  "movement_name": "Meia Lua de Frente",
+  "renderer": "stick-figure-svg",
+  "output_mode": "strip",
+  "generated_views": [
+    "front"
+  ],
+  "domain_contract": "pose_atoms -> reversible_movement_function -> resolved_render_view",
+  "projection_scope": "global_universe",
+  "pose_interface": {
+    "entry": "GINGA_RLB",
+    "through": [
+      "MLF_CP2",
+      "MLF_CP3",
+      "MLF_CP4",
+      "MLF_CP5"
+    ],
+    "exit": "GINGA_RLB"
+  },
+  "pose_atoms": [
+    {
+      "id": "GINGA_RLB",
+      "slug": "meia_lua_de_frente-ginga-rlb",
+      "label": "Ginga (right leg back)",
+      "role": "ginga_stance",
+      "files": {}
+    },
+    {
+      "id": "MLF_CP2",
+      "slug": "meia_lua_de_frente-mlf-cp2",
+      "label": "Meia Lua step in",
+      "role": "kick_prepare",
+      "files": {}
+    },
+    {
+      "id": "MLF_CP3",
+      "slug": "meia_lua_de_frente-mlf-cp3",
+      "label": "Meia Lua leg lift",
+      "role": "kick_start",
+      "files": {}
+    },
+    {
+      "id": "MLF_CP4",
+      "slug": "meia_lua_de_frente-mlf-cp4",
+      "label": "Meia Lua peak arc",
+      "role": "kick_peak",
+      "files": {}
+    },
+    {
+      "id": "MLF_CP5",
+      "slug": "meia_lua_de_frente-mlf-cp5",
+      "label": "Meia Lua landing",
+      "role": "kick_recovery",
+      "files": {}
+    },
+    {
+      "id": "GINGA_RLB",
+      "slug": "meia_lua_de_frente-ginga-rlb",
+      "label": "Ginga (right leg back)",
+      "role": "ginga_stance",
+      "files": {}
+    }
+  ],
+  "strips": {
+    "front": "meia_lua_de_frente-front-strip.svg"
+  }
+}

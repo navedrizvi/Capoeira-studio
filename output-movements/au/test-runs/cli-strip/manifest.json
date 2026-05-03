@@ -7,49 +7,66 @@
     "front"
   ],
   "domain_contract": "pose_atoms -> reversible_movement_function -> resolved_render_view",
+  "projection_scope": "global_universe",
   "pose_interface": {
-    "entry": "CP1",
+    "entry": "GINGA_RLB",
     "through": [
-      "CP2",
-      "CP3",
-      "CP4"
+      "AU_CP2",
+      "AU_CP3",
+      "AU_CP4",
+      "AU_CP5",
+      "AU_CP6"
     ],
-    "exit": "CP1_STEP_EXIT"
+    "exit": "GINGA_RLB"
   },
   "pose_atoms": [
     {
-      "id": "CP1",
-      "slug": "au-cp1",
-      "label": "CP1 - start / exit",
+      "id": "GINGA_RLB",
+      "slug": "au-ginga-rlb",
+      "label": "Ginga (right leg back)",
+      "role": "ginga_stance",
+      "files": {}
+    },
+    {
+      "id": "AU_CP2",
+      "slug": "au-au-cp2",
+      "label": "Au standing preparation",
       "role": "start_exit",
       "files": {}
     },
     {
-      "id": "CP2",
-      "slug": "au-cp2",
-      "label": "CP2 - one-hand entry",
+      "id": "AU_CP3",
+      "slug": "au-au-cp3",
+      "label": "Au one-hand entry",
       "role": "entry_tilt",
       "files": {}
     },
     {
-      "id": "CP3",
-      "slug": "au-cp3",
-      "label": "CP3 - inverted support",
+      "id": "AU_CP4",
+      "slug": "au-au-cp4",
+      "label": "Au inverted support",
       "role": "inversion",
       "files": {}
     },
     {
-      "id": "CP4",
-      "slug": "au-cp4",
-      "label": "CP4 - one-hand exit",
+      "id": "AU_CP5",
+      "slug": "au-au-cp5",
+      "label": "Au one-hand exit",
       "role": "exit_tilt",
       "files": {}
     },
     {
-      "id": "CP1_STEP_EXIT",
-      "slug": "au-cp1-step-exit",
-      "label": "CP1 - step exit",
+      "id": "AU_CP6",
+      "slug": "au-au-cp6",
+      "label": "Au standing recovery",
       "role": "step_exit",
+      "files": {}
+    },
+    {
+      "id": "GINGA_RLB",
+      "slug": "au-ginga-rlb",
+      "label": "Ginga (right leg back)",
+      "role": "ginga_stance",
       "files": {}
     }
   ],

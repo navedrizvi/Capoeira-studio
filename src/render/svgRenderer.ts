@@ -1,13 +1,15 @@
-import { getAuPose, movementPoseOrder } from '../domain/au.js';
 import { BONE_CONNECTIONS } from '../domain/types.js';
-import type { BodyPart, JointName, PoseAtom, ResolvedMovement } from '../domain/types.js';
+import type { BodyPart, CanonicalPose, JointName, ResolvedMovement } from '../domain/types.js';
 import { computeProjectionBox, projectPose } from './project.js';
-import type { ProjectedPose, ProjectionBox, View } from './project.js';
+import type { ProjectedPose, ProjectionBox } from './project.js';
+
+export type View = 'front';
 
 export type RenderOptions = {
   width?: number;
   height?: number;
   showLabels?: boolean;
+  labelOverride?: string;
 };
 
 const DEFAULT_WIDTH = 220;
@@ -60,52 +62,66 @@ const CONTACT_TO_JOINT: Record<BodyPart, JointName | null> = {
 export function renderPoseSvg(pose: ProjectedPose, options: RenderOptions = {}): string {
   const width = options.width ?? DEFAULT_WIDTH;
   const height = options.height ?? DEFAULT_HEIGHT;
-  const renderOptions = { width, height, showLabels: options.showLabels ?? true };
+  const renderOptions = {
+    width,
+    height,
+    showLabels: options.showLabels ?? true,
+    labelOverride: options.labelOverride,
+  };
   return [
-    `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" role="img" aria-label="${escapeXml(pose.label)}" data-pose-id="${pose.id}">`,
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" role="img" aria-label="${escapeXml(options.labelOverride ?? pose.label)}" data-pose-id="${escapeXml(pose.id)}">`,
     `<rect width="100%" height="100%" rx="8" fill="${PANEL_BG}" stroke="#d9cfb8"/>`,
     renderPoseBody(pose, renderOptions),
     '</svg>',
   ].join('');
 }
 
-export function renderMovementStripSvg(movement: ResolvedMovement, view: View, options: RenderOptions = {}): string {
+export function renderMovementStripSvg(
+  movement: ResolvedMovement,
+  view: View,
+  boxOverride?: ProjectionBox,
+  options: RenderOptions = {},
+): string {
   const width = options.width ?? DEFAULT_WIDTH;
   const height = options.height ?? DEFAULT_HEIGHT;
   const renderOptions = { width, height, showLabels: options.showLabels ?? true };
-  const box = computeProjectionBox(movement.pose_atoms);
-  const poseOrder = movementPoseOrder(movement);
-  const panelCount = poseOrder.length;
+  const box = boxOverride ?? computeProjectionBox(movement.pose_atoms);
+  const panelCount = movement.pose_atoms.length;
   const stripWidth = panelCount * width + (panelCount - 1) * PANEL_GAP;
 
-  const panels = poseOrder.map((id, index) => {
-    const pose = projectPose(getAuPose(movement, id), view, box);
+  const panels = movement.pose_atoms.map((canonicalPose, index) => {
+    const pose = projectPose(canonicalPose, box);
     const x = index * (width + PANEL_GAP);
+    const labelOverride = `CP ${index + 1} - ${pose.label}`;
+    const panelOptions = { ...renderOptions, labelOverride };
+
     return [
-      `<g transform="translate(${x} 0)" data-panel-id="${pose.id}" data-view="${view}">`,
+      `<g transform="translate(${x} 0)" data-panel-id="${escapeXml(pose.id)}" data-view="${escapeXml(view)}">`,
       `<rect width="${width}" height="${height}" rx="8" fill="${PANEL_BG}" stroke="#d9cfb8"/>`,
-      renderPoseBody(pose, renderOptions),
+      renderPoseBody(pose, panelOptions),
       '</g>',
     ].join('');
   }).join('');
 
   return [
-    `<svg xmlns="http://www.w3.org/2000/svg" width="${stripWidth}" height="${height}" viewBox="0 0 ${stripWidth} ${height}" role="img" aria-label="Au ${view} view pose strip" data-strip-view="${view}">`,
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${stripWidth}" height="${height}" viewBox="0 0 ${stripWidth} ${height}" role="img" aria-label="Au ${escapeXml(view)} view pose strip" data-strip-view="${escapeXml(view)}">`,
     panels,
     '</svg>',
   ].join('');
 }
 
 export function renderPoseSvgFromCanonical(
-  pose: PoseAtom,
-  view: View,
+  pose: CanonicalPose,
   box: ProjectionBox,
   options: RenderOptions = {},
 ): string {
-  return renderPoseSvg(projectPose(pose, view, box), options);
+  return renderPoseSvg(projectPose(pose, box), options);
 }
 
-function renderPoseBody(pose: ProjectedPose, options: Required<RenderOptions>): string {
+function renderPoseBody(
+  pose: ProjectedPose,
+  options: { width: number; height: number; showLabels: boolean; labelOverride?: string },
+): string {
   const groundedJoints = new Set(
     pose.body.ground_contacts
       .map((part) => CONTACT_TO_JOINT[part])
@@ -116,7 +132,7 @@ function renderPoseBody(pose: ProjectedPose, options: Required<RenderOptions>): 
     const a = toPixel(pose.joints[from], options.width, options.height);
     const b = toPixel(pose.joints[to], options.width, options.height);
     const boneStyle = getBoneStyle(from, to);
-    return `<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="${boneStyle.stroke}" stroke-width="${boneStyle.width}" stroke-linecap="round" data-limb="${boneStyle.limb}"/>`;
+    return `<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="${boneStyle.stroke}" stroke-width="${boneStyle.width}" stroke-linecap="round" data-limb="${escapeXml(boneStyle.limb)}"/>`;
   }).join('');
 
   const joints = Object.entries(pose.joints).map(([jointName, point]) => {
@@ -126,7 +142,7 @@ function renderPoseBody(pose: ProjectedPose, options: Required<RenderOptions>): 
 
   const label = options.showLabels === false
     ? ''
-    : `<text x="${options.width / 2}" y="24" text-anchor="middle" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="15" font-weight="700" fill="#1f1f1f">${escapeXml(pose.label)}</text>`;
+    : `<text x="${options.width / 2}" y="24" text-anchor="middle" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="15" font-weight="700" fill="#1f1f1f">${escapeXml(options.labelOverride ?? pose.label)}</text>`;
 
   return [
     label,
@@ -151,12 +167,12 @@ function renderJointMarker(jointName: JointName, point: { x: number; y: number }
   const strokeWidth = grounded ? 3 : 2;
   if (HAND_JOINTS.has(jointName)) {
     const size = grounded ? 12 : 10;
-    return `<rect x="${round(point.x - size / 2)}" y="${round(point.y - size / 2)}" width="${size}" height="${size}" rx="2" fill="${HAND_FILL}" stroke="${stroke}" stroke-width="${strokeWidth}" data-joint="${jointName}" data-part="hand"/>`;
+    return `<rect x="${round(point.x - size / 2)}" y="${round(point.y - size / 2)}" width="${size}" height="${size}" rx="2" fill="${HAND_FILL}" stroke="${stroke}" stroke-width="${strokeWidth}" data-joint="${escapeXml(jointName)}" data-part="hand"/>`;
   }
   if (FOOT_JOINTS.has(jointName)) {
-    return `<circle cx="${point.x}" cy="${point.y}" r="${grounded ? 8 : 6}" fill="${FOOT_FILL}" stroke="${stroke}" stroke-width="${strokeWidth}" data-joint="${jointName}" data-part="foot"/>`;
+    return `<circle cx="${point.x}" cy="${point.y}" r="${grounded ? 8 : 6}" fill="${FOOT_FILL}" stroke="${stroke}" stroke-width="${strokeWidth}" data-joint="${escapeXml(jointName)}" data-part="foot"/>`;
   }
-  return `<circle cx="${point.x}" cy="${point.y}" r="${grounded ? 7 : 5}" fill="${JOINT_FILL}" stroke="${stroke}" stroke-width="${strokeWidth}" data-joint="${jointName}"/>`;
+  return `<circle cx="${point.x}" cy="${point.y}" r="${grounded ? 7 : 5}" fill="${JOINT_FILL}" stroke="${stroke}" stroke-width="${strokeWidth}" data-joint="${escapeXml(jointName)}"/>`;
 }
 
 function toPixel(point: { x: number; y: number }, width: number, height: number): { x: number; y: number } {

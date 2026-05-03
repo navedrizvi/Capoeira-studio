@@ -1,13 +1,11 @@
-import type { CanonicalPoseId, JointName, PoseAtom, PoseRole, Vec2 } from '../domain/types.js';
-
-export type View = 'front';
+import type { CanonicalPose, CanonicalPoseId, JointName, PoseRole, Vec2 } from '../domain/types.js';
 
 export type ProjectedPose = {
   id: CanonicalPoseId;
   label: string;
   role: PoseRole;
   joints: Record<JointName, Vec2>;
-  body: PoseAtom['body'];
+  body: CanonicalPose['body'];
 };
 
 export type ProjectionBox = {
@@ -19,7 +17,7 @@ export type ProjectionBox = {
 
 const PADDING_RATIO = 0.08;
 
-export function computeProjectionBox(poses: PoseAtom[]): ProjectionBox {
+export function computeProjectionBox(poses: CanonicalPose[]): ProjectionBox {
   if (poses.length === 0) {
     throw new Error('Cannot compute projection box for zero poses');
   }
@@ -51,7 +49,7 @@ export function computeProjectionBox(poses: PoseAtom[]): ProjectionBox {
   };
 }
 
-export function projectPose(pose: PoseAtom, view: View, box: ProjectionBox): ProjectedPose {
+export function projectPose(pose: CanonicalPose, box: ProjectionBox): ProjectedPose {
   const width = box.maxX - box.minX;
   const height = box.maxY - box.minY;
   if (width <= 0 || height <= 0) {

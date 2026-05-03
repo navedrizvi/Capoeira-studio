@@ -6,7 +6,7 @@ This spec pack is intentionally agent-neutral. The canonical files live under `s
 
 ## Product Target
 
-Build the smallest useful beta: a local TypeScript/SVG renderer for one movement, `au`.
+Phase 1 built the smallest useful beta: a local TypeScript/SVG renderer for one movement, `au`.
 
 ```text
 content/movements/au.json
@@ -15,7 +15,11 @@ content/movements/au.json
   -> five-panel SVG stick-figure strip
 ```
 
-The first screen should be the usable Au renderer. No landing page, no marketing shell, no broad app scaffold.
+Phase 2 is now active. It keeps the CLI/filesystem renderer but expands the domain through the owner's pattern language, starting with `Ginga`, `Meia Lua de Frente`, and `Queixada`, plus required supporting movements `Cocorinha` and `Esquiva gelada`.
+
+Before Ginga is authored as a full movement, update `au` additively: add a right-leg-back ginga entry CP before the existing five core Au CPs and a right-leg-back ginga exit CP after them. The Phase 2 Au strip should then have seven CPs total, with integration expectations and root README rendered output updated in the same change.
+
+The first output should remain usable rendered movement artifacts. No landing page, no marketing shell, no broad app scaffold.
 
 ## Hard Boundaries
 
@@ -26,9 +30,9 @@ Do not add these to the beta unless the requirements change:
 - MediaPipe or video capture
 - database, auth, accounts, or hosted backend
 - Movement Studio
-- broad move glossary
+- broad glossary implementation beyond the explicit Phase 2 planning glossary
 - Carybe or historical-art stylization
-- animation interpolation beyond the five canonical panels
+- animation interpolation beyond the currently authored canonical panels
 
 ## Source Of Truth
 
@@ -36,6 +40,10 @@ Do not add these to the beta unless the requirements change:
 - Architecture and repo shape: `design.md`
 - Concrete module contracts: `lld-module-contracts.md`
 - Work checklist: `tasks.md`
+- End-to-end architecture: `../system-design.md`
+- Phase 2 handoff: `../phase-2-handoff.md`
+- Phase 2 movement glossary: `../movement-glossary.md`
+- Phase 2 pattern language: `../pattern-language.md` and `pattern-language.md`
 - Au content readability: `mvp-resource-capture-plan.md`
 - Runtime content: `content/movements/au.json`
 
@@ -43,9 +51,10 @@ If older docs disagree with this pack, follow this pack.
 
 ## Implementation Posture
 
-- Keep changes small and directly tied to the Au beta.
+- Keep changes small and directly tied to the CLI movement-rendering pipeline.
 - Preserve the existing simple TypeScript layout unless a spec explicitly says otherwise.
 - Validate movement JSON before rendering.
 - Surface loading and schema errors visibly.
 - Keep filesystem JSON as the beta source of truth.
+- Keep the root README rendered movement strip current; use the dedicated README artifact render command when committed preview SVGs should change.
 - Run relevant checks before reporting completion, usually `npm test`.

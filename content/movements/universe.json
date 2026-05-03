@@ -1,0 +1,2089 @@
+{
+  "id": "capoeira-beta-universe",
+  "name": "Capoeira Beta Universe",
+  "pose_atoms": [
+    {
+      "id": "AU_CP2",
+      "label": "Au standing preparation",
+      "role": "start_exit",
+      "joints": {
+        "head": {
+          "x": 0,
+          "y": 1.72,
+          "z": 0
+        },
+        "neck": {
+          "x": 0,
+          "y": 1.48,
+          "z": 0
+        },
+        "left_shoulder": {
+          "x": -0.24,
+          "y": 1.42,
+          "z": 0.02
+        },
+        "right_shoulder": {
+          "x": 0.24,
+          "y": 1.42,
+          "z": 0.02
+        },
+        "left_elbow": {
+          "x": -0.5,
+          "y": 1.5,
+          "z": 0
+        },
+        "right_elbow": {
+          "x": 0.5,
+          "y": 1.5,
+          "z": 0
+        },
+        "left_wrist": {
+          "x": -0.7,
+          "y": 1.8,
+          "z": 0
+        },
+        "right_wrist": {
+          "x": 0.7,
+          "y": 1.8,
+          "z": 0
+        },
+        "pelvis": {
+          "x": 0,
+          "y": 0.96,
+          "z": 0
+        },
+        "left_hip": {
+          "x": -0.16,
+          "y": 0.9,
+          "z": 0
+        },
+        "right_hip": {
+          "x": 0.16,
+          "y": 0.9,
+          "z": 0
+        },
+        "left_knee": {
+          "x": -0.16,
+          "y": 0.46,
+          "z": 0
+        },
+        "right_knee": {
+          "x": 0.16,
+          "y": 0.46,
+          "z": 0
+        },
+        "left_ankle": {
+          "x": -0.18,
+          "y": 0.02,
+          "z": 0
+        },
+        "right_ankle": {
+          "x": 0.18,
+          "y": 0.02,
+          "z": 0
+        }
+      },
+      "body": {
+        "ground_contacts": [
+          "left_foot",
+          "right_foot"
+        ],
+        "airborne_parts": [
+          "left_hand",
+          "right_hand"
+        ]
+      },
+      "angles": {
+        "rotation_degrees": 0,
+        "notes": "Neutral start/exit facing the viewer."
+      },
+      "phase": {
+        "entrada": "Standing preparation before entering the cartwheel.",
+        "exit": "Also serves as the family shape for the final recovery.",
+        "momentum": "creating",
+        "rhythm": "Beat 1: settle and prepare to tip into the entry."
+      }
+    },
+    {
+      "id": "AU_CP3",
+      "label": "Au one-hand entry",
+      "role": "entry_tilt",
+      "joints": {
+        "head": {
+          "x": 0.22,
+          "y": 0.62,
+          "z": 0
+        },
+        "neck": {
+          "x": 0.08,
+          "y": 0.7,
+          "z": 0
+        },
+        "left_shoulder": {
+          "x": -0.04,
+          "y": 0.77,
+          "z": 0.02
+        },
+        "right_shoulder": {
+          "x": 0.1,
+          "y": 0.56,
+          "z": 0.02
+        },
+        "left_elbow": {
+          "x": 0.24,
+          "y": 0.94,
+          "z": 0.02
+        },
+        "right_elbow": {
+          "x": 0.13,
+          "y": 0.28,
+          "z": 0.01
+        },
+        "left_wrist": {
+          "x": 0.48,
+          "y": 1.12,
+          "z": 0
+        },
+        "right_wrist": {
+          "x": 0.18,
+          "y": 0.02,
+          "z": 0
+        },
+        "pelvis": {
+          "x": -0.18,
+          "y": 0.82,
+          "z": 0
+        },
+        "left_hip": {
+          "x": -0.3,
+          "y": 0.88,
+          "z": 0
+        },
+        "right_hip": {
+          "x": -0.18,
+          "y": 0.72,
+          "z": 0
+        },
+        "left_knee": {
+          "x": -0.7,
+          "y": 1.18,
+          "z": 0
+        },
+        "right_knee": {
+          "x": -0.46,
+          "y": 0.34,
+          "z": 0.01
+        },
+        "left_ankle": {
+          "x": -1.08,
+          "y": 1.52,
+          "z": 0
+        },
+        "right_ankle": {
+          "x": -0.62,
+          "y": 0.08,
+          "z": 0
+        }
+      },
+      "body": {
+        "ground_contacts": [
+          "right_hand"
+        ],
+        "airborne_parts": [
+          "left_hand",
+          "left_foot",
+          "right_foot"
+        ]
+      },
+      "angles": {
+        "rotation_degrees": 55,
+        "notes": "Reference pose 1: right hand supports the floor, head and free hand stay to the right of the torso, and both legs sweep left in a C shape."
+      },
+      "phase": {
+        "entrada": "Plant one hand and tip the body sideways as the legs begin to pass over.",
+        "momentum": "creating",
+        "rhythm": "Beat 2: commit weight into the planted hand and begin the leg sweep."
+      }
+    },
+    {
+      "id": "AU_CP4",
+      "label": "Au inverted support",
+      "role": "inversion",
+      "joints": {
+        "head": {
+          "x": 0,
+          "y": 0.42,
+          "z": 0
+        },
+        "neck": {
+          "x": 0,
+          "y": 0.58,
+          "z": 0
+        },
+        "left_shoulder": {
+          "x": -0.22,
+          "y": 0.48,
+          "z": 0
+        },
+        "right_shoulder": {
+          "x": 0.22,
+          "y": 0.48,
+          "z": 0
+        },
+        "left_elbow": {
+          "x": -0.28,
+          "y": 0.24,
+          "z": 0
+        },
+        "right_elbow": {
+          "x": 0.28,
+          "y": 0.24,
+          "z": 0
+        },
+        "left_wrist": {
+          "x": -0.32,
+          "y": 0.02,
+          "z": 0
+        },
+        "right_wrist": {
+          "x": 0.32,
+          "y": 0.02,
+          "z": 0
+        },
+        "pelvis": {
+          "x": 0,
+          "y": 1.2,
+          "z": 0
+        },
+        "left_hip": {
+          "x": -0.12,
+          "y": 1.16,
+          "z": 0
+        },
+        "right_hip": {
+          "x": 0.12,
+          "y": 1.16,
+          "z": 0
+        },
+        "left_knee": {
+          "x": -0.36,
+          "y": 1.5,
+          "z": 0
+        },
+        "right_knee": {
+          "x": 0.36,
+          "y": 1.5,
+          "z": 0
+        },
+        "left_ankle": {
+          "x": -0.58,
+          "y": 1.78,
+          "z": 0
+        },
+        "right_ankle": {
+          "x": 0.58,
+          "y": 1.78,
+          "z": 0
+        }
+      },
+      "body": {
+        "ground_contacts": [
+          "left_hand",
+          "right_hand"
+        ],
+        "airborne_parts": [
+          "left_foot",
+          "right_foot"
+        ]
+      },
+      "angles": {
+        "rotation_degrees": 90,
+        "notes": "Peak inverted Au shape with both hands bearing weight and the legs open."
+      },
+      "phase": {
+        "momentum": "maintaining",
+        "rhythm": "Beat 3: pass through the inverted support without pausing."
+      }
+    },
+    {
+      "id": "AU_CP5",
+      "label": "Au one-hand exit",
+      "role": "exit_tilt",
+      "joints": {
+        "head": {
+          "x": -0.22,
+          "y": 0.9,
+          "z": 0
+        },
+        "neck": {
+          "x": -0.08,
+          "y": 0.78,
+          "z": 0
+        },
+        "left_shoulder": {
+          "x": -0.1,
+          "y": 0.58,
+          "z": 0.02
+        },
+        "right_shoulder": {
+          "x": 0.04,
+          "y": 0.84,
+          "z": 0.02
+        },
+        "left_elbow": {
+          "x": -0.18,
+          "y": 0.3,
+          "z": 0.01
+        },
+        "right_elbow": {
+          "x": 0.18,
+          "y": 1.12,
+          "z": 0.02
+        },
+        "left_wrist": {
+          "x": -0.26,
+          "y": 0.04,
+          "z": 0
+        },
+        "right_wrist": {
+          "x": 0.28,
+          "y": 1.4,
+          "z": 0
+        },
+        "pelvis": {
+          "x": 0.22,
+          "y": 0.66,
+          "z": 0
+        },
+        "left_hip": {
+          "x": 0.14,
+          "y": 0.58,
+          "z": 0
+        },
+        "right_hip": {
+          "x": 0.34,
+          "y": 0.66,
+          "z": 0
+        },
+        "left_knee": {
+          "x": 0.38,
+          "y": 0.24,
+          "z": 0
+        },
+        "right_knee": {
+          "x": 0.68,
+          "y": 0.8,
+          "z": 0.01
+        },
+        "left_ankle": {
+          "x": 0.56,
+          "y": 0.06,
+          "z": 0
+        },
+        "right_ankle": {
+          "x": 1.02,
+          "y": 0.72,
+          "z": 0
+        }
+      },
+      "body": {
+        "ground_contacts": [
+          "left_hand"
+        ],
+        "airborne_parts": [
+          "right_hand",
+          "left_foot",
+          "right_foot"
+        ]
+      },
+      "angles": {
+        "rotation_degrees": 125,
+        "notes": "Reference pose 4: left hand catches the floor, free hand rises above the head, and both legs sweep right with one dropping and one held outward."
+      },
+      "phase": {
+        "exit": "Catch the exit on one hand as the legs finish sweeping through.",
+        "momentum": "recovering",
+        "rhythm": "Beat 4: control the exit through the planted hand before stepping down."
+      }
+    },
+    {
+      "id": "AU_CP6",
+      "label": "Au standing recovery",
+      "role": "step_exit",
+      "joints": {
+        "head": {
+          "x": 0.22,
+          "y": 1.72,
+          "z": 0
+        },
+        "neck": {
+          "x": 0.22,
+          "y": 1.48,
+          "z": 0
+        },
+        "left_shoulder": {
+          "x": -0.02,
+          "y": 1.42,
+          "z": 0.02
+        },
+        "right_shoulder": {
+          "x": 0.46,
+          "y": 1.42,
+          "z": 0.02
+        },
+        "left_elbow": {
+          "x": -0.5,
+          "y": 1.5,
+          "z": 0
+        },
+        "right_elbow": {
+          "x": 0.5,
+          "y": 1.5,
+          "z": 0
+        },
+        "left_wrist": {
+          "x": -0.7,
+          "y": 1.8,
+          "z": 0
+        },
+        "right_wrist": {
+          "x": 0.7,
+          "y": 1.8,
+          "z": 0
+        },
+        "pelvis": {
+          "x": 0.22,
+          "y": 0.96,
+          "z": 0
+        },
+        "left_hip": {
+          "x": 0.06,
+          "y": 0.9,
+          "z": 0
+        },
+        "right_hip": {
+          "x": 0.38,
+          "y": 0.9,
+          "z": 0
+        },
+        "left_knee": {
+          "x": -0.02,
+          "y": 0.48,
+          "z": 0
+        },
+        "right_knee": {
+          "x": 0.48,
+          "y": 0.46,
+          "z": 0
+        },
+        "left_ankle": {
+          "x": -0.08,
+          "y": 0.02,
+          "z": 0
+        },
+        "right_ankle": {
+          "x": 0.54,
+          "y": 0.02,
+          "z": 0
+        }
+      },
+      "body": {
+        "ground_contacts": [
+          "left_foot",
+          "right_foot"
+        ],
+        "airborne_parts": [
+          "left_hand",
+          "right_hand"
+        ]
+      },
+      "angles": {
+        "rotation_degrees": 180,
+        "notes": "Standing recovery after crossing to the far side."
+      },
+      "phase": {
+        "exit": "Step out and recover upright.",
+        "momentum": "recovering",
+        "rhythm": "Beat 5: finish the Au and return to standing timing."
+      }
+    },
+    {
+      "id": "GINGA_RLB",
+      "label": "Ginga (right leg back)",
+      "role": "ginga_stance",
+      "joints": {
+        "head": {
+          "x": 0.05,
+          "y": 1.1,
+          "z": 0
+        },
+        "neck": {
+          "x": 0.05,
+          "y": 0.95,
+          "z": 0
+        },
+        "left_shoulder": {
+          "x": -0.2,
+          "y": 0.95,
+          "z": 0
+        },
+        "right_shoulder": {
+          "x": 0.2,
+          "y": 0.95,
+          "z": 0
+        },
+        "left_elbow": {
+          "x": 0.1,
+          "y": 0.8,
+          "z": 0.1
+        },
+        "right_elbow": {
+          "x": -0.3,
+          "y": 0.7,
+          "z": 0
+        },
+        "left_wrist": {
+          "x": 0.2,
+          "y": 1.1,
+          "z": 0.2
+        },
+        "right_wrist": {
+          "x": -0.6,
+          "y": 0.4,
+          "z": 0.2
+        },
+        "pelvis": {
+          "x": -0.05,
+          "y": 0.5,
+          "z": 0
+        },
+        "left_hip": {
+          "x": 0.05,
+          "y": 0.45,
+          "z": 0
+        },
+        "right_hip": {
+          "x": -0.15,
+          "y": 0.45,
+          "z": 0
+        },
+        "left_knee": {
+          "x": 0.2,
+          "y": 0.2,
+          "z": 0
+        },
+        "right_knee": {
+          "x": -0.1,
+          "y": 0.25,
+          "z": 0.1
+        },
+        "left_ankle": {
+          "x": 0.3,
+          "y": 0,
+          "z": -0.1
+        },
+        "right_ankle": {
+          "x": -0.2,
+          "y": 0.5,
+          "z": 1
+        }
+      },
+      "body": {
+        "ground_contacts": [
+          "left_foot",
+          "right_foot"
+        ],
+        "airborne_parts": [
+          "left_hand",
+          "right_hand"
+        ]
+      },
+      "angles": {
+        "rotation_degrees": 0,
+        "notes": "Right-leg-back ginga stance, lower and deeper, building block."
+      },
+      "phase": {
+        "momentum": "maintaining",
+        "rhythm": "Ginga base."
+      }
+    },
+    {
+      "id": "GINGA_LLB",
+      "label": "Ginga (left leg back)",
+      "role": "ginga_stance",
+      "joints": {
+        "head": {
+          "x": -0.05,
+          "y": 1.1,
+          "z": 0
+        },
+        "neck": {
+          "x": -0.05,
+          "y": 0.95,
+          "z": 0
+        },
+        "left_shoulder": {
+          "x": -0.2,
+          "y": 0.95,
+          "z": 0
+        },
+        "right_shoulder": {
+          "x": 0.2,
+          "y": 0.95,
+          "z": 0
+        },
+        "left_elbow": {
+          "x": 0.3,
+          "y": 0.7,
+          "z": 0
+        },
+        "right_elbow": {
+          "x": -0.1,
+          "y": 0.8,
+          "z": 0.1
+        },
+        "left_wrist": {
+          "x": 0.6,
+          "y": 0.4,
+          "z": 0.2
+        },
+        "right_wrist": {
+          "x": -0.2,
+          "y": 1.1,
+          "z": 0.2
+        },
+        "pelvis": {
+          "x": 0.05,
+          "y": 0.5,
+          "z": 0
+        },
+        "left_hip": {
+          "x": 0.15,
+          "y": 0.45,
+          "z": 0
+        },
+        "right_hip": {
+          "x": -0.05,
+          "y": 0.45,
+          "z": 0
+        },
+        "left_knee": {
+          "x": 0.1,
+          "y": 0.25,
+          "z": 0.1
+        },
+        "right_knee": {
+          "x": -0.2,
+          "y": 0.2,
+          "z": 0
+        },
+        "left_ankle": {
+          "x": 0.2,
+          "y": 0.5,
+          "z": 1
+        },
+        "right_ankle": {
+          "x": -0.3,
+          "y": 0,
+          "z": -0.1
+        }
+      },
+      "body": {
+        "ground_contacts": [
+          "left_foot",
+          "right_foot"
+        ],
+        "airborne_parts": [
+          "left_hand",
+          "right_hand"
+        ]
+      },
+      "angles": {
+        "rotation_degrees": 0,
+        "notes": "Left-leg-back ginga stance, lower and deeper, building block."
+      },
+      "phase": {
+        "momentum": "maintaining",
+        "rhythm": "Ginga base."
+      }
+    },
+    {
+      "id": "COCORINHA",
+      "label": "Cocorinha - squat evasion",
+      "role": "evasion",
+      "joints": {
+        "head": {
+          "x": 0,
+          "y": 1,
+          "z": 0.1
+        },
+        "neck": {
+          "x": 0,
+          "y": 0.85,
+          "z": 0.1
+        },
+        "left_shoulder": {
+          "x": -0.15,
+          "y": 0.7,
+          "z": 0.15
+        },
+        "right_shoulder": {
+          "x": 0.15,
+          "y": 0.7,
+          "z": 0.15
+        },
+        "left_elbow": {
+          "x": -0.2,
+          "y": 0.5,
+          "z": 0.25
+        },
+        "right_elbow": {
+          "x": 0.2,
+          "y": 0.5,
+          "z": 0.25
+        },
+        "left_wrist": {
+          "x": -0.1,
+          "y": 0.8,
+          "z": 0.4
+        },
+        "right_wrist": {
+          "x": 0.1,
+          "y": 0.8,
+          "z": 0.4
+        },
+        "pelvis": {
+          "x": 0,
+          "y": 0.35,
+          "z": 0
+        },
+        "left_hip": {
+          "x": -0.1,
+          "y": 0.3,
+          "z": 0
+        },
+        "right_hip": {
+          "x": 0.1,
+          "y": 0.3,
+          "z": 0
+        },
+        "left_knee": {
+          "x": -0.3,
+          "y": 0.2,
+          "z": 0.2
+        },
+        "right_knee": {
+          "x": 0.3,
+          "y": 0.2,
+          "z": 0.2
+        },
+        "left_ankle": {
+          "x": -0.2,
+          "y": 0,
+          "z": 0.1
+        },
+        "right_ankle": {
+          "x": 0.2,
+          "y": 0,
+          "z": 0.1
+        }
+      },
+      "body": {
+        "ground_contacts": [
+          "left_foot",
+          "right_foot"
+        ],
+        "airborne_parts": [
+          "left_hand",
+          "right_hand"
+        ]
+      },
+      "angles": {
+        "rotation_degrees": 0,
+        "notes": "Closed squatting evasion."
+      },
+      "phase": {
+        "momentum": "maintaining",
+        "rhythm": "Transition point in Ginga."
+      }
+    },
+    {
+      "id": "ESQUIVA_GELADA",
+      "label": "Esquiva Gelada",
+      "role": "evasion",
+      "joints": {
+        "head": {
+          "x": -0.15,
+          "y": 0.75,
+          "z": 0.1
+        },
+        "neck": {
+          "x": -0.15,
+          "y": 0.55,
+          "z": 0.1
+        },
+        "left_shoulder": {
+          "x": -0.35,
+          "y": 0.5,
+          "z": 0.15
+        },
+        "right_shoulder": {
+          "x": 0.05,
+          "y": 0.5,
+          "z": 0.15
+        },
+        "left_elbow": {
+          "x": -0.45,
+          "y": 0.25,
+          "z": 0.25
+        },
+        "right_elbow": {
+          "x": 0.15,
+          "y": 0.35,
+          "z": 0.25
+        },
+        "left_wrist": {
+          "x": -0.55,
+          "y": 0.02,
+          "z": 0.35
+        },
+        "right_wrist": {
+          "x": 0.05,
+          "y": 0.75,
+          "z": 0.4
+        },
+        "pelvis": {
+          "x": 0.15,
+          "y": 0.4,
+          "z": 0
+        },
+        "left_hip": {
+          "x": 0.05,
+          "y": 0.34,
+          "z": 0
+        },
+        "right_hip": {
+          "x": 0.25,
+          "y": 0.34,
+          "z": 0
+        },
+        "left_knee": {
+          "x": -0.25,
+          "y": 0.18,
+          "z": 0.2
+        },
+        "right_knee": {
+          "x": 0.55,
+          "y": 0.18,
+          "z": 0.2
+        },
+        "left_ankle": {
+          "x": -0.45,
+          "y": 0.02,
+          "z": 0.1
+        },
+        "right_ankle": {
+          "x": 0.75,
+          "y": 0.02,
+          "z": 0.1
+        }
+      },
+      "body": {
+        "ground_contacts": [
+          "left_foot",
+          "right_foot",
+          "left_hand"
+        ],
+        "airborne_parts": [
+          "right_hand"
+        ]
+      },
+      "angles": {
+        "rotation_degrees": 0,
+        "notes": "Low side evasion also known as Esquiva gelato."
+      },
+      "phase": {
+        "momentum": "maintaining",
+        "rhythm": "Evasion stance."
+      }
+    },
+    {
+      "id": "MLF_CP2",
+      "label": "Meia Lua step in",
+      "role": "kick_prepare",
+      "joints": {
+        "head": {
+          "x": 0,
+          "y": 1.5,
+          "z": 0
+        },
+        "neck": {
+          "x": 0,
+          "y": 1.3,
+          "z": 0
+        },
+        "left_shoulder": {
+          "x": -0.2,
+          "y": 1.25,
+          "z": 0
+        },
+        "right_shoulder": {
+          "x": 0.2,
+          "y": 1.25,
+          "z": 0
+        },
+        "left_elbow": {
+          "x": -0.15,
+          "y": 1.1,
+          "z": 0
+        },
+        "right_elbow": {
+          "x": 0.15,
+          "y": 1.1,
+          "z": 0
+        },
+        "left_wrist": {
+          "x": -0.1,
+          "y": 1.3,
+          "z": 0
+        },
+        "right_wrist": {
+          "x": 0.1,
+          "y": 1.3,
+          "z": 0
+        },
+        "pelvis": {
+          "x": 0,
+          "y": 0.8,
+          "z": 0
+        },
+        "left_hip": {
+          "x": -0.15,
+          "y": 0.75,
+          "z": 0
+        },
+        "right_hip": {
+          "x": 0.15,
+          "y": 0.75,
+          "z": 0
+        },
+        "left_knee": {
+          "x": -0.2,
+          "y": 0.4,
+          "z": 0
+        },
+        "right_knee": {
+          "x": 0.2,
+          "y": 0.4,
+          "z": 0
+        },
+        "left_ankle": {
+          "x": -0.18,
+          "y": 0.02,
+          "z": 0
+        },
+        "right_ankle": {
+          "x": 0.18,
+          "y": 0.02,
+          "z": 0
+        }
+      },
+      "body": {
+        "ground_contacts": [
+          "left_foot",
+          "right_foot"
+        ],
+        "airborne_parts": [
+          "left_hand",
+          "right_hand"
+        ]
+      },
+      "angles": {
+        "rotation_degrees": 0,
+        "notes": "Stepping into parallel base before the kick."
+      },
+      "phase": {
+        "momentum": "creating",
+        "rhythm": "Beat 2"
+      }
+    },
+    {
+      "id": "MLF_CP3",
+      "label": "Meia Lua leg lift",
+      "role": "kick_start",
+      "joints": {
+        "head": {
+          "x": -0.1,
+          "y": 1.5,
+          "z": 0
+        },
+        "neck": {
+          "x": -0.1,
+          "y": 1.3,
+          "z": 0
+        },
+        "left_shoulder": {
+          "x": -0.3,
+          "y": 1.25,
+          "z": 0
+        },
+        "right_shoulder": {
+          "x": 0.1,
+          "y": 1.25,
+          "z": 0
+        },
+        "left_elbow": {
+          "x": -0.25,
+          "y": 1.1,
+          "z": 0
+        },
+        "right_elbow": {
+          "x": 0.05,
+          "y": 1.1,
+          "z": 0
+        },
+        "left_wrist": {
+          "x": -0.2,
+          "y": 1.3,
+          "z": 0
+        },
+        "right_wrist": {
+          "x": 0,
+          "y": 1.3,
+          "z": 0
+        },
+        "pelvis": {
+          "x": -0.1,
+          "y": 0.85,
+          "z": 0
+        },
+        "left_hip": {
+          "x": -0.2,
+          "y": 0.8,
+          "z": 0
+        },
+        "right_hip": {
+          "x": 0,
+          "y": 0.8,
+          "z": 0
+        },
+        "left_knee": {
+          "x": -0.2,
+          "y": 0.4,
+          "z": 0
+        },
+        "right_knee": {
+          "x": 0.1,
+          "y": 1,
+          "z": 0
+        },
+        "left_ankle": {
+          "x": -0.22,
+          "y": 0.02,
+          "z": 0
+        },
+        "right_ankle": {
+          "x": 0.2,
+          "y": 1.3,
+          "z": 0.1
+        }
+      },
+      "body": {
+        "ground_contacts": [
+          "left_foot"
+        ],
+        "airborne_parts": [
+          "right_foot",
+          "left_hand",
+          "right_hand"
+        ]
+      },
+      "angles": {
+        "rotation_degrees": 0,
+        "notes": "Right leg starting the outside-to-inside arc."
+      },
+      "phase": {
+        "momentum": "maintaining",
+        "rhythm": "Beat 3"
+      }
+    },
+    {
+      "id": "MLF_CP5",
+      "label": "Meia Lua landing",
+      "role": "kick_recovery",
+      "joints": {
+        "head": {
+          "x": -0.2,
+          "y": 1.5,
+          "z": 0
+        },
+        "neck": {
+          "x": -0.2,
+          "y": 1.3,
+          "z": 0
+        },
+        "left_shoulder": {
+          "x": -0.4,
+          "y": 1.25,
+          "z": 0
+        },
+        "right_shoulder": {
+          "x": 0,
+          "y": 1.25,
+          "z": 0
+        },
+        "left_elbow": {
+          "x": -0.35,
+          "y": 1.1,
+          "z": 0
+        },
+        "right_elbow": {
+          "x": -0.05,
+          "y": 1.1,
+          "z": 0
+        },
+        "left_wrist": {
+          "x": -0.3,
+          "y": 1.3,
+          "z": 0
+        },
+        "right_wrist": {
+          "x": -0.1,
+          "y": 1.3,
+          "z": 0
+        },
+        "pelvis": {
+          "x": -0.2,
+          "y": 0.85,
+          "z": 0
+        },
+        "left_hip": {
+          "x": -0.3,
+          "y": 0.8,
+          "z": 0
+        },
+        "right_hip": {
+          "x": -0.1,
+          "y": 0.8,
+          "z": 0
+        },
+        "left_knee": {
+          "x": -0.3,
+          "y": 0.4,
+          "z": 0
+        },
+        "right_knee": {
+          "x": 0,
+          "y": 0.6,
+          "z": 0
+        },
+        "left_ankle": {
+          "x": -0.32,
+          "y": 0.02,
+          "z": 0
+        },
+        "right_ankle": {
+          "x": 0.1,
+          "y": 0.2,
+          "z": 0
+        }
+      },
+      "body": {
+        "ground_contacts": [
+          "left_foot",
+          "right_foot"
+        ],
+        "airborne_parts": [
+          "left_hand",
+          "right_hand"
+        ]
+      },
+      "angles": {
+        "rotation_degrees": 0,
+        "notes": "Completing the arc and landing."
+      },
+      "phase": {
+        "momentum": "recovering",
+        "rhythm": "Beat 5"
+      }
+    },
+    {
+      "id": "Q_CP3",
+      "label": "Queixada cross step",
+      "role": "kick_prepare",
+      "joints": {
+        "head": {
+          "x": -0.1,
+          "y": 1.4,
+          "z": 0
+        },
+        "neck": {
+          "x": -0.1,
+          "y": 1.2,
+          "z": 0
+        },
+        "left_shoulder": {
+          "x": -0.3,
+          "y": 1.15,
+          "z": 0
+        },
+        "right_shoulder": {
+          "x": 0.1,
+          "y": 1.15,
+          "z": 0
+        },
+        "left_elbow": {
+          "x": -0.25,
+          "y": 1,
+          "z": 0
+        },
+        "right_elbow": {
+          "x": 0.05,
+          "y": 1,
+          "z": 0
+        },
+        "left_wrist": {
+          "x": -0.2,
+          "y": 1.2,
+          "z": 0
+        },
+        "right_wrist": {
+          "x": 0,
+          "y": 1.2,
+          "z": 0
+        },
+        "pelvis": {
+          "x": -0.1,
+          "y": 0.75,
+          "z": 0
+        },
+        "left_hip": {
+          "x": -0.2,
+          "y": 0.7,
+          "z": 0
+        },
+        "right_hip": {
+          "x": 0,
+          "y": 0.7,
+          "z": 0
+        },
+        "left_knee": {
+          "x": -0.3,
+          "y": 0.35,
+          "z": 0
+        },
+        "right_knee": {
+          "x": -0.1,
+          "y": 0.35,
+          "z": 0
+        },
+        "left_ankle": {
+          "x": -0.35,
+          "y": 0.02,
+          "z": 0
+        },
+        "right_ankle": {
+          "x": -0.05,
+          "y": 0.02,
+          "z": 0
+        }
+      },
+      "body": {
+        "ground_contacts": [
+          "left_foot",
+          "right_foot"
+        ],
+        "airborne_parts": [
+          "left_hand",
+          "right_hand"
+        ]
+      },
+      "angles": {
+        "rotation_degrees": 0,
+        "notes": "Cross stepping behind to load the kick."
+      },
+      "phase": {
+        "momentum": "creating",
+        "rhythm": "Beat 3"
+      }
+    },
+    {
+      "id": "Q_CP5",
+      "label": "Queixada recovery",
+      "role": "kick_recovery",
+      "joints": {
+        "head": {
+          "x": 0.1,
+          "y": 1.4,
+          "z": 0
+        },
+        "neck": {
+          "x": 0.1,
+          "y": 1.2,
+          "z": 0
+        },
+        "left_shoulder": {
+          "x": -0.1,
+          "y": 1.15,
+          "z": 0
+        },
+        "right_shoulder": {
+          "x": 0.3,
+          "y": 1.15,
+          "z": 0
+        },
+        "left_elbow": {
+          "x": -0.15,
+          "y": 1,
+          "z": 0
+        },
+        "right_elbow": {
+          "x": 0.25,
+          "y": 1,
+          "z": 0
+        },
+        "left_wrist": {
+          "x": -0.2,
+          "y": 1.2,
+          "z": 0
+        },
+        "right_wrist": {
+          "x": 0.1,
+          "y": 1.2,
+          "z": 0
+        },
+        "pelvis": {
+          "x": 0.1,
+          "y": 0.75,
+          "z": 0
+        },
+        "left_hip": {
+          "x": 0,
+          "y": 0.7,
+          "z": 0
+        },
+        "right_hip": {
+          "x": 0.2,
+          "y": 0.7,
+          "z": 0
+        },
+        "left_knee": {
+          "x": -0.2,
+          "y": 0.35,
+          "z": 0
+        },
+        "right_knee": {
+          "x": 0.3,
+          "y": 0.35,
+          "z": 0
+        },
+        "left_ankle": {
+          "x": -0.4,
+          "y": 0.02,
+          "z": 0
+        },
+        "right_ankle": {
+          "x": 0.3,
+          "y": 0.02,
+          "z": 0
+        }
+      },
+      "body": {
+        "ground_contacts": [
+          "left_foot",
+          "right_foot"
+        ],
+        "airborne_parts": [
+          "left_hand",
+          "right_hand"
+        ]
+      },
+      "angles": {
+        "rotation_degrees": 0,
+        "notes": "Stepping out of the kick."
+      },
+      "phase": {
+        "momentum": "recovering",
+        "rhythm": "Beat 5"
+      }
+    },
+    {
+      "id": "MLF_CP4",
+      "label": "Meia Lua peak arc",
+      "role": "kick_peak",
+      "joints": {
+        "head": {
+          "x": -0.25,
+          "y": 1.65,
+          "z": 0
+        },
+        "neck": {
+          "x": -0.25,
+          "y": 1.41,
+          "z": 0
+        },
+        "left_shoulder": {
+          "x": -0.45,
+          "y": 1.35,
+          "z": 0.02
+        },
+        "right_shoulder": {
+          "x": -0.05,
+          "y": 1.35,
+          "z": 0.02
+        },
+        "left_elbow": {
+          "x": -0.55,
+          "y": 1.11,
+          "z": 0.02
+        },
+        "right_elbow": {
+          "x": 0.05,
+          "y": 1.11,
+          "z": 0.02
+        },
+        "left_wrist": {
+          "x": -0.63,
+          "y": 0.89,
+          "z": 0.02
+        },
+        "right_wrist": {
+          "x": 0.13,
+          "y": 0.89,
+          "z": 0.02
+        },
+        "pelvis": {
+          "x": -0.2,
+          "y": 0.9,
+          "z": 0
+        },
+        "left_hip": {
+          "x": -0.36,
+          "y": 0.84,
+          "z": 0
+        },
+        "right_hip": {
+          "x": -0.04,
+          "y": 0.84,
+          "z": 0
+        },
+        "left_knee": {
+          "x": -0.36,
+          "y": 0.4,
+          "z": 0
+        },
+        "right_knee": {
+          "x": 0.16,
+          "y": 1.3,
+          "z": 0.1
+        },
+        "left_ankle": {
+          "x": -0.38,
+          "y": 0.02,
+          "z": 0
+        },
+        "right_ankle": {
+          "x": 0.4,
+          "y": 1.65,
+          "z": 0.2
+        }
+      },
+      "body": {
+        "ground_contacts": [
+          "left_foot"
+        ],
+        "airborne_parts": [
+          "right_foot",
+          "left_hand",
+          "right_hand"
+        ]
+      },
+      "angles": {
+        "rotation_degrees": 0,
+        "notes": "Peak arc of the front half-moon kick."
+      },
+      "phase": {
+        "momentum": "maintaining",
+        "rhythm": "Beat 3 of the kick."
+      }
+    },
+    {
+      "id": "Q_CP4",
+      "label": "Queixada peak arc",
+      "role": "kick_peak",
+      "joints": {
+        "head": {
+          "x": -0.2,
+          "y": 1.65,
+          "z": 0
+        },
+        "neck": {
+          "x": -0.2,
+          "y": 1.41,
+          "z": 0
+        },
+        "left_shoulder": {
+          "x": -0.4,
+          "y": 1.35,
+          "z": 0.02
+        },
+        "right_shoulder": {
+          "x": 0,
+          "y": 1.35,
+          "z": 0.02
+        },
+        "left_elbow": {
+          "x": -0.5,
+          "y": 1.11,
+          "z": 0.02
+        },
+        "right_elbow": {
+          "x": 0.1,
+          "y": 1.11,
+          "z": 0.02
+        },
+        "left_wrist": {
+          "x": -0.58,
+          "y": 0.89,
+          "z": 0.02
+        },
+        "right_wrist": {
+          "x": 0.18,
+          "y": 0.89,
+          "z": 0.02
+        },
+        "pelvis": {
+          "x": -0.15,
+          "y": 0.9,
+          "z": 0
+        },
+        "left_hip": {
+          "x": -0.31,
+          "y": 0.84,
+          "z": 0
+        },
+        "right_hip": {
+          "x": 0.01,
+          "y": 0.84,
+          "z": 0
+        },
+        "left_knee": {
+          "x": -0.31,
+          "y": 0.4,
+          "z": 0
+        },
+        "right_knee": {
+          "x": 0.21,
+          "y": 1.2,
+          "z": 0.1
+        },
+        "left_ankle": {
+          "x": -0.33,
+          "y": 0.02,
+          "z": 0
+        },
+        "right_ankle": {
+          "x": 0.5,
+          "y": 1.5,
+          "z": 0.3
+        }
+      },
+      "body": {
+        "ground_contacts": [
+          "left_foot"
+        ],
+        "airborne_parts": [
+          "right_foot",
+          "left_hand",
+          "right_hand"
+        ]
+      },
+      "angles": {
+        "rotation_degrees": 0,
+        "notes": "Peak arc of the queixada kick."
+      },
+      "phase": {
+        "momentum": "maintaining",
+        "rhythm": "Peak moment of the outside-to-inside kick."
+      }
+    }
+  ],
+  "movements": [
+    {
+      "id": "au",
+      "name": "Au",
+      "kind": "reversible_pose_function",
+      "parameters": {
+        "direction": "left_to_right",
+        "view": "front"
+      },
+      "pose_interface": {
+        "entry": "GINGA_RLB",
+        "through": [
+          "AU_CP2",
+          "AU_CP3",
+          "AU_CP4",
+          "AU_CP5",
+          "AU_CP6"
+        ],
+        "exit": "GINGA_RLB"
+      },
+      "inverse": {
+        "id": "au_inverse",
+        "pose_interface": {
+          "entry": "GINGA_RLB",
+          "through": [
+            "AU_CP6",
+            "AU_CP5",
+            "AU_CP4",
+            "AU_CP3",
+            "AU_CP2"
+          ],
+          "exit": "GINGA_RLB"
+        }
+      },
+      "rhythm_contract": "beta_even_7",
+      "lineage_dialect": "neutral_beta",
+      "transitions": [
+        {
+          "id": "au_t0_ginga_to_cp1",
+          "from": "GINGA_RLB",
+          "to": "AU_CP2",
+          "description": "Establish base and prepare to tip.",
+          "momentum": "creating",
+          "rhythm_count": 0
+        },
+        {
+          "id": "au_t1_cp1_to_cp2",
+          "from": "AU_CP2",
+          "to": "AU_CP3",
+          "description": "Tip from standing into the first hand placement.",
+          "momentum": "creating",
+          "rhythm_count": 1
+        },
+        {
+          "id": "au_t2_cp2_to_cp3",
+          "from": "AU_CP3",
+          "to": "AU_CP4",
+          "description": "Drive the legs over the hands into the inverted peak.",
+          "momentum": "maintaining",
+          "rhythm_count": 2
+        },
+        {
+          "id": "au_t3_cp3_to_cp4",
+          "from": "AU_CP4",
+          "to": "AU_CP5",
+          "description": "Pass through the hand support and begin landing on the far side.",
+          "momentum": "maintaining",
+          "rhythm_count": 3
+        },
+        {
+          "id": "au_t4_cp4_to_cp1_step_exit",
+          "from": "AU_CP5",
+          "to": "AU_CP6",
+          "description": "Release the hands and step to a clean standing exit.",
+          "momentum": "recovering",
+          "rhythm_count": 4
+        },
+        {
+          "id": "au_t5_step_exit_to_ginga",
+          "from": "AU_CP6",
+          "to": "GINGA_RLB",
+          "description": "Recover into the ginga flow.",
+          "momentum": "recovering",
+          "rhythm_count": 5
+        }
+      ],
+      "pattern": {
+        "owner_aliases": [
+          "Au"
+        ],
+        "start_end_parity": "same",
+        "steps": [
+          {
+            "id": "au-p1",
+            "label": "Ginga entry",
+            "ginga_side": "right_back"
+          },
+          {
+            "id": "au-p2",
+            "label": "Au",
+            "canonical_pose_ref": "AU_CP4"
+          },
+          {
+            "id": "au-p3",
+            "label": "Ginga exit",
+            "ginga_side": "right_back"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ginga",
+      "name": "Ginga",
+      "kind": "cyclic_oscillation",
+      "parameters": {
+        "direction": "left_to_right",
+        "view": "front"
+      },
+      "pose_interface": {
+        "entry": "GINGA_RLB",
+        "through": [
+          "COCORINHA",
+          "GINGA_LLB",
+          "COCORINHA"
+        ],
+        "exit": "GINGA_RLB"
+      },
+      "rhythm_contract": "beta_even_7",
+      "lineage_dialect": "neutral_beta",
+      "transitions": [
+        {
+          "id": "ginga_t1_rlb_to_coco",
+          "from": "GINGA_RLB",
+          "to": "COCORINHA",
+          "description": "Step in from right-back to center squat.",
+          "momentum": "maintaining",
+          "rhythm_count": 1
+        },
+        {
+          "id": "ginga_t2_coco_to_llb",
+          "from": "COCORINHA",
+          "to": "GINGA_LLB",
+          "description": "Step out to left-back.",
+          "momentum": "maintaining",
+          "rhythm_count": 2
+        },
+        {
+          "id": "ginga_t3_llb_to_coco",
+          "from": "GINGA_LLB",
+          "to": "COCORINHA",
+          "description": "Step in from left-back to center squat.",
+          "momentum": "maintaining",
+          "rhythm_count": 3
+        },
+        {
+          "id": "ginga_t4_coco_to_rlb",
+          "from": "COCORINHA",
+          "to": "GINGA_RLB",
+          "description": "Step out to right-back.",
+          "momentum": "maintaining",
+          "rhythm_count": 4
+        }
+      ],
+      "pattern": {
+        "owner_aliases": [
+          "Ginga"
+        ],
+        "start_end_parity": "opposite",
+        "steps": [
+          {
+            "id": "g-p1",
+            "label": "Right back",
+            "ginga_side": "right_back"
+          },
+          {
+            "id": "g-p2",
+            "label": "Cocorinha",
+            "movement_ref": "cocorinha"
+          },
+          {
+            "id": "g-p3",
+            "label": "Left back",
+            "ginga_side": "left_back"
+          }
+        ]
+      }
+    },
+    {
+      "id": "cocorinha",
+      "name": "Cocorinha",
+      "kind": "reversible_pose_function",
+      "parameters": {
+        "direction": "neutral",
+        "view": "front"
+      },
+      "pose_interface": {
+        "entry": "AU_CP2",
+        "through": [
+          "COCORINHA"
+        ],
+        "exit": "AU_CP2"
+      },
+      "inverse": {
+        "id": "cocorinha_inverse",
+        "pose_interface": {
+          "entry": "AU_CP2",
+          "through": [
+            "COCORINHA"
+          ],
+          "exit": "AU_CP2"
+        }
+      },
+      "rhythm_contract": "beta_even_7",
+      "lineage_dialect": "neutral_beta",
+      "transitions": [
+        {
+          "id": "coco_t1_cp1_to_coco",
+          "from": "AU_CP2",
+          "to": "COCORINHA",
+          "description": "Squat down into cocorinha.",
+          "momentum": "maintaining",
+          "rhythm_count": 1
+        },
+        {
+          "id": "coco_t2_coco_to_cp1",
+          "from": "COCORINHA",
+          "to": "AU_CP2",
+          "description": "Stand back up.",
+          "momentum": "recovering",
+          "rhythm_count": 2
+        }
+      ]
+    },
+    {
+      "id": "meia_lua_de_frente",
+      "name": "Meia Lua de Frente",
+      "kind": "reversible_pose_function",
+      "parameters": {
+        "direction": "left_to_right",
+        "view": "front"
+      },
+      "pose_interface": {
+        "entry": "GINGA_RLB",
+        "through": [
+          "MLF_CP2",
+          "MLF_CP3",
+          "MLF_CP4",
+          "MLF_CP5"
+        ],
+        "exit": "GINGA_RLB"
+      },
+      "inverse": {
+        "id": "meia_lua_de_frente_inverse",
+        "pose_interface": {
+          "entry": "GINGA_RLB",
+          "through": [
+            "MLF_CP5",
+            "MLF_CP4",
+            "MLF_CP3",
+            "MLF_CP2"
+          ],
+          "exit": "GINGA_RLB"
+        }
+      },
+      "rhythm_contract": "beta_even_7",
+      "lineage_dialect": "neutral_beta",
+      "transitions": [
+        {
+          "id": "mlf_t1",
+          "from": "GINGA_RLB",
+          "to": "MLF_CP2",
+          "rhythm_count": 1
+        },
+        {
+          "id": "mlf_t2",
+          "from": "MLF_CP2",
+          "to": "MLF_CP3",
+          "rhythm_count": 2
+        },
+        {
+          "id": "mlf_t3",
+          "from": "MLF_CP3",
+          "to": "MLF_CP4",
+          "rhythm_count": 3
+        },
+        {
+          "id": "mlf_t4",
+          "from": "MLF_CP4",
+          "to": "MLF_CP5",
+          "rhythm_count": 4
+        },
+        {
+          "id": "mlf_t5",
+          "from": "MLF_CP5",
+          "to": "GINGA_RLB",
+          "rhythm_count": 5
+        }
+      ],
+      "pattern": {
+        "owner_aliases": [
+          "mia lua frent"
+        ],
+        "start_end_parity": "same",
+        "steps": [
+          {
+            "id": "mlf-p1",
+            "label": "Right back",
+            "ginga_side": "right_back"
+          },
+          {
+            "id": "mlf-p2",
+            "label": "Kick arc",
+            "canonical_pose_ref": "MLF_CP4"
+          },
+          {
+            "id": "mlf-p3",
+            "label": "Right back",
+            "ginga_side": "right_back"
+          }
+        ]
+      }
+    },
+    {
+      "id": "queixada",
+      "name": "Queixada",
+      "kind": "reversible_pose_function",
+      "parameters": {
+        "direction": "left_to_right",
+        "view": "front"
+      },
+      "pose_interface": {
+        "entry": "GINGA_RLB",
+        "through": [
+          "ESQUIVA_GELADA",
+          "Q_CP3",
+          "Q_CP4",
+          "Q_CP5"
+        ],
+        "exit": "GINGA_LLB"
+      },
+      "inverse": {
+        "id": "queixada_inverse",
+        "pose_interface": {
+          "entry": "GINGA_LLB",
+          "through": [
+            "Q_CP5",
+            "Q_CP4",
+            "Q_CP3",
+            "ESQUIVA_GELADA"
+          ],
+          "exit": "GINGA_RLB"
+        }
+      },
+      "rhythm_contract": "beta_even_7",
+      "lineage_dialect": "neutral_beta",
+      "transitions": [
+        {
+          "id": "q_t1",
+          "from": "GINGA_RLB",
+          "to": "ESQUIVA_GELADA",
+          "rhythm_count": 1
+        },
+        {
+          "id": "q_t2",
+          "from": "ESQUIVA_GELADA",
+          "to": "Q_CP3",
+          "rhythm_count": 2
+        },
+        {
+          "id": "q_t3",
+          "from": "Q_CP3",
+          "to": "Q_CP4",
+          "rhythm_count": 3
+        },
+        {
+          "id": "q_t4",
+          "from": "Q_CP4",
+          "to": "Q_CP5",
+          "rhythm_count": 4
+        },
+        {
+          "id": "q_t5",
+          "from": "Q_CP5",
+          "to": "GINGA_LLB",
+          "rhythm_count": 5
+        }
+      ],
+      "pattern": {
+        "owner_aliases": [
+          "quesada",
+          "Quesada"
+        ],
+        "start_end_parity": "opposite",
+        "steps": [
+          {
+            "id": "q-p1",
+            "label": "Right back",
+            "ginga_side": "right_back"
+          },
+          {
+            "id": "q-p2",
+            "label": "Esquiva gelada",
+            "movement_ref": "esquiva_gelada"
+          },
+          {
+            "id": "q-p3",
+            "label": "Kick arc",
+            "canonical_pose_ref": "Q_CP4"
+          },
+          {
+            "id": "q-p4",
+            "label": "Left back",
+            "ginga_side": "left_back"
+          }
+        ]
+      }
+    },
+    {
+      "id": "esquiva_gelada",
+      "name": "Esquiva Gelada",
+      "kind": "reversible_pose_function",
+      "parameters": {
+        "direction": "neutral",
+        "view": "front"
+      },
+      "pose_interface": {
+        "entry": "GINGA_RLB",
+        "through": [
+          "ESQUIVA_GELADA"
+        ],
+        "exit": "GINGA_RLB"
+      },
+      "inverse": {
+        "id": "esquiva_gelada_inverse",
+        "pose_interface": {
+          "entry": "GINGA_RLB",
+          "through": [
+            "ESQUIVA_GELADA"
+          ],
+          "exit": "GINGA_RLB"
+        }
+      },
+      "rhythm_contract": "beta_even_7",
+      "lineage_dialect": "neutral_beta",
+      "transitions": [
+        {
+          "id": "eg_t1_rlb_to_gelada",
+          "from": "GINGA_RLB",
+          "to": "ESQUIVA_GELADA",
+          "momentum": "maintaining",
+          "rhythm_count": 1
+        },
+        {
+          "id": "eg_t2_gelada_to_rlb",
+          "from": "ESQUIVA_GELADA",
+          "to": "GINGA_RLB",
+          "momentum": "recovering",
+          "rhythm_count": 2
+        }
+      ]
+    }
+  ],
+  "sequences": [],
+  "dialogues": [],
+  "rhythms": [
+    {
+      "id": "beta_even_7",
+      "name": "Beta standard rhythm",
+      "composition_rule": "A sequence is well-formed when each movement exit pose is the next movement entry pose under the active rhythm contract."
+    }
+  ],
+  "lineages": [
+    {
+      "id": "neutral_beta",
+      "name": "Neutral beta",
+      "dialect_notes": "Smallest shared grammar for beta rendering; lineage can later specialize timing, emphasis, and styling without replacing pose atoms."
+    }
+  ]
+}

@@ -2,120 +2,163 @@
 
 > Agent note: this is part of an agent-neutral spec pack. Read `00-agent-brief.md`, `requirements.md`, and `design.md` before using this checklist.
 
-## Overview
+## Current Repo State
 
-Build the smallest useful beta: one hand-authored `au` movement JSON file rendered as five front-facing SVG stick-figure panels. Keep the core in TypeScript. Ignore Rust for this beta.
+The beta Au slice is implemented as a local TypeScript CLI and SVG renderer. The active source of truth is `content/movements/au.json`, shaped as a small capoeira universe:
 
-**Build order:** TypeScript domain schema -> hand-authored Au JSON -> front-view projection helpers -> SVG pose renderer -> loop over CPs to render a strip -> local server/page -> tests.
+```text
+pose_atoms -> reversible_movement_function -> resolved_render_view -> SVG output
+```
 
-## Phase 0: Minimal Scaffold
+The repo does not currently contain a Hono/local dev server or browser client source. Instead, the CLI writes SVG files plus static `index.html` preview files under `output-movements/au/...`.
 
-- [ ] 1. Create beta project structure
-  - [ ] 1.1 Add or confirm `content/movements/`
-  - [ ] 1.2 Add TypeScript source folders for domain and rendering
-  - [ ] 1.3 Add a minimal local server entrypoint
-  - [ ] 1.4 Add a static browser page
-  - [ ] 1.5 Add test runner if one is not already present
-  - **Done when:** a local npm command can start the page shell.
-  - **Do not:** add Rust, WASM, database, parser, MediaPipe, or Movement Studio.
+## Completed
 
-## Phase 1: Domain Types and Validation
+- [x] 1. Minimal TypeScript scaffold
+  - [x] 1.1 Added `package.json`, `package-lock.json`, and `tsconfig.json`
+  - [x] 1.2 Added `src/domain/` for pure domain types and validation
+  - [x] 1.3 Added `src/render/` for projection and SVG rendering
+  - [x] 1.4 Added `src/cli.ts` as the local beta entrypoint
+  - [x] 1.5 Added Node test runner coverage under `tests/`
+  - [x] 1.6 Added README commands and a movement glossary table
 
-- [ ] 2. Define beta domain model
-  - [ ] 2.1 Create TypeScript types for `Vec3`, `JointName`, `Pose`, `CanonicalPose`, `Transition`, `Movement`, and `Sequence`
-  - [ ] 2.2 Define the 15-joint `JOINT_NAMES` constant
-  - [ ] 2.3 Define bone connections for stick-figure rendering
-  - [ ] 2.4 Add runtime validation for movement JSON
-  - [ ] 2.5 Validate that `au` has exactly five canonical poses in order
-  - **Done when:** malformed movement JSON fails before rendering.
+- [x] 2. DDD-style capoeira domain core
+  - [x] 2.1 Defined 15-joint skeleton constants and bone connections in `src/domain/types.ts`
+  - [x] 2.2 Defined `Pose` and `CanonicalPose`
+  - [x] 2.3 Defined `Movement` as a `reversible_pose_function`
+  - [x] 2.4 Defined `PoseInterface` with `entry`, `through`, and `exit`
+  - [x] 2.5 Defined `ResolvedMovement` as the renderer-facing adapter
+  - [x] 2.6 Added future-facing `Sequence`, `Dialogue`, `Rhythm`, `Lineage`, `RodaState`, and `CapoeiraUniverse`
+  - [x] 2.7 Preserved the rule that persistent movements reference pose atoms and do not embed flat pose keyframes
 
-- [ ] 3. Add beta metadata fields
-  - [ ] 3.1 Add `body.ground_contacts`
-  - [ ] 3.2 Add `body.airborne_parts`
-  - [ ] 3.3 Add `angles.rotation_degrees`
-  - [ ] 3.4 Add `phase.entrada`, `phase.exit`, `phase.momentum`, and `phase.rhythm`
-  - [ ] 3.5 Ensure unknown future metadata can be ignored by the renderer
-  - **Done when:** Au JSON can describe body contact, angle, and phase without renderer coupling.
+- [x] 3. Runtime validation and movement resolution
+  - [x] 3.1 Added `parseCapoeiraUniverseJson`
+  - [x] 3.2 Added `resolveMovement`
+  - [x] 3.3 Kept `parseMovementJson` as the beta convenience path returning resolved `au`
+  - [x] 3.4 Validates top-level `pose_atoms`
+  - [x] 3.5 Validates `au.pose_interface`
+  - [x] 3.6 Validates inverse pose interface for reversible movements and allows cyclic movements without inverse
+  - [x] 3.7 Validates transitions connect adjacent referenced pose atoms
+  - [x] 3.8 Validates all five pose atoms have all 15 joints with finite coordinates
 
-## Phase 2: Hand-Authored Au JSON
+- [x] 4. Hand-authored Au domain JSON
+  - [x] 4.1 Authored `content/movements/au.json`
+  - [x] 4.2 Stored five top-level pose atoms: `CP1`, `CP2`, `CP3`, `CP4`, `CP1_STEP_EXIT`
+  - [x] 4.3 Encoded `au` as a movement function referencing those atoms through `pose_interface`
+  - [x] 4.4 Added `au_inverse`
+  - [x] 4.5 Added `beta_even_5` rhythm contract
+  - [x] 4.6 Added `neutral_beta` lineage dialect
+  - [x] 4.7 Added body contact, angle, phase, momentum, and transition metadata
 
-- [ ] 4. Author `content/movements/au.json`
-  - [ ] 4.1 Add movement metadata: `id: "au"`, `name: "Au"`
-  - [ ] 4.2 Add `CP1` start/exit standing pose
-  - [ ] 4.3 Add `CP2` tilted hand-reaching entry pose
-  - [ ] 4.4 Add `CP3` inverted handstand/peak support pose
-  - [ ] 4.5 Add `CP4` tilted exiting pose
-  - [ ] 4.6 Add `CP1_STEP_EXIT` standing step-exit pose
-  - [ ] 4.7 Add four transitions between adjacent poses
-  - **Done when:** the file validates and contains five complete 15-joint poses.
-  - **Do not:** build a pose editor before this file exists.
+- [x] 5. Au pose readability
+  - [x] 5.1 CP1 renders as standing start/exit
+  - [x] 5.2 CP2 renders as the one-hand entry silhouette from the reference image
+  - [x] 5.3 CP3 renders as inverted support
+  - [x] 5.4 CP4 renders as the one-hand exit silhouette from the reference image
+  - [x] 5.5 CP1_STEP_EXIT renders as a standing recovery panel
+  - [x] 5.6 Front view is the only active view for beta
 
-- [ ] 5. Review Au pose readability
-  - [ ] 5.1 Confirm CP1 reads as standing start/exit
-  - [ ] 5.2 Confirm CP2 reads as hand-to-ground entry
-  - [ ] 5.3 Confirm CP3 reads as inverted support
-  - [ ] 5.4 Confirm CP4 reads as exit tilt
-  - [ ] 5.5 Confirm CP1_STEP_EXIT reads as a clean standing finish
-  - **Done when:** the five panels teach the coarse Au shape without animation.
+- [x] 6. Projection and SVG renderer
+  - [x] 6.1 Projects 3D pose atoms to normalized 2D front-view coordinates
+  - [x] 6.2 Uses one stable projection box across the resolved Au movement
+  - [x] 6.3 Renders bones and joint markers from the 15-joint skeleton
+  - [x] 6.4 Distinguishes arms/hands from legs/feet in SVG metadata and styling
+  - [x] 6.5 Emphasizes grounded contact points
+  - [x] 6.6 Renders one five-panel Au strip from the resolved movement interface
 
-## Phase 3: Projection and SVG Renderer
+- [x] 7. CLI output
+  - [x] 7.1 `npm run cli -- au` writes the default output directory
+  - [x] 7.2 `--mode strip` writes one `au-front-strip.svg`
+  - [x] 7.3 `--mode panels` writes five individual CP SVG files
+  - [x] 7.4 `--out` supports custom output directories
+  - [x] 7.5 Manifest output records `domain_contract`, `pose_interface`, and resolved `pose_atoms`
+  - [x] 7.6 Static `index.html` preview files are generated with CLI outputs
 
-- [ ] 6. Implement projection helpers
-  - [ ] 6.1 Project 3D joints to 2D front view
-  - [ ] 6.2 Compute one stable normalization box across all five Au poses
-  - [ ] 6.3 Return normalized 2D coordinates for every joint
-  - **Done when:** front projection produces 15 valid points for every canonical pose.
+- [x] 8. README and rendered movement glossary
+  - [x] 8.1 README documents current CLI commands
+  - [x] 8.2 README includes a `Movement Glossary` table
+  - [x] 8.3 README renders `output-movements/au/test-runs/cli-strip/au-front-strip.svg` once
+  - [x] 8.4 README lists the individual test-run SVG paths in the glossary row
+  - [x] 8.5 Added a dedicated README artifact render command; normal integration tests continue writing to system temp directories
 
-- [ ] 7. Implement SVG stick-figure renderer
-  - [ ] 7.1 Render bone lines from the bone connection list
-  - [ ] 7.2 Render joint markers
-  - [ ] 7.3 Render labels for CP1, CP2, CP3, CP4, and CP1 step exit
-  - [ ] 7.4 Optionally emphasize grounded hands/feet using contact metadata
-  - **Done when:** `renderPoseSvg` returns one readable SVG panel.
+- [x] 9. Verification
+  - [x] 9.1 `npm test` passes
+  - [x] 9.2 `npm run test:integration` passes
+  - [x] 9.3 `git diff --check` passes
+  - [x] 9.4 CLI tests render into system temp directories without touching committed output paths
 
-- [ ] 8. Render movement strips
-  - [ ] 8.1 Implement `renderMovementStripSvg(movement, "front")`
-  - [ ] 8.2 Render five front-view panels in order
-  - **Done when:** the front row shows five panels from one JSON file.
+## Current Output Paths
 
-## Phase 4: Local Page and Server
+Default CLI output:
 
-- [ ] 9. Serve content locally
-  - [ ] 9.1 Add a minimal Hono or equivalent local TypeScript server
-  - [ ] 9.2 Serve the static page
-  - [ ] 9.3 Serve `content/movements/au.json`
-  - [ ] 9.4 Show load/validation errors visibly on the page
-  - **Done when:** one command starts the app and the browser can fetch Au JSON.
+```text
+output-movements/au/au/stick-figure/
+  front/
+    au-cp1.svg
+    au-cp2.svg
+    au-cp3.svg
+    au-cp4.svg
+    au-cp1-step-exit.svg
+  au-front-strip.svg
+  manifest.json
+  index.html
+```
 
-- [ ] 10. Build the beta page
-  - [ ] 10.1 Load Au JSON on page start
-  - [ ] 10.2 Validate before rendering
-  - [ ] 10.3 Render "Au - Front View"
-  - [ ] 10.4 Keep the first screen as the usable renderer
-  - **Done when:** a fresh local run displays the front-view pose strip.
+Committed Phase 1 example artifacts:
 
-## Phase 5: Verification
+```text
+output-movements/au/test-runs/cli-strip/
+  au-front-strip.svg
+  manifest.json
+  index.html
 
-- [ ] 11. Add tests
-  - [ ] 11.1 Test Au canonical pose order
-  - [ ] 11.2 Test every pose has all 15 joints
-  - [ ] 11.3 Test every transition points to existing canonical poses
-  - [ ] 11.4 Test front projection for all poses
-  - [ ] 11.5 Test renderer outputs five panels per strip
-  - **Done when:** beta tests pass locally.
+output-movements/au/test-runs/cli-panels/
+  front/
+    au-cp1.svg
+    au-cp2.svg
+    au-cp3.svg
+    au-cp4.svg
+    au-cp1-step-exit.svg
+  manifest.json
+  index.html
+```
 
-- [ ] 12. Manual beta check
-  - [ ] 12.1 Start the local server
-  - [ ] 12.2 Open the page in browser
-  - [ ] 12.3 Confirm front strip renders five images
-  - [ ] 12.4 Confirm no Rust, ML, parser, DB, back-view, or capture workflow is required
-  - **Done when:** the Au beta is ready for the next product slice.
+## Not Yet Implemented
+
+- [ ] 10. Local browser app/server
+  - [ ] 10.1 Add Hono or equivalent local server if still desired
+  - [ ] 10.2 Serve a first-screen browser renderer from source, not only generated `index.html`
+  - [ ] 10.3 Show load/validation errors visibly in the browser
+  - [ ] 10.4 Keep server logic filesystem-only: no DB, auth, parser, LLM, or ML
+
+- [ ] 11. Composition grammar beyond single Au
+  - [x] 11.1 Model Phase 2 movements in order: `Ginga`, `Meia Lua de Frente`, then `Queixada`
+  - [ ] 11.1a Treat movement composition as the higher-level feature area; keep `Sequence` as the concrete low-level domain object
+  - [ ] 11.2 Add sequence validation where movement exit pose must match next movement entry pose
+  - [ ] 11.3 Add rhythm-aware composition checks beyond the placeholder `beta_even_5`
+  - [ ] 11.4 Add dialogue/roda-state examples only after sequence composition is real
+  - [x] 11.5 Expand the movement glossary targets to `Ginga`, `Meia Lua de Frente`, and `Queixada`
+  - [x] 11.6 Preserve owner shorthand aliases: `mia lua frent`, `quesada`, and `Quesada`
+  - [x] 11.7 Capture start/end parity: Ginga and Queixada exit opposite; Meia Lua de Frente exits same
+  - [x] 11.8 Add pattern-language metadata for front/back hands and legs before choosing final CP boundaries
+  - [ ] 11.9 Consider a simple static pattern-language SVG render that mirrors the owner's notebook notation
+  - [x] 11.10 Add `Cocorinha` as its own movement and reference it from Ginga CP2/middle step
+  - [x] 11.11 Add `Esquiva gelada` as its own movement, preserve owner shorthand `Esquiva gelato`, and reference it from Queixada CP2
+  - [x] 11.12 Update existing `au` additively to seven CPs: add a right-leg-back ginga entry CP before the existing five core Au CPs and a right-leg-back ginga exit CP after them
+  - [x] 11.13 When the seven-CP Au update lands, update `AU_CANONICAL_ORDER`, Au semantic validation, CLI integration expectations, generated output artifacts, and the root README render in the same change
+
+- [ ] 12. Authoring and motion quality
+  - [ ] 12.1 Add a pose authoring workflow or lightweight editor
+  - [ ] 12.2 Add rendered transition/in-between support
+  - [ ] 12.3 Add timing/rhythm playback
+  - [ ] 12.4 Improve anatomical fidelity beyond stick figures while preserving pose atoms as the source of truth
 
 ## Post-Beta Backlog
 
-- Add a pose editor for canonical poses
-- Add rendered transitions between canonical poses
 - Add more movements after Au proves the data/render loop
-- Add rhythm/time playback
-- Add parser and glossary only after the render loop is trustworthy
-- Revisit Rust/WASM only after the TypeScript contract is stable
+- Add a movement glossary page generated from domain data
+- Add front-view animation from transition metadata
+- Add rhythm/time playback and composition validation
+- Add parser/glossary work only after the pose grammar is trustworthy
+- Revisit Rust/WASM only after the TypeScript JSON contract is stable
+- Revisit back view only after front-view Au and additional movement composition are solid

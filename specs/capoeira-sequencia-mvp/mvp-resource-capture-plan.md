@@ -4,7 +4,9 @@
 
 ## Purpose
 
-This replaces the v4 capture-heavy plan for the immediate beta. The beta does not need video capture, MediaPipe, Movement Studio, or a source corpus. It needs one hand-authored Au movement file that renders as five front-facing stick-figure panels.
+This replaces the v4 capture-heavy plan for the immediate beta. The beta does not need video capture, MediaPipe, Movement Studio, or a source corpus. Phase 1 needed one hand-authored Au movement file that renders as five front-facing stick-figure panels.
+
+Phase 2 keeps this file as a readability checklist for the existing five core Au CPs. The Au movement itself will grow additively to seven CPs by adding a right-leg-back ginga entry CP before the core and a right-leg-back ginga exit CP after it.
 
 The beta proof is:
 
@@ -118,7 +120,7 @@ The renderer can ignore metadata it does not yet visualize, but the JSON should 
 
 The builder should inspect the rendered front strip and answer:
 
-1. Are there exactly five panels?
+1. Are there exactly five core Au panels for Phase 1, or seven total panels after the Phase 2 ginga-entry/ginga-exit refresh?
 2. Does CP1 look standing?
 3. Does CP2 look like entry into Au?
 4. Does CP3 look inverted?

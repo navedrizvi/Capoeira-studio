@@ -8,10 +8,11 @@
   },
   "scripts": {
     "build": "tsc -p tsconfig.json",
-    "test": "npm run build && node --test dist/tests",
+    "test": "npm run build && node --test dist/tests && npm run render:readme",
     "test:integration": "npm run build && node --test dist/tests/cli.test.js",
     "cli": "npm run build --silent && node dist/src/cli.js",
-    "render:au": "npm run cli -- au"
+    "render:au": "npm run cli -- au",
+    "render:readme": "npm run cli -- au --mode strip --out output-movements/au/test-runs/cli-strip && npm run cli -- au --mode panels --out output-movements/au/test-runs/cli-panels && npm run cli -- ginga --mode strip --out output-movements/ginga/test-runs/cli-strip && npm run cli -- meia_lua_de_frente --mode strip --out output-movements/meia_lua_de_frente/test-runs/cli-strip && npm run cli -- queixada --mode strip --out output-movements/queixada/test-runs/cli-strip"
   },
   "devDependencies": {
     "@types/node": "^20.12.12",

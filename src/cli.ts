@@ -2,11 +2,10 @@
 
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { getAuPose, movementPoseOrder } from './domain/au.js';
-import { parseMovementJson } from './domain/schema.js';
+import { parseCapoeiraUniverseJson, resolveMovement, assertAuCanonicalOrder, assertTransitions } from './domain/schema.js';
 import { computeProjectionBox } from './render/project.js';
-import type { View } from './render/project.js';
 import { renderMovementStripSvg, renderPoseSvgFromCanonical } from './render/svgRenderer.js';
+import type { View } from './render/svgRenderer.js';
 
 type CliOptions = {
   movement: string;
@@ -19,16 +18,27 @@ type OutputMode = 'strip' | 'panels' | 'both';
 
 async function main(): Promise<void> {
   const options = parseArgs(process.argv.slice(2));
-  if (options.movement !== 'au') {
-    throw new Error(`Unsupported movement "${options.movement}". Beta CLI currently supports only "au".`);
+
+  const movementPath = path.resolve(process.cwd(), 'content/movements/universe.json');
+  const universe = parseCapoeiraUniverseJson(JSON.parse(await readFile(movementPath, 'utf8')));
+  const movement = resolveMovement(universe, options.movement);
+  
+  // DOMAIN REASONING: Use the entire universe to compute the projection box.
+  // This ensures that building blocks (like GINGA_RLB) look identical and consistent 
+  // regardless of which movement strip they appear in.
+  const box = computeProjectionBox(universe.pose_atoms);
+
+  // Replicate specific validation from schema.ts
+  if (movement.id === 'au') {
+    assertAuCanonicalOrder(movement);
+    assertTransitions(movement);
   }
 
-  const movementPath = path.resolve(process.cwd(), 'content/movements/au.json');
-  const movement = parseMovementJson(JSON.parse(await readFile(movementPath, 'utf8')));
   const outRoot = path.resolve(process.cwd(), options.outDir);
-  const box = computeProjectionBox(movement.pose_atoms);
-  const poseOrder = movementPoseOrder(movement);
+  const poseOrder = movement.pose_atoms.map((pose) => pose.id);
   const written: string[] = [];
+  const writes: Array<Promise<void>> = [];
+  
   const manifest = {
     movement_id: movement.id,
     movement_name: movement.name,
@@ -36,6 +46,7 @@ async function main(): Promise<void> {
     output_mode: options.mode,
     generated_views: options.views,
     domain_contract: 'pose_atoms -> reversible_movement_function -> resolved_render_view',
+    projection_scope: 'global_universe',
     pose_interface: movement.pose_interface,
     pose_atoms: movement.pose_atoms.map((pose) => ({
       id: pose.id,
@@ -58,31 +69,34 @@ async function main(): Promise<void> {
 
     if (shouldWritePanels(options.mode)) {
       await mkdir(viewDir, { recursive: true });
-      for (const poseId of poseOrder) {
-        const pose = getAuPose(movement, poseId);
+      for (const [index, pose] of movement.pose_atoms.entries()) {
+        const poseId = pose.id;
         const fileName = `${poseSlug(movement.id, poseId)}.svg`;
         const outputPath = path.join(viewDir, fileName);
-        await writeFile(outputPath, renderPoseSvgFromCanonical(pose, view, box), 'utf8');
+        const sequentialLabel = `CP ${index + 1} - ${pose.label}`;
+        writes.push(writeFile(outputPath, renderPoseSvgFromCanonical(pose, box, { labelOverride: sequentialLabel }), 'utf8'));
         written.push(outputPath);
       }
     }
 
     if (shouldWriteStrip(options.mode)) {
       const stripPath = path.join(outRoot, `${movement.id}-${view}-strip.svg`);
-      await writeFile(stripPath, renderMovementStripSvg(movement, view), 'utf8');
+      writes.push(writeFile(stripPath, renderMovementStripSvg(movement, view, box), 'utf8'));
       written.push(stripPath);
     }
   }
 
   const manifestPath = path.join(outRoot, 'manifest.json');
-  await writeFile(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`, 'utf8');
+  writes.push(writeFile(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`, 'utf8'));
   written.push(manifestPath);
 
   const indexPath = path.join(outRoot, 'index.html');
-  await writeFile(indexPath, renderIndexHtml(movement.id, options.views, options.mode, poseOrder), 'utf8');
+  writes.push(writeFile(indexPath, renderIndexHtml(movement.id, options.views, options.mode, poseOrder), 'utf8'));
   written.push(indexPath);
 
-  process.stdout.write(`Rendered Au CP images to ${outRoot}\n`);
+  await Promise.all(writes);
+
+  process.stdout.write(`Rendered ${movement.name} CP images to ${outRoot}\n`);
   for (const file of written) {
     process.stdout.write(`- ${path.relative(process.cwd(), file)}\n`);
   }
@@ -95,7 +109,7 @@ function parseArgs(args: string[]): CliOptions {
     process.exit(movement ? 0 : 1);
   }
 
-  let outDir = 'output-movements/au/au/stick-figure';
+  let outDir = `output-movements/${movement}/${movement}/stick-figure`;
   let viewArg = 'front';
   let modeArg = 'both';
 
@@ -145,7 +159,7 @@ function renderIndexHtml(
   poseOrder: readonly string[],
 ): string {
   const sections = views.map((view) => {
-    const label = 'Au - Front View';
+    const label = `${movementId.toUpperCase()} - Front View`;
     if (shouldWriteStrip(mode)) {
       return `<section><h2>${label}</h2><img src="./${movementId}-${view}-strip.svg" alt="${label} pose strip"></section>`;
     }
@@ -161,7 +175,7 @@ function renderIndexHtml(
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Au Pose Strip</title>
+  <title>${movementId.toUpperCase()} Pose Strip</title>
   <style>
     body { margin: 32px; font-family: system-ui, -apple-system, Segoe UI, sans-serif; background: #f4efe2; color: #1f1f1f; }
     main { display: grid; gap: 28px; }
@@ -173,7 +187,7 @@ function renderIndexHtml(
 </head>
 <body>
   <main>
-    <h1>Au Canonical Pose Strip</h1>
+    <h1>${movementId.toUpperCase()} Canonical Pose Strip</h1>
     ${sections}
   </main>
 </body>
@@ -187,7 +201,7 @@ function printHelp(): void {
 
 Examples:
   npm run cli -- au --mode strip --out output-movements/au/manual-runs/au-single-svg
-  npm run cli -- au --mode panels --out output-movements/au/manual-runs/au-five-svgs
+  npm run cli -- au --mode panels --out output-movements/au/manual-runs/au-panels
 `);
 }
 

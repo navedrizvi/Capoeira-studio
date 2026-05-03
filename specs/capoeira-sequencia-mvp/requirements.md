@@ -4,19 +4,19 @@
 
 ## Introduction
 
-This spec supersedes the broader v4 plan for the immediate beta. The beta goal is to start the product by doing one movement well: `au`. The deliverable is a local, filesystem-backed TypeScript app that renders a five-panel front-facing stick-figure sequence for Au, as if the camera is looking at the stick figure's face.
+This spec supersedes the broader v4 plan for the immediate beta. The Phase 1 beta goal was to start the product by doing one movement well: `au`. The deliverable is a local, filesystem-backed TypeScript app that renders a five-panel front-facing stick-figure sequence for Au, as if the camera is looking at the stick figure's face.
 
 The beta is not a glossary, parser, ML ingestion tool, database product, or Rust/WASM engine. The domain model may later grow into those shapes, but the first working slice is deliberately small:
 
-`TypeScript domain types -> one hand-authored capoeira universe JSON file -> resolve Au movement references into pose atoms -> SVG stick-figure renderer -> front-view pose-strip page served locally`
+`TypeScript domain types -> one hand-authored capoeira universe JSON file -> resolve Au movement references into pose atoms -> SVG stick-figure renderer -> static SVG files plus a front-view pose-strip index.html`
 
 The Rust motion-core idea is explicitly deferred. The core can stay in TypeScript for the beta. If Rust returns later, it must consume the same JSON contract rather than changing the beta data model.
 
 ## Beta Product Target
 
-The user runs a local command, opens a browser, and sees:
+The user runs a local command, opens the generated `index.html`, and sees:
 
-1. Au as a sequence of five canonical pose images.
+1. Au as a sequence of canonical pose images: five in the Phase 1 beta, seven after the additive Phase 2 ginga-entry/ginga-exit refresh.
 2. A front-view strip.
 3. Stable labels for CP1 through CP4 plus the final CP1 step exit.
 4. Enough domain metadata in JSON to extend later: body contacts, angles, entrada/exit/momentum/rhythm notes, and transitions.
@@ -29,16 +29,18 @@ The beta domain uses these concepts:
 
 - **Domain**: the whole capoeira movement data universe.
 - **Pose**: one skeleton snapshot with joint positions and metadata.
-- **PoseAtom / CanonicalPose**: a named pedagogical pose, such as `CP1`, `CP2`, `CP3`, or `CP4`, stored once and referenced by movements.
+- **CanonicalPose**: a named pedagogical pose atom, such as `CP1`, `CP2`, `CP3`, or `CP4`, stored once and referenced by movements.
 - **Transition**: metadata describing how one canonical pose moves toward the next pose.
 - **Movement**: a reversible parameterized function over pose atoms, expressed by a pose interface plus transitions between adjacent referenced poses.
-- **Sequence**: a composition of movement references, shaped as `Start -> Movement -> Transition -> Movement -> Transition -> End` for future expansion.
+- **Movement Composition**: the higher-level activity/featureset of turning pattern language, user sketches/photos, CP selection, and movement selection into structured capoeira artifacts.
+- **Sequence**: the concrete low-level domain object produced by movement composition, shaped as `Start -> Movement -> Transition -> Movement -> Transition -> End` for future expansion.
 - **Dialogue**: paired sequences coupled through a shared roda state.
 - **Rhythm**: the type contract that tells the domain which movement compositions are well-formed in context.
 - **Lineage**: a dialect over the same grammar, defining idiomatic style without replacing the underlying pose atoms.
 - **Body Contact**: which body parts are on the ground and which are in the air at a pose.
 - **Angles**: movement orientation and rotation metadata, including cases such as an opposite-side Au at 180 degrees.
 - **Phase Metadata**: entrada, exit, creating momentum, and maintaining rhythm/time.
+- **Pattern Language**: the owner's abstract stick-figure notation for movement algorithms, especially which hands and legs are front/back across the two ginga positions.
 
 For beta, the universe contains exactly one rendered movement, `au`.
 
@@ -46,7 +48,7 @@ Persistent movement data MUST NOT embed a flat list of pose keyframes. A rendere
 
 ## Au Canonical Pose Plan
 
-The hand-authored `au` movement contains five rendered canonical pose panels:
+The Phase 1 hand-authored `au` movement contains five rendered canonical pose panels:
 
 | Panel | Canonical ID | Meaning |
 | --- | --- | --- |
@@ -57,6 +59,16 @@ The hand-authored `au` movement contains five rendered canonical pose panels:
 | 5 | `CP1_STEP_EXIT` | Standing step exit, returns to CP1 family |
 
 The fifth panel may reuse CP1 geometry with side/position metadata, but it must render as its own panel in the strip so the user sees five images.
+
+### Phase 2 Au Refresh
+
+Before adding Ginga as a full movement, update `au` additively so it starts from ginga and ends in ginga. Do not replace the existing five core Au CPs. Add:
+
+1. A new right-leg-back ginga entry CP before the existing Au core.
+2. The existing five core Au CPs unchanged unless anatomy/content review requires small pose-quality adjustments.
+3. A new right-leg-back ginga exit CP after the existing Au core.
+
+After this update, `au` renders seven CP panels total. Its pattern-language start/end parity is `same`, matching Meia Lua de Frente's same-side pattern rather than Ginga or Queixada's opposite-side pattern.
 
 ## Skeleton Model
 
@@ -88,22 +100,23 @@ Joint coordinates SHOULD be stored as 3D points so the front-view projection has
 
 1. A single Au domain JSON file exists at `content/movements/au.json`.
 2. The file validates against the beta TypeScript schema.
-3. It contains exactly five top-level `pose_atoms` in this order: `CP1`, `CP2`, `CP3`, `CP4`, `CP1_STEP_EXIT`.
+3. Phase 1 contains exactly five top-level `pose_atoms` in this order: `CP1`, `CP2`, `CP3`, `CP4`, `CP1_STEP_EXIT`.
 4. The `au` movement references those atoms through `pose_interface`, not through embedded `canonical_poses`.
 5. Each pose atom includes `label`, `role`, `joints`, `body`, `angles`, and `phase` metadata.
 6. Each pose records ground/air contact states. At minimum, CP1 has feet grounded, CP2 has at least one hand approaching or contacting ground, CP3 has hands grounded and feet in air, CP4 has exiting hand/foot contact, and CP1_STEP_EXIT has feet grounded.
-7. The movement includes four transitions connecting adjacent referenced poses.
+7. Phase 1 includes four transitions connecting adjacent referenced poses.
 8. The file is hand-authored for beta. No pose editor or extraction pipeline is required.
+9. Phase 2 updates this file additively to seven referenced Au CPs by adding ginga entry and exit CPs around the existing five core CPs.
 
 ### Req 2: TypeScript Domain Core
 
 **Acceptance Criteria:**
 
-1. TypeScript defines the beta domain types for `Pose`, `PoseAtom`, `CanonicalPose`, `Transition`, `Movement`, `ResolvedMovement`, `Sequence`, `Dialogue`, `Rhythm`, `Lineage`, and `CapoeiraUniverse`.
+1. TypeScript defines the beta domain types for `Pose`, `CanonicalPose`, `Transition`, `Movement`, `ResolvedMovement`, `Sequence`, `Dialogue`, `Rhythm`, `Lineage`, and `CapoeiraUniverse`. `Sequence` remains the concrete type; movement composition is the higher-level feature area.
 2. Runtime validation rejects malformed movement JSON before rendering.
 3. The TypeScript core is pure data and helper functions. It does not touch the DOM.
 4. Rust, WASM, generated TypeScript bindings, and `ts-rs` are not part of the beta.
-5. Unknown future metadata fields may be preserved when loading JSON, but the renderer only consumes the fields it understands.
+5. Unknown future metadata fields must not leak into typed domain objects. Future-compatible metadata should use an explicit `meta` field if needed; the renderer only consumes fields it understands.
 6. Validation rejects or tests guard against movement JSON that embeds `canonical_poses` directly inside a movement.
 
 ### Req 3: SVG Stick-Figure Renderer
@@ -112,30 +125,32 @@ Joint coordinates SHOULD be stored as 3D points so the front-view projection has
 
 1. The renderer is plain TypeScript and SVG. No framework is required for beta.
 2. `renderPoseSvg(canonicalPose, view)` renders one canonical pose as one SVG stick figure.
-3. `renderMovementStripSvg(movement, view)` renders all five Au poses in a horizontal row.
+3. `renderMovementStripSvg(movement, view)` renders the resolved Au pose order in a horizontal row: five panels in Phase 1 and seven panels after the Phase 2 Au refresh.
 4. The renderer draws joints and bones consistently using the 15-joint skeleton.
 5. The front view uses the canonical pose data as the source of truth.
 6. Labels render near each panel without overlapping the stick figure.
 
-### Req 4: Local Server and Filesystem Source of Truth
+### Req 4: CLI Static Output And Filesystem Source Of Truth
 
 **Acceptance Criteria:**
 
-1. A minimal Hono or equivalent local TypeScript server serves the static page and JSON content.
-2. The server reads `content/movements/au.json` from disk and sends it to the browser.
-3. The server has no database, no auth, no domain business logic, no LLM calls, and no external network dependency.
-4. Filesystem JSON is the source of truth.
-5. The beta can be run locally with one documented npm command.
+1. The beta can be run locally with `npm run cli -- au`.
+2. The CLI reads `content/movements/au.json` from disk.
+3. The CLI validates the universe JSON before rendering.
+4. The CLI writes a directory containing SVG files, `manifest.json`, and a self-contained `index.html` viewer.
+5. The user opens the generated `index.html` directly; no local server is required for the current beta.
+6. Filesystem JSON is the source of truth.
+7. The CLI has no database, no auth, no domain business logic outside validation/orchestration, no LLM calls, and no external network dependency.
 
-### Req 5: Beta Page
+### Req 5: Generated Static Viewer
 
 **Acceptance Criteria:**
 
-1. The first screen is the usable Au pose-strip renderer, not a marketing page.
-2. The page shows one front-view strip.
-3. The strip contains five SVG panels.
-4. The page renders successfully from fresh install/run instructions.
-5. Loading or schema errors are visible on the page instead of failing silently.
+1. The generated `index.html` is a usable Au pose-strip viewer, not a marketing page.
+2. The viewer shows one front-view strip when strip output is generated.
+3. The strip contains every resolved CP panel for the movement.
+4. The viewer renders successfully from fresh install/run instructions.
+5. Loading and schema errors are reported by the CLI on stderr before the static viewer is written.
 
 ### Req 6: Validation and Tests
 
@@ -143,8 +158,18 @@ Joint coordinates SHOULD be stored as 3D points so the front-view projection has
 
 1. Unit tests validate the Au JSON shape and canonical pose order.
 2. Unit tests verify projection produces 2D coordinates for all 15 joints in the front view.
-3. Renderer tests verify that each movement strip contains five SVG elements/panels.
+3. Renderer tests verify that each movement strip contains the expected current panel count: five for Phase 1 Au, seven after the Phase 2 Au refresh.
 4. A smoke test or local check confirms the app can load `au.json` and render the front-view row.
+
+### Req 7: README Rendered Artifact Freshness
+
+**Acceptance Criteria:**
+
+1. The root README includes the current rendered movement strip for each implemented glossary movement.
+2. README-visible movement artifacts are regenerated whenever CP count, CP order, output paths, or rendered SVG output changes.
+3. Normal integration tests render to system temp directories to avoid accidental git diffs.
+4. A dedicated README artifact command is used when committed preview SVGs need to change.
+5. When the Phase 2 Au refresh lands, integration expectations, output artifacts, and the root README's Au render update from five CPs to seven CPs in the same change.
 
 ## Explicit Non-Goals for Beta
 
@@ -164,10 +189,25 @@ Joint coordinates SHOULD be stored as 3D points so the front-view projection has
 
 ## Roadmap After Beta
 
-After the Au beta renders correctly, the next step is to choose one of:
+After the Au beta renders correctly, Phase 2 models the next movement/glossary set in this order:
 
-1. Add a simple pose authoring UI for editing the Au JSON.
-2. Add another movement using the same JSON contract.
-3. Promote transitions into rendered in-between panels.
-4. Add rhythm/beat timing over canonical panels.
-5. Reintroduce broader glossary/parser work only after the pose-strip loop is proven.
+1. `Ginga`
+2. `Meia Lua de Frente`
+3. `Queixada`
+
+Ginga comes first because it tests whether pose atoms, movement interfaces, and validation generalize beyond one linear movement. Meia Lua de Frente and Queixada follow because the owner's pattern-language notes contrast their start/end behavior: Ginga and Queixada exit in the opposite ginga position, while Meia Lua de Frente exits in the same ginga position.
+
+Phase 2 should preserve the owner's shorthand aliases in notes where useful: `mia lua frent` for Meia Lua de Frente and `quesada` / `Quesada` for Queixada.
+
+Phase 2 should also introduce the pattern-language concept described in `pattern-language.md`: an abstract stick-figure sequence over front/back hands and legs that can guide CP selection before full anatomical pose atoms are authored. A simple pattern-language SVG render is in scope if it stays structured and static; a parser or pose editor is not.
+
+Movement composition is the domain-level name for this feature set. It includes pattern language, future user sketches/photos as authoring inputs, CP selection, movement selection, and concrete `Sequence` construction. Do not rename `Sequence` to `MovementComposition` in the low-level domain contracts unless the spec explicitly changes; the distinction matters.
+
+The pattern notes introduce two supporting movement definitions that must be representable in the domain:
+
+1. `Cocorinha` is Ginga's CP2/middle step. Ginga composes as `right leg back -> Cocorinha -> left leg back`.
+2. `Esquiva gelada` is Queixada's CP2 defensive step and should be added as its own movement in the universe. Owner shorthand may appear as `Esquiva gelato`.
+
+These supporting movements do not replace the three-move glossary order. They are named submovement references needed to model Ginga and Queixada honestly.
+
+The browser/server architecture described in older plans is a Phase 3 target, not current beta behavior. It should wait until multiple movements render correctly through the CLI.

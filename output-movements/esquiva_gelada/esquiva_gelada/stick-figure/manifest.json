@@ -1,0 +1,49 @@
+{
+  "movement_id": "esquiva_gelada",
+  "movement_name": "Esquiva Gelada",
+  "renderer": "stick-figure-svg",
+  "output_mode": "both",
+  "generated_views": [
+    "front"
+  ],
+  "domain_contract": "pose_atoms -> reversible_movement_function -> resolved_render_view",
+  "pose_interface": {
+    "entry": "GINGA_ENTRY_RLB",
+    "through": [
+      "ESQUIVA_GELADA"
+    ],
+    "exit": "GINGA_ENTRY_RLB"
+  },
+  "pose_atoms": [
+    {
+      "id": "GINGA_ENTRY_RLB",
+      "slug": "esquiva_gelada-ginga-entry-rlb",
+      "label": "Ginga Entry - right leg back",
+      "role": "ginga_entry",
+      "files": {
+        "front": "front/esquiva_gelada-ginga-entry-rlb.svg"
+      }
+    },
+    {
+      "id": "ESQUIVA_GELADA",
+      "slug": "esquiva_gelada-esquiva-gelada",
+      "label": "Esquiva Gelada - low side evasion",
+      "role": "evasion",
+      "files": {
+        "front": "front/esquiva_gelada-esquiva-gelada.svg"
+      }
+    },
+    {
+      "id": "GINGA_ENTRY_RLB",
+      "slug": "esquiva_gelada-ginga-entry-rlb",
+      "label": "Ginga Entry - right leg back",
+      "role": "ginga_entry",
+      "files": {
+        "front": "front/esquiva_gelada-ginga-entry-rlb.svg"
+      }
+    }
+  ],
+  "strips": {
+    "front": "esquiva_gelada-front-strip.svg"
+  }
+}

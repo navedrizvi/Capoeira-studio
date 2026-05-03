@@ -1,0 +1,59 @@
+{
+  "movement_id": "queixada",
+  "movement_name": "Queixada",
+  "renderer": "stick-figure-svg",
+  "output_mode": "both",
+  "generated_views": [
+    "front"
+  ],
+  "domain_contract": "pose_atoms -> reversible_movement_function -> resolved_render_view",
+  "pose_interface": {
+    "entry": "GINGA_ENTRY_RLB",
+    "through": [
+      "ESQUIVA_GELADA",
+      "QUEIXADA_PICO"
+    ],
+    "exit": "GINGA_LLB"
+  },
+  "pose_atoms": [
+    {
+      "id": "GINGA_ENTRY_RLB",
+      "slug": "queixada-ginga-entry-rlb",
+      "label": "Ginga Entry - right leg back",
+      "role": "ginga_entry",
+      "files": {
+        "front": "front/queixada-ginga-entry-rlb.svg"
+      }
+    },
+    {
+      "id": "ESQUIVA_GELADA",
+      "slug": "queixada-esquiva-gelada",
+      "label": "Esquiva Gelada - low side evasion",
+      "role": "evasion",
+      "files": {
+        "front": "front/queixada-esquiva-gelada.svg"
+      }
+    },
+    {
+      "id": "QUEIXADA_PICO",
+      "slug": "queixada-queixada-pico",
+      "label": "Queixada - peak arc",
+      "role": "kick_peak",
+      "files": {
+        "front": "front/queixada-queixada-pico.svg"
+      }
+    },
+    {
+      "id": "GINGA_LLB",
+      "slug": "queixada-ginga-llb",
+      "label": "Ginga - left leg back",
+      "role": "ginga_base",
+      "files": {
+        "front": "front/queixada-ginga-llb.svg"
+      }
+    }
+  ],
+  "strips": {
+    "front": "queixada-front-strip.svg"
+  }
+}

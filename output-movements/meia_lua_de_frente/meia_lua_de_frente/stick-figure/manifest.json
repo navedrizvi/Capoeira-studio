@@ -1,0 +1,49 @@
+{
+  "movement_id": "meia_lua_de_frente",
+  "movement_name": "Meia Lua de Frente",
+  "renderer": "stick-figure-svg",
+  "output_mode": "both",
+  "generated_views": [
+    "front"
+  ],
+  "domain_contract": "pose_atoms -> reversible_movement_function -> resolved_render_view",
+  "pose_interface": {
+    "entry": "GINGA_ENTRY_RLB",
+    "through": [
+      "MEIA_LUA_PICO"
+    ],
+    "exit": "GINGA_ENTRY_RLB"
+  },
+  "pose_atoms": [
+    {
+      "id": "GINGA_ENTRY_RLB",
+      "slug": "meia_lua_de_frente-ginga-entry-rlb",
+      "label": "Ginga Entry - right leg back",
+      "role": "ginga_entry",
+      "files": {
+        "front": "front/meia_lua_de_frente-ginga-entry-rlb.svg"
+      }
+    },
+    {
+      "id": "MEIA_LUA_PICO",
+      "slug": "meia_lua_de_frente-meia-lua-pico",
+      "label": "Meia Lua de Frente - peak arc",
+      "role": "kick_peak",
+      "files": {
+        "front": "front/meia_lua_de_frente-meia-lua-pico.svg"
+      }
+    },
+    {
+      "id": "GINGA_ENTRY_RLB",
+      "slug": "meia_lua_de_frente-ginga-entry-rlb",
+      "label": "Ginga Entry - right leg back",
+      "role": "ginga_entry",
+      "files": {
+        "front": "front/meia_lua_de_frente-ginga-entry-rlb.svg"
+      }
+    }
+  ],
+  "strips": {
+    "front": "meia_lua_de_frente-front-strip.svg"
+  }
+}

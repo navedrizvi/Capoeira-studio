@@ -1,0 +1,65 @@
+# Pattern Language
+
+The owner's pattern language is the core Phase 2 modeling layer inside the broader movement composition feature set. It is a compact stick-figure notation for how a movement travels through ginga-side states.
+
+It captures:
+
+- leading/back leg
+- front/back hands and legs
+- whether exit is `same` or `opposite`
+- rough trajectory and grounding
+- named submovement steps inside a larger movement
+
+It does not capture final joint coordinates. Pattern steps are upstream of canonical poses.
+
+## Pipeline
+
+```text
+owner's pattern sketch
+  -> structured MovementPattern metadata
+  -> optional pattern-language SVG render
+  -> CP boundary decisions
+  -> hand-authored canonical pose atoms
+  -> movement or sequence selection
+  -> anatomical SVG strip
+```
+
+## Composition Signature
+
+The same/opposite exit property maps directly to `pose_interface`:
+
+- `same`: entry and exit resolve to the same ginga-side state.
+- `opposite`: entry and exit resolve to mirrored ginga-side states.
+- `cyclic`: entry and exit can be the same base state, with oscillating through-poses.
+
+This is the "type signature" that makes later movement composition work.
+
+`Sequence` is still the concrete low-level domain object for ordered movement refs. Movement composition is the higher-level activity that uses pattern language, user sketches/photos, CP selection, and sequences.
+
+## Known Phase 2 Patterns
+
+| Movement | Owner Aliases | Entry -> Exit | Notes |
+| --- | --- | --- | --- |
+| `ginga` | `Ginga` | opposite / cyclic oscillation | Composes as right leg back -> Cocorinha -> left leg back |
+| `meia_lua_de_frente` | `mia lua frent` | same | Starts right leg back and returns right leg back |
+| `queixada` | `quesada`, `Quesada` | opposite | Includes Esquiva gelada / owner shorthand `Esquiva gelato` + step + kick |
+| `au` | `Au` | same after update | Add right-leg-back ginga start and right-leg-back ginga end around the existing five core Au CPs, for seven CPs total |
+
+## Submovement References
+
+Some pattern steps are moves themselves. Preserve this structurally:
+
+| Parent | Step / CP | Referenced Movement |
+| --- | --- | --- |
+| `ginga` | CP2 / middle step | `cocorinha` |
+| `queixada` | CP2 | `esquiva_gelada` (`Esquiva gelato` in owner shorthand) |
+
+Structured metadata should use `MovementPattern.steps[].movement_ref`, not prose-only notes.
+
+## Renderer Idea
+
+A pattern-language renderer should look like the notebook: tiny stick figures, front/back limb cues, arrows, labels, and parity markers. Keep the first version static SVG generated from explicit metadata. Do not build a parser or pose editor for it in Phase 2.
+
+## Detailed Notes
+
+The active MVP spec pack also contains a working note at `capoeira-sequencia-mvp/pattern-language.md` with the image-derived interpretation.

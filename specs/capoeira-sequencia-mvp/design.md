@@ -4,7 +4,7 @@
 
 ## 0. Overview
 
-The beta MVP is a local TypeScript/SVG renderer for one movement: `au`. It takes one hand-authored JSON capoeira universe, validates shared pose atoms plus the movement function that references them, resolves `au` into a render view, projects each pose atom into a front-facing view, and renders one five-panel stick-figure strip in the browser. The camera is treated as if it is looking at the stick figure's face.
+The beta MVP is a local TypeScript/SVG renderer for one movement: `au`. It takes one hand-authored JSON capoeira universe, validates shared pose atoms plus the movement function that references them, resolves `au` into a render view, projects each pose atom into a front-facing view, and writes static SVG plus HTML preview files to disk. The camera is treated as if it is looking at the stick figure's face.
 
 The design intentionally removes the v4 broad scope: no parser, no relationship graph, no Movement Studio, no MediaPipe, no WebM export, no Rust/WASM, and no database. This beta starts the product at the smallest useful motion artifact.
 
@@ -14,22 +14,23 @@ The design intentionally removes the v4 broad scope: no parser, no relationship 
 content/movements/au.json
         |
         v
-local Hono server or equivalent static TypeScript server
+CLI entrypoint (src/cli.ts)
         |
         v
-browser page
+schema validation (src/domain/schema.ts)
         |
         v
-TypeScript loader + schema validation
+3D -> 2D projection (src/render/project.ts)
         |
         v
-projection helpers
+SVG string generation (src/render/svgRenderer.ts)
         |
         v
-SVG stick-figure renderer
-        |
-        v
-front-view strip
+static output directory
+  - front-view SVG panels
+  - front-view strip SVG
+  - manifest.json
+  - self-contained index.html viewer
 ```
 
 ### Runtime Boundaries
@@ -37,10 +38,11 @@ front-view strip
 | Boundary | Responsibility |
 | --- | --- |
 | Content JSON | Filesystem source of truth for pose atoms, movement functions, rhythm contracts, and lineage dialects |
-| Domain core | TypeScript types, validation, pose interfaces, movement resolution, projection helpers |
-| Server | Serve static page and JSON from disk only |
-| Renderer | Convert canonical poses into SVG panels |
-| Browser page | Load movement, show the front-view strip, display errors |
+| CLI | Parse arguments, read JSON, orchestrate validation, projection, rendering, and filesystem output |
+| Domain core | TypeScript types, validation, pose interfaces, and movement resolution |
+| Projection | Convert 3D canonical pose joints into normalized front-view 2D coordinates |
+| Renderer | Convert projected canonical poses into SVG panels and strips |
+| Static viewer | Generated `index.html` that references the emitted SVG files and can be opened directly |
 
 ## 2. Repository Layout
 
@@ -52,6 +54,7 @@ content/
     au.json
 
 src/
+  cli.ts
   domain/
     types.ts
     schema.ts
@@ -59,20 +62,15 @@ src/
   render/
     project.ts
     svgRenderer.ts
-  server.ts
-  client.ts
-
-public/
-  index.html
-  styles.css
 
 tests/
   au-json.test.ts
+  cli.test.ts
   projection.test.ts
   renderer.test.ts
 ```
 
-If the repo already has `packages/shared` and `packages/web`, map `src/domain` into shared and `src/render` into the web app. Do not add a monorepo solely for beta if the simple layout is faster.
+Do not add a monorepo, Hono server, browser-side loader, or `public/` source directory for the completed beta. A browser-deployable source app is a Phase 3 target after the CLI domain model has been proven with multiple movements.
 
 ## 3. Domain Data Shape
 
@@ -87,7 +85,7 @@ Pose is the universal connector. Store each canonical body configuration once as
 ```typescript
 type CapoeiraUniverse = {
   id: 'capoeira-beta-universe';
-  pose_atoms: PoseAtom[];
+  pose_atoms: CanonicalPose[];
   movements: Movement[];
   sequences: Sequence[];
   dialogues: Dialogue[];
@@ -102,17 +100,17 @@ type CapoeiraUniverse = {
 
 ```typescript
 type Movement = {
-  id: 'au';
-  name: 'Au';
-  kind: 'reversible_pose_function';
+  id: string;
+  name: string;
+  kind: 'reversible_pose_function' | 'cyclic_oscillation';
   parameters: MovementParameters;
   pose_interface: {
     entry: CanonicalPoseId;
     through: CanonicalPoseId[];
     exit: CanonicalPoseId;
   };
-  inverse: {
-    id: 'au_inverse';
+  inverse?: {
+    id: string;
     pose_interface: PoseInterface;
   };
   rhythm_contract: RhythmId;
@@ -121,11 +119,21 @@ type Movement = {
 };
 ```
 
-The `au` movement must reference exactly five pose atoms:
+The Phase 1 `au` movement references exactly five pose atoms:
 
 ```text
 CP1 -> CP2 -> CP3 -> CP4 -> CP1_STEP_EXIT
 ```
+
+The Phase 2 Au refresh is additive, not a replacement. It must add one right-leg-back ginga entry CP before the existing five core Au CPs and one right-leg-back ginga exit CP after them, so Au becomes a seven-CP strip while preserving the original core:
+
+```text
+GINGA_RIGHT_BACK_ENTRY -> CP1 -> CP2 -> CP3 -> CP4 -> CP1_STEP_EXIT -> GINGA_RIGHT_BACK_EXIT
+```
+
+The exact new pose IDs can be finalized during authoring, but the shape is fixed: new ginga start, existing five core CPs, new ginga end.
+
+Ginga is different from Au. It should be modeled as `kind: 'cyclic_oscillation'`, with `pose_interface.exit` equal to `pose_interface.entry` and `through` carrying the oscillation states, including right-leg-back, Cocorinha, and left-leg-back.
 
 ### Pose Atom
 
@@ -154,12 +162,33 @@ type Transition = {
 };
 ```
 
-### Future Composition Layers
+### Movement Composition Layers
 
-- A `Sequence` composes movement refs when the previous movement's exit pose matches the next movement's entry pose under the active rhythm contract.
+- **Movement composition** is the higher-level activity/featureset: pattern language, user sketches/photos as authoring references, CP selection, movement selection, and sequence assembly.
+- A `Sequence` is the concrete low-level domain object that composes movement refs when the previous movement's exit pose matches the next movement's entry pose under the active rhythm contract.
 - A `Dialogue` pairs two sequences through a shared `RodaState`.
 - A `Rhythm` is the type contract that tells the domain which movement compositions are well-formed.
 - A `Lineage` is a dialect over the same grammar, specializing timing and emphasis without replacing pose atoms.
+- A `PatternLanguage` layer may sit upstream of canonical poses. It records the owner's abstract stick-figure algorithm: front/back hands and legs across the two ginga positions, arrows between pattern steps, named submovement references, and whether a movement exits in the same or opposite ginga-side state.
+
+### Phase 2 Pattern-Language Layer
+
+See `pattern-language.md` for the owner-authored notation. The design intent is:
+
+```text
+pattern steps over front/back limb relations
+  -> optional pattern-language SVG render
+  -> CP boundary decisions
+  -> canonical pose atoms
+  -> anatomical SVG strip
+```
+
+This is a modeling layer, not a parser. If implemented, keep the first version as explicit structured metadata and a small static SVG renderer. It should help translate the owner's abstract algorithm into CPs without replacing hand-authored pose JSON.
+
+Confirmed Phase 2 submovement references:
+
+- Ginga CP2/middle step references `Cocorinha`, so Ginga composes as `right leg back -> Cocorinha -> left leg back`.
+- Queixada CP2 references `Esquiva gelada` (owner shorthand: `Esquiva gelato`), which should be represented as its own movement in the universe.
 
 ## 4. Skeleton
 
@@ -198,7 +227,7 @@ pelvis-left_hip-left_knee-left_ankle
 pelvis-right_hip-right_knee-right_ankle
 ```
 
-This is enough for readable stick figures and close to the user's OCR note. More joints can be added later only after the five-panel Au strip works.
+This is enough for readable stick figures and close to the user's OCR note. More joints can be added later only after the current Au strip and Phase 2 movement composition work.
 
 ## 5. Projection
 
@@ -217,7 +246,7 @@ project x -> screen x
 project y -> screen y
 ```
 
-The beta does not need camera calibration, perspective projection, or per-frame normalization. Use a stable bounding box across all five poses so the figure does not jump in scale between panels.
+The beta does not need camera calibration, perspective projection, or per-frame normalization. Use a stable bounding box across all resolved poses so the figure does not jump in scale between panels.
 
 ## 6. Rendering
 
@@ -227,7 +256,7 @@ Rendering is SVG-first:
 - One `g` for bones.
 - One `g` for joint markers.
 - One text label per panel.
-- One movement strip is a row of five SVGs.
+- One movement strip is a row of resolved CP panels: five for Phase 1 Au, seven for the Phase 2 Au refresh, and movement-specific counts after that.
 
 Recommended defaults:
 
@@ -236,28 +265,51 @@ Recommended defaults:
 - Slightly larger markers for grounded hands/feet if available from `body.ground_contacts`.
 - Keep the style plain; the goal is readability, not illustration.
 
-## 7. Local Serving
+## 7. CLI Output And Static Viewing
 
-Use Hono or an equivalent tiny TypeScript server:
+The current beta does not run a local server. The CLI reads `content/movements/au.json` from disk and writes a static output directory.
 
-- `GET /` serves the page.
-- `GET /movements/au.json` serves the movement JSON from `content/movements/au.json`.
-- Static assets come from `public/` or the build output.
+Default command:
 
-The server must not mutate content. Editing Au happens by changing JSON on disk.
+```bash
+npm run cli -- au
+```
+
+Default output:
+
+```text
+output-movements/au/au/stick-figure/
+  front/
+    au-cp1.svg
+    au-cp2.svg
+    au-cp3.svg
+    au-cp4.svg
+    au-cp1-step-exit.svg
+  au-front-strip.svg
+  manifest.json
+  index.html
+```
+
+The user opens the generated `index.html` directly. Editing Au still happens by changing JSON on disk.
+
+README-visible output artifacts are intentionally refreshed with a dedicated render command, separate from normal integration tests. Normal tests write to temp directories; committed README preview SVGs update only when the agent runs the README render target after movement CPs, output paths, or SVG rendering change.
+
+### Phase 3 Browser Target
+
+A Hono or equivalent source server/browser loader remains a later target, not part of the current implementation. Phase 3 may serve a page, fetch universe JSON, validate in the browser, show in-page errors, and offer movement selection once at least three movements render correctly through the CLI.
 
 ## 8. Error Handling
 
-Errors show in the page:
+Current beta errors are reported by the CLI:
 
-- JSON fetch failed
+- JSON read or parse failed
 - schema validation failed
 - missing canonical pose
 - wrong canonical pose order
 - missing joint
 - projection/render failure
 
-No console-only failures for beta-critical load/render errors.
+The top-level `.catch()` in `src/cli.ts` writes `Error: <message>` to stderr and exits with code 1. Browser-visible error display belongs to the Phase 3 browser target.
 
 ## 9. Beta Success Criteria
 
@@ -265,7 +317,7 @@ The beta is successful when a fresh local run shows one row:
 
 1. `Au - Front View`
 
-Each row has exactly five SVG panels:
+For the Phase 1 beta, each row has exactly five SVG panels:
 
 1. CP1 start/exit
 2. CP2 tilted hand entry
@@ -274,6 +326,8 @@ Each row has exactly five SVG panels:
 5. CP1 step exit
 
 The row is generated from `content/movements/au.json`.
+
+For the Phase 2 Au refresh, success changes to a seven-panel Au row: right-leg-back ginga entry, the original five core Au CPs, and right-leg-back ginga exit. The integration tests, output artifacts, and root README render must update with that content change.
 
 ## 10. Deferred Design
 

@@ -5,23 +5,24 @@ import type {
   CanonicalPoseId,
   CapoeiraUniverse,
   Lineage,
-  LineageId,
   Momentum,
   Movement,
+  MovementKind,
   MovementId,
   MovementParameters,
-  PoseAtom,
+  MovementPattern,
+  MovementPatternStep,
+  PatternLimb,
+  CanonicalPose,
   PoseInterface,
   PoseRole,
   ResolvedMovement,
   Rhythm,
-  RhythmId,
+  StartEndParity,
   Transition,
   Vec3,
 } from './types.js';
 
-const VALID_POSE_IDS = new Set<CanonicalPoseId>(AU_CANONICAL_ORDER);
-const VALID_ROLES = new Set<PoseRole>(['start_exit', 'entry_tilt', 'inversion', 'exit_tilt', 'step_exit']);
 const VALID_BODY_PARTS = new Set<BodyPart>([
   'head',
   'left_hand',
@@ -33,9 +34,10 @@ const VALID_BODY_PARTS = new Set<BodyPart>([
   'pelvis',
 ]);
 const VALID_MOMENTUM = new Set<Momentum>(['creating', 'maintaining', 'recovering']);
-const VALID_RHYTHMS = new Set<RhythmId>(['beta_even_5']);
-const VALID_LINEAGES = new Set<LineageId>(['neutral_beta']);
-const VALID_MOVEMENTS = new Set<MovementId>(['au']);
+const VALID_MOVEMENT_KINDS = new Set<MovementKind>(['reversible_pose_function', 'cyclic_oscillation']);
+const VALID_GINGA_SIDES = new Set(['left_back', 'right_back']);
+const VALID_PATTERN_LIMBS = new Set<PatternLimb>(['left_hand', 'right_hand', 'left_leg', 'right_leg']);
+const VALID_START_END_PARITIES = new Set<StartEndParity>(['same', 'opposite']);
 
 export class MovementValidationError extends Error {
   constructor(message: string) {
@@ -69,6 +71,17 @@ function readOptionalString(record: Record<string, unknown>, key: string, path: 
   return value;
 }
 
+function readStringArray(record: Record<string, unknown>, key: string, path: string): string[] {
+  const value = record[key];
+  if (!Array.isArray(value)) fail(`${path}.${key} must be an array`);
+  return value.map((item, index) => {
+    if (typeof item !== 'string' || item.length === 0) {
+      fail(`${path}.${key}[${index}] must be a non-empty string`);
+    }
+    return item;
+  });
+}
+
 function readFiniteNumber(record: Record<string, unknown>, key: string, path: string): number {
   const value = record[key];
   if (typeof value !== 'number' || !Number.isFinite(value)) {
@@ -77,25 +90,15 @@ function readFiniteNumber(record: Record<string, unknown>, key: string, path: st
   return value;
 }
 
+function parseId(value: unknown, path: string): string {
+  if (typeof value !== 'string' || value.length === 0) {
+    fail(`${path} must be a non-empty string`);
+  }
+  return value;
+}
+
 function parseMovementId(value: unknown, path: string): MovementId {
-  if (typeof value !== 'string' || !VALID_MOVEMENTS.has(value as MovementId)) {
-    fail(`${path} must be au`);
-  }
-  return value as MovementId;
-}
-
-function parseRhythmId(value: unknown, path: string): RhythmId {
-  if (typeof value !== 'string' || !VALID_RHYTHMS.has(value as RhythmId)) {
-    fail(`${path} must be beta_even_5`);
-  }
-  return value as RhythmId;
-}
-
-function parseLineageId(value: unknown, path: string): LineageId {
-  if (typeof value !== 'string' || !VALID_LINEAGES.has(value as LineageId)) {
-    fail(`${path} must be neutral_beta`);
-  }
-  return value as LineageId;
+  return parseId(value, path);
 }
 
 function parseMomentum(value: unknown, path: string): Momentum | undefined {
@@ -126,27 +129,24 @@ function parseBodyParts(value: unknown, path: string): BodyPart[] {
 }
 
 function parsePoseId(value: string, path: string): CanonicalPoseId {
-  if (!VALID_POSE_IDS.has(value as CanonicalPoseId)) {
-    fail(`${path} must be one of ${AU_CANONICAL_ORDER.join(', ')}`);
+  if (value.length === 0) {
+    fail(`${path} must be a non-empty pose id`);
   }
-  return value as CanonicalPoseId;
+  return value;
 }
 
-function parsePoseAtom(value: unknown, index: number): PoseAtom {
+function parseCanonicalPose(value: unknown, index: number): CanonicalPose {
   const path = `pose_atoms[${index}]`;
   if (!isRecord(value)) fail(`${path} must be an object`);
 
   const id = parsePoseId(readString(value, 'id', path), `${path}.id`);
   const roleValue = readString(value, 'role', path);
-  if (!VALID_ROLES.has(roleValue as PoseRole)) {
-    fail(`${path}.role must be a known pose role`);
-  }
 
   const jointsValue = value.joints;
   if (!isRecord(jointsValue)) fail(`${path}.joints must be an object`);
   const joints = Object.fromEntries(
     JOINT_NAMES.map((jointName) => [jointName, parseVec3(jointsValue[jointName], `${path}.joints.${jointName}`)]),
-  ) as PoseAtom['joints'];
+  ) as CanonicalPose['joints'];
 
   const bodyValue = value.body;
   if (!isRecord(bodyValue)) fail(`${path}.body must be an object`);
@@ -158,7 +158,6 @@ function parsePoseAtom(value: unknown, index: number): PoseAtom {
   if (!isRecord(phaseValue)) fail(`${path}.phase must be an object`);
 
   return {
-    ...value,
     id,
     label: readString(value, 'label', path),
     role: roleValue as PoseRole,
@@ -168,12 +167,10 @@ function parsePoseAtom(value: unknown, index: number): PoseAtom {
       airborne_parts: parseBodyParts(bodyValue.airborne_parts, `${path}.body.airborne_parts`),
     },
     angles: {
-      ...anglesValue,
       rotation_degrees: readFiniteNumber(anglesValue, 'rotation_degrees', `${path}.angles`),
       notes: readOptionalString(anglesValue, 'notes', `${path}.angles`),
     },
     phase: {
-      ...phaseValue,
       entrada: readOptionalString(phaseValue, 'entrada', `${path}.phase`),
       exit: readOptionalString(phaseValue, 'exit', `${path}.phase`),
       momentum: parseMomentum(phaseValue.momentum, `${path}.phase.momentum`),
@@ -198,16 +195,78 @@ function parsePoseInterface(value: unknown, path: string): PoseInterface {
 function parseParameters(value: unknown, path: string): MovementParameters {
   if (!isRecord(value)) fail(`${path} must be an object`);
   const direction = readString(value, 'direction', path);
-  if (direction !== 'left_to_right' && direction !== 'right_to_left') {
-    fail(`${path}.direction must be left_to_right or right_to_left`);
+  if (direction !== 'left_to_right' && direction !== 'right_to_left' && direction !== 'neutral') {
+    fail(`${path}.direction must be left_to_right, right_to_left, or neutral`);
   }
   const view = readString(value, 'view', path);
   if (view !== 'front') fail(`${path}.view must be front`);
   return { direction, view };
 }
 
-function parseTransition(value: unknown, index: number): Transition {
-  const path = `movements[0].transitions[${index}]`;
+function parseMovementKind(value: unknown, path: string): MovementKind {
+  if (typeof value !== 'string' || !VALID_MOVEMENT_KINDS.has(value as MovementKind)) {
+    fail(`${path} must be reversible_pose_function or cyclic_oscillation`);
+  }
+  return value as MovementKind;
+}
+
+function parsePatternLimbs(value: unknown, path: string): PatternLimb[] {
+  if (!Array.isArray(value)) fail(`${path} must be an array`);
+  return value.map((item, index) => {
+    if (typeof item !== 'string' || !VALID_PATTERN_LIMBS.has(item as PatternLimb)) {
+      fail(`${path}[${index}] must be one of left_hand, right_hand, left_leg, right_leg`);
+    }
+    return item as PatternLimb;
+  });
+}
+
+function parseOptionalGingaSide(value: unknown, path: string): MovementPatternStep['ginga_side'] {
+  if (value === undefined) return undefined;
+  if (typeof value !== 'string' || !VALID_GINGA_SIDES.has(value)) {
+    fail(`${path} must be left_back or right_back when present`);
+  }
+  return value as MovementPatternStep['ginga_side'];
+}
+
+function parseStartEndParity(value: unknown, path: string): StartEndParity {
+  if (typeof value !== 'string' || !VALID_START_END_PARITIES.has(value as StartEndParity)) {
+    fail(`${path} must be same or opposite`);
+  }
+  return value as StartEndParity;
+}
+
+function parseMovementPatternStep(value: unknown, index: number, patternPath: string): MovementPatternStep {
+  const path = `${patternPath}.steps[${index}]`;
+  if (!isRecord(value)) fail(`${path} must be an object`);
+  return {
+    id: readString(value, 'id', path),
+    label: readString(value, 'label', path),
+    ginga_side: parseOptionalGingaSide(value.ginga_side, `${path}.ginga_side`),
+    front_limbs: parsePatternLimbs(value.front_limbs ?? [], `${path}.front_limbs`),
+    back_limbs: parsePatternLimbs(value.back_limbs ?? [], `${path}.back_limbs`),
+    movement_ref: value.movement_ref === undefined ? undefined : parseMovementId(value.movement_ref, `${path}.movement_ref`),
+    canonical_pose_ref: value.canonical_pose_ref === undefined
+      ? undefined
+      : parsePoseId(readString(value, 'canonical_pose_ref', path), `${path}.canonical_pose_ref`),
+    notes: readOptionalString(value, 'notes', path),
+  };
+}
+
+function parseMovementPattern(value: unknown, movementPath: string): MovementPattern | undefined {
+  if (value === undefined) return undefined;
+  const path = `${movementPath}.pattern`;
+  if (!isRecord(value)) fail(`${path} must be an object when present`);
+  if (!Array.isArray(value.steps)) fail(`${path}.steps must be an array`);
+  return {
+    owner_aliases: readStringArray(value, 'owner_aliases', path),
+    start_end_parity: parseStartEndParity(value.start_end_parity, `${path}.start_end_parity`),
+    steps: value.steps.map((step, stepIndex) => parseMovementPatternStep(step, stepIndex, path)),
+    notes: readOptionalString(value, 'notes', path),
+  };
+}
+
+function parseTransition(value: unknown, index: number, movementPath: string): Transition {
+  const path = `${movementPath}.transitions[${index}]`;
   if (!isRecord(value)) fail(`${path} must be an object`);
 
   const rhythmCount = value.rhythm_count;
@@ -220,7 +279,6 @@ function parseTransition(value: unknown, index: number): Transition {
   }
 
   return {
-    ...value,
     id: readString(value, 'id', path),
     from: parsePoseId(readString(value, 'from', path), `${path}.from`),
     to: parsePoseId(readString(value, 'to', path), `${path}.to`),
@@ -233,34 +291,34 @@ function parseTransition(value: unknown, index: number): Transition {
 function parseMovement(value: unknown, index: number): Movement {
   const path = `movements[${index}]`;
   if (!isRecord(value)) fail(`${path} must be an object`);
+  if ('canonical_poses' in value) fail(`${path}.canonical_poses is not allowed; reference top-level pose_atoms`);
 
-  const kind = readString(value, 'kind', path);
-  if (kind !== 'reversible_pose_function') {
-    fail(`${path}.kind must be reversible_pose_function`);
-  }
+  const kind = parseMovementKind(value.kind, `${path}.kind`);
 
   const inverseValue = value.inverse;
-  if (!isRecord(inverseValue)) fail(`${path}.inverse must be an object`);
-  const inverseId = readString(inverseValue, 'id', `${path}.inverse`);
-  if (inverseId !== 'au_inverse') fail(`${path}.inverse.id must be au_inverse`);
+  if (kind === 'reversible_pose_function' && !isRecord(inverseValue)) {
+    fail(`${path}.inverse must be an object for reversible_pose_function`);
+  }
+  if (inverseValue !== undefined && !isRecord(inverseValue)) fail(`${path}.inverse must be an object when present`);
 
   if (!Array.isArray(value.transitions)) fail(`${path}.transitions must be an array`);
 
   return {
-    ...value,
     id: parseMovementId(value.id, `${path}.id`),
-    name: readString(value, 'name', path) as 'Au',
+    name: readString(value, 'name', path),
     kind,
     parameters: parseParameters(value.parameters, `${path}.parameters`),
     pose_interface: parsePoseInterface(value.pose_interface, `${path}.pose_interface`),
-    inverse: {
-      ...inverseValue,
-      id: inverseId as 'au_inverse',
-      pose_interface: parsePoseInterface(inverseValue.pose_interface, `${path}.inverse.pose_interface`),
-    },
-    rhythm_contract: parseRhythmId(value.rhythm_contract, `${path}.rhythm_contract`),
-    lineage_dialect: parseLineageId(value.lineage_dialect, `${path}.lineage_dialect`),
-    transitions: value.transitions.map(parseTransition),
+    inverse: inverseValue === undefined
+      ? undefined
+      : {
+          id: readString(inverseValue, 'id', `${path}.inverse`),
+          pose_interface: parsePoseInterface(inverseValue.pose_interface, `${path}.inverse.pose_interface`),
+        },
+    rhythm_contract: parseId(value.rhythm_contract, `${path}.rhythm_contract`),
+    lineage_dialect: parseId(value.lineage_dialect, `${path}.lineage_dialect`),
+    transitions: value.transitions.map((transition, transitionIndex) => parseTransition(transition, transitionIndex, path)),
+    pattern: parseMovementPattern(value.pattern, path),
   };
 }
 
@@ -268,8 +326,7 @@ function parseRhythm(value: unknown, index: number): Rhythm {
   const path = `rhythms[${index}]`;
   if (!isRecord(value)) fail(`${path} must be an object`);
   return {
-    ...value,
-    id: parseRhythmId(value.id, `${path}.id`),
+    id: parseId(value.id, `${path}.id`),
     name: readString(value, 'name', path),
     composition_rule: readString(value, 'composition_rule', path),
   };
@@ -279,23 +336,10 @@ function parseLineage(value: unknown, index: number): Lineage {
   const path = `lineages[${index}]`;
   if (!isRecord(value)) fail(`${path} must be an object`);
   return {
-    ...value,
-    id: parseLineageId(value.id, `${path}.id`),
+    id: parseId(value.id, `${path}.id`),
     name: readString(value, 'name', path),
     dialect_notes: readString(value, 'dialect_notes', path),
   };
-}
-
-export function assertCompletePose(pose: PoseAtom): void {
-  for (const jointName of JOINT_NAMES) {
-    const joint = pose.joints[jointName];
-    if (!joint) fail(`${pose.id} is missing joint ${jointName}`);
-    for (const axis of ['x', 'y', 'z'] as const) {
-      if (typeof joint[axis] !== 'number' || !Number.isFinite(joint[axis])) {
-        fail(`${pose.id}.${jointName}.${axis} must be a finite number`);
-      }
-    }
-  }
 }
 
 export function assertAuCanonicalOrder(movement: ResolvedMovement): void {
@@ -310,19 +354,7 @@ export function assertAuCanonicalOrder(movement: ResolvedMovement): void {
   }
 }
 
-function assertPoseAtoms(universe: CapoeiraUniverse): void {
-  const actual = universe.pose_atoms.map((pose) => pose.id);
-  if (actual.length !== AU_CANONICAL_ORDER.length) {
-    fail(`universe must contain exactly ${AU_CANONICAL_ORDER.length} pose atoms for beta`);
-  }
-  for (let index = 0; index < AU_CANONICAL_ORDER.length; index += 1) {
-    if (actual[index] !== AU_CANONICAL_ORDER[index]) {
-      fail(`pose atom ${index + 1} must be ${AU_CANONICAL_ORDER[index]}, got ${actual[index] ?? 'missing'}`);
-    }
-  }
-}
-
-function assertTransitions(movement: ResolvedMovement): void {
+export function assertTransitions(movement: ResolvedMovement): void {
   if (movement.transitions.length !== AU_CANONICAL_ORDER.length - 1) {
     fail(`au must contain exactly ${AU_CANONICAL_ORDER.length - 1} transitions`);
   }
@@ -339,6 +371,75 @@ function assertTransitions(movement: ResolvedMovement): void {
   });
 }
 
+function assertUniqueIds(items: Array<{ id: string }>, path: string): void {
+  const ids = new Set<string>();
+  for (const item of items) {
+    if (ids.has(item.id)) fail(`${path} contains duplicate id ${item.id}`);
+    ids.add(item.id);
+  }
+}
+
+function assertPoseInterfaceReferences(
+  poseInterface: PoseInterface,
+  poseIds: ReadonlySet<CanonicalPoseId>,
+  path: string,
+): void {
+  const references = [
+    ['entry', poseInterface.entry],
+    ...poseInterface.through.map((poseId, index): [string, CanonicalPoseId] => [`through[${index}]`, poseId]),
+    ['exit', poseInterface.exit],
+  ] as const;
+
+  for (const [field, poseId] of references) {
+    if (!poseIds.has(poseId)) fail(`${path}.${field} references missing pose atom ${poseId}`);
+  }
+}
+
+function assertUniverseReferences(universe: CapoeiraUniverse): void {
+  assertUniqueIds(universe.pose_atoms, 'universe.pose_atoms');
+  assertUniqueIds(universe.movements, 'universe.movements');
+  assertUniqueIds(universe.rhythms, 'universe.rhythms');
+  assertUniqueIds(universe.lineages, 'universe.lineages');
+
+  const poseIds = new Set(universe.pose_atoms.map((pose) => pose.id));
+  const movementIds = new Set(universe.movements.map((movement) => movement.id));
+  const rhythmIds = new Set(universe.rhythms.map((rhythm) => rhythm.id));
+  const lineageIds = new Set(universe.lineages.map((lineage) => lineage.id));
+
+  universe.movements.forEach((movement, index) => {
+    const path = `movements[${index}]`;
+    assertPoseInterfaceReferences(movement.pose_interface, poseIds, `${path}.pose_interface`);
+    if (movement.kind === 'cyclic_oscillation' && movement.pose_interface.entry !== movement.pose_interface.exit) {
+      fail(`${path}.pose_interface.exit must equal entry for cyclic_oscillation`);
+    }
+    if (movement.inverse) {
+      assertPoseInterfaceReferences(movement.inverse.pose_interface, poseIds, `${path}.inverse.pose_interface`);
+    }
+    if (!rhythmIds.has(movement.rhythm_contract)) {
+      fail(`${path}.rhythm_contract references missing rhythm ${movement.rhythm_contract}`);
+    }
+    if (!lineageIds.has(movement.lineage_dialect)) {
+      fail(`${path}.lineage_dialect references missing lineage ${movement.lineage_dialect}`);
+    }
+    movement.transitions.forEach((transition, transitionIndex) => {
+      if (!poseIds.has(transition.from)) {
+        fail(`${path}.transitions[${transitionIndex}].from references missing pose atom ${transition.from}`);
+      }
+      if (!poseIds.has(transition.to)) {
+        fail(`${path}.transitions[${transitionIndex}].to references missing pose atom ${transition.to}`);
+      }
+    });
+    movement.pattern?.steps.forEach((step, stepIndex) => {
+      if (step.movement_ref && !movementIds.has(step.movement_ref)) {
+        fail(`${path}.pattern.steps[${stepIndex}].movement_ref references missing movement ${step.movement_ref}`);
+      }
+      if (step.canonical_pose_ref && !poseIds.has(step.canonical_pose_ref)) {
+        fail(`${path}.pattern.steps[${stepIndex}].canonical_pose_ref references missing pose atom ${step.canonical_pose_ref}`);
+      }
+    });
+  });
+}
+
 export function parseCapoeiraUniverseJson(input: unknown): CapoeiraUniverse {
   if (!isRecord(input)) fail('capoeira universe JSON must be an object');
 
@@ -351,19 +452,17 @@ export function parseCapoeiraUniverseJson(input: unknown): CapoeiraUniverse {
   if (!Array.isArray(input.lineages)) fail('universe.lineages must be an array');
 
   const universe: CapoeiraUniverse = {
-    ...input,
     id,
     name: readString(input, 'name', 'universe'),
-    pose_atoms: input.pose_atoms.map(parsePoseAtom),
+    pose_atoms: input.pose_atoms.map(parseCanonicalPose),
     movements: input.movements.map(parseMovement),
-    sequences: Array.isArray(input.sequences) ? [] : [],
-    dialogues: Array.isArray(input.dialogues) ? [] : [],
+    sequences: [],
+    dialogues: [],
     rhythms: input.rhythms.map(parseRhythm),
     lineages: input.lineages.map(parseLineage),
   };
 
-  assertPoseAtoms(universe);
-  universe.pose_atoms.forEach(assertCompletePose);
+  assertUniverseReferences(universe);
   return universe;
 }
 
@@ -379,11 +478,12 @@ export function resolveMovement(universe: CapoeiraUniverse, movementId: Movement
   });
 
   const resolved = { ...movement, pose_atoms };
-  assertAuCanonicalOrder(resolved);
-  assertTransitions(resolved);
   return resolved;
 }
 
-export function parseMovementJson(input: unknown): ResolvedMovement {
-  return resolveMovement(parseCapoeiraUniverseJson(input), 'au');
+export function parseMovementJson(input: unknown, id: string = "au"): ResolvedMovement {
+  const movement = resolveMovement(parseCapoeiraUniverseJson(input), id);
+  if (id === "au") assertAuCanonicalOrder(movement);
+  if (id === "au") assertTransitions(movement);
+  return movement;
 }

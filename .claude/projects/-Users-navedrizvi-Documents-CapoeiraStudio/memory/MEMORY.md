@@ -1,0 +1,4 @@
+- [User Profile](user_profile.md) — Capoeira practitioner + engineer, direct communicator, Regional-minded
+- [Project Phase Status](project_phase2.md) — Phase 1 complete, Phase 2 handoff at specs/PHASE2-HANDOFF.md
+- [Communication Preferences](feedback_communication.md) — Give guidance not code unless explicitly asked to build
+- [Pattern Language](project_pattern_language.md) — User's minimal notation for movement composition: leg position, same/opposite exit, trajectory
