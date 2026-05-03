@@ -41,6 +41,12 @@ exports/au/stick-figure/
 
 The movement data lives in `content/movements/au.json`. The CLI validates the encoded movement before rendering.
 
+## Movement Glossary
+
+| Movement | Render |
+| --- | --- |
+| Au | <img src="output-movements/au/test-runs/cli-strip/au-front-strip.svg" alt="Au front pose strip"> |
+
 Run tests:
 
 ```bash
