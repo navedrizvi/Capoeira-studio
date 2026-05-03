@@ -47,6 +47,9 @@ export type Vec2 = {
 };
 
 export type CanonicalPoseId = 'CP1' | 'CP2' | 'CP3' | 'CP4' | 'CP1_STEP_EXIT';
+export type MovementId = 'au';
+export type RhythmId = 'beta_even_5';
+export type LineageId = 'neutral_beta';
 
 export type BodyPart =
   | 'head'
@@ -88,6 +91,14 @@ export type CanonicalPose = Pose & {
   role: PoseRole;
 };
 
+export type PoseAtom = CanonicalPose;
+
+export type PoseInterface = {
+  entry: CanonicalPoseId;
+  through: CanonicalPoseId[];
+  exit: CanonicalPoseId;
+};
+
 export type Transition = {
   id: string;
   from: CanonicalPoseId;
@@ -97,14 +108,67 @@ export type Transition = {
   rhythm_count?: number | null;
 };
 
+export type MovementParameters = {
+  direction: 'left_to_right' | 'right_to_left';
+  view: 'front';
+};
+
 export type Movement = {
-  id: 'au';
+  id: MovementId;
   name: 'Au';
-  canonical_poses: CanonicalPose[];
+  kind: 'reversible_pose_function';
+  parameters: MovementParameters;
+  pose_interface: PoseInterface;
+  inverse: {
+    id: `${MovementId}_inverse`;
+    pose_interface: PoseInterface;
+  };
+  rhythm_contract: RhythmId;
+  lineage_dialect: LineageId;
   transitions: Transition[];
+};
+
+export type ResolvedMovement = Movement & {
+  pose_atoms: PoseAtom[];
 };
 
 export type Sequence = {
   id: string;
+  movement_refs: MovementId[];
+  pose_interface: PoseInterface;
+  rhythm_contract: RhythmId;
+};
+
+export type RodaState = {
+  rhythm: RhythmId;
+  lineage: LineageId;
+};
+
+export type Dialogue = {
+  id: string;
+  sequence_refs: [string, string];
+  roda_state: RodaState;
+};
+
+export type Rhythm = {
+  id: RhythmId;
+  name: string;
+  composition_rule: string;
+};
+
+export type Lineage = {
+  id: LineageId;
+  name: string;
+  dialect_notes: string;
+};
+
+export type CapoeiraUniverse = {
+  id: 'capoeira-beta-universe';
+  name: string;
+  pose_atoms: PoseAtom[];
   movements: Movement[];
+  sequences: Sequence[];
+  dialogues: Dialogue[];
+  rhythms: Rhythm[];
+  lineages: Lineage[];
 };

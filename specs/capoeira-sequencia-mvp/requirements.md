@@ -8,7 +8,7 @@ This spec supersedes the broader v4 plan for the immediate beta. The beta goal i
 
 The beta is not a glossary, parser, ML ingestion tool, database product, or Rust/WASM engine. The domain model may later grow into those shapes, but the first working slice is deliberately small:
 
-`TypeScript domain types -> one hand-authored Au JSON file -> SVG stick-figure renderer -> front-view pose-strip page served locally`
+`TypeScript domain types -> one hand-authored capoeira universe JSON file -> resolve Au movement references into pose atoms -> SVG stick-figure renderer -> front-view pose-strip page served locally`
 
 The Rust motion-core idea is explicitly deferred. The core can stay in TypeScript for the beta. If Rust returns later, it must consume the same JSON contract rather than changing the beta data model.
 
@@ -29,15 +29,20 @@ The beta domain uses these concepts:
 
 - **Domain**: the whole capoeira movement data universe.
 - **Pose**: one skeleton snapshot with joint positions and metadata.
-- **CanonicalPose**: a named pedagogical pose, such as `CP1`, `CP2`, `CP3`, or `CP4`.
+- **PoseAtom / CanonicalPose**: a named pedagogical pose, such as `CP1`, `CP2`, `CP3`, or `CP4`, stored once and referenced by movements.
 - **Transition**: metadata describing how one canonical pose moves toward the next pose.
-- **Movement**: an ordered list of canonical poses plus transitions between adjacent poses.
-- **Sequence**: an ordered list of movements, shaped as `Start -> Movement -> Transition -> Movement -> Transition -> End` for future expansion.
+- **Movement**: a reversible parameterized function over pose atoms, expressed by a pose interface plus transitions between adjacent referenced poses.
+- **Sequence**: a composition of movement references, shaped as `Start -> Movement -> Transition -> Movement -> Transition -> End` for future expansion.
+- **Dialogue**: paired sequences coupled through a shared roda state.
+- **Rhythm**: the type contract that tells the domain which movement compositions are well-formed in context.
+- **Lineage**: a dialect over the same grammar, defining idiomatic style without replacing the underlying pose atoms.
 - **Body Contact**: which body parts are on the ground and which are in the air at a pose.
 - **Angles**: movement orientation and rotation metadata, including cases such as an opposite-side Au at 180 degrees.
 - **Phase Metadata**: entrada, exit, creating momentum, and maintaining rhythm/time.
 
-For beta, `Movement` contains exactly one movement, `au`.
+For beta, the universe contains exactly one rendered movement, `au`.
+
+Persistent movement data MUST NOT embed a flat list of pose keyframes. A renderer may use a resolved movement view, but the source JSON keeps pose atoms top-level and movements refer to them by pose id. This preserves composition: the same pose appearing in two movements can be literally the same object rather than coincidentally similar data.
 
 ## Au Canonical Pose Plan
 
@@ -81,23 +86,25 @@ Joint coordinates SHOULD be stored as 3D points so the front-view projection has
 
 **Acceptance Criteria:**
 
-1. A single Au movement JSON file exists at `content/movements/au.json`.
+1. A single Au domain JSON file exists at `content/movements/au.json`.
 2. The file validates against the beta TypeScript schema.
-3. It contains exactly five `canonical_poses` in this order: `CP1`, `CP2`, `CP3`, `CP4`, `CP1_STEP_EXIT`.
-4. Each canonical pose includes `label`, `role`, `joints`, `body`, `angles`, and `phase` metadata.
-5. Each pose records ground/air contact states. At minimum, CP1 has feet grounded, CP2 has at least one hand approaching or contacting ground, CP3 has hands grounded and feet in air, CP4 has exiting hand/foot contact, and CP1_STEP_EXIT has feet grounded.
-6. The movement includes four transitions connecting adjacent poses.
-7. The file is hand-authored for beta. No pose editor or extraction pipeline is required.
+3. It contains exactly five top-level `pose_atoms` in this order: `CP1`, `CP2`, `CP3`, `CP4`, `CP1_STEP_EXIT`.
+4. The `au` movement references those atoms through `pose_interface`, not through embedded `canonical_poses`.
+5. Each pose atom includes `label`, `role`, `joints`, `body`, `angles`, and `phase` metadata.
+6. Each pose records ground/air contact states. At minimum, CP1 has feet grounded, CP2 has at least one hand approaching or contacting ground, CP3 has hands grounded and feet in air, CP4 has exiting hand/foot contact, and CP1_STEP_EXIT has feet grounded.
+7. The movement includes four transitions connecting adjacent referenced poses.
+8. The file is hand-authored for beta. No pose editor or extraction pipeline is required.
 
 ### Req 2: TypeScript Domain Core
 
 **Acceptance Criteria:**
 
-1. TypeScript defines the beta domain types for `Pose`, `CanonicalPose`, `Transition`, `Movement`, and `Sequence`.
+1. TypeScript defines the beta domain types for `Pose`, `PoseAtom`, `CanonicalPose`, `Transition`, `Movement`, `ResolvedMovement`, `Sequence`, `Dialogue`, `Rhythm`, `Lineage`, and `CapoeiraUniverse`.
 2. Runtime validation rejects malformed movement JSON before rendering.
 3. The TypeScript core is pure data and helper functions. It does not touch the DOM.
 4. Rust, WASM, generated TypeScript bindings, and `ts-rs` are not part of the beta.
 5. Unknown future metadata fields may be preserved when loading JSON, but the renderer only consumes the fields it understands.
+6. Validation rejects or tests guard against movement JSON that embeds `canonical_poses` directly inside a movement.
 
 ### Req 3: SVG Stick-Figure Renderer
 

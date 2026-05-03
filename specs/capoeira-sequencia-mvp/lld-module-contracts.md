@@ -129,6 +129,14 @@ export type CanonicalPose = Pose & {
   role: PoseRole;
 };
 
+export type PoseAtom = CanonicalPose;
+
+export type PoseInterface = {
+  entry: CanonicalPoseId;
+  through: CanonicalPoseId[];
+  exit: CanonicalPoseId;
+};
+
 export type Transition = {
   id: string;
   from: CanonicalPoseId;
@@ -141,13 +149,62 @@ export type Transition = {
 export type Movement = {
   id: 'au';
   name: 'Au';
-  canonical_poses: CanonicalPose[];
+  kind: 'reversible_pose_function';
+  parameters: {
+    direction: 'left_to_right' | 'right_to_left';
+    view: 'front';
+  };
+  pose_interface: PoseInterface;
+  inverse: {
+    id: 'au_inverse';
+    pose_interface: PoseInterface;
+  };
+  rhythm_contract: 'beta_even_5';
+  lineage_dialect: 'neutral_beta';
   transitions: Transition[];
+};
+
+export type ResolvedMovement = Movement & {
+  pose_atoms: PoseAtom[];
 };
 
 export type Sequence = {
   id: string;
+  movement_refs: Array<'au'>;
+  pose_interface: PoseInterface;
+  rhythm_contract: 'beta_even_5';
+};
+
+export type Dialogue = {
+  id: string;
+  sequence_refs: [string, string];
+  roda_state: {
+    rhythm: 'beta_even_5';
+    lineage: 'neutral_beta';
+  };
+};
+
+export type Rhythm = {
+  id: 'beta_even_5';
+  name: string;
+  composition_rule: string;
+};
+
+export type Lineage = {
+  id: 'neutral_beta';
+  name: string;
+  dialect_notes: string;
+};
+
+export type CapoeiraUniverse = {
+  id: 'capoeira-beta-universe';
+  name: string;
+  pose_atoms: PoseAtom[];
   movements: Movement[];
+  sequences: Sequence[];
+  dialogues: Dialogue[];
+  rhythms: Rhythm[];
+  lineages: Lineage[];
 };
 ```
 
@@ -164,22 +221,25 @@ These are data contracts only. They must not import DOM APIs, renderer code, ser
 ### Exports
 
 ```typescript
-export function parseMovementJson(input: unknown): Movement;
-export function assertAuCanonicalOrder(movement: Movement): void;
-export function assertCompletePose(pose: CanonicalPose): void;
+export function parseCapoeiraUniverseJson(input: unknown): CapoeiraUniverse;
+export function resolveMovement(universe: CapoeiraUniverse, movementId: 'au'): ResolvedMovement;
+export function parseMovementJson(input: unknown): ResolvedMovement;
+export function assertAuCanonicalOrder(movement: ResolvedMovement): void;
+export function assertCompletePose(pose: PoseAtom): void;
 ```
 
 ### Behavior Contract
 
 `parseMovementJson` must:
 
-1. Validate top-level movement fields.
-2. Validate exactly five canonical poses.
-3. Validate canonical pose order: `CP1`, `CP2`, `CP3`, `CP4`, `CP1_STEP_EXIT`.
+1. Validate top-level universe fields.
+2. Validate exactly five top-level pose atoms.
+3. Validate pose atom order: `CP1`, `CP2`, `CP3`, `CP4`, `CP1_STEP_EXIT`.
 4. Validate every pose has all 15 joints.
 5. Validate all joint coordinates are finite numbers.
-6. Validate transitions reference existing canonical pose IDs.
-7. Return typed `Movement` only after all checks pass.
+6. Validate movement pose interfaces reference existing pose atoms.
+7. Validate transitions reference existing pose atom IDs.
+8. Return a typed `ResolvedMovement` only after all checks pass.
 
 ### Error Contract
 
@@ -190,6 +250,7 @@ Throw `MovementValidationError` or a normal `Error` with a clear message. The br
 - Coerce missing joints.
 - Silently reorder canonical poses.
 - Auto-generate missing transitions.
+- Store `canonical_poses` inside a movement. Persistent movements reference pose atoms by ID.
 
 ## LLD-4: Au Content Helper
 
@@ -201,7 +262,8 @@ Throw `MovementValidationError` or a normal `Error` with a clear message. The br
 
 ```typescript
 export const AU_CANONICAL_ORDER: CanonicalPoseId[];
-export function getAuPose(movement: Movement, id: CanonicalPoseId): CanonicalPose;
+export function movementPoseOrder(movement: Movement): CanonicalPoseId[];
+export function getAuPose(movement: ResolvedMovement, id: CanonicalPoseId): PoseAtom;
 ```
 
 ### Behavior Contract
@@ -212,7 +274,7 @@ export function getAuPose(movement: Movement, id: CanonicalPoseId): CanonicalPos
 ['CP1', 'CP2', 'CP3', 'CP4', 'CP1_STEP_EXIT']
 ```
 
-`getAuPose` returns the matching pose or throws if missing.
+`movementPoseOrder` derives `[entry, ...through, exit]` from the movement pose interface. `getAuPose` returns the matching resolved pose atom or throws if missing.
 
 ## LLD-5: Projection
 
@@ -369,25 +431,47 @@ Implementation-specific.
 
 ```json
 {
-  "id": "au",
-  "name": "Au",
-  "canonical_poses": [
+  "id": "capoeira-beta-universe",
+  "name": "Capoeira Beta Universe",
+  "pose_atoms": [
     { "id": "CP1" },
     { "id": "CP2" },
     { "id": "CP3" },
     { "id": "CP4" },
     { "id": "CP1_STEP_EXIT" }
   ],
-  "transitions": [
-    { "from": "CP1", "to": "CP2" },
-    { "from": "CP2", "to": "CP3" },
-    { "from": "CP3", "to": "CP4" },
-    { "from": "CP4", "to": "CP1_STEP_EXIT" }
-  ]
+  "movements": [
+    {
+      "id": "au",
+      "name": "Au",
+      "kind": "reversible_pose_function",
+      "pose_interface": {
+        "entry": "CP1",
+        "through": ["CP2", "CP3", "CP4"],
+        "exit": "CP1_STEP_EXIT"
+      },
+      "inverse": {
+        "id": "au_inverse",
+        "pose_interface": {
+          "entry": "CP1_STEP_EXIT",
+          "through": ["CP4", "CP3", "CP2"],
+          "exit": "CP1"
+        }
+      },
+      "transitions": [
+        { "from": "CP1", "to": "CP2" },
+        { "from": "CP2", "to": "CP3" },
+        { "from": "CP3", "to": "CP4" },
+        { "from": "CP4", "to": "CP1_STEP_EXIT" }
+      ]
+    }
+  ],
+  "rhythms": [{ "id": "beta_even_5" }],
+  "lineages": [{ "id": "neutral_beta" }]
 }
 ```
 
-Each pose object must include the full fields from `CanonicalPose`, including all 15 joints.
+Each pose atom object must include the full fields from `CanonicalPose`, including all 15 joints. Movement objects must reference pose atoms; they must not embed their own pose arrays.
 
 ## LLD-10: Verification Commands
 

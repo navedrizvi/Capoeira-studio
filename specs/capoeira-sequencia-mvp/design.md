@@ -4,7 +4,7 @@
 
 ## 0. Overview
 
-The beta MVP is a local TypeScript/SVG renderer for one movement: `au`. It takes one hand-authored JSON file, validates it, projects each canonical pose into a front-facing view, and renders one five-panel stick-figure strip in the browser. The camera is treated as if it is looking at the stick figure's face.
+The beta MVP is a local TypeScript/SVG renderer for one movement: `au`. It takes one hand-authored JSON capoeira universe, validates shared pose atoms plus the movement function that references them, resolves `au` into a render view, projects each pose atom into a front-facing view, and renders one five-panel stick-figure strip in the browser. The camera is treated as if it is looking at the stick figure's face.
 
 The design intentionally removes the v4 broad scope: no parser, no relationship graph, no Movement Studio, no MediaPipe, no WebM export, no Rust/WASM, and no database. This beta starts the product at the smallest useful motion artifact.
 
@@ -36,8 +36,8 @@ front-view strip
 
 | Boundary | Responsibility |
 | --- | --- |
-| Content JSON | Filesystem source of truth for Au canonical poses |
-| Domain core | TypeScript types, validation, pose ordering, projection helpers |
+| Content JSON | Filesystem source of truth for pose atoms, movement functions, rhythm contracts, and lineage dialects |
+| Domain core | TypeScript types, validation, pose interfaces, movement resolution, projection helpers |
 | Server | Serve static page and JSON from disk only |
 | Renderer | Convert canonical poses into SVG panels |
 | Browser page | Load movement, show the front-view strip, display errors |
@@ -76,28 +76,60 @@ If the repo already has `packages/shared` and `packages/web`, map `src/domain` i
 
 ## 3. Domain Data Shape
 
+### Domain Rule
+
+Pose is the universal connector. Store each canonical body configuration once as a top-level pose atom. Movements must reference those atoms by pose interface instead of embedding their own pose keyframes. A renderer may work with a resolved movement view, but persistent movement data must stay referential.
+
+### Capoeira Universe
+
+`CapoeiraUniverse` is the beta aggregate root:
+
+```typescript
+type CapoeiraUniverse = {
+  id: 'capoeira-beta-universe';
+  pose_atoms: PoseAtom[];
+  movements: Movement[];
+  sequences: Sequence[];
+  dialogues: Dialogue[];
+  rhythms: Rhythm[];
+  lineages: Lineage[];
+};
+```
+
 ### Movement
 
-`Movement` is ordered data:
+`Movement` is a reversible parameterized function over pose atoms:
 
 ```typescript
 type Movement = {
   id: 'au';
   name: 'Au';
-  canonical_poses: CanonicalPose[];
+  kind: 'reversible_pose_function';
+  parameters: MovementParameters;
+  pose_interface: {
+    entry: CanonicalPoseId;
+    through: CanonicalPoseId[];
+    exit: CanonicalPoseId;
+  };
+  inverse: {
+    id: 'au_inverse';
+    pose_interface: PoseInterface;
+  };
+  rhythm_contract: RhythmId;
+  lineage_dialect: LineageId;
   transitions: Transition[];
 };
 ```
 
-The `au` movement must contain exactly five pose entries:
+The `au` movement must reference exactly five pose atoms:
 
 ```text
 CP1 -> CP2 -> CP3 -> CP4 -> CP1_STEP_EXIT
 ```
 
-### Canonical Pose
+### Pose Atom
 
-Each canonical pose contains:
+Each pose atom contains:
 
 - `id`: stable canonical ID.
 - `label`: user-facing label.
@@ -121,6 +153,13 @@ type Transition = {
   rhythm_count?: number | null;
 };
 ```
+
+### Future Composition Layers
+
+- A `Sequence` composes movement refs when the previous movement's exit pose matches the next movement's entry pose under the active rhythm contract.
+- A `Dialogue` pairs two sequences through a shared `RodaState`.
+- A `Rhythm` is the type contract that tells the domain which movement compositions are well-formed.
+- A `Lineage` is a dialect over the same grammar, specializing timing and emphasis without replacing pose atoms.
 
 ## 4. Skeleton
 

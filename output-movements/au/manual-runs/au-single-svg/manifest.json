@@ -6,7 +6,17 @@
   "generated_views": [
     "front"
   ],
-  "canonical_poses": [
+  "domain_contract": "pose_atoms -> reversible_movement_function -> resolved_render_view",
+  "pose_interface": {
+    "entry": "CP1",
+    "through": [
+      "CP2",
+      "CP3",
+      "CP4"
+    ],
+    "exit": "CP1_STEP_EXIT"
+  },
+  "pose_atoms": [
     {
       "id": "CP1",
       "slug": "au-cp1",

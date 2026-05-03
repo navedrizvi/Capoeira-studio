@@ -11,9 +11,9 @@ async function loadAu() {
 
 test('front projection returns normalized points for all joints', async () => {
   const movement = await loadAu();
-  const box = computeProjectionBox(movement.canonical_poses);
+  const box = computeProjectionBox(movement.pose_atoms);
 
-  for (const pose of movement.canonical_poses) {
+  for (const pose of movement.pose_atoms) {
     const projected = projectPose(pose, 'front', box);
     assert.deepEqual(Object.keys(projected.joints).sort(), [...JOINT_NAMES].sort());
     for (const joint of Object.values(projected.joints)) {

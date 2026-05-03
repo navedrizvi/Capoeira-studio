@@ -33,23 +33,25 @@ test('CLI renders encoded Au CP files under a stick-figure output directory', as
   const manifest = JSON.parse(await readFile(path.join(outDir, 'manifest.json'), 'utf8')) as {
     movement_id: string;
     renderer: string;
+    domain_contract: string;
     generated_views: string[];
-    canonical_poses: Array<{ slug: string; files: { front: string } }>;
+    pose_atoms: Array<{ slug: string; files: { front: string } }>;
   };
   assert.equal(manifest.movement_id, 'au');
   assert.equal(manifest.renderer, 'stick-figure-svg');
+  assert.equal(manifest.domain_contract, 'pose_atoms -> reversible_movement_function -> resolved_render_view');
   assert.deepEqual(manifest.generated_views, ['front']);
   assert.deepEqual(
-    manifest.canonical_poses.map((pose) => pose.slug),
+    manifest.pose_atoms.map((pose) => pose.slug),
     ['au-cp1', 'au-cp2', 'au-cp3', 'au-cp4', 'au-cp1-step-exit'],
   );
-  assert.equal(manifest.canonical_poses[0].files.front, 'front/au-cp1.svg');
+  assert.equal(manifest.pose_atoms[0].files.front, 'front/au-cp1.svg');
   assert.equal(await pathExists(path.join(outDir, 'back/au-cp1.svg')), false);
   assert.equal(await pathExists(path.join(outDir, 'au-back-strip.svg')), false);
 });
 
 test('CLI --mode strip writes one Au SVG strip with five poses to a custom directory', async () => {
-  const outDir = path.join(process.cwd(), 'exports/test-runs/cli-strip');
+  const outDir = path.join(process.cwd(), 'output-movements/au/test-runs/cli-strip');
   await rm(outDir, { recursive: true, force: true });
 
   await execFileAsync(process.execPath, [
@@ -78,16 +80,16 @@ test('CLI --mode strip writes one Au SVG strip with five poses to a custom direc
     output_mode: string;
     generated_views: string[];
     strips: { front: string };
-    canonical_poses: Array<{ files: Record<string, string> }>;
+    pose_atoms: Array<{ files: Record<string, string> }>;
   };
   assert.equal(manifest.output_mode, 'strip');
   assert.deepEqual(manifest.generated_views, ['front']);
   assert.equal(manifest.strips.front, 'au-front-strip.svg');
-  assert.deepEqual(manifest.canonical_poses[0].files, {});
+  assert.deepEqual(manifest.pose_atoms[0].files, {});
 });
 
 test('CLI --mode panels writes five encoded Au CP SVGs to a custom directory', async () => {
-  const outDir = path.join(process.cwd(), 'exports/test-runs/cli-panels');
+  const outDir = path.join(process.cwd(), 'output-movements/au/test-runs/cli-panels');
   await rm(outDir, { recursive: true, force: true });
 
   await execFileAsync(process.execPath, [
@@ -123,13 +125,13 @@ test('CLI --mode panels writes five encoded Au CP SVGs to a custom directory', a
     output_mode: string;
     generated_views: string[];
     strips: Record<string, string>;
-    canonical_poses: Array<{ slug: string; files: { front: string } }>;
+    pose_atoms: Array<{ slug: string; files: { front: string } }>;
   };
   assert.equal(manifest.output_mode, 'panels');
   assert.deepEqual(manifest.generated_views, ['front']);
   assert.deepEqual(manifest.strips, {});
   assert.deepEqual(
-    manifest.canonical_poses.map((pose) => pose.files.front),
+    manifest.pose_atoms.map((pose) => pose.files.front),
     expectedPanelFiles,
   );
 });

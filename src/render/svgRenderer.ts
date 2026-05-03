@@ -1,6 +1,6 @@
-import { AU_CANONICAL_ORDER, getAuPose } from '../domain/au.js';
+import { getAuPose, movementPoseOrder } from '../domain/au.js';
 import { BONE_CONNECTIONS } from '../domain/types.js';
-import type { BodyPart, CanonicalPose, JointName, Movement } from '../domain/types.js';
+import type { BodyPart, JointName, PoseAtom, ResolvedMovement } from '../domain/types.js';
 import { computeProjectionBox, projectPose } from './project.js';
 import type { ProjectedPose, ProjectionBox, View } from './project.js';
 
@@ -69,15 +69,16 @@ export function renderPoseSvg(pose: ProjectedPose, options: RenderOptions = {}):
   ].join('');
 }
 
-export function renderMovementStripSvg(movement: Movement, view: View, options: RenderOptions = {}): string {
+export function renderMovementStripSvg(movement: ResolvedMovement, view: View, options: RenderOptions = {}): string {
   const width = options.width ?? DEFAULT_WIDTH;
   const height = options.height ?? DEFAULT_HEIGHT;
   const renderOptions = { width, height, showLabels: options.showLabels ?? true };
-  const box = computeProjectionBox(movement.canonical_poses);
-  const panelCount = AU_CANONICAL_ORDER.length;
+  const box = computeProjectionBox(movement.pose_atoms);
+  const poseOrder = movementPoseOrder(movement);
+  const panelCount = poseOrder.length;
   const stripWidth = panelCount * width + (panelCount - 1) * PANEL_GAP;
 
-  const panels = AU_CANONICAL_ORDER.map((id, index) => {
+  const panels = poseOrder.map((id, index) => {
     const pose = projectPose(getAuPose(movement, id), view, box);
     const x = index * (width + PANEL_GAP);
     return [
@@ -96,7 +97,7 @@ export function renderMovementStripSvg(movement: Movement, view: View, options: 
 }
 
 export function renderPoseSvgFromCanonical(
-  pose: CanonicalPose,
+  pose: PoseAtom,
   view: View,
   box: ProjectionBox,
   options: RenderOptions = {},

@@ -2,22 +2,50 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 import { AU_CANONICAL_ORDER } from '../src/domain/au.js';
-import { parseMovementJson } from '../src/domain/schema.js';
+import { parseCapoeiraUniverseJson, parseMovementJson, resolveMovement } from '../src/domain/schema.js';
 import { JOINT_NAMES } from '../src/domain/types.js';
 
 async function loadAu() {
   return parseMovementJson(JSON.parse(await readFile('content/movements/au.json', 'utf8')));
 }
 
+async function loadUniverse() {
+  return parseCapoeiraUniverseJson(JSON.parse(await readFile('content/movements/au.json', 'utf8')));
+}
+
 test('au JSON validates and keeps canonical pose order', async () => {
   const movement = await loadAu();
   assert.equal(movement.id, 'au');
-  assert.deepEqual(movement.canonical_poses.map((pose) => pose.id), AU_CANONICAL_ORDER);
+  assert.deepEqual(movement.pose_atoms.map((pose) => pose.id), AU_CANONICAL_ORDER);
 });
 
-test('every Au canonical pose has all 15 joints', async () => {
+test('movement references shared pose atoms instead of embedding flat keyframes', async () => {
+  const raw = JSON.parse(await readFile('content/movements/au.json', 'utf8')) as {
+    pose_atoms?: unknown[];
+    movements?: Array<{ canonical_poses?: unknown; pose_interface?: unknown }>;
+  };
+  assert.ok(Array.isArray(raw.pose_atoms));
+  assert.equal(raw.movements?.[0]?.canonical_poses, undefined);
+  assert.ok(raw.movements?.[0]?.pose_interface);
+
+  const universe = await loadUniverse();
+  const movement = resolveMovement(universe, 'au');
+  assert.equal(movement.pose_atoms[0], universe.pose_atoms[0]);
+  assert.deepEqual(movement.pose_interface, {
+    entry: 'CP1',
+    through: ['CP2', 'CP3', 'CP4'],
+    exit: 'CP1_STEP_EXIT',
+  });
+  assert.deepEqual(movement.inverse.pose_interface, {
+    entry: 'CP1_STEP_EXIT',
+    through: ['CP4', 'CP3', 'CP2'],
+    exit: 'CP1',
+  });
+});
+
+test('every Au pose atom has all 15 joints', async () => {
   const movement = await loadAu();
-  for (const pose of movement.canonical_poses) {
+  for (const pose of movement.pose_atoms) {
     assert.deepEqual(Object.keys(pose.joints).sort(), [...JOINT_NAMES].sort(), pose.id);
   }
 });
@@ -33,8 +61,8 @@ test('Au transitions connect adjacent canonical poses', async () => {
 
 test('CP2 and CP4 match the reference one-hand Au silhouettes', async () => {
   const movement = await loadAu();
-  const cp2 = movement.canonical_poses.find((pose) => pose.id === 'CP2');
-  const cp4 = movement.canonical_poses.find((pose) => pose.id === 'CP4');
+  const cp2 = movement.pose_atoms.find((pose) => pose.id === 'CP2');
+  const cp4 = movement.pose_atoms.find((pose) => pose.id === 'CP4');
   assert.ok(cp2);
   assert.ok(cp4);
 

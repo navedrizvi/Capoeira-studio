@@ -2,7 +2,7 @@
 
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { AU_CANONICAL_ORDER, getAuPose } from './domain/au.js';
+import { getAuPose, movementPoseOrder } from './domain/au.js';
 import { parseMovementJson } from './domain/schema.js';
 import { computeProjectionBox } from './render/project.js';
 import type { View } from './render/project.js';
@@ -26,7 +26,8 @@ async function main(): Promise<void> {
   const movementPath = path.resolve(process.cwd(), 'content/movements/au.json');
   const movement = parseMovementJson(JSON.parse(await readFile(movementPath, 'utf8')));
   const outRoot = path.resolve(process.cwd(), options.outDir);
-  const box = computeProjectionBox(movement.canonical_poses);
+  const box = computeProjectionBox(movement.pose_atoms);
+  const poseOrder = movementPoseOrder(movement);
   const written: string[] = [];
   const manifest = {
     movement_id: movement.id,
@@ -34,7 +35,9 @@ async function main(): Promise<void> {
     renderer: 'stick-figure-svg',
     output_mode: options.mode,
     generated_views: options.views,
-    canonical_poses: movement.canonical_poses.map((pose) => ({
+    domain_contract: 'pose_atoms -> reversible_movement_function -> resolved_render_view',
+    pose_interface: movement.pose_interface,
+    pose_atoms: movement.pose_atoms.map((pose) => ({
       id: pose.id,
       slug: poseSlug(movement.id, pose.id),
       label: pose.label,
@@ -55,7 +58,7 @@ async function main(): Promise<void> {
 
     if (shouldWritePanels(options.mode)) {
       await mkdir(viewDir, { recursive: true });
-      for (const poseId of AU_CANONICAL_ORDER) {
+      for (const poseId of poseOrder) {
         const pose = getAuPose(movement, poseId);
         const fileName = `${poseSlug(movement.id, poseId)}.svg`;
         const outputPath = path.join(viewDir, fileName);
@@ -76,7 +79,7 @@ async function main(): Promise<void> {
   written.push(manifestPath);
 
   const indexPath = path.join(outRoot, 'index.html');
-  await writeFile(indexPath, renderIndexHtml(movement.id, options.views, options.mode), 'utf8');
+  await writeFile(indexPath, renderIndexHtml(movement.id, options.views, options.mode, poseOrder), 'utf8');
   written.push(indexPath);
 
   process.stdout.write(`Rendered Au CP images to ${outRoot}\n`);
@@ -92,7 +95,7 @@ function parseArgs(args: string[]): CliOptions {
     process.exit(movement ? 0 : 1);
   }
 
-  let outDir = 'exports/au/stick-figure';
+  let outDir = 'output-movements/au/au/stick-figure';
   let viewArg = 'front';
   let modeArg = 'both';
 
@@ -135,13 +138,18 @@ function parseMode(value: string): OutputMode {
   throw new Error('--mode must be one of strip, panels, both');
 }
 
-function renderIndexHtml(movementId: string, views: View[], mode: OutputMode): string {
+function renderIndexHtml(
+  movementId: string,
+  views: View[],
+  mode: OutputMode,
+  poseOrder: readonly string[],
+): string {
   const sections = views.map((view) => {
     const label = 'Au - Front View';
     if (shouldWriteStrip(mode)) {
       return `<section><h2>${label}</h2><img src="./${movementId}-${view}-strip.svg" alt="${label} pose strip"></section>`;
     }
-    const panels = AU_CANONICAL_ORDER.map((poseId) => {
+    const panels = poseOrder.map((poseId) => {
       const fileName = `${view}/${poseSlug(movementId, poseId)}.svg`;
       return `<img src="./${fileName}" alt="${label} ${poseId}">`;
     }).join('');
@@ -175,11 +183,11 @@ function renderIndexHtml(movementId: string, views: View[], mode: OutputMode): s
 
 function printHelp(): void {
   process.stdout.write(`Usage:
-  npm run cli -- au [--mode strip|panels|both] [--out exports/au/stick-figure] [--view front]
+  npm run cli -- au [--mode strip|panels|both] [--out output-movements/au/au/stick-figure] [--view front]
 
 Examples:
-  npm run cli -- au --mode strip --out exports/au-single
-  npm run cli -- au --mode panels --out exports/au-five-cps
+  npm run cli -- au --mode strip --out output-movements/au/manual-runs/au-single-svg
+  npm run cli -- au --mode panels --out output-movements/au/manual-runs/au-five-svgs
 `);
 }
 
