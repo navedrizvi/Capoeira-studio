@@ -2,7 +2,7 @@
 
 Status: current planning baseline  
 Audience: builder, implementation agents, future platform collaborators  
-Source of truth: `.kiro/specs/capoeira-sequencia-mvp/`  
+Source of truth: `specs/capoeira-sequencia-mvp/`
 Last updated: 2026-04-22
 
 ---

@@ -1,5 +1,7 @@
 # Beta Resource Plan - Au Pose Strip (v5)
 
+> Agent note: this is part of an agent-neutral spec pack. Use this file only for Au pose readability and content-quality checks after reading `00-agent-brief.md`.
+
 ## Purpose
 
 This replaces the v4 capture-heavy plan for the immediate beta. The beta does not need video capture, MediaPipe, Movement Studio, or a source corpus. It needs one hand-authored Au movement file that renders as five front-facing stick-figure panels.

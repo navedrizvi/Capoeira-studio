@@ -12,8 +12,14 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Check GitOps scaffold
-        run: ./scripts/check_gitops.sh
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
 
-      - name: Show review queue status
-        run: python3 scripts/review_queue_status.py
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run unit tests
+        run: npm test

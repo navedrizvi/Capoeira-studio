@@ -1,5 +1,7 @@
 # Requirements Document - Capoeira Sequencia Beta MVP: Au Pose Strip (v5)
 
+> Agent note: this is part of an agent-neutral spec pack. Start with `00-agent-brief.md`, then use this file as the normative product contract.
+
 ## Introduction
 
 This spec supersedes the broader v4 plan for the immediate beta. The beta goal is to start the product by doing one movement well: `au`. The deliverable is a local, filesystem-backed TypeScript app that renders a five-panel front-facing stick-figure sequence for Au, as if the camera is looking at the stick figure's face.

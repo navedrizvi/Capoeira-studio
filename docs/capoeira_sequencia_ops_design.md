@@ -356,7 +356,7 @@ Rationale:
 
 ```text
 repo/
-  .kiro/specs/capoeira-sequencia-mvp/
+  specs/capoeira-sequencia-mvp/
     requirements.md
     design.md
     lld-module-contracts.md

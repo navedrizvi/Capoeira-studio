@@ -1,5 +1,7 @@
 # Implementation Plan - Capoeira Sequencia Beta MVP: Au Pose Strip (v5)
 
+> Agent note: this is part of an agent-neutral spec pack. Read `00-agent-brief.md`, `requirements.md`, and `design.md` before using this checklist.
+
 ## Overview
 
 Build the smallest useful beta: one hand-authored `au` movement JSON file rendered as five front-facing SVG stick-figure panels. Keep the core in TypeScript. Ignore Rust for this beta.

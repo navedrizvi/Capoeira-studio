@@ -43,21 +43,21 @@
       "label": "CP2 - one-hand entry",
       "role": "entry_tilt",
       "joints": {
-        "head": { "x": 0.16, "y": 0.72, "z": 0 },
-        "neck": { "x": 0.08, "y": 0.8, "z": 0 },
-        "left_shoulder": { "x": -0.1, "y": 0.9, "z": 0.02 },
-        "right_shoulder": { "x": 0.22, "y": 0.66, "z": 0.02 },
-        "left_elbow": { "x": -0.24, "y": 1.06, "z": 0.02 },
-        "right_elbow": { "x": 0.28, "y": 0.34, "z": 0.01 },
-        "left_wrist": { "x": -0.38, "y": 1.24, "z": 0 },
-        "right_wrist": { "x": 0.36, "y": 0.02, "z": 0 },
-        "pelvis": { "x": -0.28, "y": 0.98, "z": 0 },
-        "left_hip": { "x": -0.42, "y": 0.9, "z": 0 },
-        "right_hip": { "x": -0.16, "y": 1.06, "z": 0 },
-        "left_knee": { "x": -0.66, "y": 0.42, "z": 0 },
-        "right_knee": { "x": -0.46, "y": 1.42, "z": 0.01 },
-        "left_ankle": { "x": -0.86, "y": 0.04, "z": 0 },
-        "right_ankle": { "x": -0.76, "y": 1.72, "z": 0 }
+        "head": { "x": 0.22, "y": 0.62, "z": 0 },
+        "neck": { "x": 0.08, "y": 0.7, "z": 0 },
+        "left_shoulder": { "x": -0.04, "y": 0.77, "z": 0.02 },
+        "right_shoulder": { "x": 0.1, "y": 0.56, "z": 0.02 },
+        "left_elbow": { "x": 0.24, "y": 0.94, "z": 0.02 },
+        "right_elbow": { "x": 0.13, "y": 0.28, "z": 0.01 },
+        "left_wrist": { "x": 0.48, "y": 1.12, "z": 0 },
+        "right_wrist": { "x": 0.18, "y": 0.02, "z": 0 },
+        "pelvis": { "x": -0.18, "y": 0.82, "z": 0 },
+        "left_hip": { "x": -0.3, "y": 0.88, "z": 0 },
+        "right_hip": { "x": -0.18, "y": 0.72, "z": 0 },
+        "left_knee": { "x": -0.7, "y": 1.18, "z": 0 },
+        "right_knee": { "x": -0.46, "y": 0.34, "z": 0.01 },
+        "left_ankle": { "x": -1.08, "y": 1.52, "z": 0 },
+        "right_ankle": { "x": -0.62, "y": 0.08, "z": 0 }
       },
       "body": {
         "ground_contacts": ["right_hand"],
@@ -65,7 +65,7 @@
       },
       "angles": {
         "rotation_degrees": 55,
-        "notes": "Reference pose 1: one hand supports the floor, torso tips sideways, and both legs sweep left with one high and one low."
+        "notes": "Reference pose 1: right hand supports the floor, head and free hand stay to the right of the torso, and both legs sweep left in a C shape."
       },
       "phase": {
         "entrada": "Plant one hand and tip the body sideways as the legs begin to pass over.",
@@ -112,21 +112,21 @@
       "label": "CP4 - one-hand exit",
       "role": "exit_tilt",
       "joints": {
-        "head": { "x": -0.16, "y": 0.72, "z": 0 },
-        "neck": { "x": -0.08, "y": 0.8, "z": 0 },
-        "left_shoulder": { "x": -0.22, "y": 0.66, "z": 0.02 },
-        "right_shoulder": { "x": 0.1, "y": 0.9, "z": 0.02 },
-        "left_elbow": { "x": -0.28, "y": 0.34, "z": 0.01 },
-        "right_elbow": { "x": 0.24, "y": 1.06, "z": 0.02 },
-        "left_wrist": { "x": -0.36, "y": 0.02, "z": 0 },
-        "right_wrist": { "x": 0.38, "y": 1.24, "z": 0 },
-        "pelvis": { "x": 0.28, "y": 0.98, "z": 0 },
-        "left_hip": { "x": 0.16, "y": 1.06, "z": 0 },
-        "right_hip": { "x": 0.42, "y": 0.9, "z": 0 },
-        "left_knee": { "x": 0.46, "y": 1.42, "z": 0.01 },
-        "right_knee": { "x": 0.66, "y": 0.42, "z": 0 },
-        "left_ankle": { "x": 0.76, "y": 1.72, "z": 0 },
-        "right_ankle": { "x": 0.86, "y": 0.04, "z": 0 }
+        "head": { "x": -0.22, "y": 0.9, "z": 0 },
+        "neck": { "x": -0.08, "y": 0.78, "z": 0 },
+        "left_shoulder": { "x": -0.1, "y": 0.58, "z": 0.02 },
+        "right_shoulder": { "x": 0.04, "y": 0.84, "z": 0.02 },
+        "left_elbow": { "x": -0.18, "y": 0.3, "z": 0.01 },
+        "right_elbow": { "x": 0.18, "y": 1.12, "z": 0.02 },
+        "left_wrist": { "x": -0.26, "y": 0.04, "z": 0 },
+        "right_wrist": { "x": 0.28, "y": 1.4, "z": 0 },
+        "pelvis": { "x": 0.22, "y": 0.66, "z": 0 },
+        "left_hip": { "x": 0.14, "y": 0.58, "z": 0 },
+        "right_hip": { "x": 0.34, "y": 0.66, "z": 0 },
+        "left_knee": { "x": 0.38, "y": 0.24, "z": 0 },
+        "right_knee": { "x": 0.68, "y": 0.8, "z": 0.01 },
+        "left_ankle": { "x": 0.56, "y": 0.06, "z": 0 },
+        "right_ankle": { "x": 1.02, "y": 0.72, "z": 0 }
       },
       "body": {
         "ground_contacts": ["left_hand"],
@@ -134,7 +134,7 @@
       },
       "angles": {
         "rotation_degrees": 125,
-        "notes": "Reference pose 4: the opposite hand supports the floor while the body tips sideways and the legs sweep through to the exit."
+        "notes": "Reference pose 4: left hand catches the floor, free hand rises above the head, and both legs sweep right with one dropping and one held outward."
       },
       "phase": {
         "exit": "Catch the exit on one hand as the legs finish sweeping through.",

@@ -5,7 +5,7 @@ Audience: builder + platform engineer
 Scope: post-MVP hosted deployment, public sharing, and optional cloud-backed libraries  
 Last pricing/context check: 2026-04-20
 
-> **MVP source-of-truth note:** Use `.kiro/specs/capoeira-sequencia-mvp/` for current MVP architecture. Older references in this hosting note to Rust schemas, local parser providers, or flat-file library storage are long-term/deprecated context unless reintroduced by the Kiro specs.
+> **MVP source-of-truth note:** Use `specs/capoeira-sequencia-mvp/` for current MVP architecture. Older references in this hosting note to Rust schemas, local parser providers, or flat-file library storage are long-term/deprecated context unless reintroduced by the current spec pack.
 
 ---
 

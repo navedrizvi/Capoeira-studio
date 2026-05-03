@@ -9,9 +9,6 @@ status:
 files:
     rg --files -uu
 
-check-gitops:
-    ./scripts/check_gitops.sh
-
 test:
     npm test
 

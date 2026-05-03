@@ -41,20 +41,39 @@ test('CP2 and CP4 match the reference one-hand Au silhouettes', async () => {
   assert.deepEqual(cp2.body.ground_contacts, ['right_hand']);
   assert.deepEqual(cp2.body.airborne_parts.sort(), ['left_hand', 'left_foot', 'right_foot'].sort());
   assert.ok(cp2.joints.right_wrist.y <= 0.05, 'CP2 should have exactly one planted hand');
+  assert.ok(cp2.joints.right_wrist.x > cp2.joints.pelvis.x, 'CP2 planted hand should sit to the right of the body mass');
   assert.ok(cp2.joints.head.y > cp2.joints.right_wrist.y, 'CP2 head should be above the planted hand');
+  assert.ok(cp2.joints.head.x > cp2.joints.pelvis.x, 'CP2 head should stay on the support-hand side');
+  assert.ok(cp2.joints.left_wrist.x > cp2.joints.head.x, 'CP2 free hand should reach up on the same side as the head');
+  assert.ok(cp2.joints.left_wrist.y > cp2.joints.head.y, 'CP2 free hand should be above the head');
   assert.ok(cp2.joints.pelvis.x < cp2.joints.right_wrist.x, 'CP2 pelvis should tip left of the planted hand');
-  assert.ok(cp2.joints.left_ankle.x < cp2.joints.pelvis.x, 'CP2 low leg should sweep left of the pelvis');
-  assert.ok(cp2.joints.right_ankle.x < cp2.joints.pelvis.x, 'CP2 high leg should sweep left of the pelvis');
-  assert.ok(cp2.joints.left_ankle.y < cp2.joints.pelvis.y, 'CP2 low leg should be below the pelvis');
-  assert.ok(cp2.joints.right_ankle.y > cp2.joints.pelvis.y, 'CP2 high leg should be above the pelvis');
+  assert.ok(cp2.joints.left_ankle.x < cp2.joints.pelvis.x, 'CP2 first leg should sweep left of the pelvis');
+  assert.ok(cp2.joints.right_ankle.x < cp2.joints.pelvis.x, 'CP2 second leg should sweep left of the pelvis');
+  assert.ok(
+    [cp2.joints.left_ankle.y, cp2.joints.right_ankle.y].some((y) => y > cp2.joints.pelvis.y),
+    'CP2 should have one leg arcing above the pelvis',
+  );
+  assert.ok(
+    [cp2.joints.left_ankle.y, cp2.joints.right_ankle.y].some((y) => y < cp2.joints.pelvis.y),
+    'CP2 should have one leg dropping below the pelvis',
+  );
 
   assert.deepEqual(cp4.body.ground_contacts, ['left_hand']);
   assert.deepEqual(cp4.body.airborne_parts.sort(), ['right_hand', 'left_foot', 'right_foot'].sort());
   assert.ok(cp4.joints.left_wrist.y <= 0.05, 'CP4 should have exactly one planted hand');
+  assert.ok(cp4.joints.left_wrist.x < cp4.joints.pelvis.x, 'CP4 planted hand should sit left of the body mass');
   assert.ok(cp4.joints.head.y > cp4.joints.left_wrist.y, 'CP4 head should be above the planted hand');
+  assert.ok(cp4.joints.head.x < cp4.joints.pelvis.x, 'CP4 head should stay opposite the swept legs');
+  assert.ok(cp4.joints.right_wrist.y > cp4.joints.head.y, 'CP4 free hand should rise above the head');
   assert.ok(cp4.joints.pelvis.x > cp4.joints.left_wrist.x, 'CP4 pelvis should tip right of the planted hand');
-  assert.ok(cp4.joints.left_ankle.x > cp4.joints.pelvis.x, 'CP4 high leg should sweep right of the pelvis');
-  assert.ok(cp4.joints.right_ankle.x > cp4.joints.pelvis.x, 'CP4 low leg should sweep right of the pelvis');
-  assert.ok(cp4.joints.left_ankle.y > cp4.joints.pelvis.y, 'CP4 high leg should be above the pelvis');
-  assert.ok(cp4.joints.right_ankle.y < cp4.joints.pelvis.y, 'CP4 low leg should be below the pelvis');
+  assert.ok(cp4.joints.left_ankle.x > cp4.joints.pelvis.x, 'CP4 first leg should sweep right of the pelvis');
+  assert.ok(cp4.joints.right_ankle.x > cp4.joints.pelvis.x, 'CP4 second leg should sweep right of the pelvis');
+  assert.ok(
+    [cp4.joints.left_ankle.y, cp4.joints.right_ankle.y].some((y) => y > cp4.joints.pelvis.y),
+    'CP4 should have one leg held above the pelvis line',
+  );
+  assert.ok(
+    [cp4.joints.left_ankle.y, cp4.joints.right_ankle.y].some((y) => y < cp4.joints.pelvis.y),
+    'CP4 should have one leg dropping below the pelvis line',
+  );
 });

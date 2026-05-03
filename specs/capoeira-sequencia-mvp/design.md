@@ -1,5 +1,7 @@
 # Design Document - Capoeira Sequencia Beta MVP: Au Pose Strip (v5)
 
+> Agent note: this is part of an agent-neutral spec pack. Read `00-agent-brief.md` and `requirements.md` first; use this file for architecture and repo-shape decisions.
+
 ## 0. Overview
 
 The beta MVP is a local TypeScript/SVG renderer for one movement: `au`. It takes one hand-authored JSON file, validates it, projects each canonical pose into a front-facing view, and renders one five-panel stick-figure strip in the browser. The camera is treated as if it is looking at the stick figure's face.

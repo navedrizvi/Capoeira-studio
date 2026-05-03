@@ -2,11 +2,11 @@
 
 Status: active tracker
 Last updated: 2026-04-22
-Source of truth: `.kiro/specs/capoeira-sequencia-mvp/`
+Source of truth: `specs/capoeira-sequencia-mvp/`
 
 ## Purpose
 
-Track the MVP from specs to a working local product. This file is operational: it records phase status, current blockers, required human gates, and the next execution packet to create. It does not replace the Kiro requirements, design, LLD, tasks, or capture plan.
+Track the MVP from specs to a working local product. This file is operational: it records phase status, current blockers, required human gates, and the next execution packet to create. It does not replace the requirements, design, LLD, tasks, or capture plan.
 
 The MVP proof is:
 
@@ -106,5 +106,5 @@ First ship also includes:
 
 | Date | Item | Evidence |
 |---|---|---|
-| 2026-04-22 | Specs updated to Movement Studio / glossary-connection-first posture | `.kiro/specs/capoeira-sequencia-mvp/` v4 docs |
+| 2026-04-22 | Specs updated to Movement Studio / glossary-connection-first posture | `specs/capoeira-sequencia-mvp/` v4 docs |
 | 2026-04-22 | MVP execution tracker created | `docs/execution-plan-tracker.md` |

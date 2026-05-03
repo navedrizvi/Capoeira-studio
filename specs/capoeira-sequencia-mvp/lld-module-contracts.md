@@ -1,8 +1,9 @@
 # Low-Level Design - Module Contracts: Au Pose Strip Beta (v5)
 
-> Audience: implementation agents building the beta.
+> Audience: any implementation agent building the beta.
 > Authority: subordinate to `requirements.md` and `design.md`.
 > Scope: TypeScript, hand-authored Au JSON, SVG renderer, local static server. No Rust/WASM.
+> Start: read `00-agent-brief.md` before applying these contracts.
 
 ## LLD-1: Domain Constants
 

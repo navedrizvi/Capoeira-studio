@@ -2,6 +2,8 @@
 
 Local TypeScript core for rendering canonical capoeira movement poses.
 
+Current specs live in `specs/capoeira-sequencia-mvp/`.
+
 ## Au Beta CLI
 
 Render the beta Au stick-figure canonical poses:
