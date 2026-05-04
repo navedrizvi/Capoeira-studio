@@ -92,7 +92,9 @@ export function renderMovementStripSvg(
   const panels = movement.pose_atoms.map((canonicalPose, index) => {
     const pose = projectPose(canonicalPose, box);
     const x = index * (width + PANEL_GAP);
-    const labelOverride = `CP ${index + 1} - ${pose.label}`;
+    const rawLabel = options.labelOverride ?? pose.label;
+    const resolvedLabel = rawLabel.replaceAll('{kick}', movement.name);
+    const labelOverride = `CP ${index + 1} - ${resolvedLabel}`;
     const panelOptions = { ...renderOptions, labelOverride };
 
     return [

@@ -1,0 +1,65 @@
+{
+  "movement_id": "bencao",
+  "movement_name": "Bencao",
+  "renderer": "stick-figure-svg",
+  "output_mode": "strip",
+  "generated_views": [
+    "front"
+  ],
+  "domain_contract": "pose_atoms -> reversible_movement_function -> resolved_render_view",
+  "projection_scope": "global_universe",
+  "pose_interface": {
+    "entry": "GINGA_RLB",
+    "through": [
+      "MLF_CP2",
+      "BENCAO_IMPACT",
+      "BENCAO_LANDING"
+    ],
+    "exit": "GINGA_RLB"
+  },
+  "pose_atoms": [
+    {
+      "id": "GINGA_RLB",
+      "ordinal": 1,
+      "slug": "bencao-cp1-ginga-rlb",
+      "label": "Ginga (right leg back)",
+      "role": "ginga_stance",
+      "files": {}
+    },
+    {
+      "id": "MLF_CP2",
+      "ordinal": 2,
+      "slug": "bencao-cp2-mlf-cp2",
+      "label": "right leg step in",
+      "role": "kick_prepare",
+      "files": {}
+    },
+    {
+      "id": "BENCAO_IMPACT",
+      "ordinal": 3,
+      "slug": "bencao-cp3-bencao-impact",
+      "label": "{kick} impact",
+      "role": "kick_start",
+      "files": {}
+    },
+    {
+      "id": "BENCAO_LANDING",
+      "ordinal": 4,
+      "slug": "bencao-cp4-bencao-landing",
+      "label": "{kick} landing",
+      "role": "kick_recovery",
+      "files": {}
+    },
+    {
+      "id": "GINGA_RLB",
+      "ordinal": 5,
+      "slug": "bencao-cp5-ginga-rlb",
+      "label": "Ginga (right leg back)",
+      "role": "ginga_stance",
+      "files": {}
+    }
+  ],
+  "strips": {
+    "front": "bencao-front-strip.svg"
+  }
+}

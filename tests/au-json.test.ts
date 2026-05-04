@@ -13,6 +13,7 @@ const EXPECTED_MOVEMENT_POSE_ORDERS = new Map([
   ['ginga', ['GINGA_RLB', 'COCORINHA', 'GINGA_LLB', 'COCORINHA', 'GINGA_RLB']],
   ['cocorinha', ['AU_CP2', 'COCORINHA', 'AU_CP2']],
   ['meia_lua_de_frente', ['GINGA_RLB', 'MLF_CP2', 'MLF_CP4', 'MLF_CP3', 'MLF_CP6', 'MLF_CP5', 'GINGA_RLB']],
+  ['bencao', ['GINGA_RLB', 'MLF_CP2', 'BENCAO_IMPACT', 'BENCAO_LANDING', 'GINGA_RLB']],
   ['queixada', ['GINGA_RLB', 'ESQUIVA_DE_LADO', 'Q_CP3', 'Q_LOAD', 'Q_IMPACT', 'Q_CP4', 'GINGA_LLB']],
   ['esquiva_de_lado', ['GINGA_RLB', 'ESQUIVA_DE_LADO', 'GINGA_RLB']],
   ['step_fienta', ['GINGA_RLB', 'STEP_FIENTA', 'ESQUIVA_DE_LADO', 'STEP_FIENTA_BACK', 'GINGA_RLB']],
@@ -90,6 +91,32 @@ test('Step Fienta CP4 steps back with the CP2 silhouette', async () => {
   assert.deepEqual(cp4.joints, cp2.joints);
   assert.deepEqual(cp4.body, cp2.body);
   assert.equal(cp4.angles.rotation_degrees, cp2.angles.rotation_degrees);
+});
+
+test('Bencao impact uses the Queixada impact figure', async () => {
+  const universe = await loadUniverse();
+  const bencao = resolveMovement(universe, 'bencao');
+  const source = universe.pose_atoms.find((pose) => pose.id === 'Q_IMPACT');
+  const impact = bencao.pose_atoms[2];
+
+  assert.ok(source);
+  assert.equal(impact.id, 'BENCAO_IMPACT');
+  assert.equal(impact.label, '{kick} impact');
+  assert.deepEqual(impact.joints, source.joints);
+  assert.deepEqual(impact.body, source.body);
+});
+
+test('Bencao landing uses the Meia Lua step-in figure', async () => {
+  const universe = await loadUniverse();
+  const bencao = resolveMovement(universe, 'bencao');
+  const source = universe.pose_atoms.find((pose) => pose.id === 'MLF_CP2');
+  const landing = bencao.pose_atoms[3];
+
+  assert.ok(source);
+  assert.equal(landing.id, 'BENCAO_LANDING');
+  assert.equal(landing.label, '{kick} landing');
+  assert.deepEqual(landing.joints, source.joints);
+  assert.deepEqual(landing.body, source.body);
 });
 
 test('Queixada CP4 uses the Meia Lua side extension figure as-is', async () => {

@@ -57,6 +57,7 @@ Phase 2 expanded the universe to include `Ginga`, `Meia Lua de Frente`, `Queixad
 | Esquiva de Lado | <img src="output-movements/esquiva_de_lado/test-runs/cli-strip/esquiva_de_lado-front-strip.svg" alt="Esquiva de Lado front pose strip"> |
 | Step Fienta | <img src="output-movements/step_fienta/test-runs/cli-strip/step_fienta-front-strip.svg" alt="Step Fienta front pose strip"> |
 | Queixada | <img src="output-movements/queixada/test-runs/cli-strip/queixada-front-strip.svg" alt="Queixada front pose strip"> |
+| Bênção | <img src="output-movements/bencao/test-runs/cli-strip/bencao-front-strip.svg" alt="Bencao front pose strip"> |
 | Martelo - front leg - land sideways |  |
 | Martelo - front leg - land back |  |
 | Martelo - back leg - land sideways |  |
