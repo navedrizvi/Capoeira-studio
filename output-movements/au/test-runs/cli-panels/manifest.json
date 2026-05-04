@@ -1,6 +1,6 @@
 {
-  "movement_id": "au",
-  "movement_name": "Au",
+  "id": "au",
+  "name": "Au",
   "renderer": "stick-figure-svg",
   "output_mode": "panels",
   "generated_views": [
@@ -8,17 +8,6 @@
   ],
   "domain_contract": "pose_atoms -> reversible_movement_function -> resolved_render_view",
   "projection_scope": "global_universe",
-  "pose_interface": {
-    "entry": "GINGA_RLB",
-    "through": [
-      "AU_CP2",
-      "AU_CP3",
-      "AU_CP4",
-      "AU_CP5",
-      "AU_CP6"
-    ],
-    "exit": "GINGA_RLB"
-  },
   "pose_atoms": [
     {
       "id": "GINGA_RLB",
@@ -91,5 +80,18 @@
       }
     }
   ],
-  "strips": {}
+  "strips": {},
+  "movement_id": "au",
+  "movement_name": "Au",
+  "pose_interface": {
+    "entry": "GINGA_RLB",
+    "through": [
+      "AU_CP2",
+      "AU_CP3",
+      "AU_CP4",
+      "AU_CP5",
+      "AU_CP6"
+    ],
+    "exit": "GINGA_RLB"
+  }
 }

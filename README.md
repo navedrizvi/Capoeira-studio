@@ -43,7 +43,7 @@ output-movements/au/au/stick-figure/
 
 The domain data lives in `content/movements/universe.json`. Pose atoms are stored once at the top level; movements reference them through a reversible `pose_interface` before the CLI resolves them for rendering.
 
-Phase 2 expanded the universe to include `Ginga`, `Meia Lua de Frente`, `Queixada`, `Cocorinha`, `Esquiva de Lado`, `Step Fienta`, `Au de uma mão`, and `Au sem mão`. It now continues with Queixada rework plus placeholder glossary entries for Martelo, Armada, Chapa, and Meia Lua de Compasso.
+Phase 2 expanded the universe to include `Ginga`, `Meia Lua de Frente`, `Queixada`, `Cocorinha`, `Esquiva de Lado`, `Step Fienta`, `Au de uma mão`, `Au sem mão`, and `Bênção`. It now continues by completing the blank README glossary rows for the four Martelo variants, Chapa, Armada, and the two Meia Lua de Compasso variants.
 
 ## Movement Glossary
 
@@ -55,7 +55,7 @@ Phase 2 expanded the universe to include `Ginga`, `Meia Lua de Frente`, `Queixad
 | Au sem mão | <img src="output-movements/au_sem_mao/test-runs/cli-strip/au_sem_mao-front-strip.svg" alt="Au sem mão front pose strip"> |
 | Meia Lua de Frente | <img src="output-movements/meia_lua_de_frente/test-runs/cli-strip/meia_lua_de_frente-front-strip.svg" alt="Meia Lua de Frente front pose strip"> |
 | Esquiva de Lado | <img src="output-movements/esquiva_de_lado/test-runs/cli-strip/esquiva_de_lado-front-strip.svg" alt="Esquiva de Lado front pose strip"> |
-| Step Fienta | <img src="output-movements/step_fienta/test-runs/cli-strip/step_fienta-front-strip.svg" alt="Step Fienta front pose strip"> |
+| Step Fienta TODO (LLM: dont remove this): add variation with cp4 as right leg step forward (forward moving) | <img src="output-movements/step_fienta/test-runs/cli-strip/step_fienta-front-strip.svg" alt="Step Fienta front pose strip"> |
 | Queixada | <img src="output-movements/queixada/test-runs/cli-strip/queixada-front-strip.svg" alt="Queixada front pose strip"> |
 | Bênção | <img src="output-movements/bencao/test-runs/cli-strip/bencao-front-strip.svg" alt="Bencao front pose strip"> |
 | Martelo - front leg - land sideways |  |
@@ -66,32 +66,3 @@ Phase 2 expanded the universe to include `Ginga`, `Meia Lua de Frente`, `Queixad
 | Armada |  |
 | Meia Lua de Compasso - two hands |  |
 | Meia Lua de Compasso - one hand |  |
-
-## Full Refresh & Testing
-
-To run the full validation pipeline (build, test, and refresh all README artifacts):
-
-```bash
-npm test
-```
-
-Normal integration tests render to system temp directories; the `npm test` pipeline is now configured to automatically trigger `render:readme` upon success. The README artifact refresh cleans its dedicated output directories before regenerating, so stale movement art does not linger beside the current manifest.
-
-Run only the README artifact refresh:
-
-```bash
-npm run render:readme
-```
-
-Run only the CLI integration tests:
-
-```bash
-npm run test:integration
-```
-
-Manual rendered examples live under:
-
-```text
-output-movements/au/test-runs/cli-strip/
-output-movements/au/test-runs/cli-panels/
-```

@@ -6,7 +6,7 @@
 
 Phase 2 should use a practitioner-authored pattern language as an upstream sketch layer for canonical poses.
 
-The pattern language is intentionally simple: small stick figures encode which hands and legs are in front or back, and how the body moves between the two ginga positions. It is closer to a choreographic shorthand than a finished anatomical pose. It belongs to the broader movement composition feature set, where pattern language, sketches/photos, CP selection, and movement selection eventually produce concrete `Sequence` objects.
+The pattern language is intentionally simple: small stick figures encode which hands and legs are in front or back, and how the body moves between the two ginga positions. It is closer to a choreographic shorthand than a finished anatomical pose. It belongs to the broader movement composition feature set, where pattern language, sketches/photos, CP selection, and movement selection eventually produce concrete `Sequencia` objects.
 
 The pipeline should treat it as:
 
@@ -31,10 +31,12 @@ Model the Phase 2 glossary/movement set in this order:
 3. `Queixada`
    - Owner shorthand seen/heard in notes: `quesada`, `Quesada`
 
-The user-facing Phase 2 order above remains the glossary path, but the universe must also gain supporting movement definitions referenced by those patterns:
+The user-facing Phase 2 order above was the foundation path. The current remaining Phase 2 work is the blank root README glossary rows: four Martelo variants, Chapa, Armada, and two Meia Lua de Compasso variants. The universe may still carry supporting movement definitions referenced by patterns:
 
-- `Cocorinha`: Ginga's CP2/pattern middle step is Cocorinha. Ginga should be modeled as `right leg back -> Cocorinha -> left leg back`.
-- `Esquiva de Lado`: Queixada's low defensive step after `Step Fienta` is Esquiva de Lado, also heard in owner shorthand as `Esquiva de lado`. Add it as its own movement in the universe and reference it from Queixada's pattern metadata.
+- `Cocorinha`: separate squat evasion. It should not be Ginga's middle step.
+- `PARALELA` / `GINGA_BASE`: target upright Ginga connector between right-leg-back and left-leg-back.
+- `Esquiva de Lado`: low side evasion, also heard in owner shorthand as `Esquiva de lado`.
+- `Step Finta`: user-facing spelling for the support feint currently slugged as `step_fienta`.
 
 ## Core Pattern Concepts
 
@@ -44,7 +46,7 @@ The first useful abstraction is not full skeleton geometry. It is front/back lim
 - A **front limb** is the limb visually/kinetically presented toward the opponent/camera in the pattern sketch.
 - A **back limb** is the limb withdrawn behind the body line in the pattern sketch.
 - A **pattern step** is a simple stick-figure state plus arrows/marks showing which limb changes relation.
-- A **submovement reference** marks a pattern step that is also a named movement in the universe, such as Cocorinha inside Ginga or Esquiva de lado inside Queixada.
+- A **submovement reference** marks a pattern step that is also a named movement in the universe, such as Esquiva de lado inside Queixada. Ginga's middle connector should be an upright base/paralela atom, not Cocorinha.
 - A **movement pattern** is an ordered sequence of pattern steps.
 - A **parity** records whether a movement exits in the same ginga-side state or the opposite ginga-side state.
 
@@ -56,7 +58,7 @@ The owner called out the most important semantic rule:
 
 | Movement | Start/End Relationship |
 | --- | --- |
-| `Ginga` | Ends in the opposite ginga position |
+| `Ginga` | Ends in the opposite ginga position; target path is RLB -> Paralela/Ginga Base -> LLB |
 | `Meia Lua de Frente` | Ends in the same ginga position |
 | `Queixada` | Ends in the opposite ginga position |
 | `Au` | Should be updated additively: right-leg-back ginga start, existing five core Au CPs, right-leg-back ginga end, seven CPs total |
@@ -67,9 +69,9 @@ This parity matters because later composition can use it before the exact CP geo
 
 | Parent Movement | Pattern Step / CP | Referenced Movement | Meaning |
 | --- | --- | --- | --- |
-| `Ginga` | CP2 / middle step | `Cocorinha` | Ginga passes through Cocorinha between right-leg-back and left-leg-back positions |
-| `Queixada` | CP2 | `Step Fienta` | Placeholder setup CP inserted between CP1 and Esquiva de Lado |
-| `Queixada` | CP3 | `Esquiva de Lado` | Proper low evasion support movement after Step Fienta |
+| `Ginga` | CP2 / middle step | `PARALELA` / `GINGA_BASE` target | Ginga passes through an upright neutral base, not Cocorinha |
+| `Queixada` | CP2 | `Step Finta` target / `step_fienta` legacy slug | Setup feint; rename user-facing spelling deliberately |
+| `Queixada` | CP3 | `Esquiva de Lado` | Low evasion support movement after the setup feint when the owner keeps that path |
 
 These references should be structured metadata, not just prose. A future `MovementPattern.steps[].movement_ref` field should point to the supporting movement id once that movement exists in the universe.
 

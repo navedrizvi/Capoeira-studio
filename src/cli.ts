@@ -3,15 +3,18 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { parseCapoeiraUniverseJson, resolveMovement } from './domain/schema.js';
+import { resolveSequencia } from './domain/sequencia.js';
 import { computeProjectionBox } from './render/project.js';
 import { renderMovementStripSvg, renderPoseSvgFromCanonical } from './render/svgRenderer.js';
 import type { View } from './render/svgRenderer.js';
 
 type CliOptions = {
-  movement: string;
+  id: string;
   outDir: string;
   views: View[];
   mode: OutputMode;
+  isSequencia: boolean;
+  movement_refs?: string[];
 };
 
 type OutputMode = 'strip' | 'panels' | 'both';
@@ -21,40 +24,54 @@ async function main(): Promise<void> {
 
   const movementPath = path.resolve(process.cwd(), 'content/movements/universe.json');
   const universe = parseCapoeiraUniverseJson(JSON.parse(await readFile(movementPath, 'utf8')));
-  const movement = resolveMovement(universe, options.movement);
-  
-  // DOMAIN REASONING: Use the entire universe to compute the projection box.
-  // This ensures that building blocks (like GINGA_RLB) look identical and consistent 
-  // regardless of which movement strip they appear in.
-  const box = computeProjectionBox(universe.pose_atoms);
+
+  const resolved = options.isSequencia
+    ? resolveSequencia(universe, { id: options.id, movement_refs: options.movement_refs ?? [] })
+    : resolveMovement(universe, options.id);
+
+  const box = computeProjectionBox([...universe.pose_atoms, ...resolved.pose_atoms]);
 
   const outRoot = path.resolve(process.cwd(), options.outDir);
   const written: string[] = [];
   const writes: Array<Promise<void>> = [];
-  
-  const manifest = {
-    movement_id: movement.id,
-    movement_name: movement.name,
+
+  const displayName = 'name' in resolved ? resolved.name : resolved.id;
+  const manifest: Record<string, unknown> = {
+    id: resolved.id,
+    name: displayName,
     renderer: 'stick-figure-svg',
     output_mode: options.mode,
     generated_views: options.views,
-    domain_contract: 'pose_atoms -> reversible_movement_function -> resolved_render_view',
+    domain_contract: options.isSequencia
+      ? 'sequencia -> movement_composition -> resolved_render_strip'
+      : 'pose_atoms -> reversible_movement_function -> resolved_render_view',
     projection_scope: 'global_universe',
-    pose_interface: movement.pose_interface,
-    pose_atoms: movement.pose_atoms.map((pose, index) => ({
+    pose_atoms: resolved.pose_atoms.map((pose, index) => ({
       id: pose.id,
       ordinal: index + 1,
-      slug: panelSlug(movement.id, pose.id, index),
+      slug: panelSlug(resolved.id, pose.id, index),
       label: pose.label,
       role: pose.role,
       files: shouldWritePanels(options.mode)
-        ? Object.fromEntries(options.views.map((view) => [view, `${view}/${panelSlug(movement.id, pose.id, index)}.svg`]))
+        ? Object.fromEntries(options.views.map((view) => [view, `${view}/${panelSlug(resolved.id, pose.id, index)}.svg`]))
         : {},
     })),
     strips: shouldWriteStrip(options.mode)
-      ? Object.fromEntries(options.views.map((view) => [view, `${movement.id}-${view}-strip.svg`]))
+      ? Object.fromEntries(options.views.map((view) => [view, stripFileName(resolved.id, view, options.isSequencia)]))
       : {},
   };
+
+  if ('movement_segments' in resolved) {
+    manifest.movement_refs = resolved.movement_refs;
+    manifest.movement_segments = resolved.movement_segments;
+    manifest.stance_trace = resolved.stance_trace;
+    manifest.entry_stance = resolved.entry_stance;
+    manifest.exit_stance = resolved.exit_stance;
+  } else {
+    manifest.movement_id = resolved.id;
+    manifest.movement_name = resolved.name;
+    manifest.pose_interface = resolved.pose_interface;
+  }
 
   await mkdir(outRoot, { recursive: true });
 
@@ -63,9 +80,9 @@ async function main(): Promise<void> {
 
     if (shouldWritePanels(options.mode)) {
       await mkdir(viewDir, { recursive: true });
-      for (const [index, pose] of movement.pose_atoms.entries()) {
+      for (const [index, pose] of resolved.pose_atoms.entries()) {
         const poseId = pose.id;
-        const fileName = `${panelSlug(movement.id, poseId, index)}.svg`;
+        const fileName = `${panelSlug(resolved.id, poseId, index)}.svg`;
         const outputPath = path.join(viewDir, fileName);
         const sequentialLabel = `CP ${index + 1} - ${pose.label}`;
         writes.push(writeFile(outputPath, renderPoseSvgFromCanonical(pose, box, { labelOverride: sequentialLabel }), 'utf8'));
@@ -74,8 +91,8 @@ async function main(): Promise<void> {
     }
 
     if (shouldWriteStrip(options.mode)) {
-      const stripPath = path.join(outRoot, `${movement.id}-${view}-strip.svg`);
-      writes.push(writeFile(stripPath, renderMovementStripSvg(movement, view, box), 'utf8'));
+      const stripPath = path.join(outRoot, stripFileName(resolved.id, view, options.isSequencia));
+      writes.push(writeFile(stripPath, renderMovementStripSvg(resolved, view, box), 'utf8'));
       written.push(stripPath);
     }
   }
@@ -85,29 +102,50 @@ async function main(): Promise<void> {
   written.push(manifestPath);
 
   const indexPath = path.join(outRoot, 'index.html');
-  writes.push(writeFile(indexPath, renderIndexHtml(movement.id, options.views, options.mode, movement.pose_atoms), 'utf8'));
+  writes.push(writeFile(indexPath, renderIndexHtml(resolved.id, options.views, options.mode, resolved.pose_atoms, options.isSequencia), 'utf8'));
   written.push(indexPath);
 
   await Promise.all(writes);
 
-  process.stdout.write(`Rendered ${movement.name} CP images to ${outRoot}\n`);
+  process.stdout.write(`Rendered ${displayName} CP images to ${outRoot}\n`);
   for (const file of written) {
     process.stdout.write(`- ${path.relative(process.cwd(), file)}\n`);
   }
 }
 
 function parseArgs(args: string[]): CliOptions {
-  const movement = args[0];
-  if (!movement || movement === '--help' || movement === '-h') {
-    printHelp();
-    process.exit(movement ? 0 : 1);
+  let isSequencia = false;
+  let movementId = '';
+  let movement_refs: string[] = [];
+
+  if (args[0] === '--sequencia') {
+    isSequencia = true;
+    let i = 1;
+    while (i < args.length && !args[i].startsWith('--')) {
+      movement_refs.push(args[i]);
+      i++;
+    }
+    movementId = movement_refs.join('-');
+    if (movement_refs.length === 0) {
+      throw new Error('--sequencia requires at least one movement id');
+    }
+    args = args.slice(i);
+  } else {
+    movementId = args[0];
+    if (!movementId || movementId === '--help' || movementId === '-h') {
+      printHelp();
+      process.exit(movementId ? 0 : 1);
+    }
+    args = args.slice(1);
   }
 
-  let outDir = `output-movements/${movement}/${movement}/stick-figure`;
+  let outDir = isSequencia
+    ? `output-movements/_sequencias/${movementId}`
+    : `output-movements/${movementId}/${movementId}/stick-figure`;
   let viewArg = 'front';
   let modeArg = 'both';
 
-  for (let index = 1; index < args.length; index += 1) {
+  for (let index = 0; index < args.length; index += 1) {
     const arg = args[index];
     if (arg === '--out') {
       outDir = readOptionValue(args, index, '--out');
@@ -125,7 +163,7 @@ function parseArgs(args: string[]): CliOptions {
 
   const views = parseViews(viewArg);
   const mode = parseMode(modeArg);
-  return { movement, outDir, views, mode };
+  return { id: movementId, outDir, views, mode, isSequencia, movement_refs };
 }
 
 function readOptionValue(args: string[], index: number, option: string): string {
@@ -151,11 +189,12 @@ function renderIndexHtml(
   views: View[],
   mode: OutputMode,
   poses: readonly { id: string }[],
+  isSequencia: boolean,
 ): string {
   const sections = views.map((view) => {
     const label = `${movementId.toUpperCase()} - Front View`;
     if (shouldWriteStrip(mode)) {
-      return `<section><h2>${label}</h2><img src="./${movementId}-${view}-strip.svg" alt="${label} pose strip"></section>`;
+      return `<section><h2>${label}</h2><img src="./${stripFileName(movementId, view, isSequencia)}" alt="${label} pose strip"></section>`;
     }
     const panels = poses.map((pose, index) => {
       const fileName = `${view}/${panelSlug(movementId, pose.id, index)}.svg`;
@@ -191,16 +230,21 @@ function renderIndexHtml(
 
 function printHelp(): void {
   process.stdout.write(`Usage:
-  npm run cli -- au [--mode strip|panels|both] [--out output-movements/au/au/stick-figure] [--view front]
+  npm run cli -- <movement_id> [--mode strip|panels|both] [--out dir] [--view front]
+  npm run cli -- --sequencia <m1> <m2> ... [--mode strip|panels|both] [--out dir] [--view front]
 
 Examples:
   npm run cli -- au --mode strip --out output-movements/au/manual-runs/au-single-svg
-  npm run cli -- au --mode panels --out output-movements/au/manual-runs/au-panels
+  npm run cli -- --sequencia au au --mode strip
 `);
 }
 
 function panelSlug(movementId: string, poseId: string, index: number): string {
   return `${movementId}-cp${index + 1}-${poseId.toLowerCase().replaceAll('_', '-')}`;
+}
+
+function stripFileName(id: string, view: View, isSequencia: boolean): string {
+  return isSequencia ? `${view}-strip.svg` : `${id}-${view}-strip.svg`;
 }
 
 function shouldWritePanels(mode: OutputMode): boolean {

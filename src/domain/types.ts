@@ -61,11 +61,33 @@ export type BodyPart =
   | 'right_knee'
   | 'pelvis';
 
-export type PoseRole = string;
+export type PoseRole =
+  | 'aerial_entry'
+  | 'aerial_exit'
+  | 'aerial_inversion'
+  | 'entry_tilt'
+  | 'evasion'
+  | 'exit_tilt'
+  | 'ginga_stance'
+  | 'inversion'
+  | 'kick_follow_through'
+  | 'kick_peak'
+  | 'kick_prepare'
+  | 'kick_recovery'
+  | 'kick_start'
+  | 'one_hand_exit'
+  | 'one_hand_inversion'
+  | 'start_exit'
+  | 'step_back'
+  | 'step_exit'
+  | 'step_feint';
 
 export type Momentum = 'creating' | 'maintaining' | 'recovering';
 export type MovementKind = 'reversible_pose_function' | 'cyclic_oscillation';
 export type GingaSide = 'left_back' | 'right_back';
+export type StanceId = 'rlb' | 'llb' | 'cocorinha' | 'esquiva_lado' | 'transient';
+export type Stance = { id: StanceId; ginga_side?: GingaSide };
+
 export type PatternLimb = 'left_hand' | 'right_hand' | 'left_leg' | 'right_leg';
 export type StartEndParity = 'same' | 'opposite';
 export type PoseMarkerKind = 'optional' | 'variation';
@@ -101,6 +123,8 @@ export type CanonicalPose = Pose & {
   label: string;
   role: PoseRole;
   markers: PoseMarker[];
+  stance: Stance;
+  derived_from?: CanonicalPoseId;
 };
 
 export type PoseInterface = {
@@ -147,13 +171,14 @@ export type Movement = {
   kind: MovementKind;
   parameters: MovementParameters;
   pose_interface: PoseInterface;
+  mirror_of?: MovementId;
   inverse?: {
     id: string;
     pose_interface: PoseInterface;
   };
   rhythm_contract: RhythmId;
   lineage_dialect: LineageId;
-  transitions: Transition[];
+  transitions?: Transition[];
   pattern?: MovementPattern;
 };
 
@@ -161,12 +186,32 @@ export type ResolvedMovement = Movement & {
   pose_atoms: CanonicalPose[];
 };
 
-// Movement composition is the higher-level authoring activity; Sequence is the concrete domain object it produces.
-export type Sequence = {
+// Movement composition is the higher-level authoring activity; Sequencia is the concrete domain object it produces.
+export type Sequencia = {
   id: string;
   movement_refs: MovementId[];
-  pose_interface: PoseInterface;
-  rhythm_contract: RhythmId;
+};
+
+export type ResolvedSequencia = {
+  id: string;
+  movement_refs: MovementId[];
+  pose_atoms: CanonicalPose[]; // collapsed, with connector dedup
+  // Segment ranges are inclusive on both ends and SHARE the connector index.
+  // For adjacent segments [a, b] and [b, c], pose_atoms[b] is both the exit of the
+  // first segment and the entry of the second. Renderers drawing dividers BETWEEN
+  // segments must place the divider at start_index, not after end_index.
+  movement_segments: Array<{
+    movement_id: MovementId;
+    start_index: number; // index into pose_atoms
+    end_index: number;
+  }>;
+  stance_trace: Array<{
+    movement_id: MovementId;
+    entry_stance: Stance;
+    exit_stance: Stance;
+  }>;
+  entry_stance: StanceId;
+  exit_stance: StanceId;
 };
 
 export type RodaState = {
@@ -197,7 +242,7 @@ export type CapoeiraUniverse = {
   name: string;
   pose_atoms: CanonicalPose[];
   movements: Movement[];
-  sequences: Sequence[];
+  sequences: Sequencia[];
   dialogues: Dialogue[];
   rhythms: Rhythm[];
   lineages: Lineage[];

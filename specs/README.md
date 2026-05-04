@@ -18,7 +18,7 @@ This `specs/` directory is the canonical source of truth for product and impleme
 10. `capoeira-sequencia-mvp/pattern-language.md` when working directly from the image-derived Phase 2 movement notes
 
 Use `mvp-resource-capture-plan.md` only when working on Au content quality or pose readability.
-Use `phase-3-handoff.md` only for later Phase 3 planning. It is not the current Phase 2 execution contract.
+Use `phase-3-handoff.md` only after the Phase 2 README movement glossary is complete. It is the current Phase 3 planning contract, not the active Phase 2 implementation contract.
 
 ## Current Scope
 
@@ -34,19 +34,20 @@ Phase 2 is active:
 owner pattern language -> multi-movement universe -> CLI-rendered glossary strips
 ```
 
-Active Phase 2 now continues with:
+Active Phase 2 now has one remaining product task: complete the root `README.md` movement glossary list with rendered, committed CLI artifacts for every blank glossary row. The pending README rows are:
 
-1. Rework `Queixada`: insert/reference `Step Fienta` between CP1 and the low evasion; keep the low evasion named `Esquiva de Lado`.
-2. Add/support `au_de_uma_mao` (`Au de uma mão`), the one-hand cartwheel.
-3. Add/support `au_sem_mao` (`Au sem mão`), the no-hand/aerial cartwheel.
-4. Add/support `Esquiva de Lado`.
-5. Add/support `Step Fienta`.
-6. Add `Martelo`.
-7. Add `Armada`.
-8. Add `Chapa`.
-9. Add `Meia Lua de Compasso`.
+1. `Martelo - front leg - land sideways`
+2. `Martelo - front leg - land back`
+3. `Martelo - back leg - land sideways`
+4. `Martelo - back leg - land back`
+5. `Chapa`
+6. `Armada`
+7. `Meia Lua de Compasso - two hands`
+8. `Meia Lua de Compasso - one hand`
 
-Do not expand Phase 2 into Phase 3 browser work, animation, parser, database product, MediaPipe capture pipeline, Rust/WASM engine, Movement Studio, hosted browser app, or ML workflow unless the specs are updated first.
+Before marking Phase 2 complete, address the high-level content-quality feedback in `docs/capoeira_feedback_5_3.md` where it affects shareable glossary truth: Ginga must not route through Cocorinha, Ginga base feet must be grounded and wide enough, kick pose order must be mechanically truthful, Bênção needs a chamber before it is treated as shareable, Cocorinha hands need a deliberate position, and naming should use `Step Finta` and `Bênção` in user-facing prose while slugs may remain ASCII.
+
+Phase 3 starts after that README glossary completion. Its target is the Sequencia Notebook MVP: free-text sequencia input, stitched strip with stance trace, loud/fixable stance mismatch feedback, deterministic mechanical clip playback, localStorage saves, whole-sequencia mirror, and variant chips. Do not expand Phase 2 into Phase 3 browser work, animation, parser, database product, MediaPipe capture pipeline, Rust/WASM engine, Movement Studio, hosted browser app, or ML workflow before the Phase 2 glossary is done.
 
 ## Agent Rules
 

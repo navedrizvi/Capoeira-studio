@@ -1,179 +1,158 @@
-# Implementation Plan - Capoeira Sequencia Beta MVP: Au Pose Strip (v5)
+# Implementation Plan - Capoeira Sequencia Beta MVP
 
-> Agent note: this is part of an agent-neutral spec pack. Read `00-agent-brief.md`, `requirements.md`, and `design.md` before using this checklist.
+> Agent note: this is part of an agent-neutral spec pack. Read `00-agent-brief.md`, `requirements.md`, `design.md`, `../system-design.md`, and `../../docs/capoeira_feedback_5_3.md` before using this checklist.
 
-## Current Repo State
+## Current Phase Split
 
-The beta CLI slice is implemented as a local TypeScript CLI and SVG renderer. The active source of truth is `content/movements/universe.json`, shaped as a small capoeira universe:
+Phase 2 is still active. Its remaining product task is to complete the root `README.md` movement glossary list with real rendered CLI artifacts for every blank row.
 
-```text
-pose_atoms -> reversible_movement_function -> resolved_render_view -> SVG output
-```
+Phase 3 begins only after those README glossary rows are complete and shareable. Phase 3 is the Sequencia Notebook MVP: composition first, deterministic clip second, local save/mirror/variants around that same path.
 
-The repo does not currently contain a Hono/local dev server or browser client source. Instead, the CLI writes SVG files plus static `index.html` preview files under `output-movements/au/...`.
-
-## Completed
+## Completed Runtime Foundation
 
 - [x] 1. Minimal TypeScript scaffold
-  - [x] 1.1 Added `package.json`, `package-lock.json`, and `tsconfig.json`
-  - [x] 1.2 Added `src/domain/` for pure domain types and validation
-  - [x] 1.3 Added `src/render/` for projection and SVG rendering
-  - [x] 1.4 Added `src/cli.ts` as the local beta entrypoint
-  - [x] 1.5 Added Node test runner coverage under `tests/`
-  - [x] 1.6 Added README commands and a movement glossary table
+  - [x] 1.1 `package.json`, `package-lock.json`, and `tsconfig.json`
+  - [x] 1.2 `src/domain/` for pure domain types and validation
+  - [x] 1.3 `src/render/` for projection and SVG rendering
+  - [x] 1.4 `src/cli.ts` as the local entrypoint
+  - [x] 1.5 Node test runner coverage under `tests/`
+  - [x] 1.6 Root README commands and movement glossary table
 
-- [x] 2. DDD-style capoeira domain core
-  - [x] 2.1 Defined 15-joint skeleton constants and bone connections in `src/domain/types.ts`
-  - [x] 2.2 Defined `Pose` and `CanonicalPose`
-  - [x] 2.3 Defined `Movement` as a `reversible_pose_function`
-  - [x] 2.4 Defined `PoseInterface` with `entry`, `through`, and `exit`
-  - [x] 2.5 Defined `ResolvedMovement` as the renderer-facing adapter
-  - [x] 2.6 Added future-facing `Sequence`, `Dialogue`, `Rhythm`, `Lineage`, `RodaState`, and `CapoeiraUniverse`
-  - [x] 2.7 Preserved the rule that persistent movements reference pose atoms and do not embed flat pose keyframes
+- [x] 2. Multi-movement capoeira domain core
+  - [x] 2.1 15-joint skeleton constants and bone connections
+  - [x] 2.2 Top-level `CanonicalPose` atoms referenced by movements
+  - [x] 2.3 `Movement` as a pose-interface function
+  - [x] 2.4 `ResolvedMovement` renderer adapter
+  - [x] 2.5 `Stance` metadata on poses
+  - [x] 2.6 `Sequencia` and `ResolvedSequencia` for ordered movement refs
+  - [x] 2.7 Runtime mirror support through `mirror_of`
+  - [x] 2.8 One-hop `derived_from` pose reuse
 
 - [x] 3. Runtime validation and movement resolution
-  - [x] 3.1 Added `parseCapoeiraUniverseJson`
-  - [x] 3.2 Added `resolveMovement`
-  - [x] 3.3 Kept `parseMovementJson` as the beta convenience path returning resolved `au`
-  - [x] 3.4 Validates top-level `pose_atoms`
-  - [x] 3.5 Validates `au.pose_interface`
-  - [x] 3.6 Validates inverse pose interface for reversible movements and allows cyclic movements without inverse
-  - [x] 3.7 Validates transitions connect adjacent referenced pose atoms
-  - [x] 3.8 Validates all five pose atoms have all 15 joints with finite coordinates
+  - [x] 3.1 Parse `content/movements/universe.json`
+  - [x] 3.2 Resolve any current movement by id
+  - [x] 3.3 Validate pose atoms, joints, finite coordinates, movement refs, rhythm refs, and lineage refs
+  - [x] 3.4 Validate stance/parity claims against entry and exit stances
+  - [x] 3.5 Derive unannotated transition pairs from `pose_interface`
+  - [x] 3.6 Resolve label templates before rendering
+  - [x] 3.7 Reject non-adjacent transition annotations
+  - [x] 3.8 Reject movement-embedded `canonical_poses`
 
-- [x] 4. Hand-authored Au domain JSON
-  - [x] 4.1 Authored `content/movements/au.json`
-  - [x] 4.2 Stored five top-level pose atoms: `CP1`, `CP2`, `CP3`, `CP4`, `CP1_STEP_EXIT`
-  - [x] 4.3 Encoded `au` as a movement function referencing those atoms through `pose_interface`
-  - [x] 4.4 Added `au_inverse`
-  - [x] 4.5 Added `beta_even_5` rhythm contract
-  - [x] 4.6 Added `neutral_beta` lineage dialect
-  - [x] 4.7 Added body contact, angle, phase, momentum, and transition metadata
+- [x] 4. CLI output and committed README artifacts
+  - [x] 4.1 `npm run cli -- <movement>` writes SVG, manifest, and static `index.html`
+  - [x] 4.2 `npm run cli -- --sequencia <movement...>` writes sequencia SVG, manifest, and static `index.html`
+  - [x] 4.3 Root README artifacts are regenerated through `npm run render:readme`
+  - [x] 4.4 Normal integration tests write to temporary directories
 
-- [x] 5. Au pose readability
-  - [x] 5.1 CP1 renders as standing start/exit
-  - [x] 5.2 CP2 renders as the one-hand entry silhouette from the reference image
-  - [x] 5.3 CP3 renders as inverted support
-  - [x] 5.4 CP4 renders as the one-hand exit silhouette from the reference image
-  - [x] 5.5 CP1_STEP_EXIT renders as a standing recovery panel
-  - [x] 5.6 Front view is the only active view for beta
+- [x] 5. Implemented movement definitions/artifacts
+  - [x] 5.1 `Ginga`
+  - [x] 5.2 `Au`
+  - [x] 5.3 `Au de uma mão`
+  - [x] 5.4 `Au sem mão`
+  - [x] 5.5 `Meia Lua de Frente`
+  - [x] 5.6 `Esquiva de Lado`
+  - [x] 5.7 `Step Fienta` legacy slug and rendered row
+  - [x] 5.8 `Queixada`
+  - [x] 5.9 `Queixada (left)` runtime mirror support
+  - [x] 5.10 `Bênção`
+  - [x] 5.11 `Cocorinha`
 
-- [x] 6. Projection and SVG renderer
-  - [x] 6.1 Projects 3D pose atoms to normalized 2D front-view coordinates
-  - [x] 6.2 Uses one stable projection box across the resolved Au movement
-  - [x] 6.3 Renders bones and joint markers from the 15-joint skeleton
-  - [x] 6.4 Distinguishes arms/hands from legs/feet in SVG metadata and styling
-  - [x] 6.5 Emphasizes grounded contact points
-  - [x] 6.6 Renders one five-panel Au strip from the resolved movement interface
+## Phase 2 Pending - README Movement Glossary Completion
 
-- [x] 7. CLI output
-  - [x] 7.1 `npm run cli -- au` writes the default output directory
-  - [x] 7.2 `--mode strip` writes one `au-front-strip.svg`
-  - [x] 7.3 `--mode panels` writes five individual CP SVG files
-  - [x] 7.4 `--out` supports custom output directories
-  - [x] 7.5 Manifest output records `domain_contract`, `pose_interface`, and resolved `pose_atoms`
-  - [x] 7.6 Static `index.html` preview files are generated with CLI outputs
+- [ ] 6. Complete every blank README glossary row with real movement content
+  - [ ] 6.1 `Martelo - front leg - land sideways`
+  - [ ] 6.2 `Martelo - front leg - land back`
+  - [ ] 6.3 `Martelo - back leg - land sideways`
+  - [ ] 6.4 `Martelo - back leg - land back`
+  - [ ] 6.5 `Chapa`
+  - [ ] 6.6 `Armada`
+  - [ ] 6.7 `Meia Lua de Compasso - two hands`
+  - [ ] 6.8 `Meia Lua de Compasso - one hand`
+  - [ ] 6.9 For each row, update `content/movements/universe.json`, tests, README artifacts, and `specs/movement-glossary.md`
+  - [ ] 6.10 Do not add rendered placeholder rows for movements that are not implemented
 
-- [x] 8. README and rendered movement glossary
-  - [x] 8.1 README documents current CLI commands
-  - [x] 8.2 README includes a `Movement Glossary` table
-  - [x] 8.3 README renders `output-movements/au/test-runs/cli-strip/au-front-strip.svg` once
-  - [x] 8.4 README lists the individual test-run SVG paths in the glossary row
-  - [x] 8.5 Added a dedicated README artifact render command; normal integration tests continue writing to system temp directories
+- [ ] 7. Resolve high-level glossary truth feedback before Phase 2 close
+  - [ ] 7.1 Replace Cocorinha inside Ginga with an upright `PARALELA` / `GINGA_BASE` atom
+  - [ ] 7.2 Fix Ginga base stances so both feet are grounded and the stance reads athletic/wide
+  - [ ] 7.3 Lock Meia Lua de Frente and Queixada pose order to real kick mechanics
+  - [ ] 7.4 Add or strengthen role-transition validation so load -> lift/arc -> impact/peak -> recovery regressions fail
+  - [ ] 7.5 Remove Queixada double-loading unless the owner explicitly keeps it
+  - [ ] 7.6 Add a Bênção chamber CP before impact
+  - [ ] 7.7 Put Cocorinha hands deliberately in ground support or guarda
+  - [ ] 7.8 Migrate user-facing `Step Fienta` text to `Step Finta`; keep or migrate the slug deliberately
+  - [ ] 7.9 Use `Bênção` in user-facing prose while keeping ASCII filesystem slugs where needed
 
-- [x] 9. Verification
-  - [x] 9.1 `npm test` passes
-  - [x] 9.2 `npm run test:integration` passes
-  - [x] 9.3 `git diff --check` passes
-  - [x] 9.4 CLI tests render into system temp directories without touching committed output paths
+- [ ] 8. Phase 2 verification
+  - [ ] 8.1 `npm test`
+  - [ ] 8.2 `npm run render:readme`
+  - [ ] 8.3 `git diff --exit-code README.md output-movements`
+  - [ ] 8.4 `git diff --check`
 
-## Current Output Paths
+## Phase 3 MVP - Sequencia Notebook
 
-Default CLI output:
+- [ ] 9. Free-text sequencia input
+  - [ ] 9.1 Accept plain notes such as `ginga esquiva queixada au ginga`
+  - [ ] 9.2 Normalize case, punctuation, hyphens, accents, and extra spaces
+  - [ ] 9.3 Support known aliases such as `quesada`, `Quesada`, `mia lua frent`, and `mia lua compasso`
+  - [ ] 9.4 Surface unrecognized tokens inline with did-you-mean suggestions
+  - [ ] 9.5 Do not add an LLM provider or broad natural-language parser for the MVP
 
-```text
-output-movements/au/au/stick-figure/
-  front/
-    au-cp1-ginga-rlb.svg
-    au-cp2-au-cp2.svg
-    au-cp3-au-cp3.svg
-    au-cp4-au-cp4.svg
-    au-cp5-au-cp5.svg
-    au-cp6-au-cp6.svg
-    au-cp7-ginga-rlb.svg
-  au-front-strip.svg
-  manifest.json
-  index.html
-```
+- [ ] 10. Stitched strip with stance trace
+  - [ ] 10.1 Resolve movement refs through `resolveSequencia`
+  - [ ] 10.2 Collapse duplicate connector poses at joins
+  - [ ] 10.3 Preserve movement segment boundaries in the manifest
+  - [ ] 10.4 Render a visible stance ribbon under the strip
+  - [ ] 10.5 Show beat/rhythm markers where the current data can support them
+  - [ ] 10.6 Keep CLI sequencia rendering working while adding any notebook surface
 
-Committed README example artifacts:
+- [ ] 11. Loud and fixable stance mismatch feedback
+  - [ ] 11.1 Name both movement ids and both stance ids on mismatch
+  - [ ] 11.2 Offer smallest-patch suggestions only after the loud error exists
+  - [ ] 11.3 Candidate fixes may include inserting Ginga, mirroring the next move, or swapping to a stance-compatible variant
+  - [ ] 11.4 Do not silently auto-insert connectors in the first notebook version
 
-```text
-output-movements/au/test-runs/cli-strip/
-  au-front-strip.svg
-  manifest.json
-  index.html
+- [ ] 12. Deterministic mechanical clip
+  - [ ] 12.1 Build a beat-indexed clip model over resolved sequencia CPs
+  - [ ] 12.2 Sample at 24fps
+  - [ ] 12.3 Use simple deterministic interpolation before ML
+  - [ ] 12.4 Replay on click and play once on load
+  - [ ] 12.5 Keep static strips available and tested
 
-output-movements/au/test-runs/cli-panels/
-  front/
-    au-cp1-ginga-rlb.svg
-    au-cp2-au-cp2.svg
-    au-cp3-au-cp3.svg
-    au-cp4-au-cp4.svg
-    au-cp5-au-cp5.svg
-    au-cp6-au-cp6.svg
-    au-cp7-ginga-rlb.svg
-  manifest.json
-  index.html
-```
+- [ ] 13. Local notebook save
+  - [ ] 13.1 Save named sequencias to `localStorage`
+  - [ ] 13.2 Store date/time and original free-text input
+  - [ ] 13.3 Show a local list of saved sequencias
+  - [ ] 13.4 No accounts, backend, auth, database, comments, or collaboration in the MVP
 
-## Not Yet Implemented
+- [ ] 14. Whole-sequencia mirror
+  - [ ] 14.1 Add one toggle to mirror the whole resolved sequencia
+  - [ ] 14.2 Reuse the runtime mirror primitive instead of authoring duplicate pose atoms
+  - [ ] 14.3 Keep stance trace and segment metadata coherent after mirroring
 
-- [ ] 10. Local browser app/server
-  - [ ] 10.1 Add Hono or equivalent local server if still desired
-  - [ ] 10.2 Serve a first-screen browser renderer from source, not only generated `index.html`
-  - [ ] 10.3 Show load/validation errors visibly in the browser
-  - [ ] 10.4 Keep server logic filesystem-only: no DB, auth, parser, LLM, or ML
+- [ ] 15. Variant chips
+  - [ ] 15.1 Show variants for ambiguous movement families
+  - [ ] 15.2 Au variants: regular, one-hand, no-hand
+  - [ ] 15.3 Martelo variants: front/back leg and sideways/back landing
+  - [ ] 15.4 Re-resolve and re-render after variant selection
+  - [ ] 15.5 Prefer previous-exit stance when selecting a default variant
 
-- [ ] 11. Composition grammar beyond single Au
-  - [x] 11.1 Model Phase 2 movements in order: `Ginga`, `Meia Lua de Frente`, then `Queixada`
-  - [ ] 11.1a Treat movement composition as the higher-level feature area; keep `Sequence` as the concrete low-level domain object
-  - [ ] 11.2 Add sequence validation where movement exit pose must match next movement entry pose
-  - [ ] 11.3 Add rhythm-aware composition checks beyond the placeholder `beta_even_5`
-  - [ ] 11.4 Add dialogue/roda-state examples only after sequence composition is real
-  - [x] 11.5 Expand the movement glossary targets to `Ginga`, `Meia Lua de Frente`, and `Queixada`
-  - [x] 11.6 Preserve owner shorthand aliases: `mia lua frent`, `quesada`, and `Quesada`
-  - [x] 11.7 Capture start/end parity: Ginga and Queixada exit opposite; Meia Lua de Frente exits same
-  - [x] 11.8 Add pattern-language metadata for front/back hands and legs before choosing final CP boundaries
-  - [ ] 11.9 Consider a simple static pattern-language SVG render that mirrors the owner's notebook notation
-  - [x] 11.10 Add `Cocorinha` as its own movement and reference it from Ginga CP2/middle step
-  - [x] 11.11 Add `Esquiva de Lado` as its own movement and reference it from Queixada
-  - [x] 11.12 Update existing `au` additively to seven CPs: add a right-leg-back ginga entry CP before the existing five core Au CPs and a right-leg-back ginga exit CP after them
-  - [x] 11.13 When the seven-CP Au update lands, update `AU_CANONICAL_ORDER`, Au semantic validation, CLI integration expectations, generated output artifacts, and the root README render in the same change
-  - [ ] 11.14 Rework `Queixada`: refine current `Esquiva de Lado` CP quality
-  - [x] 11.15 Rework `Queixada`: insert a placeholder `Step Fienta` CP between CP1 and `Esquiva de Lado`
-  - [x] 11.16 Keep the Au family grouped in glossary/spec tables as regular `au`, one-hand `au_de_uma_mao`, then no-hand/aerial `au_sem_mao`
-  - [x] 11.17 Add/support `au_de_uma_mao` (`Au de uma mão`) as the one-hand cartwheel Phase 2 glossary movement
-  - [x] 11.18 Add/support `au_sem_mao` (`Au sem mão`) as the no-hand/aerial cartwheel Phase 2 glossary movement
-  - [x] 11.19 Add/support `Esquiva de Lado` as a Phase 2 support movement
-  - [ ] 11.20 Refine `Step Fienta` from placeholder into one concrete step fienta variant
-  - [ ] 11.21 Add `Martelo` as a Phase 2 glossary movement
-  - [ ] 11.22 Add `Armada` as a Phase 2 glossary movement
-  - [ ] 11.23 Add `Chapa` as a Phase 2 glossary movement
-  - [ ] 11.24 Add `Meia Lua de Compasso` as a Phase 2 glossary movement
+- [ ] 16. Phase 3 MVP verification
+  - [ ] 16.1 Parser/alias tests
+  - [ ] 16.2 Sequencia stance mismatch tests
+  - [ ] 16.3 Stitched strip panel-count and segment-boundary tests
+  - [ ] 16.4 Clip frame-count and deterministic-output tests
+  - [ ] 16.5 Mirror toggle tests
+  - [ ] 16.6 localStorage save/load tests
 
-- [ ] 12. Authoring and motion quality
-  - [ ] 12.1 Add a pose authoring workflow or lightweight editor
-  - [ ] 12.2 Add rendered transition/in-between support
-  - [ ] 12.3 Add timing/rhythm playback
-  - [ ] 12.4 Improve anatomical fidelity beyond stick figures while preserving pose atoms as the source of truth
+## Later, Not Phase 3 MVP
 
-## Post-Beta Backlog
-
-- Add more movements after Au proves the data/render loop
-- Add a movement glossary page generated from domain data
-- Add front-view animation from transition metadata
-- Add rhythm/time playback and composition validation
-- Add parser/glossary work only after the pose grammar is trustworthy
-- Revisit Rust/WASM only after the TypeScript JSON contract is stable
-- Revisit back view only after front-view Au and additional movement composition are solid
+- [ ] 17. Stance-aware one-click fixes beyond first-pass suggestions
+- [ ] 18. Side or 3/4 renderer for kicks and inversions
+- [ ] 19. CP annotations for saved sequencias
+- [ ] 20. BPM and rhythm playback controls
+- [ ] 21. GIF/MP4 export
+- [ ] 22. Pedagogical sequencia library
+- [ ] 23. Whole-sequencia speed control
+- [ ] 24. CondMDI/MDM offline quality layer after deterministic clips work
+- [ ] 25. Accounts, hosted sharing, comments, collaboration
+- [ ] 26. Roda/dialogue mode

@@ -20,7 +20,7 @@ owner's pattern sketch
   -> optional pattern-language SVG render
   -> CP boundary decisions
   -> hand-authored canonical pose atoms
-  -> movement or sequence selection
+  -> movement or sequencia selection
   -> anatomical SVG strip
 ```
 
@@ -34,22 +34,22 @@ The same/opposite exit property maps directly to `pose_interface`:
 
 This is the "type signature" that makes later movement composition work.
 
-`Sequence` is still the concrete low-level domain object for ordered movement refs. Movement composition is the higher-level activity that uses pattern language, user sketches/photos, CP selection, and sequences.
+`Sequencia` is the concrete low-level domain object for ordered movement refs. Movement composition is the higher-level activity that uses pattern language, user sketches/photos, CP selection, and sequencias.
 
 ## Known Phase 2 Patterns
 
 | Movement | Owner Aliases | Entry -> Exit | Notes |
 | --- | --- | --- | --- |
-| `ginga` | `Ginga` | opposite / cyclic oscillation | Composes as right leg back -> Cocorinha -> left leg back |
+| `ginga` | `Ginga` | opposite / cyclic oscillation | Target composition is right leg back -> upright `PARALELA` / `GINGA_BASE` -> left leg back; Cocorinha is not part of Ginga |
 | `meia_lua_de_frente` | `mia lua frent` | same | Starts right leg back and returns right leg back |
-| `queixada` | `quesada`, `Quesada` | opposite | Rework target: insert/reference Step Fienta between CP1 and Esquiva de Lado |
+| `queixada` | `quesada`, `Quesada` | opposite | Keep load/arc/impact/recovery mechanically ordered and avoid double-loading unless the owner chooses it |
 | `au` | `Au` | same after update | Regular two-hand cartwheel; add right-leg-back ginga start and right-leg-back ginga end around the existing five core Au CPs, for seven CPs total |
 | `au_de_uma_mao` | `Au de uma mão` | contextual | One-hand cartwheel; Phase 2 Au-family target |
 | `au_sem_mao` | `Au sem mão` | contextual | No-hand cartwheel / aerial; Phase 2 Au-family target |
-| `martelo` | `Martelo` | contextual | Round kick family, Phase 2 target |
-| `armada` | `Armada` | opposite | Spinning standing kick, Phase 2 target |
-| `chapa` | `Chapa` | same | Side/pushing kick family, Phase 2 target |
-| `meia_lua_de_compasso` | `mia lua compasso` | opposite | Spinning compass kick, Phase 2 target |
+| `martelo` variants | `Martelo` | contextual | Pending README variants: front/back leg and sideways/back landing |
+| `armada` | `Armada` | opposite | Pending README row |
+| `chapa` | `Chapa` | same | Pending README row |
+| `meia_lua_de_compasso` variants | `mia lua compasso` | opposite | Pending README variants: two hands and one hand |
 
 ## Submovement References
 
@@ -57,7 +57,7 @@ Some pattern steps are moves themselves. Preserve this structurally:
 
 | Parent | Step / CP | Referenced Movement |
 | --- | --- | --- |
-| `ginga` | CP2 / middle step | `cocorinha` |
+| `ginga` | CP2 / middle step | target `ginga_base` / `paralela`, not `cocorinha` |
 | `queixada` | CP2 | `step_fienta` |
 | `queixada` | CP3 | `esquiva_de_lado` |
 

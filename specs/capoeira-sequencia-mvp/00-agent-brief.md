@@ -15,11 +15,15 @@ content/movements/universe.json
   -> CLI-rendered SVG stick-figure strips
 ```
 
-Phase 2 is now active. It keeps the CLI/filesystem renderer but expands the domain through the owner's pattern language, starting with `Ginga`, `Meia Lua de Frente`, and `Queixada`, plus required supporting movements `Cocorinha` and `Esquiva de Lado`.
+Phase 2 is now active. It keeps the CLI/filesystem renderer but expands the domain through the owner's pattern language and the root README movement glossary.
 
 Before Ginga is authored as a full movement, update `au` additively: add a right-leg-back ginga entry CP before the existing five core Au CPs and a right-leg-back ginga exit CP after them. The Phase 2 Au strip should then have seven CPs total, with integration expectations and root README rendered output updated in the same change.
 
-Current Phase 2 continues beyond that foundation. The active work is: rework `Queixada` so `Step Fienta` is inserted between CP1 and the low `Esquiva de Lado` evasion; then add the Au family targets `au_de_uma_mao` (`Au de uma mão`, one-hand cartwheel) and `au_sem_mao` (`Au sem mão`, no-hand/aerial cartwheel), plus `Esquiva de Lado`, `Step Fienta`, `Martelo`, `Armada`, `Chapa`, and `Meia Lua de Compasso`.
+Current Phase 2 has one remaining product task: complete every blank row in the root `README.md` movement glossary with real movement content and rendered CLI artifacts. The pending rows are four Martelo variants, `Chapa`, `Armada`, and two `Meia Lua de Compasso` variants. Do not add placeholder rendered rows for unfinished movements.
+
+Treat `docs/capoeira_feedback_5_3.md` as the current high-level quality feedback. Before Phase 2 is considered complete, the shareable glossary should address the visible capoeira truth issues called out there: Ginga should pass through an upright `PARALELA` / `GINGA_BASE` atom rather than Cocorinha, base stances should keep grounded feet and athletic width, kick pose ordering should follow the actual load/arc/impact/recovery mechanics, Bênção should not be shown as complete without a chamber, Cocorinha hands need a deliberate support or guarda position, and user-facing names should use `Step Finta` and `Bênção` where practical.
+
+Phase 3 starts after the README glossary is complete. Its product is the Sequencia Notebook MVP: free-text sequencia input with aliases and did-you-mean feedback, stitched strips with stance trace, loud/fixable mismatch messages, deterministic 24fps mechanical clips, localStorage saves, whole-sequencia mirroring, and variant chips for ambiguous moves. CondMDI/MDM, accounts, hosted backend, broad parser work, and visual-styling polish are not Phase 3 MVP work.
 
 The first output should remain usable rendered movement artifacts. No landing page, no marketing shell, no broad app scaffold.
 

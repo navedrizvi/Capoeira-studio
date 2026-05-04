@@ -1,6 +1,6 @@
 {
-  "movement_id": "bencao",
-  "movement_name": "Bencao",
+  "id": "bencao",
+  "name": "Bencao",
   "renderer": "stick-figure-svg",
   "output_mode": "strip",
   "generated_views": [
@@ -8,15 +8,6 @@
   ],
   "domain_contract": "pose_atoms -> reversible_movement_function -> resolved_render_view",
   "projection_scope": "global_universe",
-  "pose_interface": {
-    "entry": "GINGA_RLB",
-    "through": [
-      "MLF_CP2",
-      "BENCAO_IMPACT",
-      "BENCAO_LANDING"
-    ],
-    "exit": "GINGA_RLB"
-  },
   "pose_atoms": [
     {
       "id": "GINGA_RLB",
@@ -38,7 +29,7 @@
       "id": "BENCAO_IMPACT",
       "ordinal": 3,
       "slug": "bencao-cp3-bencao-impact",
-      "label": "{kick} impact",
+      "label": "Bencao impact",
       "role": "kick_start",
       "files": {}
     },
@@ -46,7 +37,7 @@
       "id": "BENCAO_LANDING",
       "ordinal": 4,
       "slug": "bencao-cp4-bencao-landing",
-      "label": "{kick} landing",
+      "label": "Bencao landing",
       "role": "kick_recovery",
       "files": {}
     },
@@ -61,5 +52,16 @@
   ],
   "strips": {
     "front": "bencao-front-strip.svg"
+  },
+  "movement_id": "bencao",
+  "movement_name": "Bencao",
+  "pose_interface": {
+    "entry": "GINGA_RLB",
+    "through": [
+      "MLF_CP2",
+      "BENCAO_IMPACT",
+      "BENCAO_LANDING"
+    ],
+    "exit": "GINGA_RLB"
   }
 }

@@ -1,6 +1,6 @@
 {
-  "movement_id": "au_de_uma_mao",
-  "movement_name": "Au de uma mao",
+  "id": "au_de_uma_mao",
+  "name": "Au de uma mao",
   "renderer": "stick-figure-svg",
   "output_mode": "strip",
   "generated_views": [
@@ -8,17 +8,6 @@
   ],
   "domain_contract": "pose_atoms -> reversible_movement_function -> resolved_render_view",
   "projection_scope": "global_universe",
-  "pose_interface": {
-    "entry": "GINGA_RLB",
-    "through": [
-      "AU_CP2",
-      "AU_CP3",
-      "AU_DE_UMA_MAO_CP4",
-      "AU_DE_UMA_MAO_CP5",
-      "AU_CP6"
-    ],
-    "exit": "GINGA_RLB"
-  },
   "pose_atoms": [
     {
       "id": "GINGA_RLB",
@@ -79,5 +68,18 @@
   ],
   "strips": {
     "front": "au_de_uma_mao-front-strip.svg"
+  },
+  "movement_id": "au_de_uma_mao",
+  "movement_name": "Au de uma mao",
+  "pose_interface": {
+    "entry": "GINGA_RLB",
+    "through": [
+      "AU_CP2",
+      "AU_CP3",
+      "AU_DE_UMA_MAO_CP4",
+      "AU_DE_UMA_MAO_CP5",
+      "AU_CP6"
+    ],
+    "exit": "GINGA_RLB"
   }
 }

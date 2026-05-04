@@ -6,12 +6,12 @@
 
 This replaces the v4 capture-heavy plan for the immediate beta. The beta does not need video capture, MediaPipe, Movement Studio, or a source corpus. Phase 1 needed one hand-authored Au movement file that renders as five front-facing stick-figure panels.
 
-Phase 2 keeps this file as a readability checklist for the existing five core Au CPs. The Au movement itself will grow additively to seven CPs by adding a right-leg-back ginga entry CP before the core and a right-leg-back ginga exit CP after it.
+Phase 2 keeps this file as a historical readability checklist for the existing five core Au CPs. The current Au movement is authored inside the shared universe and renders as seven CPs: right-leg-back ginga entry, the five core Au poses, and right-leg-back ginga exit.
 
 The beta proof is:
 
 ```text
-hand-authored Au JSON -> TypeScript validation -> SVG projection -> front-view pose strip
+hand-authored universe JSON -> TypeScript validation -> SVG projection -> front-view pose strip
 ```
 
 ## Content Source of Truth
@@ -19,10 +19,10 @@ hand-authored Au JSON -> TypeScript validation -> SVG projection -> front-view p
 Primary file:
 
 ```text
-content/movements/au.json
+content/movements/universe.json
 ```
 
-That file owns:
+`content/movements/universe.json` owns the current runtime data. The old `au.json` path is historical Phase 1 context only.
 
 - canonical pose order
 - 15-joint positions

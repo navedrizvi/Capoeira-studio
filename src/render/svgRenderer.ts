@@ -77,13 +77,14 @@ export function renderPoseSvg(pose: ProjectedPose, options: RenderOptions = {}):
 }
 
 export function renderMovementStripSvg(
-  movement: ResolvedMovement,
+  movement: { id: string; name?: string; pose_atoms: CanonicalPose[] },
   view: View,
   boxOverride?: ProjectionBox,
   options: RenderOptions = {},
 ): string {
   const width = options.width ?? DEFAULT_WIDTH;
   const height = options.height ?? DEFAULT_HEIGHT;
+  const name = movement.name ?? movement.id;
   const renderOptions = { width, height, showLabels: options.showLabels ?? true };
   const box = boxOverride ?? computeProjectionBox(movement.pose_atoms);
   const panelCount = movement.pose_atoms.length;
@@ -92,9 +93,7 @@ export function renderMovementStripSvg(
   const panels = movement.pose_atoms.map((canonicalPose, index) => {
     const pose = projectPose(canonicalPose, box);
     const x = index * (width + PANEL_GAP);
-    const rawLabel = options.labelOverride ?? pose.label;
-    const resolvedLabel = rawLabel.replaceAll('{kick}', movement.name);
-    const labelOverride = `CP ${index + 1} - ${resolvedLabel}`;
+    const labelOverride = `CP ${index + 1} - ${options.labelOverride ?? pose.label}`;
     const panelOptions = { ...renderOptions, labelOverride };
 
     return [
@@ -106,7 +105,7 @@ export function renderMovementStripSvg(
   }).join('');
 
   return [
-    `<svg xmlns="http://www.w3.org/2000/svg" width="${stripWidth}" height="${height}" viewBox="0 0 ${stripWidth} ${height}" role="img" aria-label="${escapeXml(movement.name)} ${escapeXml(view)} view pose strip" data-strip-view="${escapeXml(view)}">`,
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${stripWidth}" height="${height}" viewBox="0 0 ${stripWidth} ${height}" role="img" aria-label="${escapeXml(name)} ${escapeXml(view)} view pose strip" data-strip-view="${escapeXml(view)}">`,
     panels,
     '</svg>',
   ].join('');

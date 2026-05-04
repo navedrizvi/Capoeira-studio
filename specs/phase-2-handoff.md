@@ -2,86 +2,87 @@
 
 ## Current State
 
-The Au beta pipeline is clean and ready for multi-movement work:
+The Phase 2 pipeline is a CLI/filesystem-first movement glossary pipeline:
 
 ```text
 hand-authored universe JSON
   -> TypeScript structural validation
-  -> movement-specific semantic validation
+  -> stance/parity/reference validation
+  -> movement or sequencia resolution
   -> SVG projection/rendering
   -> static CLI output
+  -> root README rendered glossary
 ```
 
-Review cleanup items are treated as complete: `PoseAtom` was removed, `View` is renderer-owned, tests use shared helpers and temp directories, SVG attributes are escaped, CLI writes use `Promise.all`, and validation is split between generic universe structure and Au-specific semantics.
+The domain now has shared pose atoms, stance metadata, derived pose reuse, sparse transition annotations, runtime mirror support, and explicit `Sequencia` resolution.
 
 ## Phase 2 Goal
 
-Phase 2 proves the domain model by adding **movement composition** around the owner's pattern language. Movement composition is the higher-level product/system activity; `Sequence` remains the concrete low-level domain object for ordered movement refs.
+Phase 2 proves the movement glossary, not a browser product. The active deliverable is the root `README.md` movement glossary with real rendered rows for every movement the owner wants represented there.
 
-User-facing glossary order:
+Current implemented foundation:
 
 1. `Ginga`
-2. `Meia Lua de Frente` (owner shorthand: `mia lua frent`)
-3. `Queixada` (owner shorthand: `quesada`, `Quesada`)
+2. `Au`
+3. `Au de uma mão`
+4. `Au sem mão`
+5. `Meia Lua de Frente`
+6. `Esquiva de Lado`
+7. `Step Fienta` legacy slug / Step Finta user-facing target
+8. `Queixada`
+9. `Bênção`
+10. `Cocorinha`
 
-Required supporting movements:
+Pending README rows:
 
-1. `Cocorinha`, referenced by Ginga CP2 / middle step
-2. `Esquiva de Lado`, referenced by Queixada after the Step Fienta setup CP; owner shorthand also appeared as `Esquiva de lado`
+1. `Martelo - front leg - land sideways`
+2. `Martelo - front leg - land back`
+3. `Martelo - back leg - land sideways`
+4. `Martelo - back leg - land back`
+5. `Chapa`
+6. `Armada`
+7. `Meia Lua de Compasso - two hands`
+8. `Meia Lua de Compasso - one hand`
 
-## Current Phase 2 Continuation
+Do not add rendered placeholders for unfinished movement rows. Blank README rows are acceptable until the movement exists.
 
-Phase 2 is still active. Phase 3 browser work, animation, ML, parser, and capture pipelines stay parked.
+## Content-Quality Gates
 
-Current buildout order:
+Before Phase 2 is complete, address the shareability feedback in `docs/capoeira_feedback_5_3.md`:
 
-1. Rework `Queixada`: insert/reference `Step Fienta` between CP1 and the low evasion; keep the low evasion named `Esquiva de Lado`.
-2. Add/support `au_de_uma_mao` (`Au de uma mão`), the one-hand cartwheel.
-3. Add/support `au_sem_mao` (`Au sem mão`), the no-hand/aerial cartwheel.
-4. Add/support `Esquiva de Lado`.
-5. Add/support `Step Fienta`.
-6. Add `Martelo`.
-7. Add `Armada`.
-8. Add `Chapa`.
-9. Add `Meia Lua de Compasso` (`mia lua compasso`).
+1. Ginga should route through an upright `PARALELA` / `GINGA_BASE`, not Cocorinha.
+2. Ginga base stances need grounded feet and athletic width.
+3. Meia Lua de Frente and Queixada must follow real load -> arc/lift -> impact/peak -> recovery mechanics.
+4. Queixada should not double-load unless the owner explicitly keeps that teaching path.
+5. Bênção needs a knee chamber CP.
+6. Cocorinha hands should be deliberately in ground support or guarda.
+7. User-facing text should use `Step Finta` and `Bênção`; filesystem slugs can remain ASCII if that keeps artifacts stable.
 
 ## Pattern-Language Rule
 
-The owner's "same end" / "opposite end" notation is a type signature for composition. It maps directly to whether `pose_interface.entry` and `pose_interface.exit` are the same ginga-side state or opposite ginga-side states.
+The owner's "same end" / "opposite end" notation is a type signature for composition. It maps to whether a movement exits in the same ginga-side state or the opposite ginga-side state.
 
 Known parity:
 
 | Movement | Entry -> Exit |
 | --- | --- |
-| `ginga` | opposite |
+| `ginga` | opposite / cyclic |
 | `meia_lua_de_frente` | same |
 | `queixada` | opposite |
-| `au` | same after additive update; regular two-hand cartwheel with right-leg-back ginga entry + existing five core Au CPs + right-leg-back ginga exit, seven CPs total |
-| `au_de_uma_mao` | contextual; one-hand cartwheel |
-| `au_sem_mao` | contextual; no-hand/aerial cartwheel |
-
-The Au update is not a rewrite of the existing movement. Preserve the five core CPs that already render, add the new ginga start and end CPs around them, then update the integration test expectations and root README rendered strip in the same change.
-
-## Ginga Design Guidance
-
-Model Ginga as:
-
-```json
-{
-  "kind": "cyclic_oscillation",
-  "pose_interface": {
-    "entry": "<center-or-base-pose>",
-    "through": ["<right-leg-back>", "<cocorinha>", "<left-leg-back>"],
-    "exit": "<same-center-or-base-pose>"
-  }
-}
-```
-
-The important point is that Ginga is not just a linear Au-style movement. It is a cyclic oscillation, and the domain must support `exit == entry`.
+| `au` | same |
+| `au_de_uma_mao` | same/contextual |
+| `au_sem_mao` | same/contextual |
+| `bencao` | same |
+| `martelo` variants | contextual |
+| `armada` | opposite |
+| `chapa` | same |
+| `meia_lua_de_compasso` variants | opposite |
 
 ## Do Not
 
-- Do not build a browser UI yet.
+- Do not build the Sequencia Notebook before Phase 2 glossary completion.
+- Do not build a browser UI as a substitute for missing glossary rows.
 - Do not add a parser or LLM provider.
 - Do not replace hand-authored JSON.
 - Do not treat pattern-language stick figures as final anatomical CPs without owner review.
+- Do not add CondMDI/MDM, MediaPipe, Rust/WASM, database, auth, or hosted backend work in Phase 2.

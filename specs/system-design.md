@@ -6,9 +6,9 @@ This is the centralized technical design doc for the end-to-end Capoeira Studio 
 
 Capoeira Studio is a notebook for practitioners who already train with a mestre. It records, composes, renders, and shares movement knowledge without trying to replace the room.
 
-The central feature area is **movement composition**: turning practitioner intent into structured capoeira movement artifacts. Movement composition includes pattern-language notes, user sketches/photos, CP selection, pose atom authoring, sequence assembly, validation, and rendering.
+The central feature area is **movement composition**: turning practitioner intent into structured capoeira movement artifacts. Movement composition includes pattern-language notes, user sketches/photos, CP selection, pose atom authoring, sequencia assembly, validation, and rendering.
 
-`Sequence` remains the concrete low-level domain object for an ordered composition of movement refs. "Movement composition" is the higher-level product and system activity that creates, validates, selects, and renders those sequences and their source movements.
+`Sequencia` is the concrete low-level domain object for an ordered composition of movement refs. "Movement composition" is the higher-level product and system activity that creates, validates, selects, and renders those sequencias and their source movements.
 
 ## Current End-To-End Pipeline
 
@@ -18,10 +18,11 @@ owner movement intent
   -> structured MovementPattern metadata
   -> CP boundary selection
   -> hand-authored CanonicalPose atoms
-  -> Movement pose_interface + transitions
+  -> Movement pose_interface + stance metadata + optional transition annotations
   -> TypeScript structural validation
-  -> movement-specific semantic validation
+  -> generic semantic validation
   -> ResolvedMovement
+  -> optional ResolvedSequencia
   -> 3D-to-2D projection
   -> SVG panels + SVG strip
   -> manifest.json + self-contained index.html
@@ -34,17 +35,18 @@ The current CLI uses one source file:
 content/movements/universe.json
 ```
 
-Phase 2 continues to evolve this multi-movement universe while keeping the same local CLI/filesystem shape. Phase 3 browser work, animation, ML, parser, and capture pipelines remain later work.
+Phase 2 continues to evolve this multi-movement universe while keeping the same local CLI/filesystem shape. The remaining Phase 2 product milestone is the root `README.md` movement glossary: every blank glossary row must become a real rendered CLI artifact. Phase 3 begins after that glossary is complete and focuses on the Sequencia Notebook MVP, not on ML, accounts, hosted backend, or broad app productionization.
 
 ## Runtime Boundaries
 
 | Layer | Current Files | Responsibility |
 | --- | --- | --- |
 | Specs | `specs/` | Product and system contract. This file is the central architecture overview. |
-| Content | `content/movements/universe.json` | Filesystem source of truth for pose atoms, movements, rhythms, lineages, and future sequences. |
-| Domain Types | `src/domain/types.ts` | Pure TypeScript domain vocabulary: pose atoms, movements, pattern metadata, sequences, dialogues, rhythms, lineages. |
-| Validation | `src/domain/schema.ts` | Structural validation, movement resolution, and movement-specific semantic checks. |
-| Content Helpers | `src/domain/au.ts` | Au-specific order and lookup helpers until the universe generalizes. |
+| Content | `content/movements/universe.json` | Filesystem source of truth for pose atoms, movements, sequencias, rhythms, and lineages. |
+| Domain Types | `src/domain/types.ts` | Pure TypeScript domain vocabulary: pose atoms, movements, pattern metadata, sequencias, dialogues, rhythms, and lineages. |
+| Validation | `src/domain/schema.ts` | Structural validation, movement resolution, stance/parity checks, derived pose resolution, and sparse transition checks. |
+| Sequencia Resolver | `src/domain/sequencia.ts` | Resolves ordered movement refs, validates stance compatibility, collapses connector stances, and records segment boundaries. |
+| Mirror Helpers | `src/domain/mirror.ts` | Builds runtime mirrored poses without authoring duplicate pose atoms. |
 | Projection | `src/render/project.ts` | Stable 3D-to-2D front-view projection across all resolved poses. |
 | SVG Rendering | `src/render/svgRenderer.ts` | Stick-figure SVG panels and movement strips. |
 | CLI Output | `src/cli.ts` | Reads content, validates, resolves, renders, and writes static files. |
@@ -59,22 +61,22 @@ It has several inputs:
 
 - **Pattern language**: the owner's stick-figure notation for front/back limbs, same/opposite exit, grounding, arrows, and named submovement references.
 - **User sketches/photos**: future authoring references that may help select CP boundaries or pose geometry. They are inputs to authoring, not runtime pose detection in Phase 2.
-- **Movement selection**: choosing existing movements, support movements, and CPs that compose into a useful sequence.
+- **Movement selection**: choosing existing movements, support movements, and CPs that compose into a useful sequencia.
 - **Canonical poses**: named CP atoms that become the stable connectors between movements.
 
 It produces or updates:
 
 - `MovementPattern` metadata on movements.
 - `CanonicalPose` atoms.
-- `Movement.pose_interface` and transitions.
-- `Sequence` records when multiple movement refs are composed.
-- Rendered movement strips and, later, rendered sequence strips.
+- `Movement.pose_interface` and sparse transition annotations.
+- `Sequencia` records when multiple movement refs are composed.
+- Rendered movement and sequencia strips.
 
 Composition checks should eventually answer:
 
 1. Does movement A exit in a pose/state that movement B can enter?
 2. Does the start/end parity match the owner's pattern intent?
-3. Does the rhythm contract allow the sequence?
+3. Does the rhythm contract allow the sequencia?
 4. Does the lineage attribution and dialect remain visible?
 5. Do rendered outputs reflect the current source data?
 
@@ -97,16 +99,16 @@ Phase 2 known pattern facts:
 | `au` | same after update | Regular two-hand cartwheel. Add right-leg-back ginga entry and exit around the existing five core Au CPs; seven CPs total. |
 | `au_de_uma_mao` | contextual | One-hand cartwheel; Phase 2 Au-family target. |
 | `au_sem_mao` | contextual | No-hand cartwheel / aerial; Phase 2 Au-family target. |
-| `ginga` | opposite / cyclic | Pattern is right leg back -> Cocorinha -> left leg back. |
+| `ginga` | opposite / cyclic | Target pattern is right leg back -> upright `PARALELA` / `GINGA_BASE` -> left leg back. Cocorinha is a separate evasion and must not be the ginga connector. |
 | `meia_lua_de_frente` | same | Owner shorthand: `mia lua frent`; starts and ends right-leg-back in the current pattern. |
-| `queixada` | opposite | Owner shorthand: `quesada` / `Quesada`; now inserts a placeholder `step_fienta` CP before `esquiva_de_lado`, then continues into the kick arc. |
-| `cocorinha` | contextual | Supporting movement referenced by Ginga. |
-| `esquiva_de_lado` | contextual | Supporting low evasion after Step Fienta; Phase 2 target should model Esquiva de Lado cleanly. |
-| `step_fienta` | contextual | Supporting placeholder setup CP inserted between Queixada CP1 and Esquiva de Lado. |
-| `martelo` | contextual | Round kick family; Phase 2 target. |
-| `armada` | opposite | Spinning standing kick; Phase 2 target. |
-| `chapa` | same | Side/pushing kick family; Phase 2 target. |
-| `meia_lua_de_compasso` | opposite | Owner shorthand: `mia lua compasso`; Phase 2 target. |
+| `queixada` | opposite | Owner shorthand: `quesada` / `Quesada`; should avoid double-loading and keep load/arc/impact/recovery mechanically ordered. |
+| `cocorinha` | contextual | Separate squat evasion, not a ginga middle step. |
+| `esquiva_de_lado` | contextual | Supporting low side evasion; Phase 2 target should model Esquiva de Lado cleanly. |
+| `step_fienta` | contextual | Legacy slug for the support feint; user-facing label should migrate to `Step Finta`. |
+| `martelo` | contextual | Round kick family; pending README glossary variants. |
+| `armada` | opposite | Spinning standing kick; pending README glossary movement. |
+| `chapa` | same | Side/pushing kick family; pending README glossary movement. |
+| `meia_lua_de_compasso` | opposite | Owner shorthand: `mia lua compasso`; pending README glossary variants. |
 
 ## Rendering And Artifacts
 
@@ -128,44 +130,61 @@ When CP count, CP order, output path, render logic, or movement content changes,
 4. The root README movement glossary render.
 5. This system design doc if the architecture or pipeline changed.
 
+## Movement Parameters
+
+`Movement.parameters.direction` is one of `left_to_right`, `right_to_left`, or `neutral`. It is consumed by the universe-level validator: when `mirror_of` is set, the mirrored movement's direction must be the inverse of the source's direction (`left_to_right` ↔ `right_to_left`; `neutral` mirrors to itself). Authors changing direction must update both sides of any mirror pair.
+
+`Movement.parameters.view` is currently always `front`. It is reserved for future side or 3/4 views and is not yet rendered.
+
 ## Phase 2 Target Architecture
 
-Phase 2 should stay CLI-first and prove the domain model with multiple movements:
+Phase 2 should stay CLI-first and prove the domain model with multiple movements and explicit sequencia composition:
 
 ```text
 multi-movement universe
   -> structural validation
-  -> movement-specific semantic validation
+  -> stance/parity/reference validation
   -> movement composition metadata
-  -> movement selection by CLI arg
-  -> rendered strip per selected movement
+  -> movement or sequencia selection by CLI arg
+  -> rendered strip per selected movement or sequencia
 ```
 
-The current concrete Phase 2 steps are:
+The current concrete Phase 2 work is to complete the root `README.md` movement glossary rows that are still blank:
 
-1. Rework `queixada`: keep the low evasion named `esquiva_de_lado`, insert a placeholder `step_fienta` CP before it, then refine the Step Fienta CP as one concrete step fienta variant.
-2. Add/support `au_de_uma_mao`, the one-hand cartwheel.
-3. Add/support `au_sem_mao`, the no-hand/aerial cartwheel.
-4. Add/support `esquiva_de_lado`.
-5. Add/support `step_fienta`.
-6. Add `martelo`.
-7. Add `armada`.
-8. Add `chapa`.
-9. Add `meia_lua_de_compasso`.
+1. `Martelo - front leg - land sideways`
+2. `Martelo - front leg - land back`
+3. `Martelo - back leg - land sideways`
+4. `Martelo - back leg - land back`
+5. `Chapa`
+6. `Armada`
+7. `Meia Lua de Compasso - two hands`
+8. `Meia Lua de Compasso - one hand`
+
+Phase 2 completion also includes the content-quality corrections from `docs/capoeira_feedback_5_3.md` that affect the README's truthfulness: Ginga through an upright base instead of Cocorinha, grounded/wider base stances, mechanically ordered kicks, a Bênção chamber before treating Bênção as shareable, deliberate Cocorinha hands, and corrected user-facing naming for Step Finta / Bênção.
+
+The current domain also stores `CanonicalPose.stance`, supports one-hop `derived_from` pose geometry reuse, derives unannotated transition pairs from `pose_interface`, and moves label templating into movement resolution before SVG rendering.
 
 ## Phase 3 Target Architecture
 
-Phase 3 may add a browser-deployable source app only after multiple movements render correctly through the CLI.
+Phase 3 starts only after the README glossary rows above are rendered and shareable. Its product target is the **Sequencia Notebook MVP**. Browser code may be the delivery surface, but the feature is composition, not a generic browser port of the CLI.
 
-Possible Phase 3 pieces:
+Phase 3 MVP pieces:
 
-- Static/browser loader for universe JSON.
-- Browser-side validation and movement selector.
-- In-page validation errors.
-- Browser rendering of movement strips.
-- Deployable static hosting path.
+1. Free-text sequencia input with aliases, punctuation tolerance, case tolerance, and did-you-mean feedback.
+2. Stitched sequencia strip using `ResolvedSequencia`, connector-pose deduplication, movement segment boundaries, and a visible stance trace.
+3. Loud, fixable stance mismatch feedback, for example "Queixada exits LLB; Au enters RLB".
+4. Deterministic mechanical clip playback at 24fps from authored CPs; use simple interpolation before any ML in-betweening.
+5. Local saved sequencias in `localStorage`; no accounts, auth, database, or backend.
+6. Whole-sequencia mirror toggle using the runtime mirror primitive.
+7. Variant chips for ambiguous movement families such as Au variants and Martelo landing variants.
 
-Do not build this in Phase 2 unless the specs change.
+Phase 3 non-goals for the MVP:
+
+- CondMDI/MDM or any runtime ML workflow.
+- Accounts, sharing, comments, collaboration, or hosted backend.
+- Pattern-language renderer as a user-facing feature.
+- Figure-beautification work unless it is required for compositional readability.
+- Roda/dialogue mode.
 
 ## Agent Update Rules
 

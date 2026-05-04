@@ -1,4 +1,4 @@
-import { AU_CANONICAL_ORDER, movementPoseOrder } from './au.js';
+import { mirrorPose } from './mirror.js';
 import { JOINT_NAMES } from './types.js';
 import type {
   BodyPart,
@@ -21,6 +21,10 @@ import type {
   ResolvedMovement,
   Rhythm,
   StartEndParity,
+  Stance,
+  StanceId,
+  GingaSide,
+  Sequencia,
   Transition,
   Vec3,
 } from './types.js';
@@ -41,6 +45,28 @@ const VALID_GINGA_SIDES = new Set(['left_back', 'right_back']);
 const VALID_PATTERN_LIMBS = new Set<PatternLimb>(['left_hand', 'right_hand', 'left_leg', 'right_leg']);
 const VALID_START_END_PARITIES = new Set<StartEndParity>(['same', 'opposite']);
 const VALID_POSE_MARKERS = new Set<PoseMarkerKind>(['optional', 'variation']);
+const VALID_STANCE_IDS = new Set<StanceId>(['rlb', 'llb', 'cocorinha', 'esquiva_lado', 'transient']);
+const VALID_POSE_ROLES = new Set<PoseRole>([
+  'aerial_entry',
+  'aerial_exit',
+  'aerial_inversion',
+  'entry_tilt',
+  'evasion',
+  'exit_tilt',
+  'ginga_stance',
+  'inversion',
+  'kick_follow_through',
+  'kick_peak',
+  'kick_prepare',
+  'kick_recovery',
+  'kick_start',
+  'one_hand_exit',
+  'one_hand_inversion',
+  'start_exit',
+  'step_back',
+  'step_exit',
+  'step_feint',
+]);
 
 export class MovementValidationError extends Error {
   constructor(message: string) {
@@ -51,6 +77,10 @@ export class MovementValidationError extends Error {
 
 function fail(message: string): never {
   throw new MovementValidationError(message);
+}
+
+export function movementPoseOrder(movement: Movement): CanonicalPoseId[] {
+  return [movement.pose_interface.entry, ...movement.pose_interface.through, movement.pose_interface.exit];
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -121,6 +151,10 @@ function parseVec3(value: unknown, path: string): Vec3 {
   };
 }
 
+function cloneJoints(joints: CanonicalPose['joints']): CanonicalPose['joints'] {
+  return Object.fromEntries(JOINT_NAMES.map((jointName) => [jointName, { ...joints[jointName] }])) as CanonicalPose['joints'];
+}
+
 function parseBodyParts(value: unknown, path: string): BodyPart[] {
   if (!Array.isArray(value)) fail(`${path} must be an array`);
   return value.map((item, index) => {
@@ -156,42 +190,83 @@ function parsePoseId(value: string, path: string): CanonicalPoseId {
   return value;
 }
 
+function parsePoseRole(value: unknown, path: string): PoseRole {
+  if (typeof value !== 'string' || !VALID_POSE_ROLES.has(value as PoseRole)) {
+    fail(`${path} must be a known pose role`);
+  }
+  return value as PoseRole;
+}
+
+function parseStance(value: unknown, path: string): Stance {
+  if (!isRecord(value)) fail(`${path} must be an object`);
+  const id = readString(value, 'id', path) as StanceId;
+  if (!VALID_STANCE_IDS.has(id)) {
+    fail(`${path}.id must be a known stance id`);
+  }
+  const ginga_side = readOptionalString(value, 'ginga_side', path) as GingaSide | undefined;
+  if (ginga_side && !VALID_GINGA_SIDES.has(ginga_side)) {
+    fail(`${path}.ginga_side must be left_back or right_back when present`);
+  }
+  if (id === 'rlb' && ginga_side !== 'right_back') {
+    fail(`${path}.ginga_side must be right_back for rlb`);
+  }
+  if (id === 'llb' && ginga_side !== 'left_back') {
+    fail(`${path}.ginga_side must be left_back for llb`);
+  }
+  if (id !== 'rlb' && id !== 'llb' && ginga_side !== undefined) {
+    fail(`${path}.ginga_side is only allowed for rlb or llb`);
+  }
+  return { id, ginga_side };
+}
+
 function parseCanonicalPose(value: unknown, index: number): CanonicalPose {
   const path = `pose_atoms[${index}]`;
   if (!isRecord(value)) fail(`${path} must be an object`);
 
   const id = parsePoseId(readString(value, 'id', path), `${path}.id`);
-  const roleValue = readString(value, 'role', path);
+  const derivedFrom = readOptionalString(value, 'derived_from', path);
+  const role = parsePoseRole(value.role, `${path}.role`);
+  if (derivedFrom && ('joints' in value || 'body' in value || 'angles' in value)) {
+    fail(`${path} cannot author joints, body, or angles when derived_from is present`);
+  }
 
   const jointsValue = value.joints;
-  if (!isRecord(jointsValue)) fail(`${path}.joints must be an object`);
-  const joints = Object.fromEntries(
-    JOINT_NAMES.map((jointName) => [jointName, parseVec3(jointsValue[jointName], `${path}.joints.${jointName}`)]),
-  ) as CanonicalPose['joints'];
+  if (!derivedFrom && !isRecord(jointsValue)) fail(`${path}.joints must be an object`);
+  const joints = isRecord(jointsValue)
+    ? (Object.fromEntries(
+        JOINT_NAMES.map((jointName) => [jointName, parseVec3(jointsValue[jointName], `${path}.joints.${jointName}`)]),
+      ) as CanonicalPose['joints'])
+    : ({} as any);
 
   const bodyValue = value.body;
-  if (!isRecord(bodyValue)) fail(`${path}.body must be an object`);
+  if (!derivedFrom && !isRecord(bodyValue)) fail(`${path}.body must be an object`);
 
   const anglesValue = value.angles;
-  if (!isRecord(anglesValue)) fail(`${path}.angles must be an object`);
+  if (!derivedFrom && !isRecord(anglesValue)) fail(`${path}.angles must be an object`);
 
   const phaseValue = value.phase;
   if (!isRecord(phaseValue)) fail(`${path}.phase must be an object`);
 
   return {
     id,
+    derived_from: derivedFrom,
     label: readString(value, 'label', path),
-    role: roleValue as PoseRole,
+    role,
     markers: parsePoseMarkers(value.markers, `${path}.markers`),
+    stance: parseStance(value.stance, `${path}.stance`),
     joints,
-    body: {
-      ground_contacts: parseBodyParts(bodyValue.ground_contacts, `${path}.body.ground_contacts`),
-      airborne_parts: parseBodyParts(bodyValue.airborne_parts, `${path}.body.airborne_parts`),
-    },
-    angles: {
-      rotation_degrees: readFiniteNumber(anglesValue, 'rotation_degrees', `${path}.angles`),
-      notes: readOptionalString(anglesValue, 'notes', `${path}.angles`),
-    },
+    body: isRecord(bodyValue)
+      ? {
+          ground_contacts: parseBodyParts(bodyValue.ground_contacts, `${path}.body.ground_contacts`),
+          airborne_parts: parseBodyParts(bodyValue.airborne_parts, `${path}.body.airborne_parts`),
+        }
+      : { ground_contacts: [], airborne_parts: [] },
+    angles: isRecord(anglesValue)
+      ? {
+          rotation_degrees: readFiniteNumber(anglesValue, 'rotation_degrees', `${path}.angles`),
+          notes: readOptionalString(anglesValue, 'notes', `${path}.angles`),
+        }
+      : { rotation_degrees: 0 },
     phase: {
       entrada: readOptionalString(phaseValue, 'entrada', `${path}.phase`),
       exit: readOptionalString(phaseValue, 'exit', `${path}.phase`),
@@ -316,21 +391,28 @@ function parseMovement(value: unknown, index: number): Movement {
   if ('canonical_poses' in value) fail(`${path}.canonical_poses is not allowed; reference top-level pose_atoms`);
 
   const kind = parseMovementKind(value.kind, `${path}.kind`);
+  const poseInterface = parsePoseInterface(value.pose_interface, `${path}.pose_interface`);
 
   const inverseValue = value.inverse;
-  if (kind === 'reversible_pose_function' && !isRecord(inverseValue)) {
+  const mirrorOf = value.mirror_of !== undefined ? parseMovementId(value.mirror_of, `${path}.mirror_of`) : undefined;
+
+  if (kind === 'reversible_pose_function' && !mirrorOf && !isRecord(inverseValue)) {
     fail(`${path}.inverse must be an object for reversible_pose_function`);
   }
   if (inverseValue !== undefined && !isRecord(inverseValue)) fail(`${path}.inverse must be an object when present`);
 
-  if (!Array.isArray(value.transitions)) fail(`${path}.transitions must be an array`);
+  const transitionsValue = value.transitions;
+  const transitions = Array.isArray(transitionsValue)
+    ? transitionsValue.map((transition, transitionIndex) => parseTransition(transition, transitionIndex, path))
+    : undefined;
 
   return {
     id: parseMovementId(value.id, `${path}.id`),
     name: readString(value, 'name', path),
     kind,
     parameters: parseParameters(value.parameters, `${path}.parameters`),
-    pose_interface: parsePoseInterface(value.pose_interface, `${path}.pose_interface`),
+    pose_interface: poseInterface,
+    mirror_of: mirrorOf,
     inverse: inverseValue === undefined
       ? undefined
       : {
@@ -339,7 +421,7 @@ function parseMovement(value: unknown, index: number): Movement {
         },
     rhythm_contract: parseId(value.rhythm_contract, `${path}.rhythm_contract`),
     lineage_dialect: parseId(value.lineage_dialect, `${path}.lineage_dialect`),
-    transitions: value.transitions.map((transition, transitionIndex) => parseTransition(transition, transitionIndex, path)),
+    transitions,
     pattern: parseMovementPattern(value.pattern, path),
   };
 }
@@ -364,41 +446,30 @@ function parseLineage(value: unknown, index: number): Lineage {
   };
 }
 
-export function assertAuCanonicalOrder(movement: ResolvedMovement): void {
-  const actual = movementPoseOrder(movement);
-  if (actual.length !== AU_CANONICAL_ORDER.length) {
-    fail(`au must contain exactly ${AU_CANONICAL_ORDER.length} pose references`);
-  }
-  for (let index = 0; index < AU_CANONICAL_ORDER.length; index += 1) {
-    if (actual[index] !== AU_CANONICAL_ORDER[index]) {
-      fail(`au pose reference ${index + 1} must be ${AU_CANONICAL_ORDER[index]}, got ${actual[index] ?? 'missing'}`);
-    }
-  }
-}
-
-export function assertTransitions(movement: ResolvedMovement): void {
-  assertMovementTransitionChain(movement, 'au');
-}
-
 function assertMovementTransitionChain(movement: Movement | ResolvedMovement, path: string): void {
+  if (!movement.transitions) return;
   const poseOrder = movementPoseOrder(movement);
-  const expectedTransitionCount = Math.max(poseOrder.length - 1, 0);
-  if (movement.transitions.length !== expectedTransitionCount) {
-    fail(`${path} must contain exactly ${expectedTransitionCount} transitions`);
+  const adjacentPairs = new Set<string>();
+  for (let index = 0; index < poseOrder.length - 1; index += 1) {
+    adjacentPairs.add(`${poseOrder[index]}->${poseOrder[index + 1]}`);
   }
 
+  const seenPairs = new Set<string>();
   movement.transitions.forEach((transition, index) => {
-    const expectedFrom = poseOrder[index];
-    const expectedTo = poseOrder[index + 1];
-    if (transition.from !== expectedFrom || transition.to !== expectedTo) {
-      fail(`${path}.transitions[${index}] must connect ${expectedFrom} to ${expectedTo}`);
+    const key = `${transition.from}->${transition.to}`;
+    if (!adjacentPairs.has(key)) {
+      fail(`${path}.transitions[${index}] must connect an adjacent pose_interface pair; got ${transition.from} to ${transition.to}`);
     }
+    if (seenPairs.has(key)) {
+      fail(`${path}.transitions[${index}] duplicates transition pair ${transition.from} to ${transition.to}`);
+    }
+    seenPairs.add(key);
   });
 }
 
 function assertResolvedTransitionPoseReferences(movement: ResolvedMovement): void {
   const poseIds = new Set(movement.pose_atoms.map((pose) => pose.id));
-  movement.transitions.forEach((transition) => {
+  movement.transitions?.forEach((transition) => {
     if (!poseIds.has(transition.from)) fail(`${transition.id}.from references a missing pose atom`);
     if (!poseIds.has(transition.to)) fail(`${transition.id}.to references a missing pose atom`);
   });
@@ -431,21 +502,58 @@ function assertPoseInterfaceReferences(
 function assertUniverseReferences(universe: CapoeiraUniverse): void {
   assertUniqueIds(universe.pose_atoms, 'universe.pose_atoms');
   assertUniqueIds(universe.movements, 'universe.movements');
+  assertUniqueIds(universe.sequences, 'universe.sequences');
   assertUniqueIds(universe.rhythms, 'universe.rhythms');
   assertUniqueIds(universe.lineages, 'universe.lineages');
 
   const poseIds = new Set(universe.pose_atoms.map((pose) => pose.id));
+  const poseMap = new Map(universe.pose_atoms.map((pose) => [pose.id, pose]));
   const movementIds = new Set(universe.movements.map((movement) => movement.id));
   const rhythmIds = new Set(universe.rhythms.map((rhythm) => rhythm.id));
   const lineageIds = new Set(universe.lineages.map((lineage) => lineage.id));
 
   universe.movements.forEach((movement, index) => {
     const path = `movements[${index}]`;
-    assertPoseInterfaceReferences(movement.pose_interface, poseIds, `${path}.pose_interface`);
-    if (movement.kind === 'cyclic_oscillation' && movement.pose_interface.entry !== movement.pose_interface.exit) {
+    if (movement.mirror_of) {
+      if (!movementIds.has(movement.mirror_of)) {
+        fail(`${path}.mirror_of references missing movement ${movement.mirror_of}`);
+      }
+      if (movement.mirror_of === movement.id) {
+        fail(`${path}.mirror_of cannot reference itself`);
+      }
+      const source = universe.movements.find((candidate) => candidate.id === movement.mirror_of);
+      if (source?.mirror_of) {
+        fail(`${path}.mirror_of cannot reference another mirrored movement`);
+      }
+      if (movement.inverse) {
+        fail(`${path}.inverse is not allowed on a mirrored movement; the inverse is derived from the source`);
+      }
+      if (source && movement.parameters.direction !== mirrorDirection(source.parameters.direction)) {
+        fail(`${path}.parameters.direction must mirror ${movement.mirror_of} direction`);
+      }
+    } else {
+      assertPoseInterfaceReferences(movement.pose_interface, poseIds, `${path}.pose_interface`);
+    }
+
+    if (!movement.mirror_of && movement.pattern?.start_end_parity) {
+      const entryPose = poseMap.get(movement.pose_interface.entry);
+      const exitPose = poseMap.get(movement.pose_interface.exit);
+      if (entryPose && exitPose) {
+        const sameStance =
+          entryPose.stance.id === exitPose.stance.id && entryPose.stance.ginga_side === exitPose.stance.ginga_side;
+        if (movement.pattern.start_end_parity === 'same' && !sameStance) {
+          fail(`${path}.pattern.start_end_parity is 'same' but entry/exit stances differ`);
+        }
+        if (movement.pattern.start_end_parity === 'opposite' && sameStance) {
+          fail(`${path}.pattern.start_end_parity is 'opposite' but entry/exit stances are the same`);
+        }
+      }
+    }
+
+    if (!movement.mirror_of && movement.kind === 'cyclic_oscillation' && movement.pose_interface.entry !== movement.pose_interface.exit) {
       fail(`${path}.pose_interface.exit must equal entry for cyclic_oscillation`);
     }
-    if (movement.inverse) {
+    if (!movement.mirror_of && movement.inverse) {
       assertPoseInterfaceReferences(movement.inverse.pose_interface, poseIds, `${path}.inverse.pose_interface`);
     }
     if (!rhythmIds.has(movement.rhythm_contract)) {
@@ -454,15 +562,17 @@ function assertUniverseReferences(universe: CapoeiraUniverse): void {
     if (!lineageIds.has(movement.lineage_dialect)) {
       fail(`${path}.lineage_dialect references missing lineage ${movement.lineage_dialect}`);
     }
-    movement.transitions.forEach((transition, transitionIndex) => {
-      if (!poseIds.has(transition.from)) {
-        fail(`${path}.transitions[${transitionIndex}].from references missing pose atom ${transition.from}`);
-      }
-      if (!poseIds.has(transition.to)) {
-        fail(`${path}.transitions[${transitionIndex}].to references missing pose atom ${transition.to}`);
-      }
-    });
-    assertMovementTransitionChain(movement, path);
+    if (!movement.mirror_of) {
+      movement.transitions?.forEach((transition, transitionIndex) => {
+        if (!poseIds.has(transition.from)) {
+          fail(`${path}.transitions[${transitionIndex}].from references missing pose atom ${transition.from}`);
+        }
+        if (!poseIds.has(transition.to)) {
+          fail(`${path}.transitions[${transitionIndex}].to references missing pose atom ${transition.to}`);
+        }
+      });
+      assertMovementTransitionChain(movement, path);
+    }
     movement.pattern?.steps.forEach((step, stepIndex) => {
       if (step.movement_ref && !movementIds.has(step.movement_ref)) {
         fail(`${path}.pattern.steps[${stepIndex}].movement_ref references missing movement ${step.movement_ref}`);
@@ -472,6 +582,41 @@ function assertUniverseReferences(universe: CapoeiraUniverse): void {
       }
     });
   });
+
+  universe.sequences.forEach((sequencia, index) => {
+    const path = `sequences[${index}]`;
+    if (sequencia.movement_refs.length === 0) {
+      fail(`${path}.movement_refs must have at least one entry`);
+    }
+    sequencia.movement_refs.forEach((movementRef, refIndex) => {
+      if (!movementIds.has(movementRef)) {
+        fail(`${path}.movement_refs[${refIndex}] references missing movement ${movementRef}`);
+      }
+    });
+
+    // Stance-chain check.
+    for (let i = 1; i < sequencia.movement_refs.length; i++) {
+      const prev = resolveMovement(universe, sequencia.movement_refs[i - 1]);
+      const current = resolveMovement(universe, sequencia.movement_refs[i]);
+      const prevExit = prev.pose_atoms[prev.pose_atoms.length - 1].stance;
+      const currentEntry = current.pose_atoms[0].stance;
+      if (prevExit.id !== currentEntry.id || prevExit.ginga_side !== currentEntry.ginga_side) {
+        fail(
+          `${path}: stance mismatch between ${prev.id} (exits ${prevExit.id}${prevExit.ginga_side ? ':' + prevExit.ginga_side : ''}) ` +
+            `and ${current.id} (entries ${currentEntry.id}${currentEntry.ginga_side ? ':' + currentEntry.ginga_side : ''})`,
+        );
+      }
+    }
+  });
+}
+
+function parseSequencia(value: unknown, index: number): Sequencia {
+  const path = `sequences[${index}]`;
+  if (!isRecord(value)) fail(`${path} must be an object`);
+  return {
+    id: parseId(readString(value, 'id', path), `${path}.id`),
+    movement_refs: readStringArray(value, 'movement_refs', path),
+  };
 }
 
 export function parseCapoeiraUniverseJson(input: unknown): CapoeiraUniverse {
@@ -482,6 +627,7 @@ export function parseCapoeiraUniverseJson(input: unknown): CapoeiraUniverse {
 
   if (!Array.isArray(input.pose_atoms)) fail('universe.pose_atoms must be an array');
   if (!Array.isArray(input.movements)) fail('universe.movements must be an array');
+  if (!Array.isArray(input.sequences)) fail('universe.sequences must be an array');
   if (!Array.isArray(input.rhythms)) fail('universe.rhythms must be an array');
   if (!Array.isArray(input.lineages)) fail('universe.lineages must be an array');
 
@@ -490,11 +636,28 @@ export function parseCapoeiraUniverseJson(input: unknown): CapoeiraUniverse {
     name: readString(input, 'name', 'universe'),
     pose_atoms: input.pose_atoms.map(parseCanonicalPose),
     movements: input.movements.map(parseMovement),
-    sequences: [],
+    sequences: input.sequences.map(parseSequencia),
     dialogues: [],
     rhythms: input.rhythms.map(parseRhythm),
     lineages: input.lineages.map(parseLineage),
   };
+
+  const poseMap = new Map(universe.pose_atoms.map((p) => [p.id, p]));
+  for (const pose of universe.pose_atoms) {
+    if (pose.derived_from) {
+      const source = poseMap.get(pose.derived_from);
+      if (!source) fail(`pose_atoms reference missing derived_from source ${pose.derived_from}`);
+      if (source.derived_from) {
+        fail(`Multi-hop derived_from is not allowed: ${pose.id} -> ${source.id} -> ${source.derived_from}`);
+      }
+      pose.joints = cloneJoints(source.joints);
+      pose.body = {
+        ground_contacts: [...source.body.ground_contacts],
+        airborne_parts: [...source.body.airborne_parts],
+      };
+      pose.angles = { ...source.angles };
+    }
+  }
 
   assertUniverseReferences(universe);
   return universe;
@@ -504,21 +667,86 @@ export function resolveMovement(universe: CapoeiraUniverse, movementId: Movement
   const movement = universe.movements.find((candidate) => candidate.id === movementId);
   if (!movement) fail(`missing movement ${movementId}`);
 
+  if (movement.mirror_of) {
+    const source = resolveMovement(universe, movement.mirror_of);
+    const pose_atoms = source.pose_atoms.map((pose) => {
+      const mirroredPose = mirrorPose(pose);
+      return {
+        ...mirroredPose,
+        label: mirroredPose.label.replaceAll(source.name, movement.name),
+      };
+    });
+    const mirroredPoseOrder = pose_atoms.map((pose) => pose.id);
+    const transitions = source.transitions?.map((transition, index) => ({
+      ...transition,
+      id: `${movement.id}_t${index}`,
+      from: `${transition.from}_MIRROR`,
+      to: `${transition.to}_MIRROR`,
+    }));
+    return {
+      ...movement,
+      parameters: {
+        ...movement.parameters,
+        direction: mirrorDirection(source.parameters.direction),
+      },
+      pose_atoms,
+      pose_interface: {
+        entry: mirroredPoseOrder[0],
+        through: mirroredPoseOrder.slice(1, -1),
+        exit: mirroredPoseOrder[mirroredPoseOrder.length - 1],
+      },
+      transitions,
+    };
+  }
+
   const poseMap = new Map(universe.pose_atoms.map((pose) => [pose.id, pose]));
-  const pose_atoms = movementPoseOrder(movement).map((poseId) => {
+  const poseOrder = movementPoseOrder(movement);
+  const pose_atoms = poseOrder.map((poseId) => {
     const pose = poseMap.get(poseId);
     if (!pose) fail(`${movement.id} references missing pose atom ${poseId}`);
-    return pose;
+    const label = resolveLabel(pose, movement);
+    return label === pose.label ? pose : { ...pose, label };
   });
 
-  const resolved = { ...movement, pose_atoms };
+  const transitions = resolveTransitions(movement.id, poseOrder, movement.transitions);
+
+  const resolved = { ...movement, pose_atoms, transitions };
   return resolved;
 }
 
-export function parseMovementJson(input: unknown, id: string = "au"): ResolvedMovement {
+function resolveLabel(pose: CanonicalPose, movement: Movement): string {
+  return pose.label.replaceAll('{kick}', movement.name);
+}
+
+function resolveTransitions(
+  movementId: MovementId,
+  poseOrder: CanonicalPoseId[],
+  authoredTransitions?: Transition[],
+): Transition[] {
+  const transitions: Transition[] = [];
+  for (let i = 0; i < poseOrder.length - 1; i++) {
+    const from = poseOrder[i];
+    const to = poseOrder[i + 1];
+    const authored = authoredTransitions?.find((transition) => transition.from === from && transition.to === to);
+    transitions.push(
+      authored ?? {
+        id: `${movementId}_t${i}`,
+        from,
+        to,
+      },
+    );
+  }
+  return transitions;
+}
+
+function mirrorDirection(direction: MovementParameters['direction']): MovementParameters['direction'] {
+  if (direction === 'left_to_right') return 'right_to_left';
+  if (direction === 'right_to_left') return 'left_to_right';
+  return 'neutral';
+}
+
+export function parseMovementJson(input: unknown, id: string): ResolvedMovement {
   const movement = resolveMovement(parseCapoeiraUniverseJson(input), id);
-  if (id === "au") assertAuCanonicalOrder(movement);
-  if (id === "au") assertTransitions(movement);
   assertResolvedTransitionPoseReferences(movement);
   return movement;
 }

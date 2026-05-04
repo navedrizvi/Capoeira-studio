@@ -6,6 +6,7 @@
       "id": "AU_CP2",
       "label": "Au standing preparation",
       "role": "start_exit",
+      "stance": { "id": "transient" },
       "joints": {
         "head": {
           "x": 0,
@@ -108,6 +109,7 @@
       "id": "AU_CP3",
       "label": "Au one-hand entry",
       "role": "entry_tilt",
+      "stance": { "id": "transient" },
       "joints": {
         "head": {
           "x": 0.22,
@@ -209,6 +211,7 @@
       "id": "AU_CP4",
       "label": "Au inverted support",
       "role": "inversion",
+      "stance": { "id": "transient" },
       "joints": {
         "head": {
           "x": 0,
@@ -309,6 +312,7 @@
       "id": "AU_CP5",
       "label": "Au one-hand exit",
       "role": "exit_tilt",
+      "stance": { "id": "transient" },
       "joints": {
         "head": {
           "x": -0.22,
@@ -410,6 +414,7 @@
       "id": "AU_CP6",
       "label": "Au standing recovery",
       "role": "step_exit",
+      "stance": { "id": "transient" },
       "joints": {
         "head": {
           "x": 0.22,
@@ -511,6 +516,7 @@
       "id": "AU_DE_UMA_MAO_CP4",
       "label": "Au one-hand peak",
       "role": "one_hand_inversion",
+      "stance": { "id": "transient" },
       "joints": {
         "head": {
           "x": 0,
@@ -611,6 +617,7 @@
       "id": "AU_DE_UMA_MAO_CP5",
       "label": "Au one-hand exit",
       "role": "one_hand_exit",
+      "stance": { "id": "transient" },
       "joints": {
         "head": {
           "x": -0.22,
@@ -712,6 +719,7 @@
       "id": "AU_SEM_MAO_CP3",
       "label": "Au sem mao aerial entry",
       "role": "aerial_entry",
+      "stance": { "id": "transient" },
       "joints": {
         "head": {
           "x": 0.22,
@@ -812,6 +820,7 @@
       "id": "AU_SEM_MAO_CP4",
       "label": "Au sem mao aerial peak",
       "role": "aerial_inversion",
+      "stance": { "id": "transient" },
       "joints": {
         "head": {
           "x": 0,
@@ -911,6 +920,7 @@
       "id": "AU_SEM_MAO_CP5",
       "label": "Au sem mao aerial exit",
       "role": "aerial_exit",
+      "stance": { "id": "transient" },
       "joints": {
         "head": {
           "x": -0.22,
@@ -1011,6 +1021,7 @@
       "id": "GINGA_RLB",
       "label": "Ginga (right leg back)",
       "role": "ginga_stance",
+      "stance": { "id": "rlb", "ginga_side": "right_back" },
       "joints": {
         "head": {
           "x": 0.05,
@@ -1109,99 +1120,10 @@
     },
     {
       "id": "STEP_FIENTA",
+      "derived_from": "MLF_CP2",
       "label": "right leg step in",
       "role": "step_feint",
-      "joints": {
-        "head": {
-          "x": 0,
-          "y": 1.5,
-          "z": 0
-        },
-        "neck": {
-          "x": 0,
-          "y": 1.3,
-          "z": 0
-        },
-        "left_shoulder": {
-          "x": -0.2,
-          "y": 1.25,
-          "z": 0
-        },
-        "right_shoulder": {
-          "x": 0.2,
-          "y": 1.25,
-          "z": 0
-        },
-        "left_elbow": {
-          "x": -0.15,
-          "y": 1.1,
-          "z": 0
-        },
-        "right_elbow": {
-          "x": 0.15,
-          "y": 1.1,
-          "z": 0
-        },
-        "left_wrist": {
-          "x": -0.1,
-          "y": 1.3,
-          "z": 0
-        },
-        "right_wrist": {
-          "x": 0.1,
-          "y": 1.3,
-          "z": 0
-        },
-        "pelvis": {
-          "x": 0,
-          "y": 0.8,
-          "z": 0
-        },
-        "left_hip": {
-          "x": -0.15,
-          "y": 0.75,
-          "z": 0
-        },
-        "right_hip": {
-          "x": 0.15,
-          "y": 0.75,
-          "z": 0
-        },
-        "left_knee": {
-          "x": -0.2,
-          "y": 0.4,
-          "z": 0
-        },
-        "right_knee": {
-          "x": 0.2,
-          "y": 0.4,
-          "z": 0
-        },
-        "left_ankle": {
-          "x": -0.18,
-          "y": 0.02,
-          "z": 0
-        },
-        "right_ankle": {
-          "x": 0.18,
-          "y": 0.02,
-          "z": 0
-        }
-      },
-      "body": {
-        "ground_contacts": [
-          "left_foot",
-          "right_foot"
-        ],
-        "airborne_parts": [
-          "left_hand",
-          "right_hand"
-        ]
-      },
-      "angles": {
-        "rotation_degrees": 0,
-        "notes": "Same right-leg step-in silhouette as Meia Lua de Frente CP2."
-      },
+      "stance": { "id": "transient" },
       "phase": {
         "entrada": "Show the right-leg step-in before dropping into Esquiva de Lado.",
         "momentum": "creating",
@@ -1210,99 +1132,10 @@
     },
     {
       "id": "STEP_FIENTA_BACK",
+      "derived_from": "MLF_CP2",
       "label": "left leg step back",
       "role": "step_back",
-      "joints": {
-        "head": {
-          "x": 0,
-          "y": 1.5,
-          "z": 0
-        },
-        "neck": {
-          "x": 0,
-          "y": 1.3,
-          "z": 0
-        },
-        "left_shoulder": {
-          "x": -0.2,
-          "y": 1.25,
-          "z": 0
-        },
-        "right_shoulder": {
-          "x": 0.2,
-          "y": 1.25,
-          "z": 0
-        },
-        "left_elbow": {
-          "x": -0.15,
-          "y": 1.1,
-          "z": 0
-        },
-        "right_elbow": {
-          "x": 0.15,
-          "y": 1.1,
-          "z": 0
-        },
-        "left_wrist": {
-          "x": -0.1,
-          "y": 1.3,
-          "z": 0
-        },
-        "right_wrist": {
-          "x": 0.1,
-          "y": 1.3,
-          "z": 0
-        },
-        "pelvis": {
-          "x": 0,
-          "y": 0.8,
-          "z": 0
-        },
-        "left_hip": {
-          "x": -0.15,
-          "y": 0.75,
-          "z": 0
-        },
-        "right_hip": {
-          "x": 0.15,
-          "y": 0.75,
-          "z": 0
-        },
-        "left_knee": {
-          "x": -0.2,
-          "y": 0.4,
-          "z": 0
-        },
-        "right_knee": {
-          "x": 0.2,
-          "y": 0.4,
-          "z": 0
-        },
-        "left_ankle": {
-          "x": -0.18,
-          "y": 0.02,
-          "z": 0
-        },
-        "right_ankle": {
-          "x": 0.18,
-          "y": 0.02,
-          "z": 0
-        }
-      },
-      "body": {
-        "ground_contacts": [
-          "left_foot",
-          "right_foot"
-        ],
-        "airborne_parts": [
-          "left_hand",
-          "right_hand"
-        ]
-      },
-      "angles": {
-        "rotation_degrees": 0,
-        "notes": "Same silhouette as Step Fienta CP2, marking the left leg stepping back."
-      },
+      "stance": { "id": "transient" },
       "phase": {
         "entrada": "Step back from the forward feint into the return line.",
         "momentum": "recovering",
@@ -1313,6 +1146,7 @@
       "id": "GINGA_LLB",
       "label": "Ginga (left leg back)",
       "role": "ginga_stance",
+      "stance": { "id": "llb", "ginga_side": "left_back" },
       "joints": {
         "head": {
           "x": -0.05,
@@ -1413,6 +1247,7 @@
       "id": "COCORINHA",
       "label": "Cocorinha - squat evasion",
       "role": "evasion",
+      "stance": { "id": "cocorinha" },
       "joints": {
         "head": {
           "x": 0,
@@ -1513,6 +1348,7 @@
       "id": "ESQUIVA_DE_LADO",
       "label": "Esquiva de Lado",
       "role": "evasion",
+      "stance": { "id": "esquiva_lado" },
       "joints": {
         "head": {
           "x": -0.05,
@@ -1613,6 +1449,7 @@
       "id": "MLF_CP2",
       "label": "right leg step in",
       "role": "kick_prepare",
+      "stance": { "id": "transient" },
       "joints": {
         "head": {
           "x": 0,
@@ -1713,6 +1550,7 @@
       "id": "MLF_CP3",
       "label": "Meia Lua leg lift",
       "role": "kick_start",
+      "stance": { "id": "transient" },
       "joints": {
         "head": {
           "x": 0.1,
@@ -1813,6 +1651,7 @@
       "id": "MLF_CP5",
       "label": "Meia Lua landing",
       "role": "kick_recovery",
+      "stance": { "id": "transient" },
       "joints": {
         "head": {
           "x": 0,
@@ -1913,6 +1752,7 @@
       "id": "MLF_CP6",
       "label": "Meia Lua side extension",
       "role": "kick_follow_through",
+      "stance": { "id": "transient" },
       "markers": [
         {
           "kind": "optional"
@@ -2018,6 +1858,7 @@
       "id": "Q_CP3",
       "label": "Queixada cross step (right leg step forward)",
       "role": "kick_prepare",
+      "stance": { "id": "transient" },
       "joints": {
         "head": {
           "x": -0.05,
@@ -2118,6 +1959,7 @@
       "id": "MLF_CP4",
       "label": "{kick} arc",
       "role": "kick_peak",
+      "stance": { "id": "transient" },
       "joints": {
         "head": {
           "x": 0.25,
@@ -2216,99 +2058,10 @@
     },
     {
       "id": "BENCAO_IMPACT",
+      "derived_from": "MLF_CP3",
       "label": "{kick} impact",
       "role": "kick_start",
-      "joints": {
-        "head": {
-          "x": 0.1,
-          "y": 1.5,
-          "z": 0
-        },
-        "neck": {
-          "x": 0.1,
-          "y": 1.3,
-          "z": 0
-        },
-        "left_shoulder": {
-          "x": 0.3,
-          "y": 1.25,
-          "z": 0
-        },
-        "right_shoulder": {
-          "x": -0.1,
-          "y": 1.25,
-          "z": 0
-        },
-        "left_elbow": {
-          "x": 0.25,
-          "y": 1.1,
-          "z": 0
-        },
-        "right_elbow": {
-          "x": -0.05,
-          "y": 1.1,
-          "z": 0
-        },
-        "left_wrist": {
-          "x": 0.2,
-          "y": 1.3,
-          "z": 0
-        },
-        "right_wrist": {
-          "x": 0,
-          "y": 1.3,
-          "z": 0
-        },
-        "pelvis": {
-          "x": 0.1,
-          "y": 0.85,
-          "z": 0
-        },
-        "left_hip": {
-          "x": 0.2,
-          "y": 0.8,
-          "z": 0
-        },
-        "right_hip": {
-          "x": 0,
-          "y": 0.8,
-          "z": 0
-        },
-        "left_knee": {
-          "x": 0.3,
-          "y": 1,
-          "z": 0
-        },
-        "right_knee": {
-          "x": 0,
-          "y": 0.4,
-          "z": 0
-        },
-        "left_ankle": {
-          "x": 0.4,
-          "y": 1.3,
-          "z": 0.1
-        },
-        "right_ankle": {
-          "x": -0.02,
-          "y": 0.02,
-          "z": 0
-        }
-      },
-      "body": {
-        "ground_contacts": [
-          "right_foot"
-        ],
-        "airborne_parts": [
-          "left_foot",
-          "left_hand",
-          "right_hand"
-        ]
-      },
-      "angles": {
-        "rotation_degrees": 0,
-        "notes": "Kick impact figure."
-      },
+      "stance": { "id": "transient" },
       "phase": {
         "momentum": "maintaining",
         "rhythm": "Impact moment."
@@ -2316,99 +2069,10 @@
     },
     {
       "id": "BENCAO_LANDING",
+      "derived_from": "MLF_CP2",
       "label": "{kick} landing",
       "role": "kick_recovery",
-      "joints": {
-        "head": {
-          "x": 0,
-          "y": 1.5,
-          "z": 0
-        },
-        "neck": {
-          "x": 0,
-          "y": 1.3,
-          "z": 0
-        },
-        "left_shoulder": {
-          "x": -0.2,
-          "y": 1.25,
-          "z": 0
-        },
-        "right_shoulder": {
-          "x": 0.2,
-          "y": 1.25,
-          "z": 0
-        },
-        "left_elbow": {
-          "x": -0.15,
-          "y": 1.1,
-          "z": 0
-        },
-        "right_elbow": {
-          "x": 0.15,
-          "y": 1.1,
-          "z": 0
-        },
-        "left_wrist": {
-          "x": -0.1,
-          "y": 1.3,
-          "z": 0
-        },
-        "right_wrist": {
-          "x": 0.1,
-          "y": 1.3,
-          "z": 0
-        },
-        "pelvis": {
-          "x": 0,
-          "y": 0.8,
-          "z": 0
-        },
-        "left_hip": {
-          "x": -0.15,
-          "y": 0.75,
-          "z": 0
-        },
-        "right_hip": {
-          "x": 0.15,
-          "y": 0.75,
-          "z": 0
-        },
-        "left_knee": {
-          "x": -0.2,
-          "y": 0.4,
-          "z": 0
-        },
-        "right_knee": {
-          "x": 0.2,
-          "y": 0.4,
-          "z": 0
-        },
-        "left_ankle": {
-          "x": -0.18,
-          "y": 0.02,
-          "z": 0
-        },
-        "right_ankle": {
-          "x": 0.18,
-          "y": 0.02,
-          "z": 0
-        }
-      },
-      "body": {
-        "ground_contacts": [
-          "left_foot",
-          "right_foot"
-        ],
-        "airborne_parts": [
-          "left_hand",
-          "right_hand"
-        ]
-      },
-      "angles": {
-        "rotation_degrees": 0,
-        "notes": "Reset landing pose after the kick."
-      },
+      "stance": { "id": "transient" },
       "phase": {
         "momentum": "recovering",
         "rhythm": "Landing."
@@ -2416,99 +2080,10 @@
     },
     {
       "id": "Q_IMPACT",
+      "derived_from": "MLF_CP3",
       "label": "Queixada impact",
       "role": "kick_start",
-      "joints": {
-        "head": {
-          "x": 0.1,
-          "y": 1.5,
-          "z": 0
-        },
-        "neck": {
-          "x": 0.1,
-          "y": 1.3,
-          "z": 0
-        },
-        "left_shoulder": {
-          "x": 0.3,
-          "y": 1.25,
-          "z": 0
-        },
-        "right_shoulder": {
-          "x": -0.1,
-          "y": 1.25,
-          "z": 0
-        },
-        "left_elbow": {
-          "x": 0.25,
-          "y": 1.1,
-          "z": 0
-        },
-        "right_elbow": {
-          "x": -0.05,
-          "y": 1.1,
-          "z": 0
-        },
-        "left_wrist": {
-          "x": 0.2,
-          "y": 1.3,
-          "z": 0
-        },
-        "right_wrist": {
-          "x": 0,
-          "y": 1.3,
-          "z": 0
-        },
-        "pelvis": {
-          "x": 0.1,
-          "y": 0.85,
-          "z": 0
-        },
-        "left_hip": {
-          "x": 0.2,
-          "y": 0.8,
-          "z": 0
-        },
-        "right_hip": {
-          "x": 0,
-          "y": 0.8,
-          "z": 0
-        },
-        "left_knee": {
-          "x": 0.3,
-          "y": 1,
-          "z": 0
-        },
-        "right_knee": {
-          "x": 0,
-          "y": 0.4,
-          "z": 0
-        },
-        "left_ankle": {
-          "x": 0.4,
-          "y": 1.3,
-          "z": 0.1
-        },
-        "right_ankle": {
-          "x": -0.02,
-          "y": 0.02,
-          "z": 0
-        }
-      },
-      "body": {
-        "ground_contacts": [
-          "right_foot"
-        ],
-        "airborne_parts": [
-          "left_foot",
-          "left_hand",
-          "right_hand"
-        ]
-      },
-      "angles": {
-        "rotation_degrees": 0,
-        "notes": "Kick impact figure cloned from Meia Lua CP4 (leg lift)."
-      },
+      "stance": { "id": "transient" },
       "phase": {
         "momentum": "maintaining",
         "rhythm": "Beat 4.5"
@@ -2516,99 +2091,10 @@
     },
     {
       "id": "Q_CP4",
+      "derived_from": "MLF_CP4",
       "label": "queixada arc",
       "role": "kick_peak",
-      "joints": {
-        "head": {
-          "x": 0.25,
-          "y": 1.65,
-          "z": 0
-        },
-        "neck": {
-          "x": 0.25,
-          "y": 1.41,
-          "z": 0
-        },
-        "left_shoulder": {
-          "x": 0.45,
-          "y": 1.35,
-          "z": 0.02
-        },
-        "right_shoulder": {
-          "x": 0.05,
-          "y": 1.35,
-          "z": 0.02
-        },
-        "left_elbow": {
-          "x": 0.55,
-          "y": 1.11,
-          "z": 0.02
-        },
-        "right_elbow": {
-          "x": -0.05,
-          "y": 1.11,
-          "z": 0.02
-        },
-        "left_wrist": {
-          "x": 0.63,
-          "y": 0.89,
-          "z": 0.02
-        },
-        "right_wrist": {
-          "x": -0.13,
-          "y": 0.89,
-          "z": 0.02
-        },
-        "pelvis": {
-          "x": 0,
-          "y": 0.85,
-          "z": 0
-        },
-        "left_hip": {
-          "x": 0.15,
-          "y": 0.8,
-          "z": 0
-        },
-        "right_hip": {
-          "x": -0.15,
-          "y": 0.8,
-          "z": 0
-        },
-        "left_knee": {
-          "x": 0.5,
-          "y": 1.3,
-          "z": 0.1
-        },
-        "right_knee": {
-          "x": -0.15,
-          "y": 0.4,
-          "z": 0
-        },
-        "left_ankle": {
-          "x": 1.1,
-          "y": 1.65,
-          "z": 0.2
-        },
-        "right_ankle": {
-          "x": -0.15,
-          "y": 0.02,
-          "z": 0
-        }
-      },
-      "body": {
-        "ground_contacts": [
-          "right_foot"
-        ],
-        "airborne_parts": [
-          "left_foot",
-          "left_hand",
-          "right_hand"
-        ]
-      },
-      "angles": {
-        "rotation_degrees": 0,
-        "notes": "Peak arc of the anatomical left leg (image right) kick."
-      },
+      "stance": { "id": "transient" },
       "phase": {
         "momentum": "maintaining",
         "rhythm": "Peak moment of the outside-to-inside kick."
@@ -2616,99 +2102,10 @@
     },
     {
       "id": "Q_LOAD",
+      "derived_from": "MLF_CP6",
       "label": "Queixada loading",
       "role": "kick_start",
-      "joints": {
-        "head": {
-          "x": -0.02,
-          "y": 1.55,
-          "z": 0
-        },
-        "neck": {
-          "x": 0,
-          "y": 1.35,
-          "z": 0
-        },
-        "left_shoulder": {
-          "x": -0.18,
-          "y": 1.28,
-          "z": 0
-        },
-        "right_shoulder": {
-          "x": 0.22,
-          "y": 1.28,
-          "z": 0
-        },
-        "left_elbow": {
-          "x": -0.42,
-          "y": 1.48,
-          "z": 0
-        },
-        "right_elbow": {
-          "x": 0.38,
-          "y": 1.48,
-          "z": 0
-        },
-        "left_wrist": {
-          "x": -0.52,
-          "y": 1.68,
-          "z": 0
-        },
-        "right_wrist": {
-          "x": 0.48,
-          "y": 1.68,
-          "z": 0
-        },
-        "pelvis": {
-          "x": 0,
-          "y": 0.82,
-          "z": 0
-        },
-        "left_hip": {
-          "x": 0.16,
-          "y": 0.8,
-          "z": 0
-        },
-        "right_hip": {
-          "x": -0.14,
-          "y": 0.78,
-          "z": 0
-        },
-        "left_knee": {
-          "x": -0.34,
-          "y": 1.08,
-          "z": 0.08
-        },
-        "right_knee": {
-          "x": -0.12,
-          "y": 0.39,
-          "z": 0
-        },
-        "left_ankle": {
-          "x": -0.56,
-          "y": 0.68,
-          "z": 0.14
-        },
-        "right_ankle": {
-          "x": -0.15,
-          "y": 0.02,
-          "z": 0
-        }
-      },
-      "body": {
-        "ground_contacts": [
-          "right_foot"
-        ],
-        "airborne_parts": [
-          "left_foot",
-          "left_hand",
-          "right_hand"
-        ]
-      },
-      "angles": {
-        "rotation_degrees": 0,
-        "notes": "Left leg crosses the body through the circular kick path with the knee still bent before recovery."
-      },
+      "stance": { "id": "transient" },
       "phase": {
         "momentum": "maintaining",
         "rhythm": "Beat 3.5"
@@ -3101,7 +2498,7 @@
         "owner_aliases": [
           "Ginga"
         ],
-        "start_end_parity": "opposite",
+        "start_end_parity": "same",
         "steps": [
           {
             "id": "g-p1",
@@ -3130,42 +2527,65 @@
         "view": "front"
       },
       "pose_interface": {
-        "entry": "AU_CP2",
+        "entry": "GINGA_RLB",
         "through": [
           "COCORINHA"
         ],
-        "exit": "AU_CP2"
+        "exit": "GINGA_RLB"
       },
       "inverse": {
         "id": "cocorinha_inverse",
         "pose_interface": {
-          "entry": "AU_CP2",
+          "entry": "GINGA_RLB",
           "through": [
             "COCORINHA"
           ],
-          "exit": "AU_CP2"
+          "exit": "GINGA_RLB"
         }
       },
       "rhythm_contract": "beta_even_7",
       "lineage_dialect": "neutral_beta",
       "transitions": [
         {
-          "id": "coco_t1_cp1_to_coco",
-          "from": "AU_CP2",
+          "id": "coco_t1_rlb_to_coco",
+          "from": "GINGA_RLB",
           "to": "COCORINHA",
           "description": "Squat down into cocorinha.",
           "momentum": "maintaining",
           "rhythm_count": 1
         },
         {
-          "id": "coco_t2_coco_to_cp1",
+          "id": "coco_t2_coco_to_rlb",
           "from": "COCORINHA",
-          "to": "AU_CP2",
+          "to": "GINGA_RLB",
           "description": "Stand back up.",
           "momentum": "recovering",
           "rhythm_count": 2
         }
-      ]
+      ],
+      "pattern": {
+        "owner_aliases": [
+          "Cocorinha"
+        ],
+        "start_end_parity": "same",
+        "steps": [
+          {
+            "id": "c-p1",
+            "label": "Ginga entry",
+            "ginga_side": "right_back"
+          },
+          {
+            "id": "c-p2",
+            "label": "Cocorinha",
+            "canonical_pose_ref": "COCORINHA"
+          },
+          {
+            "id": "c-p3",
+            "label": "Ginga exit",
+            "ginga_side": "right_back"
+          }
+        ]
+      }
     },
     {
       "id": "meia_lua_de_frente",
@@ -3333,6 +2753,7 @@
       "pose_interface": {
         "entry": "GINGA_RLB",
         "through": [
+          "STEP_FIENTA",
           "ESQUIVA_DE_LADO",
           "Q_CP3",
           "Q_LOAD",
@@ -3350,7 +2771,8 @@
             "Q_IMPACT",
             "Q_LOAD",
             "Q_CP3",
-            "ESQUIVA_DE_LADO"
+            "ESQUIVA_DE_LADO",
+            "STEP_FIENTA"
           ],
           "exit": "GINGA_RLB"
         }
@@ -3361,44 +2783,51 @@
         {
           "id": "q_t1",
           "from": "GINGA_RLB",
-          "to": "ESQUIVA_DE_LADO",
+          "to": "STEP_FIENTA",
           "momentum": "creating",
           "rhythm_count": 1
         },
         {
           "id": "q_t2",
-          "from": "ESQUIVA_DE_LADO",
-          "to": "Q_CP3",
-          "momentum": "maintaining",
+          "from": "STEP_FIENTA",
+          "to": "ESQUIVA_DE_LADO",
+          "momentum": "creating",
           "rhythm_count": 2
         },
         {
           "id": "q_t3",
-          "from": "Q_CP3",
-          "to": "Q_LOAD",
+          "from": "ESQUIVA_DE_LADO",
+          "to": "Q_CP3",
           "momentum": "maintaining",
           "rhythm_count": 3
         },
         {
           "id": "q_t4",
-          "from": "Q_LOAD",
-          "to": "Q_IMPACT",
+          "from": "Q_CP3",
+          "to": "Q_LOAD",
           "momentum": "maintaining",
           "rhythm_count": 4
         },
         {
           "id": "q_t5",
-          "from": "Q_IMPACT",
-          "to": "Q_CP4",
+          "from": "Q_LOAD",
+          "to": "Q_IMPACT",
           "momentum": "maintaining",
           "rhythm_count": 5
         },
         {
           "id": "q_t6",
+          "from": "Q_IMPACT",
+          "to": "Q_CP4",
+          "momentum": "maintaining",
+          "rhythm_count": 6
+        },
+        {
+          "id": "q_t7",
           "from": "Q_CP4",
           "to": "GINGA_LLB",
           "momentum": "recovering",
-          "rhythm_count": 6
+          "rhythm_count": 7
         }
       ],
       "pattern": {
@@ -3415,21 +2844,50 @@
           },
           {
             "id": "q-p2",
+            "label": "Step Fienta",
+            "movement_ref": "step_fienta"
+          },
+          {
+            "id": "q-p3",
             "label": "Esquiva de Lado",
             "movement_ref": "esquiva_de_lado"
           },
           {
-            "id": "q-p3",
+            "id": "q-p4",
             "label": "Kick arc",
             "canonical_pose_ref": "Q_CP4"
           },
           {
-            "id": "q-p4",
+            "id": "q-p5",
             "label": "Left back",
             "ginga_side": "left_back"
           }
         ]
       }
+    },
+    {
+      "id": "queixada_left",
+      "name": "Queixada (left)",
+      "mirror_of": "queixada",
+      "kind": "reversible_pose_function",
+      "parameters": {
+        "direction": "right_to_left",
+        "view": "front"
+      },
+      "pose_interface": {
+        "entry": "GINGA_LLB",
+        "through": [
+          "STEP_FIENTA_MIRROR",
+          "ESQUIVA_DE_LADO_MIRROR",
+          "Q_CP3_MIRROR",
+          "Q_LOAD_MIRROR",
+          "Q_IMPACT_MIRROR",
+          "Q_CP4_MIRROR"
+        ],
+        "exit": "GINGA_RLB"
+      },
+      "rhythm_contract": "beta_even_7",
+      "lineage_dialect": "neutral_beta"
     },
     {
       "id": "esquiva_de_lado",

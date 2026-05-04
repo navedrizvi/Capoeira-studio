@@ -1,4 +1,4 @@
-# Design Document - Capoeira Sequencia Beta MVP: Au Pose Strip (v5)
+# Design Document - Capoeira Sequencia Beta MVP
 
 > Agent note: this is part of an agent-neutral spec pack. Read `00-agent-brief.md` and `requirements.md` first; use this file for architecture and repo-shape decisions.
 
@@ -6,7 +6,7 @@
 
 The beta MVP is a local TypeScript/SVG renderer for a hand-authored capoeira movement universe. It validates shared pose atoms plus movement functions that reference them, resolves a requested movement into a render view, projects each pose atom into a front-facing view, and writes static SVG plus HTML preview files to disk. The camera is treated as if it is looking at the stick figure's face.
 
-The design intentionally removes the v4 broad scope: no parser, no relationship graph, no Movement Studio, no MediaPipe, no WebM export, no Rust/WASM, and no database. This beta starts the product at the smallest useful motion artifact.
+The Phase 2 design intentionally removes the v4 broad scope: no browser app, broad parser, relationship graph, Movement Studio, MediaPipe, WebM export, Rust/WASM, database, or ML runtime. Phase 3 may add the narrow Sequencia Notebook surface described below after the README glossary is complete.
 
 ## 1. Architecture
 
@@ -51,14 +51,15 @@ The beta implementation should stay small. The exact package layout can follow t
 ```text
 content/
   movements/
-    au.json
+    universe.json
 
 src/
   cli.ts
   domain/
     types.ts
     schema.ts
-    au.ts
+    mirror.ts
+    sequencia.ts
   render/
     project.ts
     svgRenderer.ts
@@ -70,7 +71,7 @@ tests/
   renderer.test.ts
 ```
 
-Do not add a monorepo, Hono server, browser-side loader, or `public/` source directory for the completed beta. A browser-deployable source app is a Phase 3 target after the CLI domain model has been proven with multiple movements.
+Do not add a monorepo, Hono server, browser-side loader, or `public/` source directory for Phase 2. The Phase 3 target is the Sequencia Notebook MVP after the README glossary is complete; browser code may be its delivery surface, but not a substitute for composition.
 
 ## 3. Domain Data Shape
 
@@ -87,7 +88,7 @@ type CapoeiraUniverse = {
   id: 'capoeira-beta-universe';
   pose_atoms: CanonicalPose[];
   movements: Movement[];
-  sequences: Sequence[];
+  sequences: Sequencia[];
   dialogues: Dialogue[];
   rhythms: Rhythm[];
   lineages: Lineage[];
@@ -104,6 +105,7 @@ type Movement = {
   name: string;
   kind: 'reversible_pose_function' | 'cyclic_oscillation';
   parameters: MovementParameters;
+  mirror_of?: MovementId;
   pose_interface: {
     entry: CanonicalPoseId;
     through: CanonicalPoseId[];
@@ -115,25 +117,23 @@ type Movement = {
   };
   rhythm_contract: RhythmId;
   lineage_dialect: LineageId;
-  transitions: Transition[];
+  transitions?: Transition[];
 };
 ```
 
-The Phase 1 `au` movement references exactly five pose atoms:
+The historical Phase 1 `au` movement referenced five pose atoms:
 
 ```text
 CP1 -> CP2 -> CP3 -> CP4 -> CP1_STEP_EXIT
 ```
 
-The Phase 2 Au refresh is additive, not a replacement. It must add one right-leg-back ginga entry CP before the existing five core Au CPs and one right-leg-back ginga exit CP after them, so Au becomes a seven-CP strip while preserving the original core:
+The Phase 2 Au refresh is additive, not a replacement. The current Au movement is a seven-CP strip:
 
 ```text
-GINGA_RIGHT_BACK_ENTRY -> CP1 -> CP2 -> CP3 -> CP4 -> CP1_STEP_EXIT -> GINGA_RIGHT_BACK_EXIT
+GINGA_RLB -> AU_CP2 -> AU_CP3 -> AU_CP4 -> AU_CP5 -> AU_CP6 -> GINGA_RLB
 ```
 
-The exact new pose IDs can be finalized during authoring, but the shape is fixed: new ginga start, existing five core CPs, new ginga end.
-
-Ginga is different from Au. It should be modeled as `kind: 'cyclic_oscillation'`, with `pose_interface.exit` equal to `pose_interface.entry` and `through` carrying the oscillation states, including right-leg-back, Cocorinha, and left-leg-back.
+Ginga is different from Au. It should be modeled as `kind: 'cyclic_oscillation'`, with `pose_interface.exit` equal to `pose_interface.entry` and `through` carrying the oscillation states. The target Ginga path is right-leg-back -> upright `PARALELA` / `GINGA_BASE` -> left-leg-back. Cocorinha is a separate squat evasion and must not be used as the Ginga middle connector.
 
 ### Pose Atom
 
@@ -164,9 +164,9 @@ type Transition = {
 
 ### Movement Composition Layers
 
-- **Movement composition** is the higher-level activity/featureset: pattern language, user sketches/photos as authoring references, CP selection, movement selection, and sequence assembly.
-- A `Sequence` is the concrete low-level domain object that composes movement refs when the previous movement's exit pose matches the next movement's entry pose under the active rhythm contract.
-- A `Dialogue` pairs two sequences through a shared `RodaState`.
+- **Movement composition** is the higher-level activity/featureset: pattern language, user sketches/photos as authoring references, CP selection, movement selection, and sequencia assembly.
+- A `Sequencia` is the concrete low-level domain object that composes movement refs when the previous movement's exit stance matches the next movement's entry stance under the active rhythm contract.
+- A `Dialogue` pairs two sequencias through a shared `RodaState`.
 - A `Rhythm` is the type contract that tells the domain which movement compositions are well-formed.
 - A `Lineage` is a dialect over the same grammar, specializing timing and emphasis without replacing pose atoms.
 - A `PatternLanguage` layer may sit upstream of canonical poses. It records the owner's abstract stick-figure algorithm: front/back hands and legs across the two ginga positions, arrows between pattern steps, named submovement references, and whether a movement exits in the same or opposite ginga-side state.
@@ -185,12 +185,13 @@ pattern steps over front/back limb relations
 
 This is a modeling layer, not a parser. If implemented, keep the first version as explicit structured metadata and a small static SVG renderer. It should help translate the owner's abstract algorithm into CPs without replacing hand-authored pose JSON.
 
-Confirmed Phase 2 submovement references:
+Confirmed Phase 2 pattern corrections:
 
-- Ginga CP2/middle step references `Cocorinha`, so Ginga composes as `right leg back -> Cocorinha -> left leg back`.
-- Queixada inserts `Step Fienta` between CP1 and the proper `Esquiva de Lado` low evasion.
-- `Step Fienta` remains a placeholder CP until the owner composes the concrete variant.
-- Current Phase 2 targets also include the Au family variants `au_de_uma_mao` (`Au de uma mão`, one-hand cartwheel) and `au_sem_mao` (`Au sem mão`, no-hand/aerial cartwheel), plus `Martelo`, `Armada`, `Chapa`, and `Meia Lua de Compasso`.
+- Ginga CP2/middle step should become an upright `PARALELA` / `GINGA_BASE`, not Cocorinha.
+- Cocorinha remains its own movement and needs deliberate hand placement.
+- Queixada should keep load/arc/impact/recovery mechanically ordered and avoid double-loading unless the owner explicitly keeps that pedagogy.
+- `Step Fienta` is the current legacy slug, but user-facing text should migrate to `Step Finta`.
+- Current remaining Phase 2 targets are the blank README glossary rows: four Martelo variants, Chapa, Armada, and two Meia Lua de Compasso variants.
 
 ## 4. Skeleton
 
@@ -298,9 +299,19 @@ The user opens the generated `index.html` directly. Editing Au still happens by 
 
 README-visible output artifacts are intentionally refreshed with a dedicated render command, separate from normal integration tests. Normal tests write to temp directories; committed README preview SVGs update only when the agent runs the README render target after movement CPs, output paths, or SVG rendering change.
 
-### Phase 3 Browser Target
+### Phase 3 Sequencia Notebook Target
 
-A Hono or equivalent source server/browser loader remains a later target, not part of the current implementation. Phase 3 may serve a page, fetch universe JSON, validate in the browser, show in-page errors, and offer movement selection once at least three movements render correctly through the CLI.
+Phase 3 starts after the README glossary is complete. It should build the Sequencia Notebook MVP:
+
+- free-text sequencia input with aliases and did-you-mean feedback
+- stitched strip with stance trace
+- loud/fixable stance mismatch messages
+- deterministic 24fps mechanical clip playback
+- localStorage saves
+- whole-sequencia mirror toggle
+- variant chips for ambiguous movement families
+
+Do not turn Phase 3 into generic app productionization, accounts, hosted backend, broad parser work, or ML in-betweening.
 
 ## 8. Error Handling
 
@@ -313,33 +324,21 @@ Current beta errors are reported by the CLI:
 - missing joint
 - projection/render failure
 
-The top-level `.catch()` in `src/cli.ts` writes `Error: <message>` to stderr and exits with code 1. Browser-visible error display belongs to the Phase 3 browser target.
+The top-level `.catch()` in `src/cli.ts` writes `Error: <message>` to stderr and exits with code 1. Browser-visible error display belongs to the Phase 3 Sequencia Notebook target.
 
-## 9. Beta Success Criteria
+## 9. Phase 2 Success Criteria
 
-The beta is successful when a fresh local run shows one row:
+Phase 2 is successful when a fresh local run can render every implemented movement and the root `README.md` movement glossary has no blank rows from the active Phase 2 list. Each rendered row is generated from `content/movements/universe.json` and committed README artifacts are refreshed through `npm run render:readme`.
 
-1. `Au - Front View`
-
-For the Phase 1 beta, each row has exactly five SVG panels:
-
-1. CP1 start/exit
-2. CP2 tilted hand entry
-3. CP3 inverted handstand
-4. CP4 tilted exit
-5. CP1 step exit
-
-The row is generated from `content/movements/universe.json`.
-
-For the Phase 2 Au refresh, success changes to a seven-panel Au row: right-leg-back ginga entry, the original five core Au CPs, and right-leg-back ginga exit. The integration tests, output artifacts, and root README render must update with that content change.
+The Phase 1 Au-only five-panel target is historical context. The current Au row is the seven-panel ginga-entry/core-Au/ginga-exit strip.
 
 ## 10. Deferred Design
 
 These are explicitly later:
 
-- parser
-- sequence editor
-- save/load
+- broad natural-language parser beyond Phase 3 MVP token normalization
+- generic sequence editor outside the Sequencia Notebook MVP
+- backend or account-backed save/load
 - export
 - audio/rhythm
 - capture/video tooling

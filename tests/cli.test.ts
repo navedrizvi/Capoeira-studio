@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { promisify } from 'node:util';
 import test from 'node:test';
+import { resolveMovement } from '../src/domain/schema.js';
 import { loadUniverse } from './helpers.js';
 
 const execFileAsync = promisify(execFile);
@@ -29,7 +30,7 @@ test('CLI renders strip artifacts with movement-specific manifests for every cur
       pose_atoms: Array<{ files: Record<string, string> }>;
       strips: { front: string };
     };
-    const expectedPoseCount = [movement.pose_interface.entry, ...movement.pose_interface.through, movement.pose_interface.exit].length;
+    const expectedPoseCount = resolveMovement(universe, movement.id).pose_atoms.length;
 
     assert.equal(manifest.movement_id, movement.id);
     assert.equal(manifest.movement_name, movement.name);
@@ -38,6 +39,42 @@ test('CLI renders strip artifacts with movement-specific manifests for every cur
     assert.equal(manifest.strips.front, `${movement.id}-front-strip.svg`);
     assert.deepEqual(manifest.pose_atoms[0].files, {});
   }
+});
+
+test('CLI renders sequencia strips with connector dedup and movement segments', async () => {
+  const outDir = await mkdtemp(path.join(tmpdir(), 'capoeira-sequencia-au-au-'));
+  await execFileAsync(process.execPath, ['dist/src/cli.js', '--sequencia', 'au', 'au', '--mode', 'strip', '--out', outDir], {
+    cwd: process.cwd(),
+  });
+
+  await assertFile(path.join(outDir, 'front-strip.svg'));
+  await assertFile(path.join(outDir, 'manifest.json'));
+  await assertFile(path.join(outDir, 'index.html'));
+
+  const manifest = JSON.parse(await readFile(path.join(outDir, 'manifest.json'), 'utf8')) as {
+    id: string;
+    movement_refs: string[];
+    output_mode: string;
+    pose_atoms: Array<{ id: string; files: Record<string, string> }>;
+    strips: { front: string };
+    movement_segments: Array<{ movement_id: string; start_index: number; end_index: number }>;
+    stance_trace: Array<{ movement_id: string }>;
+    entry_stance: string;
+    exit_stance: string;
+  };
+
+  assert.equal(manifest.id, 'au-au');
+  assert.deepEqual(manifest.movement_refs, ['au', 'au']);
+  assert.equal(manifest.output_mode, 'strip');
+  assert.equal(manifest.pose_atoms.length, 13);
+  assert.equal(manifest.strips.front, 'front-strip.svg');
+  assert.deepEqual(manifest.movement_segments, [
+    { movement_id: 'au', start_index: 0, end_index: 6 },
+    { movement_id: 'au', start_index: 6, end_index: 12 },
+  ]);
+  assert.deepEqual(manifest.stance_trace.map((segment) => segment.movement_id), ['au', 'au']);
+  assert.equal(manifest.entry_stance, 'rlb');
+  assert.equal(manifest.exit_stance, 'rlb');
 });
 
 test('CLI panel mode writes one distinct file per resolved Au CP', async () => {

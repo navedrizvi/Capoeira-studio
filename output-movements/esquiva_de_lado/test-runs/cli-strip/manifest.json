@@ -1,6 +1,6 @@
 {
-  "movement_id": "esquiva_de_lado",
-  "movement_name": "Esquiva de Lado",
+  "id": "esquiva_de_lado",
+  "name": "Esquiva de Lado",
   "renderer": "stick-figure-svg",
   "output_mode": "strip",
   "generated_views": [
@@ -8,13 +8,6 @@
   ],
   "domain_contract": "pose_atoms -> reversible_movement_function -> resolved_render_view",
   "projection_scope": "global_universe",
-  "pose_interface": {
-    "entry": "GINGA_RLB",
-    "through": [
-      "ESQUIVA_DE_LADO"
-    ],
-    "exit": "GINGA_RLB"
-  },
   "pose_atoms": [
     {
       "id": "GINGA_RLB",
@@ -43,5 +36,14 @@
   ],
   "strips": {
     "front": "esquiva_de_lado-front-strip.svg"
+  },
+  "movement_id": "esquiva_de_lado",
+  "movement_name": "Esquiva de Lado",
+  "pose_interface": {
+    "entry": "GINGA_RLB",
+    "through": [
+      "ESQUIVA_DE_LADO"
+    ],
+    "exit": "GINGA_RLB"
   }
 }
