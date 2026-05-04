@@ -207,14 +207,14 @@ Movement composition is the domain-level name for this feature set. It includes 
 The pattern notes introduce two supporting movement definitions that must be representable in the domain:
 
 1. `Cocorinha` is Ginga's CP2/middle step. Ginga composes as `right leg back -> Cocorinha -> left leg back`.
-2. `Esquiva Gelato` is Queixada's low defensive step after `Step Fienta` and should be added as its own movement in the universe. Owner shorthand may appear as `Esquiva gelato`.
+2. `Esquiva de Lado` is Queixada's low defensive step after `Step Fienta` and should be added as its own movement in the universe. Owner shorthand may appear as `Esquiva de lado`.
 
 The current Phase 2 continuation updates that plan:
 
-1. Rework `Queixada`: insert/reference `Step Fienta` between CP1 and the low evasion; keep the low evasion named `Esquiva Gelato`.
+1. Rework `Queixada`: insert/reference `Step Fienta` between CP1 and the low evasion; keep the low evasion named `Esquiva de Lado`.
 2. Add/support `au_de_uma_mao` (`Au de uma mão`), the one-hand cartwheel.
 3. Add/support `au_sem_mao` (`Au sem mão`), the no-hand/aerial cartwheel.
-4. Add/support `Esquiva Gelato`.
+4. Add/support `Esquiva de Lado`.
 5. Add/support `Step Fienta`.
 6. Add `Martelo`.
 7. Add `Armada`.

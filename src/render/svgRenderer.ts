@@ -1,5 +1,5 @@
 import { BONE_CONNECTIONS } from '../domain/types.js';
-import type { BodyPart, CanonicalPose, JointName, ResolvedMovement } from '../domain/types.js';
+import type { BodyPart, CanonicalPose, JointName, PoseMarker, ResolvedMovement } from '../domain/types.js';
 import { computeProjectionBox, projectPose } from './project.js';
 import type { ProjectedPose, ProjectionBox } from './project.js';
 
@@ -26,6 +26,11 @@ const HAND_FILL = '#d9f1ff';
 const FOOT_FILL = '#f0b08a';
 const JOINT_FILL = '#f7f2e4';
 const GROUNDED_RING = '#8b3a1f';
+
+const MARKER_STYLES: Record<PoseMarker['kind'], { fill: string; stroke: string; text: string }> = {
+  optional: { fill: '#fff2b8', stroke: '#9c6f00', text: '#543d00' },
+  variation: { fill: '#e6f2ff', stroke: '#1f6f8b', text: '#113f52' },
+};
 
 const ARM_JOINTS = new Set<JointName>([
   'left_shoulder',
@@ -146,10 +151,36 @@ function renderPoseBody(
 
   return [
     label,
+    renderPoseMarkers(pose.markers, options.width, options.showLabels),
     `<line x1="18" y1="${options.height - 17}" x2="${options.width - 18}" y2="${options.height - 17}" stroke="#c7bda7" stroke-width="2" stroke-dasharray="5 7"/>`,
     `<g class="bones">${bones}</g>`,
     `<g class="joints">${joints}</g>`,
   ].join('');
+}
+
+function renderPoseMarkers(markers: PoseMarker[], width: number, showLabels: boolean): string {
+  if (markers.length === 0) return '';
+
+  const badgeWidth = 78;
+  const badgeHeight = 18;
+  const gap = 6;
+  const totalWidth = markers.length * badgeWidth + Math.max(markers.length - 1, 0) * gap;
+  const y = showLabels === false ? 12 : 32;
+  const startX = (width - totalWidth) / 2;
+
+  const badges = markers.map((marker, index) => {
+    const style = MARKER_STYLES[marker.kind];
+    const x = round(startX + index * (badgeWidth + gap));
+    const label = marker.label ?? titleCase(marker.kind);
+    return [
+      `<g data-pose-marker="${escapeXml(marker.kind)}">`,
+      `<rect x="${x}" y="${y}" width="${badgeWidth}" height="${badgeHeight}" rx="9" fill="${style.fill}" stroke="${style.stroke}" stroke-width="1.5" stroke-dasharray="3 3"/>`,
+      `<text x="${round(x + badgeWidth / 2)}" y="${y + 13}" text-anchor="middle" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="10" font-weight="800" letter-spacing="0" fill="${style.text}">${escapeXml(label.toUpperCase())}</text>`,
+      '</g>',
+    ].join('');
+  }).join('');
+
+  return `<g class="pose-markers">${badges}</g>`;
 }
 
 function getBoneStyle(from: JointName, to: JointName): { stroke: string; width: number; limb: string } {
@@ -195,4 +226,8 @@ function escapeXml(value: string): string {
     .replaceAll('>', '&gt;')
     .replaceAll('"', '&quot;')
     .replaceAll("'", '&apos;');
+}
+
+function titleCase(value: string): string {
+  return value.charAt(0).toUpperCase() + value.slice(1);
 }

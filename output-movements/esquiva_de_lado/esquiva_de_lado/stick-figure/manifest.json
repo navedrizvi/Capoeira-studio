@@ -1,6 +1,6 @@
 {
-  "movement_id": "esquiva_gelato",
-  "movement_name": "Esquiva Gelato",
+  "movement_id": "esquiva_de_lado",
+  "movement_name": "Esquiva de Lado",
   "renderer": "stick-figure-svg",
   "output_mode": "both",
   "generated_views": [
@@ -11,7 +11,7 @@
   "pose_interface": {
     "entry": "GINGA_RLB",
     "through": [
-      "ESQUIVA_GELATO"
+      "ESQUIVA_DE_LADO"
     ],
     "exit": "GINGA_RLB"
   },
@@ -19,35 +19,35 @@
     {
       "id": "GINGA_RLB",
       "ordinal": 1,
-      "slug": "esquiva_gelato-cp1-ginga-rlb",
+      "slug": "esquiva_de_lado-cp1-ginga-rlb",
       "label": "Ginga (right leg back)",
       "role": "ginga_stance",
       "files": {
-        "front": "front/esquiva_gelato-cp1-ginga-rlb.svg"
+        "front": "front/esquiva_de_lado-cp1-ginga-rlb.svg"
       }
     },
     {
-      "id": "ESQUIVA_GELATO",
+      "id": "ESQUIVA_DE_LADO",
       "ordinal": 2,
-      "slug": "esquiva_gelato-cp2-esquiva-gelato",
-      "label": "Esquiva Gelato",
+      "slug": "esquiva_de_lado-cp2-esquiva-de-lado",
+      "label": "Esquiva de Lado",
       "role": "evasion",
       "files": {
-        "front": "front/esquiva_gelato-cp2-esquiva-gelato.svg"
+        "front": "front/esquiva_de_lado-cp2-esquiva-de-lado.svg"
       }
     },
     {
       "id": "GINGA_RLB",
       "ordinal": 3,
-      "slug": "esquiva_gelato-cp3-ginga-rlb",
+      "slug": "esquiva_de_lado-cp3-ginga-rlb",
       "label": "Ginga (right leg back)",
       "role": "ginga_stance",
       "files": {
-        "front": "front/esquiva_gelato-cp3-ginga-rlb.svg"
+        "front": "front/esquiva_de_lado-cp3-ginga-rlb.svg"
       }
     }
   ],
   "strips": {
-    "front": "esquiva_gelato-front-strip.svg"
+    "front": "esquiva_de_lado-front-strip.svg"
   }
 }

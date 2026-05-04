@@ -12,7 +12,7 @@
     "entry": "GINGA_RLB",
     "through": [
       "STEP_FIENTA",
-      "ESQUIVA_GELATO",
+      "ESQUIVA_DE_LADO",
       "Q_CP3",
       "Q_LOAD",
       "Q_CP4",
@@ -38,10 +38,10 @@
       "files": {}
     },
     {
-      "id": "ESQUIVA_GELATO",
+      "id": "ESQUIVA_DE_LADO",
       "ordinal": 3,
-      "slug": "queixada-cp3-esquiva-gelato",
-      "label": "Esquiva Gelato",
+      "slug": "queixada-cp3-esquiva-de-lado",
+      "label": "Esquiva de Lado",
       "role": "evasion",
       "files": {}
     },

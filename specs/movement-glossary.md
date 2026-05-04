@@ -15,15 +15,15 @@ Completed earlier Phase 2 foundation:
 2. Add `ginga` as a `cyclic_oscillation`.
 3. Add supporting `cocorinha`.
 4. Add `meia_lua_de_frente`.
-5. Add supporting `esquiva_gelato`.
+5. Add supporting `esquiva_de_lado`.
 6. Add `queixada`.
 
 Current Phase 2 buildout:
 
-1. Rework `queixada`: insert/reference `step_fienta` between CP1 and the low evasion; keep the low evasion named `esquiva_gelato`.
+1. Rework `queixada`: insert/reference `step_fienta` between CP1 and the low evasion; keep the low evasion named `esquiva_de_lado`.
 2. Add/support `au_de_uma_mao`, the one-hand Au/cartwheel.
 3. Add/support `au_sem_mao`, the no-hand Au/aerial cartwheel.
-4. Add/support `esquiva_gelato`.
+4. Add/support `esquiva_de_lado`.
 5. Add/support `step_fienta`.
 6. Add `martelo`.
 7. Add `armada`.
@@ -43,9 +43,9 @@ Keep movement-family rows adjacent when possible. The Au family is ordered from 
 | Au sem mão | Au sem mão | acrobatics | same | No-hand cartwheel / aerial; JSON id `au_sem_mao`; CP3, CP4, and CP5 keep both hands airborne | Done |
 | Ginga | Ginga | transition | opposite / cyclic | Base oscillation; right leg back -> Cocorinha -> left leg back | Done |
 | Meia Lua de Frente | Meia Lua de Frente | kick | same | Owner alias: `mia lua frent`; starts and ends right-leg-back in the current pattern | Done |
-| Queixada | Queixada | kick | opposite | Owner aliases: `quesada`, `Quesada`; now inserts `Step Fienta` between CP1 and `Esquiva Gelato`, with Step Fienta still placeholder quality | WIP |
+| Queixada | Queixada | kick | opposite | Owner aliases: `quesada`, `Quesada`; now inserts `Step Fienta` between CP1 and `Esquiva de Lado`, with Step Fienta still placeholder quality | WIP |
 | Cocorinha | Cocorinha | evasion | contextual | Supporting movement; Ginga CP2 / middle step | Done |
-| Esquiva Gelato | Esquiva Gelato | evasion | contextual | Phase 2 support movement for Queixada low evasion; use only this term/id | Done |
+| Esquiva de Lado | Esquiva de Lado | evasion | contextual | Phase 2 support movement for Queixada low evasion; use only this term/id | Done |
 | Step Fienta | Step Fienta | feint | contextual | Placeholder support movement now inserted into Queixada; owner will compose/refine the concrete step fienta CP next | WIP |
 | Esquiva Lateral | Esquiva Lateral | evasion | contextual | Side evasion family | Planned |
 | Esquiva Baixa | Esquiva Baixa | evasion | contextual | Low evasion family | Planned |

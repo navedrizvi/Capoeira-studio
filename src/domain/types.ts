@@ -68,6 +68,13 @@ export type MovementKind = 'reversible_pose_function' | 'cyclic_oscillation';
 export type GingaSide = 'left_back' | 'right_back';
 export type PatternLimb = 'left_hand' | 'right_hand' | 'left_leg' | 'right_leg';
 export type StartEndParity = 'same' | 'opposite';
+export type PoseMarkerKind = 'optional' | 'variation';
+
+export type PoseMarker = {
+  kind: PoseMarkerKind;
+  label?: string;
+  notes?: string;
+};
 
 export type PhaseMetadata = {
   entrada?: string;
@@ -93,6 +100,7 @@ export type CanonicalPose = Pose & {
   id: CanonicalPoseId;
   label: string;
   role: PoseRole;
+  markers: PoseMarker[];
 };
 
 export type PoseInterface = {

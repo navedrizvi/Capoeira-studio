@@ -13,6 +13,8 @@ import type {
   MovementPattern,
   MovementPatternStep,
   PatternLimb,
+  PoseMarker,
+  PoseMarkerKind,
   CanonicalPose,
   PoseInterface,
   PoseRole,
@@ -38,6 +40,7 @@ const VALID_MOVEMENT_KINDS = new Set<MovementKind>(['reversible_pose_function', 
 const VALID_GINGA_SIDES = new Set(['left_back', 'right_back']);
 const VALID_PATTERN_LIMBS = new Set<PatternLimb>(['left_hand', 'right_hand', 'left_leg', 'right_leg']);
 const VALID_START_END_PARITIES = new Set<StartEndParity>(['same', 'opposite']);
+const VALID_POSE_MARKERS = new Set<PoseMarkerKind>(['optional', 'variation']);
 
 export class MovementValidationError extends Error {
   constructor(message: string) {
@@ -128,6 +131,24 @@ function parseBodyParts(value: unknown, path: string): BodyPart[] {
   });
 }
 
+function parsePoseMarkers(value: unknown, path: string): PoseMarker[] {
+  if (value === undefined) return [];
+  if (!Array.isArray(value)) fail(`${path} must be an array when present`);
+  return value.map((item, index) => {
+    const markerPath = `${path}[${index}]`;
+    if (!isRecord(item)) fail(`${markerPath} must be an object`);
+    const kind = readString(item, 'kind', markerPath);
+    if (!VALID_POSE_MARKERS.has(kind as PoseMarkerKind)) {
+      fail(`${markerPath}.kind must be optional or variation`);
+    }
+    return {
+      kind: kind as PoseMarkerKind,
+      label: readOptionalString(item, 'label', markerPath),
+      notes: readOptionalString(item, 'notes', markerPath),
+    };
+  });
+}
+
 function parsePoseId(value: string, path: string): CanonicalPoseId {
   if (value.length === 0) {
     fail(`${path} must be a non-empty pose id`);
@@ -161,6 +182,7 @@ function parseCanonicalPose(value: unknown, index: number): CanonicalPose {
     id,
     label: readString(value, 'label', path),
     role: roleValue as PoseRole,
+    markers: parsePoseMarkers(value.markers, `${path}.markers`),
     joints,
     body: {
       ground_contacts: parseBodyParts(bodyValue.ground_contacts, `${path}.body.ground_contacts`),

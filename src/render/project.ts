@@ -4,6 +4,7 @@ export type ProjectedPose = {
   id: CanonicalPoseId;
   label: string;
   role: PoseRole;
+  markers: CanonicalPose['markers'];
   joints: Record<JointName, Vec2>;
   body: CanonicalPose['body'];
 };
@@ -68,6 +69,7 @@ export function projectPose(pose: CanonicalPose, box: ProjectionBox): ProjectedP
     id: pose.id,
     label: pose.label,
     role: pose.role,
+    markers: pose.markers,
     joints,
     body: pose.body,
   };

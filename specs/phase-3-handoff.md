@@ -27,7 +27,7 @@ The content file currently defines 23 pose atoms and 9 movements:
 5. `cocorinha`
 6. `meia_lua_de_frente`
 7. `queixada`
-8. `esquiva_gelato`
+8. `esquiva_de_lado`
 9. `step_fienta`
 
 The architecture is clean and small: domain types, schema parsing, projection, SVG rendering, and CLI orchestration are separated. The project has zero runtime dependencies and is still the right shape for a local domain-modeling tool.
@@ -268,8 +268,8 @@ Recommended fix: either parse and validate them when Phase 3 needs composition, 
 | `ginga` | 5 | 4 | yes | Cyclic oscillation, entry equals exit |
 | `cocorinha` | 3 | 2 | no | Entry/exit uses `AU_CP2`; review whether that is semantically intentional |
 | `meia_lua_de_frente` | 6 | 5 | yes | Working tree transition IDs now match logical order |
-| `queixada` | 8 | 7 | yes | Inserts Step Fienta before Esquiva Gelato; uses `Q_LOAD`; top-level notes currently dropped |
-| `esquiva_gelato` | 3 | 2 | no | Support movement |
+| `queixada` | 8 | 7 | yes | Inserts Step Fienta before Esquiva de Lado; uses `Q_LOAD`; top-level notes currently dropped |
+| `esquiva_de_lado` | 3 | 2 | no | Support movement |
 | `step_fienta` | 3 | 2 | yes | Placeholder support movement |
 
 ### 6.2 Meia Lua de Frente transition ordering

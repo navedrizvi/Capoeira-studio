@@ -15,11 +15,11 @@ content/movements/universe.json
   -> CLI-rendered SVG stick-figure strips
 ```
 
-Phase 2 is now active. It keeps the CLI/filesystem renderer but expands the domain through the owner's pattern language, starting with `Ginga`, `Meia Lua de Frente`, and `Queixada`, plus required supporting movements `Cocorinha` and `Esquiva Gelato`.
+Phase 2 is now active. It keeps the CLI/filesystem renderer but expands the domain through the owner's pattern language, starting with `Ginga`, `Meia Lua de Frente`, and `Queixada`, plus required supporting movements `Cocorinha` and `Esquiva de Lado`.
 
 Before Ginga is authored as a full movement, update `au` additively: add a right-leg-back ginga entry CP before the existing five core Au CPs and a right-leg-back ginga exit CP after them. The Phase 2 Au strip should then have seven CPs total, with integration expectations and root README rendered output updated in the same change.
 
-Current Phase 2 continues beyond that foundation. The active work is: rework `Queixada` so `Step Fienta` is inserted between CP1 and the low `Esquiva Gelato` evasion; then add the Au family targets `au_de_uma_mao` (`Au de uma mão`, one-hand cartwheel) and `au_sem_mao` (`Au sem mão`, no-hand/aerial cartwheel), plus `Esquiva Gelato`, `Step Fienta`, `Martelo`, `Armada`, `Chapa`, and `Meia Lua de Compasso`.
+Current Phase 2 continues beyond that foundation. The active work is: rework `Queixada` so `Step Fienta` is inserted between CP1 and the low `Esquiva de Lado` evasion; then add the Au family targets `au_de_uma_mao` (`Au de uma mão`, one-hand cartwheel) and `au_sem_mao` (`Au sem mão`, no-hand/aerial cartwheel), plus `Esquiva de Lado`, `Step Fienta`, `Martelo`, `Armada`, `Chapa`, and `Meia Lua de Compasso`.
 
 The first output should remain usable rendered movement artifacts. No landing page, no marketing shell, no broad app scaffold.
 

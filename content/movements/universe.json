@@ -1200,10 +1200,10 @@
       },
       "angles": {
         "rotation_degrees": 0,
-        "notes": "Placeholder step fienta CP inserted between ginga and Esquiva Gelato for Queixada composition."
+        "notes": "Placeholder step fienta CP inserted between ginga and Esquiva de Lado for Queixada composition."
       },
       "phase": {
-        "entrada": "Show the step feint before dropping into Esquiva Gelato.",
+        "entrada": "Show the step feint before dropping into Esquiva de Lado.",
         "momentum": "creating",
         "rhythm": "Step Fienta placeholder beat."
       }
@@ -1409,8 +1409,8 @@
       }
     },
     {
-      "id": "ESQUIVA_GELATO",
-      "label": "Esquiva Gelato",
+      "id": "ESQUIVA_DE_LADO",
+      "label": "Esquiva de Lado",
       "role": "evasion",
       "joints": {
         "head": {
@@ -1459,7 +1459,7 @@
           "z": 0
         },
         "left_hip": {
-          "x": -0.04,
+          "x": -0.08,
           "y": 0.42,
           "z": 0.12
         },
@@ -1469,22 +1469,22 @@
           "z": -0.12
         },
         "left_knee": {
-          "x": -0.02,
-          "y": 0.18,
+          "x": 0.05,
+          "y": 0.23,
           "z": 0.18
         },
         "right_knee": {
-          "x": 0.03,
-          "y": 0.16,
+          "x": 0.17,
+          "y": 0.21,
           "z": -0.16
         },
         "left_ankle": {
-          "x": -0.04,
+          "x": -0.06,
           "y": 0.02,
           "z": 0.2
         },
         "right_ankle": {
-          "x": 0.04,
+          "x": 0.03,
           "y": 0.02,
           "z": -0.18
         }
@@ -1501,7 +1501,7 @@
       },
       "angles": {
         "rotation_degrees": 90,
-        "notes": "Low side evasion turned to the practitioner's right, with stacked profile legs and both hands in a folded guard."
+        "notes": "Low side evasion turned to the practitioner's right, with bent profile legs and both hands in a folded guard."
       },
       "phase": {
         "momentum": "maintaining",
@@ -1812,6 +1812,11 @@
       "id": "MLF_CP6",
       "label": "Meia Lua side extension",
       "role": "kick_follow_through",
+      "markers": [
+        {
+          "kind": "optional"
+        }
+      ],
       "joints": {
         "head": {
           "x": -0.02,
@@ -2970,7 +2975,7 @@
         "entry": "GINGA_RLB",
         "through": [
           "STEP_FIENTA",
-          "ESQUIVA_GELATO",
+          "ESQUIVA_DE_LADO",
           "Q_CP3",
           "Q_LOAD",
           "Q_CP4",
@@ -2987,7 +2992,7 @@
             "Q_CP4",
             "Q_LOAD",
             "Q_CP3",
-            "ESQUIVA_GELATO",
+            "ESQUIVA_DE_LADO",
             "STEP_FIENTA"
           ],
           "exit": "GINGA_RLB"
@@ -3006,13 +3011,13 @@
         {
           "id": "q_t2",
           "from": "STEP_FIENTA",
-          "to": "ESQUIVA_GELATO",
+          "to": "ESQUIVA_DE_LADO",
           "momentum": "creating",
           "rhythm_count": 2
         },
         {
           "id": "q_t3",
-          "from": "ESQUIVA_GELATO",
+          "from": "ESQUIVA_DE_LADO",
           "to": "Q_CP3",
           "momentum": "maintaining",
           "rhythm_count": 3
@@ -3065,8 +3070,8 @@
           },
           {
             "id": "q-p3",
-            "label": "Esquiva Gelato",
-            "movement_ref": "esquiva_gelato"
+            "label": "Esquiva de Lado",
+            "movement_ref": "esquiva_de_lado"
           },
           {
             "id": "q-p4",
@@ -3082,8 +3087,8 @@
       }
     },
     {
-      "id": "esquiva_gelato",
-      "name": "Esquiva Gelato",
+      "id": "esquiva_de_lado",
+      "name": "Esquiva de Lado",
       "kind": "reversible_pose_function",
       "parameters": {
         "direction": "neutral",
@@ -3092,16 +3097,16 @@
       "pose_interface": {
         "entry": "GINGA_RLB",
         "through": [
-          "ESQUIVA_GELATO"
+          "ESQUIVA_DE_LADO"
         ],
         "exit": "GINGA_RLB"
       },
       "inverse": {
-        "id": "esquiva_gelato_inverse",
+        "id": "esquiva_de_lado_inverse",
         "pose_interface": {
           "entry": "GINGA_RLB",
           "through": [
-            "ESQUIVA_GELATO"
+            "ESQUIVA_DE_LADO"
           ],
           "exit": "GINGA_RLB"
         }
@@ -3110,15 +3115,15 @@
       "lineage_dialect": "neutral_beta",
       "transitions": [
         {
-          "id": "eg_t1_rlb_to_gelato",
+          "id": "edl_t1_rlb_to_lado",
           "from": "GINGA_RLB",
-          "to": "ESQUIVA_GELATO",
+          "to": "ESQUIVA_DE_LADO",
           "momentum": "maintaining",
           "rhythm_count": 1
         },
         {
-          "id": "eg_t2_gelato_to_rlb",
-          "from": "ESQUIVA_GELATO",
+          "id": "edl_t2_lado_to_rlb",
+          "from": "ESQUIVA_DE_LADO",
           "to": "GINGA_RLB",
           "momentum": "recovering",
           "rhythm_count": 2

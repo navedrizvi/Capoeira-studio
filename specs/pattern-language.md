@@ -42,7 +42,7 @@ This is the "type signature" that makes later movement composition work.
 | --- | --- | --- | --- |
 | `ginga` | `Ginga` | opposite / cyclic oscillation | Composes as right leg back -> Cocorinha -> left leg back |
 | `meia_lua_de_frente` | `mia lua frent` | same | Starts right leg back and returns right leg back |
-| `queixada` | `quesada`, `Quesada` | opposite | Rework target: insert/reference Step Fienta between CP1 and Esquiva Gelato |
+| `queixada` | `quesada`, `Quesada` | opposite | Rework target: insert/reference Step Fienta between CP1 and Esquiva de Lado |
 | `au` | `Au` | same after update | Regular two-hand cartwheel; add right-leg-back ginga start and right-leg-back ginga end around the existing five core Au CPs, for seven CPs total |
 | `au_de_uma_mao` | `Au de uma mão` | contextual | One-hand cartwheel; Phase 2 Au-family target |
 | `au_sem_mao` | `Au sem mão` | contextual | No-hand cartwheel / aerial; Phase 2 Au-family target |
@@ -59,7 +59,7 @@ Some pattern steps are moves themselves. Preserve this structurally:
 | --- | --- | --- |
 | `ginga` | CP2 / middle step | `cocorinha` |
 | `queixada` | CP2 | `step_fienta` |
-| `queixada` | CP3 | `esquiva_gelato` |
+| `queixada` | CP3 | `esquiva_de_lado` |
 
 Structured metadata should use `MovementPattern.steps[].movement_ref`, not prose-only notes.
 

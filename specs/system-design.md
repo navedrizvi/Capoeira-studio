@@ -99,10 +99,10 @@ Phase 2 known pattern facts:
 | `au_sem_mao` | contextual | No-hand cartwheel / aerial; Phase 2 Au-family target. |
 | `ginga` | opposite / cyclic | Pattern is right leg back -> Cocorinha -> left leg back. |
 | `meia_lua_de_frente` | same | Owner shorthand: `mia lua frent`; starts and ends right-leg-back in the current pattern. |
-| `queixada` | opposite | Owner shorthand: `quesada` / `Quesada`; now inserts a placeholder `step_fienta` CP before `esquiva_gelato`, then continues into the kick arc. |
+| `queixada` | opposite | Owner shorthand: `quesada` / `Quesada`; now inserts a placeholder `step_fienta` CP before `esquiva_de_lado`, then continues into the kick arc. |
 | `cocorinha` | contextual | Supporting movement referenced by Ginga. |
-| `esquiva_gelato` | contextual | Supporting low evasion after Step Fienta; Phase 2 target should model Esquiva Gelato cleanly. |
-| `step_fienta` | contextual | Supporting placeholder setup CP inserted between Queixada CP1 and Esquiva Gelato. |
+| `esquiva_de_lado` | contextual | Supporting low evasion after Step Fienta; Phase 2 target should model Esquiva de Lado cleanly. |
+| `step_fienta` | contextual | Supporting placeholder setup CP inserted between Queixada CP1 and Esquiva de Lado. |
 | `martelo` | contextual | Round kick family; Phase 2 target. |
 | `armada` | opposite | Spinning standing kick; Phase 2 target. |
 | `chapa` | same | Side/pushing kick family; Phase 2 target. |
@@ -143,10 +143,10 @@ multi-movement universe
 
 The current concrete Phase 2 steps are:
 
-1. Rework `queixada`: keep the low evasion named `esquiva_gelato`, insert a placeholder `step_fienta` CP before it, then refine the Step Fienta CP as one concrete step fienta variant.
+1. Rework `queixada`: keep the low evasion named `esquiva_de_lado`, insert a placeholder `step_fienta` CP before it, then refine the Step Fienta CP as one concrete step fienta variant.
 2. Add/support `au_de_uma_mao`, the one-hand cartwheel.
 3. Add/support `au_sem_mao`, the no-hand/aerial cartwheel.
-4. Add/support `esquiva_gelato`.
+4. Add/support `esquiva_de_lado`.
 5. Add/support `step_fienta`.
 6. Add `martelo`.
 7. Add `armada`.

@@ -34,7 +34,7 @@ Model the Phase 2 glossary/movement set in this order:
 The user-facing Phase 2 order above remains the glossary path, but the universe must also gain supporting movement definitions referenced by those patterns:
 
 - `Cocorinha`: Ginga's CP2/pattern middle step is Cocorinha. Ginga should be modeled as `right leg back -> Cocorinha -> left leg back`.
-- `Esquiva Gelato`: Queixada's low defensive step after `Step Fienta` is Esquiva Gelato, also heard in owner shorthand as `Esquiva gelato`. Add it as its own movement in the universe and reference it from Queixada's pattern metadata.
+- `Esquiva de Lado`: Queixada's low defensive step after `Step Fienta` is Esquiva de Lado, also heard in owner shorthand as `Esquiva de lado`. Add it as its own movement in the universe and reference it from Queixada's pattern metadata.
 
 ## Core Pattern Concepts
 
@@ -44,7 +44,7 @@ The first useful abstraction is not full skeleton geometry. It is front/back lim
 - A **front limb** is the limb visually/kinetically presented toward the opponent/camera in the pattern sketch.
 - A **back limb** is the limb withdrawn behind the body line in the pattern sketch.
 - A **pattern step** is a simple stick-figure state plus arrows/marks showing which limb changes relation.
-- A **submovement reference** marks a pattern step that is also a named movement in the universe, such as Cocorinha inside Ginga or Esquiva gelato inside Queixada.
+- A **submovement reference** marks a pattern step that is also a named movement in the universe, such as Cocorinha inside Ginga or Esquiva de lado inside Queixada.
 - A **movement pattern** is an ordered sequence of pattern steps.
 - A **parity** records whether a movement exits in the same ginga-side state or the opposite ginga-side state.
 
@@ -68,8 +68,8 @@ This parity matters because later composition can use it before the exact CP geo
 | Parent Movement | Pattern Step / CP | Referenced Movement | Meaning |
 | --- | --- | --- | --- |
 | `Ginga` | CP2 / middle step | `Cocorinha` | Ginga passes through Cocorinha between right-leg-back and left-leg-back positions |
-| `Queixada` | CP2 | `Step Fienta` | Placeholder setup CP inserted between CP1 and Esquiva Gelato |
-| `Queixada` | CP3 | `Esquiva Gelato` | Proper low evasion support movement after Step Fienta |
+| `Queixada` | CP2 | `Step Fienta` | Placeholder setup CP inserted between CP1 and Esquiva de Lado |
+| `Queixada` | CP3 | `Esquiva de Lado` | Proper low evasion support movement after Step Fienta |
 
 These references should be structured metadata, not just prose. A future `MovementPattern.steps[].movement_ref` field should point to the supporting movement id once that movement exists in the universe.
 

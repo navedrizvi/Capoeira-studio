@@ -43,7 +43,7 @@ output-movements/au/au/stick-figure/
 
 The domain data lives in `content/movements/universe.json`. Pose atoms are stored once at the top level; movements reference them through a reversible `pose_interface` before the CLI resolves them for rendering.
 
-Phase 2 expanded the universe to include `Ginga`, `Meia Lua de Frente`, `Queixada`, `Cocorinha`, `Esquiva Gelato`, `Step Fienta`, `Au de uma mão`, and `Au sem mão`. It now continues with Queixada rework plus placeholder glossary entries for Martelo, Armada, Chapa, and Meia Lua de Compasso.
+Phase 2 expanded the universe to include `Ginga`, `Meia Lua de Frente`, `Queixada`, `Cocorinha`, `Esquiva de Lado`, `Step Fienta`, `Au de uma mão`, and `Au sem mão`. It now continues with Queixada rework plus placeholder glossary entries for Martelo, Armada, Chapa, and Meia Lua de Compasso.
 
 ## Movement Glossary
 
@@ -56,7 +56,7 @@ Rows without render artifacts are empty Phase 2 placeholders. Au-family rows sta
 | Au de uma mão | <img src="output-movements/au_de_uma_mao/test-runs/cli-strip/au_de_uma_mao-front-strip.svg" alt="Au de uma mão front pose strip"> |
 | Au sem mão | <img src="output-movements/au_sem_mao/test-runs/cli-strip/au_sem_mao-front-strip.svg" alt="Au sem mão front pose strip"> |
 | Meia Lua de Frente | <img src="output-movements/meia_lua_de_frente/test-runs/cli-strip/meia_lua_de_frente-front-strip.svg" alt="Meia Lua de Frente front pose strip"> |
-| Esquiva Gelato | <img src="output-movements/esquiva_gelato/test-runs/cli-strip/esquiva_gelato-front-strip.svg" alt="Esquiva Gelato front pose strip"> |
+| Esquiva de Lado | <img src="output-movements/esquiva_de_lado/test-runs/cli-strip/esquiva_de_lado-front-strip.svg" alt="Esquiva de Lado front pose strip"> |
 | Step Fienta | <img src="output-movements/step_fienta/test-runs/cli-strip/step_fienta-front-strip.svg" alt="Step Fienta front pose strip"> |
 | Queixada WIP | <img src="output-movements/queixada/test-runs/cli-strip/queixada-front-strip.svg" alt="Queixada front pose strip"> |
 | Martelo |  |

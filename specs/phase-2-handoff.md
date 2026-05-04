@@ -27,7 +27,7 @@ User-facing glossary order:
 Required supporting movements:
 
 1. `Cocorinha`, referenced by Ginga CP2 / middle step
-2. `Esquiva Gelato`, referenced by Queixada after the Step Fienta setup CP; owner shorthand also appeared as `Esquiva gelato`
+2. `Esquiva de Lado`, referenced by Queixada after the Step Fienta setup CP; owner shorthand also appeared as `Esquiva de lado`
 
 ## Current Phase 2 Continuation
 
@@ -35,10 +35,10 @@ Phase 2 is still active. Phase 3 browser work, animation, ML, parser, and captur
 
 Current buildout order:
 
-1. Rework `Queixada`: insert/reference `Step Fienta` between CP1 and the low evasion; keep the low evasion named `Esquiva Gelato`.
+1. Rework `Queixada`: insert/reference `Step Fienta` between CP1 and the low evasion; keep the low evasion named `Esquiva de Lado`.
 2. Add/support `au_de_uma_mao` (`Au de uma mão`), the one-hand cartwheel.
 3. Add/support `au_sem_mao` (`Au sem mão`), the no-hand/aerial cartwheel.
-4. Add/support `Esquiva Gelato`.
+4. Add/support `Esquiva de Lado`.
 5. Add/support `Step Fienta`.
 6. Add `Martelo`.
 7. Add `Armada`.

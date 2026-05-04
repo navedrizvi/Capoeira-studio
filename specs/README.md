@@ -36,10 +36,10 @@ owner pattern language -> multi-movement universe -> CLI-rendered glossary strip
 
 Active Phase 2 now continues with:
 
-1. Rework `Queixada`: insert/reference `Step Fienta` between CP1 and the low evasion; keep the low evasion named `Esquiva Gelato`.
+1. Rework `Queixada`: insert/reference `Step Fienta` between CP1 and the low evasion; keep the low evasion named `Esquiva de Lado`.
 2. Add/support `au_de_uma_mao` (`Au de uma mão`), the one-hand cartwheel.
 3. Add/support `au_sem_mao` (`Au sem mão`), the no-hand/aerial cartwheel.
-4. Add/support `Esquiva Gelato`.
+4. Add/support `Esquiva de Lado`.
 5. Add/support `Step Fienta`.
 6. Add `Martelo`.
 7. Add `Armada`.

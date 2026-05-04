@@ -13,8 +13,8 @@ const EXPECTED_MOVEMENT_POSE_ORDERS = new Map([
   ['ginga', ['GINGA_RLB', 'COCORINHA', 'GINGA_LLB', 'COCORINHA', 'GINGA_RLB']],
   ['cocorinha', ['AU_CP2', 'COCORINHA', 'AU_CP2']],
   ['meia_lua_de_frente', ['GINGA_RLB', 'MLF_CP2', 'MLF_CP4', 'MLF_CP3', 'MLF_CP6', 'MLF_CP5', 'GINGA_RLB']],
-  ['queixada', ['GINGA_RLB', 'STEP_FIENTA', 'ESQUIVA_GELATO', 'Q_CP3', 'Q_LOAD', 'Q_CP4', 'Q_CP5', 'GINGA_LLB']],
-  ['esquiva_gelato', ['GINGA_RLB', 'ESQUIVA_GELATO', 'GINGA_RLB']],
+  ['queixada', ['GINGA_RLB', 'STEP_FIENTA', 'ESQUIVA_DE_LADO', 'Q_CP3', 'Q_LOAD', 'Q_CP4', 'Q_CP5', 'GINGA_LLB']],
+  ['esquiva_de_lado', ['GINGA_RLB', 'ESQUIVA_DE_LADO', 'GINGA_RLB']],
   ['step_fienta', ['GINGA_RLB', 'STEP_FIENTA', 'GINGA_RLB']],
 ] as const);
 
@@ -51,6 +51,18 @@ test('current movement universe resolves expected pose and transition chains', a
       assert.equal(transition.to, expectedPoseOrder[index + 1], `${movementId} transition ${index + 1} to`);
     });
   }
+});
+
+test('pose markers identify reusable optional and variation beats', async () => {
+  const universe = await loadUniverse();
+  const meiaLua = resolveMovement(universe, 'meia_lua_de_frente');
+  const renderedCp5 = meiaLua.pose_atoms[4];
+  const landing = meiaLua.pose_atoms.find((pose) => pose.id === 'MLF_CP5');
+
+  assert.equal(renderedCp5.id, 'MLF_CP6');
+  assert.deepEqual(renderedCp5.markers, [{ kind: 'optional', label: undefined, notes: undefined }]);
+  assert.ok(landing);
+  assert.deepEqual(landing.markers, []);
 });
 
 test('universe parser rejects non-Au transition chains that diverge from pose interface order', async () => {

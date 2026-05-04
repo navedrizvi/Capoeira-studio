@@ -188,7 +188,7 @@ This is a modeling layer, not a parser. If implemented, keep the first version a
 Confirmed Phase 2 submovement references:
 
 - Ginga CP2/middle step references `Cocorinha`, so Ginga composes as `right leg back -> Cocorinha -> left leg back`.
-- Queixada inserts `Step Fienta` between CP1 and the proper `Esquiva Gelato` low evasion.
+- Queixada inserts `Step Fienta` between CP1 and the proper `Esquiva de Lado` low evasion.
 - `Step Fienta` remains a placeholder CP until the owner composes the concrete variant.
 - Current Phase 2 targets also include the Au family variants `au_de_uma_mao` (`Au de uma mão`, one-hand cartwheel) and `au_sem_mao` (`Au sem mão`, no-hand/aerial cartwheel), plus `Martelo`, `Armada`, `Chapa`, and `Meia Lua de Compasso`.
 
