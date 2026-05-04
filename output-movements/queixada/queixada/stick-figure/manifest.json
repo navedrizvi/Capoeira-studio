@@ -35,7 +35,7 @@
       "id": "STEP_FIENTA",
       "ordinal": 2,
       "slug": "queixada-cp2-step-fienta",
-      "label": "Step Fienta placeholder",
+      "label": "right leg step in",
       "role": "step_feint",
       "files": {
         "front": "front/queixada-cp2-step-fienta.svg"

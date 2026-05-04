@@ -11,7 +11,9 @@
   "pose_interface": {
     "entry": "GINGA_RLB",
     "through": [
-      "STEP_FIENTA"
+      "STEP_FIENTA",
+      "STEP_FIENTA_FORWARD",
+      "STEP_FIENTA_BACK"
     ],
     "exit": "GINGA_RLB"
   },
@@ -30,20 +32,40 @@
       "id": "STEP_FIENTA",
       "ordinal": 2,
       "slug": "step_fienta-cp2-step-fienta",
-      "label": "Step Fienta placeholder",
+      "label": "right leg step in",
       "role": "step_feint",
       "files": {
         "front": "front/step_fienta-cp2-step-fienta.svg"
       }
     },
     {
-      "id": "GINGA_RLB",
+      "id": "STEP_FIENTA_FORWARD",
       "ordinal": 3,
-      "slug": "step_fienta-cp3-ginga-rlb",
+      "slug": "step_fienta-cp3-step-fienta-forward",
+      "label": "left leg step in forward",
+      "role": "step_forward",
+      "files": {
+        "front": "front/step_fienta-cp3-step-fienta-forward.svg"
+      }
+    },
+    {
+      "id": "STEP_FIENTA_BACK",
+      "ordinal": 4,
+      "slug": "step_fienta-cp4-step-fienta-back",
+      "label": "left leg step back",
+      "role": "step_back",
+      "files": {
+        "front": "front/step_fienta-cp4-step-fienta-back.svg"
+      }
+    },
+    {
+      "id": "GINGA_RLB",
+      "ordinal": 5,
+      "slug": "step_fienta-cp5-ginga-rlb",
       "label": "Ginga (right leg back)",
       "role": "ginga_stance",
       "files": {
-        "front": "front/step_fienta-cp3-ginga-rlb.svg"
+        "front": "front/step_fienta-cp5-ginga-rlb.svg"
       }
     }
   ],

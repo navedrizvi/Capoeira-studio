@@ -15,7 +15,7 @@ const EXPECTED_MOVEMENT_POSE_ORDERS = new Map([
   ['meia_lua_de_frente', ['GINGA_RLB', 'MLF_CP2', 'MLF_CP4', 'MLF_CP3', 'MLF_CP6', 'MLF_CP5', 'GINGA_RLB']],
   ['queixada', ['GINGA_RLB', 'STEP_FIENTA', 'ESQUIVA_DE_LADO', 'Q_CP3', 'Q_LOAD', 'Q_CP4', 'Q_CP5', 'GINGA_LLB']],
   ['esquiva_de_lado', ['GINGA_RLB', 'ESQUIVA_DE_LADO', 'GINGA_RLB']],
-  ['step_fienta', ['GINGA_RLB', 'STEP_FIENTA', 'GINGA_RLB']],
+  ['step_fienta', ['GINGA_RLB', 'STEP_FIENTA', 'STEP_FIENTA_FORWARD', 'STEP_FIENTA_BACK', 'GINGA_RLB']],
 ] as const);
 
 test('au JSON validates and keeps canonical pose order', async () => {
@@ -65,6 +65,49 @@ test('pose markers identify reusable optional and variation beats', async () => 
   assert.deepEqual(landing.markers, []);
 });
 
+test('Step Fienta CP2 uses the right-leg step-in silhouette', async () => {
+  const universe = await loadUniverse();
+  const stepFienta = resolveMovement(universe, 'step_fienta');
+  const stepIn = universe.pose_atoms.find((pose) => pose.id === 'MLF_CP2');
+  const cp2 = stepFienta.pose_atoms[1];
+
+  assert.ok(stepIn);
+  assert.equal(cp2.id, 'STEP_FIENTA');
+  assert.equal(cp2.label, stepIn.label);
+  assert.deepEqual(cp2.joints, stepIn.joints);
+  assert.deepEqual(cp2.body, stepIn.body);
+  assert.equal(cp2.angles.rotation_degrees, stepIn.angles.rotation_degrees);
+});
+
+test('Step Fienta CP3 steps forward in the Esquiva de Lado angle family', async () => {
+  const universe = await loadUniverse();
+  const stepFienta = resolveMovement(universe, 'step_fienta');
+  const esquiva = universe.pose_atoms.find((pose) => pose.id === 'ESQUIVA_DE_LADO');
+  const cp3 = stepFienta.pose_atoms[2];
+
+  assert.ok(esquiva);
+  assert.equal(cp3.id, 'STEP_FIENTA_FORWARD');
+  assert.equal(cp3.label, 'left leg step in forward');
+  assert.deepEqual(cp3.body, esquiva.body);
+  assert.equal(cp3.angles.rotation_degrees, esquiva.angles.rotation_degrees);
+  assert.ok(poseWidth(cp3) > poseWidth(esquiva), 'forward step should render wider than Esquiva de Lado');
+  assert.ok(poseHeight(cp3) > poseHeight(esquiva), 'forward step should render taller than Esquiva de Lado');
+  assert.ok(cp3.joints.pelvis.z > esquiva.joints.pelvis.z, 'forward step should move toward camera depth');
+});
+
+test('Step Fienta CP4 steps back with the CP2 silhouette', async () => {
+  const universe = await loadUniverse();
+  const stepFienta = resolveMovement(universe, 'step_fienta');
+  const cp2 = stepFienta.pose_atoms[1];
+  const cp4 = stepFienta.pose_atoms[3];
+
+  assert.equal(cp4.id, 'STEP_FIENTA_BACK');
+  assert.equal(cp4.label, 'left leg step back');
+  assert.deepEqual(cp4.joints, cp2.joints);
+  assert.deepEqual(cp4.body, cp2.body);
+  assert.equal(cp4.angles.rotation_degrees, cp2.angles.rotation_degrees);
+});
+
 test('universe parser rejects non-Au transition chains that diverge from pose interface order', async () => {
   const raw = JSON.parse(await readFile('content/movements/universe.json', 'utf8')) as any;
   const queixadaIndex = raw.movements.findIndex((movement: { id: string }) => movement.id === 'queixada');
@@ -77,6 +120,16 @@ test('universe parser rejects non-Au transition chains that diverge from pose in
     new RegExp(`movements\\[${queixadaIndex}\\]\\.transitions\\[0\\] must connect GINGA_RLB to STEP_FIENTA`),
   );
 });
+
+function poseWidth(pose: { joints: Record<string, { x: number }> }): number {
+  const xs = Object.values(pose.joints).map((joint) => joint.x);
+  return Math.max(...xs) - Math.min(...xs);
+}
+
+function poseHeight(pose: { joints: Record<string, { y: number }> }): number {
+  const ys = Object.values(pose.joints).map((joint) => joint.y);
+  return Math.max(...ys) - Math.min(...ys);
+}
 
 test('structural universe parser supports cyclic oscillation movements', async () => {
   const raw = JSON.parse(await readFile('content/movements/universe.json', 'utf8')) as any;
