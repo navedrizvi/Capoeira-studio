@@ -13,9 +13,9 @@ const EXPECTED_MOVEMENT_POSE_ORDERS = new Map([
   ['ginga', ['GINGA_RLB', 'COCORINHA', 'GINGA_LLB', 'COCORINHA', 'GINGA_RLB']],
   ['cocorinha', ['AU_CP2', 'COCORINHA', 'AU_CP2']],
   ['meia_lua_de_frente', ['GINGA_RLB', 'MLF_CP2', 'MLF_CP4', 'MLF_CP3', 'MLF_CP6', 'MLF_CP5', 'GINGA_RLB']],
-  ['queixada', ['GINGA_RLB', 'STEP_FIENTA', 'ESQUIVA_DE_LADO', 'Q_CP3', 'Q_LOAD', 'Q_CP4', 'Q_CP5', 'GINGA_LLB']],
+  ['queixada', ['GINGA_RLB', 'ESQUIVA_DE_LADO', 'Q_CP3', 'Q_LOAD', 'Q_IMPACT', 'Q_CP4', 'GINGA_LLB']],
   ['esquiva_de_lado', ['GINGA_RLB', 'ESQUIVA_DE_LADO', 'GINGA_RLB']],
-  ['step_fienta', ['GINGA_RLB', 'STEP_FIENTA', 'STEP_FIENTA_FORWARD', 'STEP_FIENTA_BACK', 'GINGA_RLB']],
+  ['step_fienta', ['GINGA_RLB', 'STEP_FIENTA', 'ESQUIVA_DE_LADO', 'STEP_FIENTA_BACK', 'GINGA_RLB']],
 ] as const);
 
 test('au JSON validates and keeps canonical pose order', async () => {
@@ -79,22 +79,6 @@ test('Step Fienta CP2 uses the right-leg step-in silhouette', async () => {
   assert.equal(cp2.angles.rotation_degrees, stepIn.angles.rotation_degrees);
 });
 
-test('Step Fienta CP3 steps forward in the Esquiva de Lado angle family', async () => {
-  const universe = await loadUniverse();
-  const stepFienta = resolveMovement(universe, 'step_fienta');
-  const esquiva = universe.pose_atoms.find((pose) => pose.id === 'ESQUIVA_DE_LADO');
-  const cp3 = stepFienta.pose_atoms[2];
-
-  assert.ok(esquiva);
-  assert.equal(cp3.id, 'STEP_FIENTA_FORWARD');
-  assert.equal(cp3.label, 'left leg step in forward');
-  assert.deepEqual(cp3.body, esquiva.body);
-  assert.equal(cp3.angles.rotation_degrees, esquiva.angles.rotation_degrees);
-  assert.ok(poseWidth(cp3) > poseWidth(esquiva), 'forward step should render wider than Esquiva de Lado');
-  assert.ok(poseHeight(cp3) > poseHeight(esquiva), 'forward step should render taller than Esquiva de Lado');
-  assert.ok(cp3.joints.pelvis.z > esquiva.joints.pelvis.z, 'forward step should move toward camera depth');
-});
-
 test('Step Fienta CP4 steps back with the CP2 silhouette', async () => {
   const universe = await loadUniverse();
   const stepFienta = resolveMovement(universe, 'step_fienta');
@@ -108,16 +92,56 @@ test('Step Fienta CP4 steps back with the CP2 silhouette', async () => {
   assert.equal(cp4.angles.rotation_degrees, cp2.angles.rotation_degrees);
 });
 
+test('Queixada CP4 uses the Meia Lua side extension figure as-is', async () => {
+  const universe = await loadUniverse();
+  const queixada = resolveMovement(universe, 'queixada');
+  const source = universe.pose_atoms.find((pose) => pose.id === 'MLF_CP6');
+  const cp4 = queixada.pose_atoms[3];
+
+  assert.ok(source);
+  assert.equal(cp4.id, 'Q_LOAD');
+  assert.equal(cp4.label, 'Queixada loading');
+  assert.deepEqual(cp4.joints, source.joints);
+  assert.deepEqual(cp4.body, source.body);
+  assert.deepEqual(cp4.angles, source.angles);
+});
+
+test('Queixada impact uses the Meia Lua leg lift figure', async () => {
+  const universe = await loadUniverse();
+  const queixada = resolveMovement(universe, 'queixada');
+  const source = universe.pose_atoms.find((pose) => pose.id === 'MLF_CP3');
+  const impact = queixada.pose_atoms[4];
+
+  assert.ok(source);
+  assert.equal(impact.id, 'Q_IMPACT');
+  assert.equal(impact.label, 'Queixada impact');
+  assert.deepEqual(impact.joints, source.joints);
+});
+
+test('Queixada arc uses the Meia Lua peak arc figure', async () => {
+  const universe = await loadUniverse();
+  const queixada = resolveMovement(universe, 'queixada');
+  const source = universe.pose_atoms.find((pose) => pose.id === 'MLF_CP4');
+  const peak = queixada.pose_atoms[5];
+
+  assert.ok(source);
+  assert.equal(peak.id, 'Q_CP4');
+  assert.equal(peak.label, 'queixada arc');
+  assert.deepEqual(peak.joints, source.joints);
+  assert.deepEqual(peak.body, source.body);
+  assert.deepEqual(peak.angles, source.angles);
+});
+
 test('universe parser rejects non-Au transition chains that diverge from pose interface order', async () => {
   const raw = JSON.parse(await readFile('content/movements/universe.json', 'utf8')) as any;
   const queixadaIndex = raw.movements.findIndex((movement: { id: string }) => movement.id === 'queixada');
   assert.notEqual(queixadaIndex, -1);
   const queixada = raw.movements[queixadaIndex];
-  queixada.transitions[0] = { ...queixada.transitions[0], from: 'Q_CP5', to: 'Q_CP4' };
+  queixada.transitions[0] = { ...queixada.transitions[0], from: 'Q_CP4', to: 'Q_CP3' };
 
   assert.throws(
     () => parseCapoeiraUniverseJson(raw),
-    new RegExp(`movements\\[${queixadaIndex}\\]\\.transitions\\[0\\] must connect GINGA_RLB to STEP_FIENTA`),
+    new RegExp(`movements\\[${queixadaIndex}\\]\\.transitions\\[0\\] must connect GINGA_RLB to ESQUIVA_DE_LADO`),
   );
 });
 

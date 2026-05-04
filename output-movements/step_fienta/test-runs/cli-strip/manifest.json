@@ -12,7 +12,7 @@
     "entry": "GINGA_RLB",
     "through": [
       "STEP_FIENTA",
-      "STEP_FIENTA_FORWARD",
+      "ESQUIVA_DE_LADO",
       "STEP_FIENTA_BACK"
     ],
     "exit": "GINGA_RLB"
@@ -35,11 +35,11 @@
       "files": {}
     },
     {
-      "id": "STEP_FIENTA_FORWARD",
+      "id": "ESQUIVA_DE_LADO",
       "ordinal": 3,
-      "slug": "step_fienta-cp3-step-fienta-forward",
-      "label": "left leg step in forward",
-      "role": "step_forward",
+      "slug": "step_fienta-cp3-esquiva-de-lado",
+      "label": "Esquiva de Lado",
+      "role": "evasion",
       "files": {}
     },
     {

@@ -11,7 +11,6 @@
   "pose_interface": {
     "entry": "GINGA_RLB",
     "through": [
-      "STEP_FIENTA",
       "ESQUIVA_DE_LADO",
       "Q_CP3",
       "Q_LOAD",
@@ -32,73 +31,63 @@
       }
     },
     {
-      "id": "STEP_FIENTA",
-      "ordinal": 2,
-      "slug": "queixada-cp2-step-fienta",
-      "label": "right leg step in",
-      "role": "step_feint",
-      "files": {
-        "front": "front/queixada-cp2-step-fienta.svg"
-      }
-    },
-    {
       "id": "ESQUIVA_DE_LADO",
-      "ordinal": 3,
-      "slug": "queixada-cp3-esquiva-de-lado",
+      "ordinal": 2,
+      "slug": "queixada-cp2-esquiva-de-lado",
       "label": "Esquiva de Lado",
       "role": "evasion",
       "files": {
-        "front": "front/queixada-cp3-esquiva-de-lado.svg"
+        "front": "front/queixada-cp2-esquiva-de-lado.svg"
       }
     },
     {
       "id": "Q_CP3",
-      "ordinal": 4,
-      "slug": "queixada-cp4-q-cp3",
+      "ordinal": 3,
+      "slug": "queixada-cp3-q-cp3",
       "label": "Queixada cross step",
       "role": "kick_prepare",
       "files": {
-        "front": "front/queixada-cp4-q-cp3.svg"
+        "front": "front/queixada-cp3-q-cp3.svg"
       }
     },
     {
       "id": "Q_LOAD",
-      "ordinal": 5,
-      "slug": "queixada-cp5-q-load",
+      "ordinal": 4,
+      "slug": "queixada-cp4-q-load",
       "label": "Queixada loading",
       "role": "kick_start",
       "files": {
-        "front": "front/queixada-cp5-q-load.svg"
+        "front": "front/queixada-cp4-q-load.svg"
       }
     },
     {
       "id": "Q_CP4",
-      "ordinal": 6,
-      "slug": "queixada-cp6-q-cp4",
+      "ordinal": 5,
+      "slug": "queixada-cp5-q-cp4",
       "label": "Queixada peak arc",
       "role": "kick_peak",
       "files": {
-        "front": "front/queixada-cp6-q-cp4.svg"
+        "front": "front/queixada-cp5-q-cp4.svg"
       }
     },
     {
       "id": "Q_CP5",
-      "ordinal": 7,
-      "slug": "queixada-cp7-q-cp5",
+      "ordinal": 6,
+      "slug": "queixada-cp6-q-cp5",
       "label": "Queixada recovery",
       "role": "kick_recovery",
       "files": {
-        "front": "front/queixada-cp7-q-cp5.svg"
+        "front": "front/queixada-cp6-q-cp5.svg"
       }
     },
     {
       "id": "GINGA_LLB",
-      "ordinal": 8,
-      "slug": "queixada-cp8-ginga-llb",
+      "ordinal": 7,
+      "slug": "queixada-cp7-ginga-llb",
       "label": "Ginga (left leg back)",
       "role": "ginga_stance",
       "files": {
-        "front": "front/queixada-cp8-ginga-llb.svg"
+        "front": "front/queixada-cp7-ginga-llb.svg"
       }
     }
   ],

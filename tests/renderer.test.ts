@@ -27,7 +27,7 @@ test('front strips render panel count, width, and movement-specific aria labels 
   }
 });
 
-test('front strips render reusable pose markers as panel badges', async () => {
+test('front strips render reusable pose markers as plain labels', async () => {
   const universe = await loadUniverse();
   const globalBox = computeProjectionBox(universe.pose_atoms);
   const movement = universe.movements.find((candidate) => candidate.id === 'meia_lua_de_frente');
@@ -49,6 +49,6 @@ test('front strips render reusable pose markers as panel badges', async () => {
   assert.ok(extensionPanel);
   assert.ok(landingPanel);
   assert.match(extensionPanel[0], /data-pose-marker="optional"/);
-  assert.match(extensionPanel[0], />OPTIONAL</);
+  assert.match(extensionPanel[0], />\(optional\)</);
   assert.doesNotMatch(landingPanel[0], /data-pose-marker="optional"/);
 });
