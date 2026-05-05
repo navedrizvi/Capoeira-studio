@@ -35,7 +35,7 @@ Phase 2 is active:
 modular pose JSON + TypeScript movement recipes -> generated universe JSON -> CLI-rendered glossary strips
 ```
 
-Active Phase 2 now has a pre-Phase 3 authoring simplification task: make pose/movement authoring humane before adding more glossary surface area. `pose-authoring-simplification.md` is the implementation contract. It keeps the existing CLI/runtime JSON path, but makes `content/movements/universe.json` a generated read model from modular pose JSON plus TypeScript movement recipes.
+The pre-Phase 3 pose authoring simplification has landed. Humans now author anatomical pose atoms in `content/movements/poses/*.json` and movement composition in `src/authoring/movements/*.ts`; `content/movements/universe.json` is the generated, committed CLI read model. Keep using `pose-authoring-simplification.md` as the authoring contract for new Phase 2 glossary work.
 
 The remaining product task is still to complete the root `README.md` movement glossary list with rendered, committed CLI artifacts for every blank glossary row. The pending README rows are:
 
@@ -48,7 +48,9 @@ The remaining product task is still to complete the root `README.md` movement gl
 7. `Meia Lua de Compasso - two hands`
 8. `Meia Lua de Compasso - one hand`
 
-Before marking Phase 2 complete, address the high-level content-quality feedback in `docs/capoeira_feedback_5_3.md` where it affects shareable glossary truth: Ginga must not route through Cocorinha, Ginga base feet must be grounded and wide enough, kick pose order must be mechanically truthful, Bênção needs a chamber before it is treated as shareable, Cocorinha hands need a deliberate position, and naming should use `Step Finta` and `Bênção` in user-facing prose while slugs may remain ASCII.
+Current rendered movement rows are compatibility-sensitive content. Do not change existing CP order, pose geometry, or README-visible figures as part of architecture/refactor work. In particular, the current rendered Ginga row intentionally preserves the legacy Cocorinha middle beat and the current rendered Bênção row intentionally stays five CPs without inserting `MLF_CP3`; those visible corrections require explicit owner-approved content-quality work.
+
+Before marking Phase 2 complete, address the high-level content-quality feedback in `docs/capoeira_feedback_5_3.md` where it affects shareable glossary truth: Ginga should eventually route through an upright base/paralela instead of Cocorinha, Ginga base feet should be grounded and wide enough, kick pose order should be mechanically truthful, Bênção chamber work must be a deliberate content revision rather than a hidden refactor side effect, Cocorinha hands need a deliberate position, and naming should use `Step Finta` and `Bênção` in user-facing prose while slugs may remain ASCII.
 
 Phase 3 starts after that README glossary completion. Its target is the Sequencia Notebook MVP: free-text sequencia input, stitched strip with stance trace, loud/fixable stance mismatch feedback, deterministic mechanical clip playback, localStorage saves, whole-sequencia mirror, and variant chips. Do not expand Phase 2 into Phase 3 browser work, animation, parser, database product, MediaPipe capture pipeline, Rust/WASM engine, Movement Studio, hosted browser app, or ML workflow before the Phase 2 glossary is done.
 

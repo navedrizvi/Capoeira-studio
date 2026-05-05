@@ -98,6 +98,8 @@ export type PoseMarker = {
   notes?: string;
 };
 
+export type MovementAction = string;
+
 export type PhaseMetadata = {
   entrada?: string;
   exit?: string;
@@ -142,6 +144,16 @@ export type Transition = {
   rhythm_count?: number | null;
 };
 
+export type MovementCheckpointAnnotation = {
+  ordinal: number;
+  pose: CanonicalPoseId;
+  action: MovementAction;
+  required: boolean;
+  markers: PoseMarker[];
+  movement_ref?: MovementId;
+  label?: string;
+};
+
 export type MovementParameters = {
   direction: 'left_to_right' | 'right_to_left' | 'neutral';
   view: 'front';
@@ -180,6 +192,7 @@ export type Movement = {
   lineage_dialect: LineageId;
   transitions?: Transition[];
   pattern?: MovementPattern;
+  checkpoint_annotations?: MovementCheckpointAnnotation[];
 };
 
 export type ResolvedMovement = Movement & {

@@ -75,7 +75,8 @@ Read this after `specs/README.md`, `specs/system-design.md`, `specs/movement-glo
 The runtime pipeline is:
 
 ```text
-content/movements/universe.json
+content/movements/poses/*.json + src/authoring/movements/*.ts
+  -> generated content/movements/universe.json
   -> TypeScript structural validation
   -> stance/parity/reference validation
   -> ResolvedMovement or ResolvedSequencia
@@ -101,6 +102,8 @@ The current universe defines 27 pose atoms and 11 movement definitions:
 
 The implementation already has the domain pieces Phase 3 needs:
 
+- modular pose JSON plus TypeScript movement recipes
+- generated `content/movements/universe.json`
 - `CanonicalPose.stance`
 - one-hop `derived_from`
 - sparse/derived transition annotations
@@ -109,6 +112,8 @@ The implementation already has the domain pieces Phase 3 needs:
 - connector-pose deduplication
 - runtime mirror support via `mirror_of`
 - README artifact rendering through `npm run render:readme`
+
+Current rendered compatibility matters: Ginga still renders with Cocorinha middle beats, and Bênção still renders as five CPs without `MLF_CP3`. Do not change those visible rows unless the remaining Phase 2 content-quality work explicitly takes them on.
 
 ## 2. Phase 2 Must Finish First
 
@@ -127,11 +132,11 @@ Pending README rows:
 
 Before Phase 2 closes, address these shareability feedback items from `docs/capoeira_feedback_5_3.md`:
 
-- Ginga should pass through upright `PARALELA` / `GINGA_BASE`, not Cocorinha.
+- Future Ginga content should pass through upright `PARALELA` / `GINGA_BASE`, not Cocorinha.
 - Ginga base feet should be grounded and stance width should read athletic.
 - Meia Lua de Frente and Queixada pose order should be kinematically truthful.
 - Queixada should not double-load unless the owner explicitly chooses that teaching path.
-- Bênção needs a chamber CP.
+- Bênção chamber work needs a deliberate content revision; do not silently insert `MLF_CP3` into the current five-CP row.
 - Cocorinha hands need a deliberate support or guarda position.
 - User-facing labels should prefer `Step Finta` and `Bênção`; ASCII slugs may stay if needed.
 

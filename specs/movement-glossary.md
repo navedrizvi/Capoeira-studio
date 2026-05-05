@@ -18,12 +18,12 @@ Completed earlier Phase 2 foundation:
 4. Add `meia_lua_de_frente`.
 5. Add supporting `esquiva_de_lado`.
 6. Add `queixada`.
+7. Simplify pose/movement authoring so modular pose JSON plus TypeScript movement recipes generate the runtime universe JSON.
 
 Current Phase 2 pending work:
 
-1. Simplify pose/movement authoring per `pose-authoring-simplification.md` before adding more movement rows. Remaining rows should be authored as TypeScript movement recipes over modular pose JSON, then compiled into the runtime universe JSON.
-2. Complete every blank movement row in the root `README.md` glossary with real movement content, generated CLI artifacts, and updated tests.
-3. Keep the README variant rows, not generic placeholders:
+1. Complete every blank movement row in the root `README.md` glossary with real movement content, generated CLI artifacts, and updated tests. Remaining rows should be authored as TypeScript movement recipes over modular pose JSON, then compiled into the runtime universe JSON.
+2. Keep the README variant rows, not generic placeholders:
    - `Martelo - front leg - land sideways`
    - `Martelo - front leg - land back`
    - `Martelo - back leg - land sideways`
@@ -32,7 +32,7 @@ Current Phase 2 pending work:
    - `Armada`
    - `Meia Lua de Compasso - two hands`
    - `Meia Lua de Compasso - one hand`
-4. Address the content-quality issues from `docs/capoeira_feedback_5_3.md` that make rendered rows pedagogically misleading before calling Phase 2 complete.
+3. Address the content-quality issues from `docs/capoeira_feedback_5_3.md` that make rendered rows pedagogically misleading before calling Phase 2 complete.
 
 Phase 3 Sequencia Notebook work, animation, ML, parser, and capture pipelines remain later than this glossary completion. The Phase 3 MVP includes a deterministic mechanical clip, but no CondMDI/MDM or broad parser work.
 
@@ -40,13 +40,15 @@ Phase 3 Sequencia Notebook work, animation, ML, parser, and capture pipelines re
 
 These are not Phase 3 features. They are truthfulness gates for the rendered glossary:
 
-- Ginga should pass through an upright `PARALELA` / `GINGA_BASE`, not Cocorinha.
+- Future Ginga content should pass through an upright `PARALELA` / `GINGA_BASE`, not Cocorinha.
 - `GINGA_RLB` / `GINGA_LLB` should keep both feet grounded and read as athletic stances, not narrow walking poses.
 - Meia Lua de Frente and Queixada pose order should follow load -> arc/lift -> impact/peak -> recovery, and validators should catch role-order regressions.
 - Queixada should not double-load through both an Esquiva de Lado atom and a cross-step unless the owner explicitly chooses that pedagogy.
-- Bênção needs a recognizable knee chamber before impact.
+- Bênção needs a recognizable knee chamber before impact, but the current five-CP rendered row must not silently inherit `MLF_CP3`; chamber work needs a deliberate Bênção content revision.
 - Cocorinha hands should be deliberately in ground support or guarda, not floating in the middle.
 - User-facing text should prefer `Step Finta` and `Bênção`; ASCII slugs may remain if needed for filesystem stability.
+
+Compatibility rule: architecture/refactor work must preserve current rendered CP order, pose geometry, and README-visible figures. Current Ginga renders with Cocorinha middle beats, and current Bênção renders as five CPs; those rows stay stable until an explicit owner-approved content-quality task changes them.
 
 ## Glossary Table
 
@@ -57,7 +59,7 @@ Keep movement-family rows adjacent when possible. The Au family is ordered from 
 | Au | Au | acrobatics | same after update | Regular two-hand cartwheel. Existing rendered move; Phase 2 update is additive: right-leg-back ginga entry + existing five core Au CPs + right-leg-back ginga exit, seven CPs total | Done |
 | Au de uma mão | Au de uma mão | acrobatics | same | One-hand cartwheel; JSON id `au_de_uma_mao`; reuses regular Au except the peak CP keeps only one hand grounded | Done |
 | Au sem mão | Au sem mão | acrobatics | same | No-hand cartwheel / aerial; JSON id `au_sem_mao`; CP3, CP4, and CP5 keep both hands airborne | Done |
-| Ginga | Ginga | transition | opposite / cyclic | Rendered, but should be corrected to right leg back -> Paralela/Ginga Base -> left leg back instead of routing through Cocorinha | Quality fix |
+| Ginga | Ginga | transition | opposite / cyclic | Current rendered row intentionally preserves the legacy Cocorinha middle beats; future content-quality work should correct it to right leg back -> Paralela/Ginga Base -> left leg back | Quality fix |
 | Meia Lua de Frente | Meia Lua de Frente | kick | same | Owner alias: `mia lua frent`; starts and ends right-leg-back in the current pattern; keep pose order mechanically truthful | Quality fix |
 | Queixada | Queixada | kick | opposite | Owner aliases: `quesada`, `Quesada`; rendered with runtime mirror support, but should avoid double-loading and align arc/impact ordering with Meia Lua de Frente arc semantics | Quality fix |
 | Cocorinha | Cocorinha | evasion | contextual | Separate squat evasion; hands need deliberate support/guarda positioning | Quality fix |
@@ -75,7 +77,7 @@ Keep movement-family rows adjacent when possible. The Au family is ordered from 
 | Armada | Armada | kick | opposite | Spinning standing kick; pending README glossary row | WIP |
 | Meia Lua de Compasso - two hands | Meia Lua de Compasso | kick | opposite | Owner shorthand: `mia lua compasso`; pending README glossary variant | WIP |
 | Meia Lua de Compasso - one hand | Meia Lua de Compasso | kick | opposite | One-hand compasso variant; pending README glossary variant | WIP |
-| Bênção | Bênção | kick | same | Rendered straight pushing kick, but requires a chamber CP before it should be treated as shareable | Quality fix |
+| Bênção | Bênção | kick | same | Current rendered straight pushing kick has five CPs; a future shareable version needs a deliberate chamber content revision, not a hidden `MLF_CP3` insertion | Quality fix |
 | Ponteira | Ponteira | kick | same | Front snap kick family | Planned |
 | Rabo de Arraia | Rabo de Arraia | kick | opposite | Spinning tail-of-stingray family | Planned |
 | Gancho | Gancho | kick | contextual | Hook kick family | Planned |

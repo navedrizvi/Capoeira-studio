@@ -22,7 +22,7 @@ Primary file:
 content/movements/universe.json
 ```
 
-`content/movements/universe.json` owns the current runtime data. After the Phase 2 authoring simplification, it should be generated from modular pose JSON and TypeScript movement recipes. The old `au.json` path is historical Phase 1 context only.
+`content/movements/universe.json` owns the current runtime data as a generated read model from modular pose JSON and TypeScript movement recipes. The old `au.json` path is historical Phase 1 context only.
 
 - canonical pose order
 - 15-joint positions

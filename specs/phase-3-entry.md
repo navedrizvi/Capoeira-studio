@@ -5,6 +5,7 @@
 ## What you can assume already works
 
 - The domain has stance, parity validation, `derived_from` pose reuse, sparse transitions, runtime mirror, and a sequencia resolver.
+- Pose atoms live in modular JSON, movement composition lives in TypeScript recipes, and `content/movements/universe.json` is generated for runtime loading.
 - The CLI renders single movements and sequencias to static SVG strips.
 - `npm test` is split: `test:pure` for assertions, `render:readme` for artifacts, `check:artifacts-fresh` as the gate.
 - The domain layer (`src/domain/*`) imports nothing from `node:*` and is browser-safe. Re-exports are in `src/domain/index.ts`.
@@ -37,7 +38,7 @@ See [`phase-3-handoff.md`](phase-3-handoff.md) for full scope.
 - No CondMDI / ML in the runtime.
 - No accounts, backend, hosted DB, auth.
 - No pattern-language renderer as a user feature.
-- No new movements in this phase. The universe is what it is. Add Martelo/Armada/Chapa/MLC after the notebook ships.
+- No new movements in this phase. Phase 3 starts after the active Phase 2 glossary rows are complete; the notebook consumes that universe rather than expanding it.
 - No silent stance-mismatch auto-fix. Throw loud first; conversational fixes are a follow-up.
 
 ## Build order (recommended)

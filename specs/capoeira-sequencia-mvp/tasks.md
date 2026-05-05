@@ -59,18 +59,18 @@ Phase 3 begins only after those README glossary rows are complete and shareable.
 
 ## Phase 2 Pending - README Movement Glossary Completion
 
-- [ ] 5A. Simplify pose/movement authoring before more glossary expansion
-  - [ ] 5A.1 Read `../pose-authoring-simplification.md` and keep the work CLI/filesystem-first
-  - [ ] 5A.2 Add `src/authoring/` types, `defineMovement`, `defineMirrorMovement`, and compiler scaffolding without changing runtime output
-  - [ ] 5A.3 Split pose atoms into modular JSON files under `content/movements/poses/`
-  - [ ] 5A.4 Add a build command that generates `content/movements/universe.json` and validates it through the existing schema
-  - [ ] 5A.5 Move simple support movements into TypeScript recipes first (`cocorinha`, `esquiva_de_lado`)
-  - [ ] 5A.6 Move `ginga`, `step_fienta`, `meia_lua_de_frente`, `queixada`, and `bencao` into recipes
-  - [ ] 5A.7 Generate pose interfaces, inverse interfaces, transitions, mirror stubs, and pattern metadata from recipes
-  - [ ] 5A.8 Add technique grammar policies for stance parity, grounded feet, ginga width, kick order, Bênção chamber, and double-load prevention
-  - [ ] 5A.9 Add regression tests proving the two correction commands are one-file recipe edits: Queixada has no right-leg step-in, and Meia Lua de Frente rendered CP5 is required
-  - [ ] 5A.10 Add generated universe freshness checking to local verification
-  - [ ] 5A.11 Do not add browser UI, animation, parser, LLM/ML provider, MediaPipe, database, Rust/WASM, or Movement Studio work
+- [x] 5A. Simplify pose/movement authoring before more glossary expansion
+  - [x] 5A.1 Read `../pose-authoring-simplification.md` and keep the work CLI/filesystem-first
+  - [x] 5A.2 Add `src/authoring/` types, `defineMovement`, `defineMirrorMovement`, and compiler scaffolding
+  - [x] 5A.3 Split pose atoms into modular JSON files under `content/movements/poses/`
+  - [x] 5A.4 Add a build command that generates `content/movements/universe.json` and validates it through the existing schema
+  - [x] 5A.5 Move simple support movements into TypeScript recipes first (`cocorinha`, `esquiva_de_lado`)
+  - [x] 5A.6 Move `ginga`, `step_fienta`, `meia_lua_de_frente`, `queixada`, and `bencao` into recipes
+  - [x] 5A.7 Generate pose interfaces, inverse interfaces, transitions, mirror stubs, and pattern metadata from recipes
+  - [x] 5A.8 Add technique grammar policies for stance parity, grounded feet with documented legacy Ginga compatibility, ginga width, kick action presence/order, current five-CP Bênção compatibility, and double-load prevention
+  - [x] 5A.9 Add regression tests proving the two correction commands are one-file recipe edits: Queixada has no right-leg step-in, and Meia Lua de Frente rendered CP5 is required
+  - [x] 5A.10 Add generated universe freshness checking to local verification
+  - [x] 5A.11 Do not add browser UI, animation, parser, LLM/ML provider, MediaPipe, database, Rust/WASM, or Movement Studio work
 
 - [ ] 6. Complete every blank README glossary row with real movement content
   - [ ] 6.1 `Martelo - front leg - land sideways`
@@ -85,12 +85,13 @@ Phase 3 begins only after those README glossary rows are complete and shareable.
   - [ ] 6.10 Do not add rendered placeholder rows for movements that are not implemented
 
 - [ ] 7. Resolve high-level glossary truth feedback before Phase 2 close
+  - Compatibility rule: do not change current rendered CP order, pose geometry, or README-visible figures as part of unrelated refactors. Ginga currently renders through Cocorinha, and Bênção currently renders five CPs without `MLF_CP3`; revise them only as explicit owner-approved content-quality work.
   - [ ] 7.1 Replace Cocorinha inside Ginga with an upright `PARALELA` / `GINGA_BASE` atom
   - [ ] 7.2 Fix Ginga base stances so both feet are grounded and the stance reads athletic/wide
   - [ ] 7.3 Lock Meia Lua de Frente and Queixada pose order to real kick mechanics
   - [ ] 7.4 Add or strengthen role-transition validation so load -> lift/arc -> impact/peak -> recovery regressions fail
   - [ ] 7.5 Remove Queixada double-loading unless the owner explicitly keeps it
-  - [ ] 7.6 Add a Bênção chamber CP before impact
+  - [ ] 7.6 Add a deliberate Bênção chamber CP before impact without reusing the Meia Lua de Frente `MLF_CP3` leg-lift as a hidden refactor shortcut
   - [ ] 7.7 Put Cocorinha hands deliberately in ground support or guarda
   - [ ] 7.8 Migrate user-facing `Step Fienta` text to `Step Finta`; keep or migrate the slug deliberately
   - [ ] 7.9 Use `Bênção` in user-facing prose while keeping ASCII filesystem slugs where needed

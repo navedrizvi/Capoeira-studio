@@ -1,0 +1,238 @@
+{
+  "pose_atoms": [
+    {
+      "id": "COCORINHA",
+      "label": "Cocorinha - squat evasion",
+      "role": "evasion",
+      "stance": {
+        "id": "cocorinha"
+      },
+      "joints": {
+        "head": {
+          "x": 0,
+          "y": 1,
+          "z": 0.1
+        },
+        "neck": {
+          "x": 0,
+          "y": 0.85,
+          "z": 0.1
+        },
+        "left_shoulder": {
+          "x": -0.15,
+          "y": 0.7,
+          "z": 0.15
+        },
+        "right_shoulder": {
+          "x": 0.15,
+          "y": 0.7,
+          "z": 0.15
+        },
+        "left_elbow": {
+          "x": -0.2,
+          "y": 0.5,
+          "z": 0.25
+        },
+        "right_elbow": {
+          "x": 0.2,
+          "y": 0.5,
+          "z": 0.25
+        },
+        "left_wrist": {
+          "x": -0.1,
+          "y": 0.8,
+          "z": 0.4
+        },
+        "right_wrist": {
+          "x": 0.1,
+          "y": 0.8,
+          "z": 0.4
+        },
+        "pelvis": {
+          "x": 0,
+          "y": 0.35,
+          "z": 0
+        },
+        "left_hip": {
+          "x": -0.1,
+          "y": 0.3,
+          "z": 0
+        },
+        "right_hip": {
+          "x": 0.1,
+          "y": 0.3,
+          "z": 0
+        },
+        "left_knee": {
+          "x": -0.3,
+          "y": 0.2,
+          "z": 0.2
+        },
+        "right_knee": {
+          "x": 0.3,
+          "y": 0.2,
+          "z": 0.2
+        },
+        "left_ankle": {
+          "x": -0.2,
+          "y": 0,
+          "z": 0.1
+        },
+        "right_ankle": {
+          "x": 0.2,
+          "y": 0,
+          "z": 0.1
+        }
+      },
+      "body": {
+        "ground_contacts": [
+          "left_foot",
+          "right_foot"
+        ],
+        "airborne_parts": [
+          "left_hand",
+          "right_hand"
+        ]
+      },
+      "angles": {
+        "rotation_degrees": 0,
+        "notes": "Closed squatting evasion."
+      },
+      "phase": {
+        "momentum": "maintaining",
+        "rhythm": "Transition point in Ginga."
+      }
+    },
+    {
+      "id": "ESQUIVA_DE_LADO",
+      "label": "Esquiva de Lado",
+      "role": "evasion",
+      "stance": {
+        "id": "esquiva_lado"
+      },
+      "joints": {
+        "head": {
+          "x": -0.05,
+          "y": 1.08,
+          "z": 0.35
+        },
+        "neck": {
+          "x": -0.03,
+          "y": 0.9,
+          "z": 0.25
+        },
+        "left_shoulder": {
+          "x": -0.08,
+          "y": 0.84,
+          "z": -0.05
+        },
+        "right_shoulder": {
+          "x": 0.05,
+          "y": 0.84,
+          "z": 0.25
+        },
+        "left_elbow": {
+          "x": -0.18,
+          "y": 1.02,
+          "z": -0.1
+        },
+        "right_elbow": {
+          "x": 0.16,
+          "y": 1.03,
+          "z": 0.2
+        },
+        "left_wrist": {
+          "x": -0.09,
+          "y": 1.18,
+          "z": -0.12
+        },
+        "right_wrist": {
+          "x": 0.03,
+          "y": 1.2,
+          "z": 0.18
+        },
+        "pelvis": {
+          "x": 0,
+          "y": 0.44,
+          "z": 0
+        },
+        "left_hip": {
+          "x": -0.04,
+          "y": 0.42,
+          "z": -0.12
+        },
+        "right_hip": {
+          "x": 0.08,
+          "y": 0.42,
+          "z": 0.12
+        },
+        "left_knee": {
+          "x": -0.17,
+          "y": 0.21,
+          "z": -0.16
+        },
+        "right_knee": {
+          "x": -0.05,
+          "y": 0.23,
+          "z": 0.18
+        },
+        "left_ankle": {
+          "x": -0.03,
+          "y": 0.02,
+          "z": -0.18
+        },
+        "right_ankle": {
+          "x": 0.06,
+          "y": 0.02,
+          "z": 0.2
+        }
+      },
+      "body": {
+        "ground_contacts": [
+          "left_foot",
+          "right_foot"
+        ],
+        "airborne_parts": [
+          "left_hand",
+          "right_hand"
+        ]
+      },
+      "angles": {
+        "rotation_degrees": 90,
+        "notes": "Low side evasion mirrored to the practitioner's left, with bent profile legs and both hands in a folded guard."
+      },
+      "phase": {
+        "momentum": "maintaining",
+        "rhythm": "Evasion stance."
+      }
+    },
+    {
+      "id": "STEP_FIENTA",
+      "derived_from": "MLF_CP2",
+      "label": "right leg step in",
+      "role": "step_feint",
+      "stance": {
+        "id": "transient"
+      },
+      "phase": {
+        "entrada": "Show the right-leg step-in before dropping into Esquiva de Lado.",
+        "momentum": "creating",
+        "rhythm": "Beat 2"
+      }
+    },
+    {
+      "id": "STEP_FIENTA_BACK",
+      "derived_from": "MLF_CP2",
+      "label": "left leg step back",
+      "role": "step_back",
+      "stance": {
+        "id": "transient"
+      },
+      "phase": {
+        "entrada": "Step back from the forward feint into the return line.",
+        "momentum": "recovering",
+        "rhythm": "Step-back beat."
+      }
+    }
+  ]
+}

@@ -3,10 +3,220 @@
   "name": "Capoeira Beta Universe",
   "pose_atoms": [
     {
+      "id": "GINGA_RLB",
+      "label": "Ginga (right leg back)",
+      "role": "ginga_stance",
+      "stance": {
+        "id": "rlb",
+        "ginga_side": "right_back"
+      },
+      "joints": {
+        "head": {
+          "x": 0.05,
+          "y": 1.1,
+          "z": 0
+        },
+        "neck": {
+          "x": 0.05,
+          "y": 0.95,
+          "z": 0
+        },
+        "left_shoulder": {
+          "x": -0.2,
+          "y": 0.95,
+          "z": 0
+        },
+        "right_shoulder": {
+          "x": 0.2,
+          "y": 0.95,
+          "z": 0
+        },
+        "left_elbow": {
+          "x": 0.1,
+          "y": 0.8,
+          "z": 0.1
+        },
+        "right_elbow": {
+          "x": -0.3,
+          "y": 0.7,
+          "z": 0
+        },
+        "left_wrist": {
+          "x": 0.2,
+          "y": 1.1,
+          "z": 0.2
+        },
+        "right_wrist": {
+          "x": -0.6,
+          "y": 0.4,
+          "z": 0.2
+        },
+        "pelvis": {
+          "x": -0.05,
+          "y": 0.5,
+          "z": 0
+        },
+        "left_hip": {
+          "x": 0.05,
+          "y": 0.45,
+          "z": 0
+        },
+        "right_hip": {
+          "x": -0.15,
+          "y": 0.45,
+          "z": 0
+        },
+        "left_knee": {
+          "x": 0.2,
+          "y": 0.2,
+          "z": 0
+        },
+        "right_knee": {
+          "x": -0.1,
+          "y": 0.25,
+          "z": 0.1
+        },
+        "left_ankle": {
+          "x": 0.3,
+          "y": 0,
+          "z": -0.1
+        },
+        "right_ankle": {
+          "x": -0.2,
+          "y": 0.5,
+          "z": 1
+        }
+      },
+      "body": {
+        "ground_contacts": [
+          "left_foot",
+          "right_foot"
+        ],
+        "airborne_parts": [
+          "left_hand",
+          "right_hand"
+        ]
+      },
+      "angles": {
+        "rotation_degrees": 0,
+        "notes": "Right-leg-back ginga stance, lower and deeper, building block."
+      },
+      "phase": {
+        "momentum": "maintaining",
+        "rhythm": "Ginga base."
+      }
+    },
+    {
+      "id": "GINGA_LLB",
+      "label": "Ginga (left leg back)",
+      "role": "ginga_stance",
+      "stance": {
+        "id": "llb",
+        "ginga_side": "left_back"
+      },
+      "joints": {
+        "head": {
+          "x": -0.05,
+          "y": 1.1,
+          "z": 0
+        },
+        "neck": {
+          "x": -0.05,
+          "y": 0.95,
+          "z": 0
+        },
+        "left_shoulder": {
+          "x": -0.2,
+          "y": 0.95,
+          "z": 0
+        },
+        "right_shoulder": {
+          "x": 0.2,
+          "y": 0.95,
+          "z": 0
+        },
+        "left_elbow": {
+          "x": 0.3,
+          "y": 0.7,
+          "z": 0
+        },
+        "right_elbow": {
+          "x": -0.1,
+          "y": 0.8,
+          "z": 0.1
+        },
+        "left_wrist": {
+          "x": 0.6,
+          "y": 0.4,
+          "z": 0.2
+        },
+        "right_wrist": {
+          "x": -0.2,
+          "y": 1.1,
+          "z": 0.2
+        },
+        "pelvis": {
+          "x": 0.05,
+          "y": 0.5,
+          "z": 0
+        },
+        "left_hip": {
+          "x": 0.15,
+          "y": 0.45,
+          "z": 0
+        },
+        "right_hip": {
+          "x": -0.05,
+          "y": 0.45,
+          "z": 0
+        },
+        "left_knee": {
+          "x": 0.1,
+          "y": 0.25,
+          "z": 0.1
+        },
+        "right_knee": {
+          "x": -0.2,
+          "y": 0.2,
+          "z": 0
+        },
+        "left_ankle": {
+          "x": 0.2,
+          "y": 0.5,
+          "z": 1
+        },
+        "right_ankle": {
+          "x": -0.3,
+          "y": 0,
+          "z": -0.1
+        }
+      },
+      "body": {
+        "ground_contacts": [
+          "left_foot",
+          "right_foot"
+        ],
+        "airborne_parts": [
+          "left_hand",
+          "right_hand"
+        ]
+      },
+      "angles": {
+        "rotation_degrees": 0,
+        "notes": "Left-leg-back ginga stance, lower and deeper, building block."
+      },
+      "phase": {
+        "momentum": "maintaining",
+        "rhythm": "Ginga base."
+      }
+    },
+    {
       "id": "AU_CP2",
       "label": "Au standing preparation",
       "role": "start_exit",
-      "stance": { "id": "transient" },
+      "stance": {
+        "id": "transient"
+      },
       "joints": {
         "head": {
           "x": 0,
@@ -109,7 +319,9 @@
       "id": "AU_CP3",
       "label": "Au one-hand entry",
       "role": "entry_tilt",
-      "stance": { "id": "transient" },
+      "stance": {
+        "id": "transient"
+      },
       "joints": {
         "head": {
           "x": 0.22,
@@ -211,7 +423,9 @@
       "id": "AU_CP4",
       "label": "Au inverted support",
       "role": "inversion",
-      "stance": { "id": "transient" },
+      "stance": {
+        "id": "transient"
+      },
       "joints": {
         "head": {
           "x": 0,
@@ -312,7 +526,9 @@
       "id": "AU_CP5",
       "label": "Au one-hand exit",
       "role": "exit_tilt",
-      "stance": { "id": "transient" },
+      "stance": {
+        "id": "transient"
+      },
       "joints": {
         "head": {
           "x": -0.22,
@@ -414,7 +630,9 @@
       "id": "AU_CP6",
       "label": "Au standing recovery",
       "role": "step_exit",
-      "stance": { "id": "transient" },
+      "stance": {
+        "id": "transient"
+      },
       "joints": {
         "head": {
           "x": 0.22,
@@ -516,7 +734,9 @@
       "id": "AU_DE_UMA_MAO_CP4",
       "label": "Au one-hand peak",
       "role": "one_hand_inversion",
-      "stance": { "id": "transient" },
+      "stance": {
+        "id": "transient"
+      },
       "joints": {
         "head": {
           "x": 0,
@@ -617,7 +837,9 @@
       "id": "AU_DE_UMA_MAO_CP5",
       "label": "Au one-hand exit",
       "role": "one_hand_exit",
-      "stance": { "id": "transient" },
+      "stance": {
+        "id": "transient"
+      },
       "joints": {
         "head": {
           "x": -0.22,
@@ -719,7 +941,9 @@
       "id": "AU_SEM_MAO_CP3",
       "label": "Au sem mao aerial entry",
       "role": "aerial_entry",
-      "stance": { "id": "transient" },
+      "stance": {
+        "id": "transient"
+      },
       "joints": {
         "head": {
           "x": 0.22,
@@ -820,7 +1044,9 @@
       "id": "AU_SEM_MAO_CP4",
       "label": "Au sem mao aerial peak",
       "role": "aerial_inversion",
-      "stance": { "id": "transient" },
+      "stance": {
+        "id": "transient"
+      },
       "joints": {
         "head": {
           "x": 0,
@@ -920,7 +1146,9 @@
       "id": "AU_SEM_MAO_CP5",
       "label": "Au sem mao aerial exit",
       "role": "aerial_exit",
-      "stance": { "id": "transient" },
+      "stance": {
+        "id": "transient"
+      },
       "joints": {
         "head": {
           "x": -0.22,
@@ -1018,236 +1246,12 @@
       }
     },
     {
-      "id": "GINGA_RLB",
-      "label": "Ginga (right leg back)",
-      "role": "ginga_stance",
-      "stance": { "id": "rlb", "ginga_side": "right_back" },
-      "joints": {
-        "head": {
-          "x": 0.05,
-          "y": 1.1,
-          "z": 0
-        },
-        "neck": {
-          "x": 0.05,
-          "y": 0.95,
-          "z": 0
-        },
-        "left_shoulder": {
-          "x": -0.2,
-          "y": 0.95,
-          "z": 0
-        },
-        "right_shoulder": {
-          "x": 0.2,
-          "y": 0.95,
-          "z": 0
-        },
-        "left_elbow": {
-          "x": 0.1,
-          "y": 0.8,
-          "z": 0.1
-        },
-        "right_elbow": {
-          "x": -0.3,
-          "y": 0.7,
-          "z": 0
-        },
-        "left_wrist": {
-          "x": 0.2,
-          "y": 1.1,
-          "z": 0.2
-        },
-        "right_wrist": {
-          "x": -0.6,
-          "y": 0.4,
-          "z": 0.2
-        },
-        "pelvis": {
-          "x": -0.05,
-          "y": 0.5,
-          "z": 0
-        },
-        "left_hip": {
-          "x": 0.05,
-          "y": 0.45,
-          "z": 0
-        },
-        "right_hip": {
-          "x": -0.15,
-          "y": 0.45,
-          "z": 0
-        },
-        "left_knee": {
-          "x": 0.2,
-          "y": 0.2,
-          "z": 0
-        },
-        "right_knee": {
-          "x": -0.1,
-          "y": 0.25,
-          "z": 0.1
-        },
-        "left_ankle": {
-          "x": 0.3,
-          "y": 0,
-          "z": -0.1
-        },
-        "right_ankle": {
-          "x": -0.2,
-          "y": 0.5,
-          "z": 1
-        }
-      },
-      "body": {
-        "ground_contacts": [
-          "left_foot",
-          "right_foot"
-        ],
-        "airborne_parts": [
-          "left_hand",
-          "right_hand"
-        ]
-      },
-      "angles": {
-        "rotation_degrees": 0,
-        "notes": "Right-leg-back ginga stance, lower and deeper, building block."
-      },
-      "phase": {
-        "momentum": "maintaining",
-        "rhythm": "Ginga base."
-      }
-    },
-    {
-      "id": "STEP_FIENTA",
-      "derived_from": "MLF_CP2",
-      "label": "right leg step in",
-      "role": "step_feint",
-      "stance": { "id": "transient" },
-      "phase": {
-        "entrada": "Show the right-leg step-in before dropping into Esquiva de Lado.",
-        "momentum": "creating",
-        "rhythm": "Beat 2"
-      }
-    },
-    {
-      "id": "STEP_FIENTA_BACK",
-      "derived_from": "MLF_CP2",
-      "label": "left leg step back",
-      "role": "step_back",
-      "stance": { "id": "transient" },
-      "phase": {
-        "entrada": "Step back from the forward feint into the return line.",
-        "momentum": "recovering",
-        "rhythm": "Step-back beat."
-      }
-    },
-    {
-      "id": "GINGA_LLB",
-      "label": "Ginga (left leg back)",
-      "role": "ginga_stance",
-      "stance": { "id": "llb", "ginga_side": "left_back" },
-      "joints": {
-        "head": {
-          "x": -0.05,
-          "y": 1.1,
-          "z": 0
-        },
-        "neck": {
-          "x": -0.05,
-          "y": 0.95,
-          "z": 0
-        },
-        "left_shoulder": {
-          "x": -0.2,
-          "y": 0.95,
-          "z": 0
-        },
-        "right_shoulder": {
-          "x": 0.2,
-          "y": 0.95,
-          "z": 0
-        },
-        "left_elbow": {
-          "x": 0.3,
-          "y": 0.7,
-          "z": 0
-        },
-        "right_elbow": {
-          "x": -0.1,
-          "y": 0.8,
-          "z": 0.1
-        },
-        "left_wrist": {
-          "x": 0.6,
-          "y": 0.4,
-          "z": 0.2
-        },
-        "right_wrist": {
-          "x": -0.2,
-          "y": 1.1,
-          "z": 0.2
-        },
-        "pelvis": {
-          "x": 0.05,
-          "y": 0.5,
-          "z": 0
-        },
-        "left_hip": {
-          "x": 0.15,
-          "y": 0.45,
-          "z": 0
-        },
-        "right_hip": {
-          "x": -0.05,
-          "y": 0.45,
-          "z": 0
-        },
-        "left_knee": {
-          "x": 0.1,
-          "y": 0.25,
-          "z": 0.1
-        },
-        "right_knee": {
-          "x": -0.2,
-          "y": 0.2,
-          "z": 0
-        },
-        "left_ankle": {
-          "x": 0.2,
-          "y": 0.5,
-          "z": 1
-        },
-        "right_ankle": {
-          "x": -0.3,
-          "y": 0,
-          "z": -0.1
-        }
-      },
-      "body": {
-        "ground_contacts": [
-          "left_foot",
-          "right_foot"
-        ],
-        "airborne_parts": [
-          "left_hand",
-          "right_hand"
-        ]
-      },
-      "angles": {
-        "rotation_degrees": 0,
-        "notes": "Left-leg-back ginga stance, lower and deeper, building block."
-      },
-      "phase": {
-        "momentum": "maintaining",
-        "rhythm": "Ginga base."
-      }
-    },
-    {
       "id": "COCORINHA",
       "label": "Cocorinha - squat evasion",
       "role": "evasion",
-      "stance": { "id": "cocorinha" },
+      "stance": {
+        "id": "cocorinha"
+      },
       "joints": {
         "head": {
           "x": 0,
@@ -1348,7 +1352,9 @@
       "id": "ESQUIVA_DE_LADO",
       "label": "Esquiva de Lado",
       "role": "evasion",
-      "stance": { "id": "esquiva_lado" },
+      "stance": {
+        "id": "esquiva_lado"
+      },
       "joints": {
         "head": {
           "x": -0.05,
@@ -1446,10 +1452,40 @@
       }
     },
     {
+      "id": "STEP_FIENTA",
+      "derived_from": "MLF_CP2",
+      "label": "right leg step in",
+      "role": "step_feint",
+      "stance": {
+        "id": "transient"
+      },
+      "phase": {
+        "entrada": "Show the right-leg step-in before dropping into Esquiva de Lado.",
+        "momentum": "creating",
+        "rhythm": "Beat 2"
+      }
+    },
+    {
+      "id": "STEP_FIENTA_BACK",
+      "derived_from": "MLF_CP2",
+      "label": "left leg step back",
+      "role": "step_back",
+      "stance": {
+        "id": "transient"
+      },
+      "phase": {
+        "entrada": "Step back from the forward feint into the return line.",
+        "momentum": "recovering",
+        "rhythm": "Step-back beat."
+      }
+    },
+    {
       "id": "MLF_CP2",
       "label": "right leg step in",
       "role": "kick_prepare",
-      "stance": { "id": "transient" },
+      "stance": {
+        "id": "transient"
+      },
       "joints": {
         "head": {
           "x": 0,
@@ -1550,7 +1586,9 @@
       "id": "MLF_CP3",
       "label": "Meia Lua leg lift",
       "role": "kick_start",
-      "stance": { "id": "transient" },
+      "stance": {
+        "id": "transient"
+      },
       "joints": {
         "head": {
           "x": 0.1,
@@ -1651,7 +1689,9 @@
       "id": "MLF_CP5",
       "label": "Meia Lua landing",
       "role": "kick_recovery",
-      "stance": { "id": "transient" },
+      "stance": {
+        "id": "transient"
+      },
       "joints": {
         "head": {
           "x": 0,
@@ -1752,7 +1792,9 @@
       "id": "MLF_CP6",
       "label": "Meia Lua side extension",
       "role": "kick_follow_through",
-      "stance": { "id": "transient" },
+      "stance": {
+        "id": "transient"
+      },
       "joints": {
         "head": {
           "x": -0.02,
@@ -1853,7 +1895,9 @@
       "id": "Q_CP3",
       "label": "Queixada cross step (right leg step forward)",
       "role": "kick_prepare",
-      "stance": { "id": "transient" },
+      "stance": {
+        "id": "transient"
+      },
       "joints": {
         "head": {
           "x": -0.05,
@@ -1954,7 +1998,9 @@
       "id": "MLF_CP4",
       "label": "{kick} arc",
       "role": "kick_peak",
-      "stance": { "id": "transient" },
+      "stance": {
+        "id": "transient"
+      },
       "joints": {
         "head": {
           "x": 0.25,
@@ -2056,7 +2102,9 @@
       "derived_from": "MLF_CP3",
       "label": "{kick} impact",
       "role": "kick_start",
-      "stance": { "id": "transient" },
+      "stance": {
+        "id": "transient"
+      },
       "phase": {
         "momentum": "maintaining",
         "rhythm": "Impact moment."
@@ -2067,7 +2115,9 @@
       "derived_from": "MLF_CP2",
       "label": "{kick} landing",
       "role": "kick_recovery",
-      "stance": { "id": "transient" },
+      "stance": {
+        "id": "transient"
+      },
       "phase": {
         "momentum": "recovering",
         "rhythm": "Landing."
@@ -2078,7 +2128,9 @@
       "derived_from": "MLF_CP3",
       "label": "Queixada impact",
       "role": "kick_start",
-      "stance": { "id": "transient" },
+      "stance": {
+        "id": "transient"
+      },
       "phase": {
         "momentum": "maintaining",
         "rhythm": "Beat 4.5"
@@ -2089,7 +2141,9 @@
       "derived_from": "MLF_CP4",
       "label": "queixada arc",
       "role": "kick_peak",
-      "stance": { "id": "transient" },
+      "stance": {
+        "id": "transient"
+      },
       "phase": {
         "momentum": "maintaining",
         "rhythm": "Peak moment of the outside-to-inside kick."
@@ -2100,7 +2154,9 @@
       "derived_from": "MLF_CP6",
       "label": "Queixada loading",
       "role": "kick_start",
-      "stance": { "id": "transient" },
+      "stance": {
+        "id": "transient"
+      },
       "phase": {
         "momentum": "maintaining",
         "rhythm": "Beat 3.5"
@@ -2146,52 +2202,46 @@
       "lineage_dialect": "neutral_beta",
       "transitions": [
         {
-          "id": "au_t0_ginga_to_cp1",
+          "id": "au_t1",
           "from": "GINGA_RLB",
           "to": "AU_CP2",
-          "description": "Establish base and prepare to tip.",
-          "momentum": "creating",
-          "rhythm_count": 0
-        },
-        {
-          "id": "au_t1_cp1_to_cp2",
-          "from": "AU_CP2",
-          "to": "AU_CP3",
-          "description": "Tip from standing into the first hand placement.",
           "momentum": "creating",
           "rhythm_count": 1
         },
         {
-          "id": "au_t2_cp2_to_cp3",
-          "from": "AU_CP3",
-          "to": "AU_CP4",
-          "description": "Drive the legs over the hands into the inverted peak.",
-          "momentum": "maintaining",
+          "id": "au_t2",
+          "from": "AU_CP2",
+          "to": "AU_CP3",
+          "momentum": "creating",
           "rhythm_count": 2
         },
         {
-          "id": "au_t3_cp3_to_cp4",
-          "from": "AU_CP4",
-          "to": "AU_CP5",
-          "description": "Pass through the hand support and begin landing on the far side.",
+          "id": "au_t3",
+          "from": "AU_CP3",
+          "to": "AU_CP4",
           "momentum": "maintaining",
           "rhythm_count": 3
         },
         {
-          "id": "au_t4_cp4_to_cp1_step_exit",
-          "from": "AU_CP5",
-          "to": "AU_CP6",
-          "description": "Release the hands and step to a clean standing exit.",
-          "momentum": "recovering",
+          "id": "au_t4",
+          "from": "AU_CP4",
+          "to": "AU_CP5",
+          "momentum": "maintaining",
           "rhythm_count": 4
         },
         {
-          "id": "au_t5_step_exit_to_ginga",
-          "from": "AU_CP6",
-          "to": "GINGA_RLB",
-          "description": "Recover into the ginga flow.",
+          "id": "au_t5",
+          "from": "AU_CP5",
+          "to": "AU_CP6",
           "momentum": "recovering",
           "rhythm_count": 5
+        },
+        {
+          "id": "au_t6",
+          "from": "AU_CP6",
+          "to": "GINGA_RLB",
+          "momentum": "recovering",
+          "rhythm_count": 6
         }
       ],
       "pattern": {
@@ -2203,20 +2253,77 @@
           {
             "id": "au-p1",
             "label": "Ginga entry",
-            "ginga_side": "right_back"
+            "ginga_side": "right_back",
+            "front_limbs": [],
+            "back_limbs": []
           },
           {
             "id": "au-p2",
             "label": "Au",
+            "front_limbs": [],
+            "back_limbs": [],
             "canonical_pose_ref": "AU_CP4"
           },
           {
             "id": "au-p3",
             "label": "Ginga exit",
-            "ginga_side": "right_back"
+            "ginga_side": "right_back",
+            "front_limbs": [],
+            "back_limbs": []
           }
         ]
-      }
+      },
+      "checkpoint_annotations": [
+        {
+          "ordinal": 1,
+          "pose": "GINGA_RLB",
+          "action": "base_entry",
+          "required": true,
+          "markers": []
+        },
+        {
+          "ordinal": 2,
+          "pose": "AU_CP2",
+          "action": "load",
+          "required": true,
+          "markers": []
+        },
+        {
+          "ordinal": 3,
+          "pose": "AU_CP3",
+          "action": "hand_entry",
+          "required": true,
+          "markers": []
+        },
+        {
+          "ordinal": 4,
+          "pose": "AU_CP4",
+          "action": "inversion",
+          "required": true,
+          "markers": []
+        },
+        {
+          "ordinal": 5,
+          "pose": "AU_CP5",
+          "action": "hand_exit",
+          "required": true,
+          "markers": []
+        },
+        {
+          "ordinal": 6,
+          "pose": "AU_CP6",
+          "action": "recovery",
+          "required": true,
+          "markers": []
+        },
+        {
+          "ordinal": 7,
+          "pose": "GINGA_RLB",
+          "action": "base_exit",
+          "required": true,
+          "markers": []
+        }
+      ]
     },
     {
       "id": "au_de_uma_mao",
@@ -2255,52 +2362,46 @@
       "lineage_dialect": "neutral_beta",
       "transitions": [
         {
-          "id": "aum_t0",
+          "id": "au_de_uma_mao_t1",
           "from": "GINGA_RLB",
           "to": "AU_CP2",
-          "description": "Establish ginga base and prepare to tip into one-hand Au.",
-          "momentum": "creating",
-          "rhythm_count": 0
-        },
-        {
-          "id": "aum_t1",
-          "from": "AU_CP2",
-          "to": "AU_CP3",
-          "description": "Tip from standing into the first hand-supported entry.",
           "momentum": "creating",
           "rhythm_count": 1
         },
         {
-          "id": "aum_t2",
-          "from": "AU_CP3",
-          "to": "AU_DE_UMA_MAO_CP4",
-          "description": "Drive the legs over the single supporting hand.",
-          "momentum": "maintaining",
+          "id": "au_de_uma_mao_t2",
+          "from": "AU_CP2",
+          "to": "AU_CP3",
+          "momentum": "creating",
           "rhythm_count": 2
         },
         {
-          "id": "aum_t3",
-          "from": "AU_DE_UMA_MAO_CP4",
-          "to": "AU_DE_UMA_MAO_CP5",
-          "description": "Keep the same hand connected while the body moves into the one-hand exit.",
+          "id": "au_de_uma_mao_t3",
+          "from": "AU_CP3",
+          "to": "AU_DE_UMA_MAO_CP4",
           "momentum": "maintaining",
           "rhythm_count": 3
         },
         {
-          "id": "aum_t4",
-          "from": "AU_DE_UMA_MAO_CP5",
-          "to": "AU_CP6",
-          "description": "Release the support and step to standing recovery.",
-          "momentum": "recovering",
+          "id": "au_de_uma_mao_t4",
+          "from": "AU_DE_UMA_MAO_CP4",
+          "to": "AU_DE_UMA_MAO_CP5",
+          "momentum": "maintaining",
           "rhythm_count": 4
         },
         {
-          "id": "aum_t5",
-          "from": "AU_CP6",
-          "to": "GINGA_RLB",
-          "description": "Recover into the ginga flow.",
+          "id": "au_de_uma_mao_t5",
+          "from": "AU_DE_UMA_MAO_CP5",
+          "to": "AU_CP6",
           "momentum": "recovering",
           "rhythm_count": 5
+        },
+        {
+          "id": "au_de_uma_mao_t6",
+          "from": "AU_CP6",
+          "to": "GINGA_RLB",
+          "momentum": "recovering",
+          "rhythm_count": 6
         }
       ],
       "pattern": {
@@ -2312,20 +2413,77 @@
           {
             "id": "au_de_uma_mao-p1",
             "label": "Ginga entry",
-            "ginga_side": "right_back"
+            "ginga_side": "right_back",
+            "front_limbs": [],
+            "back_limbs": []
           },
           {
             "id": "au_de_uma_mao-p2",
             "label": "Au de uma mao",
+            "front_limbs": [],
+            "back_limbs": [],
             "canonical_pose_ref": "AU_DE_UMA_MAO_CP4"
           },
           {
             "id": "au_de_uma_mao-p3",
             "label": "Ginga exit",
-            "ginga_side": "right_back"
+            "ginga_side": "right_back",
+            "front_limbs": [],
+            "back_limbs": []
           }
         ]
-      }
+      },
+      "checkpoint_annotations": [
+        {
+          "ordinal": 1,
+          "pose": "GINGA_RLB",
+          "action": "base_entry",
+          "required": true,
+          "markers": []
+        },
+        {
+          "ordinal": 2,
+          "pose": "AU_CP2",
+          "action": "load",
+          "required": true,
+          "markers": []
+        },
+        {
+          "ordinal": 3,
+          "pose": "AU_CP3",
+          "action": "hand_entry",
+          "required": true,
+          "markers": []
+        },
+        {
+          "ordinal": 4,
+          "pose": "AU_DE_UMA_MAO_CP4",
+          "action": "one_hand_peak",
+          "required": true,
+          "markers": []
+        },
+        {
+          "ordinal": 5,
+          "pose": "AU_DE_UMA_MAO_CP5",
+          "action": "one_hand_exit",
+          "required": true,
+          "markers": []
+        },
+        {
+          "ordinal": 6,
+          "pose": "AU_CP6",
+          "action": "recovery",
+          "required": true,
+          "markers": []
+        },
+        {
+          "ordinal": 7,
+          "pose": "GINGA_RLB",
+          "action": "base_exit",
+          "required": true,
+          "markers": []
+        }
+      ]
     },
     {
       "id": "au_sem_mao",
@@ -2364,52 +2522,46 @@
       "lineage_dialect": "neutral_beta",
       "transitions": [
         {
-          "id": "asm_t0",
+          "id": "au_sem_mao_t1",
           "from": "GINGA_RLB",
           "to": "AU_CP2",
-          "description": "Establish ginga base and load momentum for the no-hand Au.",
-          "momentum": "creating",
-          "rhythm_count": 0
-        },
-        {
-          "id": "asm_t1",
-          "from": "AU_CP2",
-          "to": "AU_SEM_MAO_CP3",
-          "description": "Jump into the aerial entry without planting the first hand.",
           "momentum": "creating",
           "rhythm_count": 1
         },
         {
-          "id": "asm_t2",
-          "from": "AU_SEM_MAO_CP3",
-          "to": "AU_SEM_MAO_CP4",
-          "description": "Float through the no-hand inverted peak.",
-          "momentum": "maintaining",
+          "id": "au_sem_mao_t2",
+          "from": "AU_CP2",
+          "to": "AU_SEM_MAO_CP3",
+          "momentum": "creating",
           "rhythm_count": 2
         },
         {
-          "id": "asm_t3",
-          "from": "AU_SEM_MAO_CP4",
-          "to": "AU_SEM_MAO_CP5",
-          "description": "Descend through the aerial exit without catching the floor by hand.",
+          "id": "au_sem_mao_t3",
+          "from": "AU_SEM_MAO_CP3",
+          "to": "AU_SEM_MAO_CP4",
           "momentum": "maintaining",
           "rhythm_count": 3
         },
         {
-          "id": "asm_t4",
-          "from": "AU_SEM_MAO_CP5",
-          "to": "AU_CP6",
-          "description": "Step out to a clean standing recovery.",
-          "momentum": "recovering",
+          "id": "au_sem_mao_t4",
+          "from": "AU_SEM_MAO_CP4",
+          "to": "AU_SEM_MAO_CP5",
+          "momentum": "maintaining",
           "rhythm_count": 4
         },
         {
-          "id": "asm_t5",
-          "from": "AU_CP6",
-          "to": "GINGA_RLB",
-          "description": "Recover into the ginga flow.",
+          "id": "au_sem_mao_t5",
+          "from": "AU_SEM_MAO_CP5",
+          "to": "AU_CP6",
           "momentum": "recovering",
           "rhythm_count": 5
+        },
+        {
+          "id": "au_sem_mao_t6",
+          "from": "AU_CP6",
+          "to": "GINGA_RLB",
+          "momentum": "recovering",
+          "rhythm_count": 6
         }
       ],
       "pattern": {
@@ -2421,27 +2573,84 @@
           {
             "id": "au_sem_mao-p1",
             "label": "Ginga entry",
-            "ginga_side": "right_back"
+            "ginga_side": "right_back",
+            "front_limbs": [],
+            "back_limbs": []
           },
           {
             "id": "au_sem_mao-p2",
             "label": "Au sem mao",
+            "front_limbs": [],
+            "back_limbs": [],
             "canonical_pose_ref": "AU_SEM_MAO_CP4"
           },
           {
             "id": "au_sem_mao-p3",
             "label": "Ginga exit",
-            "ginga_side": "right_back"
+            "ginga_side": "right_back",
+            "front_limbs": [],
+            "back_limbs": []
           }
         ]
-      }
+      },
+      "checkpoint_annotations": [
+        {
+          "ordinal": 1,
+          "pose": "GINGA_RLB",
+          "action": "base_entry",
+          "required": true,
+          "markers": []
+        },
+        {
+          "ordinal": 2,
+          "pose": "AU_CP2",
+          "action": "load",
+          "required": true,
+          "markers": []
+        },
+        {
+          "ordinal": 3,
+          "pose": "AU_SEM_MAO_CP3",
+          "action": "aerial_entry",
+          "required": true,
+          "markers": []
+        },
+        {
+          "ordinal": 4,
+          "pose": "AU_SEM_MAO_CP4",
+          "action": "aerial_peak",
+          "required": true,
+          "markers": []
+        },
+        {
+          "ordinal": 5,
+          "pose": "AU_SEM_MAO_CP5",
+          "action": "aerial_exit",
+          "required": true,
+          "markers": []
+        },
+        {
+          "ordinal": 6,
+          "pose": "AU_CP6",
+          "action": "recovery",
+          "required": true,
+          "markers": []
+        },
+        {
+          "ordinal": 7,
+          "pose": "GINGA_RLB",
+          "action": "base_exit",
+          "required": true,
+          "markers": []
+        }
+      ]
     },
     {
       "id": "ginga",
       "name": "Ginga",
       "kind": "cyclic_oscillation",
       "parameters": {
-        "direction": "left_to_right",
+        "direction": "neutral",
         "view": "front"
       },
       "pose_interface": {
@@ -2457,34 +2666,30 @@
       "lineage_dialect": "neutral_beta",
       "transitions": [
         {
-          "id": "ginga_t1_rlb_to_coco",
+          "id": "ginga_t1",
           "from": "GINGA_RLB",
           "to": "COCORINHA",
-          "description": "Step in from right-back to center squat.",
           "momentum": "maintaining",
           "rhythm_count": 1
         },
         {
-          "id": "ginga_t2_coco_to_llb",
+          "id": "ginga_t2",
           "from": "COCORINHA",
           "to": "GINGA_LLB",
-          "description": "Step out to left-back.",
           "momentum": "maintaining",
           "rhythm_count": 2
         },
         {
-          "id": "ginga_t3_llb_to_coco",
+          "id": "ginga_t3",
           "from": "GINGA_LLB",
           "to": "COCORINHA",
-          "description": "Step in from left-back to center squat.",
           "momentum": "maintaining",
           "rhythm_count": 3
         },
         {
-          "id": "ginga_t4_coco_to_rlb",
+          "id": "ginga_t4",
           "from": "COCORINHA",
           "to": "GINGA_RLB",
-          "description": "Step out to right-back.",
           "momentum": "maintaining",
           "rhythm_count": 4
         }
@@ -2498,20 +2703,64 @@
           {
             "id": "g-p1",
             "label": "Right back",
-            "ginga_side": "right_back"
+            "ginga_side": "right_back",
+            "front_limbs": [],
+            "back_limbs": []
           },
           {
             "id": "g-p2",
             "label": "Cocorinha",
+            "front_limbs": [],
+            "back_limbs": [],
             "movement_ref": "cocorinha"
           },
           {
             "id": "g-p3",
             "label": "Left back",
-            "ginga_side": "left_back"
+            "ginga_side": "left_back",
+            "front_limbs": [],
+            "back_limbs": []
           }
         ]
-      }
+      },
+      "checkpoint_annotations": [
+        {
+          "ordinal": 1,
+          "pose": "GINGA_RLB",
+          "action": "base_entry",
+          "required": true,
+          "markers": []
+        },
+        {
+          "ordinal": 2,
+          "pose": "COCORINHA",
+          "action": "paralela",
+          "required": true,
+          "markers": [],
+          "movement_ref": "cocorinha"
+        },
+        {
+          "ordinal": 3,
+          "pose": "GINGA_LLB",
+          "action": "opposite_base",
+          "required": true,
+          "markers": []
+        },
+        {
+          "ordinal": 4,
+          "pose": "COCORINHA",
+          "action": "paralela",
+          "required": true,
+          "markers": []
+        },
+        {
+          "ordinal": 5,
+          "pose": "GINGA_RLB",
+          "action": "base_exit",
+          "required": true,
+          "markers": []
+        }
+      ]
     },
     {
       "id": "cocorinha",
@@ -2542,18 +2791,16 @@
       "lineage_dialect": "neutral_beta",
       "transitions": [
         {
-          "id": "coco_t1_rlb_to_coco",
+          "id": "cocorinha_t1",
           "from": "GINGA_RLB",
           "to": "COCORINHA",
-          "description": "Squat down into cocorinha.",
           "momentum": "maintaining",
           "rhythm_count": 1
         },
         {
-          "id": "coco_t2_coco_to_rlb",
+          "id": "cocorinha_t2",
           "from": "COCORINHA",
           "to": "GINGA_RLB",
-          "description": "Stand back up.",
           "momentum": "recovering",
           "rhythm_count": 2
         }
@@ -2567,20 +2814,49 @@
           {
             "id": "c-p1",
             "label": "Ginga entry",
-            "ginga_side": "right_back"
+            "ginga_side": "right_back",
+            "front_limbs": [],
+            "back_limbs": []
           },
           {
             "id": "c-p2",
             "label": "Cocorinha",
+            "front_limbs": [],
+            "back_limbs": [],
             "canonical_pose_ref": "COCORINHA"
           },
           {
             "id": "c-p3",
             "label": "Ginga exit",
-            "ginga_side": "right_back"
+            "ginga_side": "right_back",
+            "front_limbs": [],
+            "back_limbs": []
           }
         ]
-      }
+      },
+      "checkpoint_annotations": [
+        {
+          "ordinal": 1,
+          "pose": "GINGA_RLB",
+          "action": "base_entry",
+          "required": true,
+          "markers": []
+        },
+        {
+          "ordinal": 2,
+          "pose": "COCORINHA",
+          "action": "evasion",
+          "required": true,
+          "markers": []
+        },
+        {
+          "ordinal": 3,
+          "pose": "GINGA_RLB",
+          "action": "base_exit",
+          "required": true,
+          "markers": []
+        }
+      ]
     },
     {
       "id": "meia_lua_de_frente",
@@ -2619,37 +2895,37 @@
       "lineage_dialect": "neutral_beta",
       "transitions": [
         {
-          "id": "mlf_t1",
+          "id": "meia_lua_de_frente_t1",
           "from": "GINGA_RLB",
           "to": "MLF_CP2",
           "rhythm_count": 1
         },
         {
-          "id": "mlf_t2",
+          "id": "meia_lua_de_frente_t2",
           "from": "MLF_CP2",
           "to": "MLF_CP4",
           "rhythm_count": 2
         },
         {
-          "id": "mlf_t3",
+          "id": "meia_lua_de_frente_t3",
           "from": "MLF_CP4",
           "to": "MLF_CP3",
           "rhythm_count": 3
         },
         {
-          "id": "mlf_t4",
+          "id": "meia_lua_de_frente_t4",
           "from": "MLF_CP3",
           "to": "MLF_CP6",
           "rhythm_count": 4
         },
         {
-          "id": "mlf_t5",
+          "id": "meia_lua_de_frente_t5",
           "from": "MLF_CP6",
           "to": "MLF_CP5",
           "rhythm_count": 5
         },
         {
-          "id": "mlf_t6",
+          "id": "meia_lua_de_frente_t6",
           "from": "MLF_CP5",
           "to": "GINGA_RLB",
           "rhythm_count": 6
@@ -2664,20 +2940,77 @@
           {
             "id": "mlf-p1",
             "label": "Right back",
-            "ginga_side": "right_back"
+            "ginga_side": "right_back",
+            "front_limbs": [],
+            "back_limbs": []
           },
           {
             "id": "mlf-p2",
             "label": "Kick arc",
+            "front_limbs": [],
+            "back_limbs": [],
             "canonical_pose_ref": "MLF_CP4"
           },
           {
             "id": "mlf-p3",
             "label": "Right back",
-            "ginga_side": "right_back"
+            "ginga_side": "right_back",
+            "front_limbs": [],
+            "back_limbs": []
           }
         ]
-      }
+      },
+      "checkpoint_annotations": [
+        {
+          "ordinal": 1,
+          "pose": "GINGA_RLB",
+          "action": "base_entry",
+          "required": true,
+          "markers": []
+        },
+        {
+          "ordinal": 2,
+          "pose": "MLF_CP2",
+          "action": "load",
+          "required": true,
+          "markers": []
+        },
+        {
+          "ordinal": 3,
+          "pose": "MLF_CP4",
+          "action": "arc_peak",
+          "required": true,
+          "markers": []
+        },
+        {
+          "ordinal": 4,
+          "pose": "MLF_CP3",
+          "action": "lift",
+          "required": true,
+          "markers": []
+        },
+        {
+          "ordinal": 5,
+          "pose": "MLF_CP6",
+          "action": "follow_through",
+          "required": true,
+          "markers": []
+        },
+        {
+          "ordinal": 6,
+          "pose": "MLF_CP5",
+          "action": "recovery",
+          "required": true,
+          "markers": []
+        },
+        {
+          "ordinal": 7,
+          "pose": "GINGA_RLB",
+          "action": "base_exit",
+          "required": true,
+          "markers": []
+        }
+      ]
     },
     {
       "id": "bencao",
@@ -2735,6 +3068,72 @@
           "to": "GINGA_RLB",
           "rhythm_count": 4
         }
+      ],
+      "pattern": {
+        "owner_aliases": [
+          "Bencao"
+        ],
+        "start_end_parity": "same",
+        "steps": [
+          {
+            "id": "bencao-p1",
+            "label": "Ginga entry",
+            "ginga_side": "right_back",
+            "front_limbs": [],
+            "back_limbs": []
+          },
+          {
+            "id": "bencao-p3",
+            "label": "Impact",
+            "front_limbs": [],
+            "back_limbs": [],
+            "canonical_pose_ref": "BENCAO_IMPACT"
+          },
+          {
+            "id": "bencao-p5",
+            "label": "Ginga exit",
+            "ginga_side": "right_back",
+            "front_limbs": [],
+            "back_limbs": []
+          }
+        ]
+      },
+      "checkpoint_annotations": [
+        {
+          "ordinal": 1,
+          "pose": "GINGA_RLB",
+          "action": "base_entry",
+          "required": true,
+          "markers": []
+        },
+        {
+          "ordinal": 2,
+          "pose": "MLF_CP2",
+          "action": "load",
+          "required": true,
+          "markers": []
+        },
+        {
+          "ordinal": 3,
+          "pose": "BENCAO_IMPACT",
+          "action": "impact",
+          "required": true,
+          "markers": []
+        },
+        {
+          "ordinal": 4,
+          "pose": "BENCAO_LANDING",
+          "action": "recovery",
+          "required": true,
+          "markers": []
+        },
+        {
+          "ordinal": 5,
+          "pose": "GINGA_RLB",
+          "action": "base_exit",
+          "required": true,
+          "markers": []
+        }
       ]
     },
     {
@@ -2774,42 +3173,42 @@
       "lineage_dialect": "neutral_beta",
       "transitions": [
         {
-          "id": "q_t1",
+          "id": "queixada_t1",
           "from": "GINGA_RLB",
           "to": "ESQUIVA_DE_LADO",
           "momentum": "creating",
           "rhythm_count": 1
         },
         {
-          "id": "q_t2",
+          "id": "queixada_t2",
           "from": "ESQUIVA_DE_LADO",
           "to": "Q_CP3",
           "momentum": "maintaining",
           "rhythm_count": 2
         },
         {
-          "id": "q_t3",
+          "id": "queixada_t3",
           "from": "Q_CP3",
           "to": "Q_LOAD",
           "momentum": "maintaining",
           "rhythm_count": 3
         },
         {
-          "id": "q_t4",
+          "id": "queixada_t4",
           "from": "Q_LOAD",
           "to": "Q_IMPACT",
           "momentum": "maintaining",
           "rhythm_count": 4
         },
         {
-          "id": "q_t5",
+          "id": "queixada_t5",
           "from": "Q_IMPACT",
           "to": "Q_CP4",
           "momentum": "maintaining",
           "rhythm_count": 5
         },
         {
-          "id": "q_t6",
+          "id": "queixada_t6",
           "from": "Q_CP4",
           "to": "GINGA_LLB",
           "momentum": "recovering",
@@ -2826,48 +3225,85 @@
           {
             "id": "q-p1",
             "label": "Right back",
-            "ginga_side": "right_back"
+            "ginga_side": "right_back",
+            "front_limbs": [],
+            "back_limbs": []
           },
           {
-            "id": "q-p3",
+            "id": "q-p2",
             "label": "Esquiva de Lado",
+            "front_limbs": [],
+            "back_limbs": [],
             "movement_ref": "esquiva_de_lado"
           },
           {
-            "id": "q-p4",
+            "id": "q-p3",
             "label": "Kick arc",
+            "front_limbs": [],
+            "back_limbs": [],
             "canonical_pose_ref": "Q_CP4"
           },
           {
-            "id": "q-p5",
+            "id": "q-p4",
             "label": "Left back",
-            "ginga_side": "left_back"
+            "ginga_side": "left_back",
+            "front_limbs": [],
+            "back_limbs": []
           }
         ]
-      }
-    },
-    {
-      "id": "queixada_left",
-      "name": "Queixada (left)",
-      "mirror_of": "queixada",
-      "kind": "reversible_pose_function",
-      "parameters": {
-        "direction": "right_to_left",
-        "view": "front"
       },
-      "pose_interface": {
-        "entry": "GINGA_LLB",
-        "through": [
-          "ESQUIVA_DE_LADO_MIRROR",
-          "Q_CP3_MIRROR",
-          "Q_LOAD_MIRROR",
-          "Q_IMPACT_MIRROR",
-          "Q_CP4_MIRROR"
-        ],
-        "exit": "GINGA_RLB"
-      },
-      "rhythm_contract": "beta_even_7",
-      "lineage_dialect": "neutral_beta"
+      "checkpoint_annotations": [
+        {
+          "ordinal": 1,
+          "pose": "GINGA_RLB",
+          "action": "base_entry",
+          "required": true,
+          "markers": []
+        },
+        {
+          "ordinal": 2,
+          "pose": "ESQUIVA_DE_LADO",
+          "action": "esquiva",
+          "required": true,
+          "markers": [],
+          "movement_ref": "esquiva_de_lado"
+        },
+        {
+          "ordinal": 3,
+          "pose": "Q_CP3",
+          "action": "cross_step",
+          "required": true,
+          "markers": []
+        },
+        {
+          "ordinal": 4,
+          "pose": "Q_LOAD",
+          "action": "load",
+          "required": true,
+          "markers": []
+        },
+        {
+          "ordinal": 5,
+          "pose": "Q_IMPACT",
+          "action": "impact",
+          "required": true,
+          "markers": []
+        },
+        {
+          "ordinal": 6,
+          "pose": "Q_CP4",
+          "action": "arc_peak",
+          "required": true,
+          "markers": []
+        },
+        {
+          "ordinal": 7,
+          "pose": "GINGA_LLB",
+          "action": "base_exit",
+          "required": true,
+          "markers": []
+        }
+      ]
     },
     {
       "id": "esquiva_de_lado",
@@ -2898,18 +3334,70 @@
       "lineage_dialect": "neutral_beta",
       "transitions": [
         {
-          "id": "edl_t1_rlb_to_lado",
+          "id": "esquiva_de_lado_t1",
           "from": "GINGA_RLB",
           "to": "ESQUIVA_DE_LADO",
           "momentum": "maintaining",
           "rhythm_count": 1
         },
         {
-          "id": "edl_t2_lado_to_rlb",
+          "id": "esquiva_de_lado_t2",
           "from": "ESQUIVA_DE_LADO",
           "to": "GINGA_RLB",
           "momentum": "recovering",
           "rhythm_count": 2
+        }
+      ],
+      "pattern": {
+        "owner_aliases": [
+          "Esquiva de Lado"
+        ],
+        "start_end_parity": "same",
+        "steps": [
+          {
+            "id": "esquiva_de_lado-p1",
+            "label": "Base Entry",
+            "ginga_side": "right_back",
+            "front_limbs": [],
+            "back_limbs": []
+          },
+          {
+            "id": "esquiva_de_lado-p2",
+            "label": "Esquiva de Lado",
+            "front_limbs": [],
+            "back_limbs": [],
+            "canonical_pose_ref": "ESQUIVA_DE_LADO"
+          },
+          {
+            "id": "esquiva_de_lado-p3",
+            "label": "Base Exit",
+            "ginga_side": "right_back",
+            "front_limbs": [],
+            "back_limbs": []
+          }
+        ]
+      },
+      "checkpoint_annotations": [
+        {
+          "ordinal": 1,
+          "pose": "GINGA_RLB",
+          "action": "base_entry",
+          "required": true,
+          "markers": []
+        },
+        {
+          "ordinal": 2,
+          "pose": "ESQUIVA_DE_LADO",
+          "action": "esquiva",
+          "required": true,
+          "markers": []
+        },
+        {
+          "ordinal": 3,
+          "pose": "GINGA_RLB",
+          "action": "base_exit",
+          "required": true,
+          "markers": []
         }
       ]
     },
@@ -2946,28 +3434,28 @@
       "lineage_dialect": "neutral_beta",
       "transitions": [
         {
-          "id": "sf_t1_rlb_to_step_fienta",
+          "id": "step_fienta_t1",
           "from": "GINGA_RLB",
           "to": "STEP_FIENTA",
           "momentum": "creating",
           "rhythm_count": 1
         },
         {
-          "id": "sf_t2_step_fienta_to_lado",
+          "id": "step_fienta_t2",
           "from": "STEP_FIENTA",
           "to": "ESQUIVA_DE_LADO",
           "momentum": "creating",
           "rhythm_count": 2
         },
         {
-          "id": "sf_t3_lado_to_back",
+          "id": "step_fienta_t3",
           "from": "ESQUIVA_DE_LADO",
           "to": "STEP_FIENTA_BACK",
           "momentum": "recovering",
           "rhythm_count": 3
         },
         {
-          "id": "sf_t4_back_to_rlb",
+          "id": "step_fienta_t4",
           "from": "STEP_FIENTA_BACK",
           "to": "GINGA_RLB",
           "momentum": "recovering",
@@ -2983,30 +3471,100 @@
           {
             "id": "sf-p1",
             "label": "Ginga entry",
-            "ginga_side": "right_back"
+            "ginga_side": "right_back",
+            "front_limbs": [],
+            "back_limbs": []
           },
           {
             "id": "sf-p2",
             "label": "Step Fienta",
+            "front_limbs": [],
+            "back_limbs": [],
             "canonical_pose_ref": "STEP_FIENTA"
           },
           {
             "id": "sf-p3",
             "label": "Esquiva de Lado",
+            "front_limbs": [],
+            "back_limbs": [],
             "canonical_pose_ref": "ESQUIVA_DE_LADO"
           },
           {
             "id": "sf-p4",
             "label": "Left leg step back",
+            "front_limbs": [],
+            "back_limbs": [],
             "canonical_pose_ref": "STEP_FIENTA_BACK"
           },
           {
             "id": "sf-p5",
             "label": "Ginga exit",
-            "ginga_side": "right_back"
+            "ginga_side": "right_back",
+            "front_limbs": [],
+            "back_limbs": []
           }
         ]
-      }
+      },
+      "checkpoint_annotations": [
+        {
+          "ordinal": 1,
+          "pose": "GINGA_RLB",
+          "action": "base_entry",
+          "required": true,
+          "markers": []
+        },
+        {
+          "ordinal": 2,
+          "pose": "STEP_FIENTA",
+          "action": "finta",
+          "required": true,
+          "markers": []
+        },
+        {
+          "ordinal": 3,
+          "pose": "ESQUIVA_DE_LADO",
+          "action": "esquiva",
+          "required": true,
+          "markers": []
+        },
+        {
+          "ordinal": 4,
+          "pose": "STEP_FIENTA_BACK",
+          "action": "recovery_step",
+          "required": true,
+          "markers": []
+        },
+        {
+          "ordinal": 5,
+          "pose": "GINGA_RLB",
+          "action": "base_exit",
+          "required": true,
+          "markers": []
+        }
+      ]
+    },
+    {
+      "id": "queixada_left",
+      "name": "Queixada (left)",
+      "kind": "reversible_pose_function",
+      "parameters": {
+        "direction": "right_to_left",
+        "view": "front"
+      },
+      "pose_interface": {
+        "entry": "GINGA_RLB_MIRROR",
+        "through": [
+          "ESQUIVA_DE_LADO_MIRROR",
+          "Q_CP3_MIRROR",
+          "Q_LOAD_MIRROR",
+          "Q_IMPACT_MIRROR",
+          "Q_CP4_MIRROR"
+        ],
+        "exit": "GINGA_LLB_MIRROR"
+      },
+      "mirror_of": "queixada",
+      "rhythm_contract": "beta_even_7",
+      "lineage_dialect": "neutral_beta"
     }
   ],
   "sequences": [],

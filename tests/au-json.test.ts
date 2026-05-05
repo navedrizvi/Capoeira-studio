@@ -1,24 +1,32 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
+import { movementDefinitions } from '../src/authoring/movements/index.js';
+import type { MirrorMovementRecipe, MovementRecipe } from '../src/authoring/types.js';
 import { mirrorPose } from '../src/domain/mirror.js';
 import { parseCapoeiraUniverseJson, resolveMovement } from '../src/domain/schema.js';
 import { JOINT_NAMES } from '../src/domain/types.js';
 import { loadAu, loadUniverse } from './helpers.js';
 
-const EXPECTED_MOVEMENT_POSE_ORDERS = new Map([
-  ['au', ['GINGA_RLB', 'AU_CP2', 'AU_CP3', 'AU_CP4', 'AU_CP5', 'AU_CP6', 'GINGA_RLB']],
-  ['au_de_uma_mao', ['GINGA_RLB', 'AU_CP2', 'AU_CP3', 'AU_DE_UMA_MAO_CP4', 'AU_DE_UMA_MAO_CP5', 'AU_CP6', 'GINGA_RLB']],
-  ['au_sem_mao', ['GINGA_RLB', 'AU_CP2', 'AU_SEM_MAO_CP3', 'AU_SEM_MAO_CP4', 'AU_SEM_MAO_CP5', 'AU_CP6', 'GINGA_RLB']],
-  ['ginga', ['GINGA_RLB', 'COCORINHA', 'GINGA_LLB', 'COCORINHA', 'GINGA_RLB']],
-  ['cocorinha', ['GINGA_RLB', 'COCORINHA', 'GINGA_RLB']],
-  ['meia_lua_de_frente', ['GINGA_RLB', 'MLF_CP2', 'MLF_CP4', 'MLF_CP3', 'MLF_CP6', 'MLF_CP5', 'GINGA_RLB']],
-  ['bencao', ['GINGA_RLB', 'MLF_CP2', 'BENCAO_IMPACT', 'BENCAO_LANDING', 'GINGA_RLB']],
-  ['queixada', ['GINGA_RLB', 'ESQUIVA_DE_LADO', 'Q_CP3', 'Q_LOAD', 'Q_IMPACT', 'Q_CP4', 'GINGA_LLB']],
-  ['queixada_left', ['GINGA_RLB_MIRROR', 'ESQUIVA_DE_LADO_MIRROR', 'Q_CP3_MIRROR', 'Q_LOAD_MIRROR', 'Q_IMPACT_MIRROR', 'Q_CP4_MIRROR', 'GINGA_LLB_MIRROR']],
-  ['esquiva_de_lado', ['GINGA_RLB', 'ESQUIVA_DE_LADO', 'GINGA_RLB']],
-  ['step_fienta', ['GINGA_RLB', 'STEP_FIENTA', 'ESQUIVA_DE_LADO', 'STEP_FIENTA_BACK', 'GINGA_RLB']],
-] as const);
+const movementRecipes = movementDefinitions.filter((definition): definition is MovementRecipe => definition.type === 'movement');
+const mirrorRecipes = movementDefinitions.filter((definition): definition is MirrorMovementRecipe => definition.type === 'mirror');
+
+const EXPECTED_MOVEMENT_POSE_ORDERS = new Map<string, string[]>([
+  ...movementRecipes.map((recipe): [string, string[]] => [
+    recipe.id,
+    recipe.sequence.map((checkpoint) => checkpoint.pose),
+  ]),
+  ...mirrorRecipes.map((recipe): [string, string[]] => {
+    const source = movementRecipes.find((candidate) => candidate.id === recipe.mirror_of);
+    assert.ok(source, `missing source recipe ${recipe.mirror_of}`);
+    return [recipe.id, source.sequence.map((checkpoint) => `${checkpoint.pose}_MIRROR`)];
+  }),
+]);
+
+const EXPECTED_MOVEMENT_IDS = [
+  ...movementRecipes.map((recipe) => recipe.id),
+  ...mirrorRecipes.map((recipe) => recipe.id),
+];
 
 test('au JSON validates and keeps canonical pose order', async () => {
   const movement = await loadAu();
@@ -44,7 +52,7 @@ test('movement references shared pose atoms instead of embedding flat keyframes'
 
 test('current movement universe resolves expected pose and transition chains', async () => {
   const universe = await loadUniverse();
-  assert.deepEqual(universe.movements.map((movement) => movement.id), [...EXPECTED_MOVEMENT_POSE_ORDERS.keys()]);
+  assert.deepEqual(universe.movements.map((movement) => movement.id), EXPECTED_MOVEMENT_IDS);
 
   for (const [movementId, expectedPoseOrder] of EXPECTED_MOVEMENT_POSE_ORDERS) {
     const movement = resolveMovement(universe, movementId);

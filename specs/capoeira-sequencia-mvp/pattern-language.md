@@ -35,7 +35,7 @@ Model the Phase 2 glossary/movement set in this order:
 The user-facing Phase 2 order above was the foundation path. The current remaining Phase 2 work is the blank root README glossary rows: four Martelo variants, Chapa, Armada, and two Meia Lua de Compasso variants. The universe may still carry supporting movement definitions referenced by patterns:
 
 - `Cocorinha`: separate squat evasion. It should not be Ginga's middle step.
-- `PARALELA` / `GINGA_BASE`: target upright Ginga connector between right-leg-back and left-leg-back.
+- `PARALELA` / `GINGA_BASE`: target upright Ginga connector between right-leg-back and left-leg-back. The current rendered Ginga strip still uses Cocorinha for visual compatibility until a deliberate content-quality revision changes it.
 - `Esquiva de Lado`: low side evasion, also heard in owner shorthand as `Esquiva de lado`.
 - `Step Finta`: user-facing spelling for the support feint currently slugged as `step_fienta`.
 
@@ -47,7 +47,7 @@ The first useful abstraction is not full skeleton geometry. It is front/back lim
 - A **front limb** is the limb visually/kinetically presented toward the opponent/camera in the pattern sketch.
 - A **back limb** is the limb withdrawn behind the body line in the pattern sketch.
 - A **pattern step** is a simple stick-figure state plus arrows/marks showing which limb changes relation.
-- A **submovement reference** marks a pattern step that is also a named movement in the universe, such as Esquiva de lado inside Queixada. Ginga's middle connector should be an upright base/paralela atom, not Cocorinha.
+- A **submovement reference** marks a pattern step that is also a named movement in the universe, such as Esquiva de lado inside Queixada. Ginga's target middle connector is an upright base/paralela atom, but the current rendered strip intentionally preserves the legacy Cocorinha beat.
 - A **movement pattern** is an ordered sequence of pattern steps.
 - A **parity** records whether a movement exits in the same ginga-side state or the opposite ginga-side state.
 
@@ -59,7 +59,7 @@ The owner called out the most important semantic rule:
 
 | Movement | Start/End Relationship |
 | --- | --- |
-| `Ginga` | Ends in the opposite ginga position; target path is RLB -> Paralela/Ginga Base -> LLB |
+| `Ginga` | Ends in the opposite ginga position; current rendered compatibility is RLB -> Cocorinha -> LLB -> Cocorinha -> RLB, while target future content is RLB -> Paralela/Ginga Base -> LLB |
 | `Meia Lua de Frente` | Ends in the same ginga position |
 | `Queixada` | Ends in the opposite ginga position |
 | `Au` | Should be updated additively: right-leg-back ginga start, existing five core Au CPs, right-leg-back ginga end, seven CPs total |
@@ -70,7 +70,7 @@ This parity matters because later composition can use it before the exact CP geo
 
 | Parent Movement | Pattern Step / CP | Referenced Movement | Meaning |
 | --- | --- | --- | --- |
-| `Ginga` | CP2 / middle step | `PARALELA` / `GINGA_BASE` target | Ginga passes through an upright neutral base, not Cocorinha |
+| `Ginga` | CP2 / middle step | current Cocorinha compatibility; `PARALELA` / `GINGA_BASE` target | Do not change the current rendered Ginga strip during refactors; revise to upright neutral base only as explicit content-quality work |
 | `Queixada` | CP2 | `Step Finta` target / `step_fienta` legacy slug | Setup feint; rename user-facing spelling deliberately |
 | `Queixada` | CP3 | `Esquiva de Lado` | Low evasion support movement after the setup feint when the owner keeps that path |
 

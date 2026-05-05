@@ -36,7 +36,7 @@ The current CLI uses one runtime read-model file:
 content/movements/universe.json
 ```
 
-Phase 2 keeps the same local CLI/filesystem shape, but the pre-Phase 3 authoring target is now:
+Phase 2 keeps the same local CLI/filesystem shape, and the pre-Phase 3 authoring simplification is implemented as:
 
 ```text
 content/movements/poses/*.json
@@ -114,7 +114,7 @@ Phase 2 known pattern facts:
 | `au` | same after update | Regular two-hand cartwheel. Add right-leg-back ginga entry and exit around the existing five core Au CPs; seven CPs total. |
 | `au_de_uma_mao` | contextual | One-hand cartwheel; Phase 2 Au-family target. |
 | `au_sem_mao` | contextual | No-hand cartwheel / aerial; Phase 2 Au-family target. |
-| `ginga` | opposite / cyclic | Target pattern is right leg back -> upright `PARALELA` / `GINGA_BASE` -> left leg back. Cocorinha is a separate evasion and must not be the ginga connector. |
+| `ginga` | opposite / cyclic | Current rendered row preserves the legacy Cocorinha middle beat for visual compatibility. Target future content work is right leg back -> upright `PARALELA` / `GINGA_BASE` -> left leg back; Cocorinha remains a separate evasion and should not become the intentional Ginga connector long term. |
 | `meia_lua_de_frente` | same | Owner shorthand: `mia lua frent`; starts and ends right-leg-back in the current pattern. |
 | `queixada` | opposite | Owner shorthand: `quesada` / `Quesada`; should avoid double-loading and keep load/arc/impact/recovery mechanically ordered. |
 | `cocorinha` | contextual | Separate squat evasion, not a ginga middle step. |
@@ -136,9 +136,11 @@ npm run author:build
 npm run render:readme
 ```
 
-`author:build` is the target authoring command described in `pose-authoring-simplification.md`. Until that command exists, current agents still edit the existing universe JSON directly. After it lands, movement edits should happen in modular pose JSON or TypeScript movement recipes, then regenerate `content/movements/universe.json`.
+`author:build` is the authoring command described in `pose-authoring-simplification.md`. Movement edits should happen in modular pose JSON or TypeScript movement recipes, then regenerate `content/movements/universe.json`; `universe.json` is the committed runtime read model, not the primary authoring surface.
 
 `render:readme` cleans the dedicated committed artifact directories before regenerating them, so stale SVG files are removed instead of lingering beside the current manifest.
+
+Architecture/refactor work must preserve current rendered CP order, pose geometry, and README-visible figures unless the task explicitly asks for a content/visual revision. The current compatibility anchors are `ginga` with Cocorinha middle beats and five-CP `bencao` without the `MLF_CP3` leg-lift/chamber pose.
 
 When CP count, CP order, output path, render logic, or movement content changes, agents must update:
 
@@ -151,7 +153,7 @@ When CP count, CP order, output path, render logic, or movement content changes,
 
 ## Pose Authoring Simplification
 
-The runtime universe JSON is no longer the desired human authoring surface. The authoring model should separate the domain concerns:
+The runtime universe JSON is no longer the human authoring surface. The implemented authoring model separates the domain concerns:
 
 - Pose anatomy lives in modular JSON files.
 - Movement composition lives in TypeScript recipes.
@@ -203,7 +205,7 @@ The current concrete Phase 2 work is to complete the root `README.md` movement g
 7. `Meia Lua de Compasso - two hands`
 8. `Meia Lua de Compasso - one hand`
 
-Phase 2 completion also includes the content-quality corrections from `docs/capoeira_feedback_5_3.md` that affect the README's truthfulness: Ginga through an upright base instead of Cocorinha, grounded/wider base stances, mechanically ordered kicks, a Bênção chamber before treating Bênção as shareable, deliberate Cocorinha hands, and corrected user-facing naming for Step Finta / Bênção.
+Phase 2 completion also includes explicit content-quality corrections from `docs/capoeira_feedback_5_3.md` that affect the README's truthfulness: Ginga through an upright base instead of Cocorinha, grounded/wider base stances, mechanically ordered kicks, a deliberate Bênção chamber revision before treating Bênção as shareable, deliberate Cocorinha hands, and corrected user-facing naming for Step Finta / Bênção. These are content tasks, not silent side effects of authoring infrastructure changes.
 
 The current domain also stores `CanonicalPose.stance`, supports one-hop `derived_from` pose geometry reuse, derives unannotated transition pairs from `pose_interface`, and moves label templating into movement resolution before SVG rendering.
 

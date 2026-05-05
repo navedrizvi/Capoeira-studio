@@ -4,7 +4,7 @@
 
 ## Introduction
 
-The beta is a local, filesystem-backed TypeScript/SVG pipeline for a capoeira movement universe. The current CLI consumes one runtime JSON read model; the Phase 2 authoring target is modular pose JSON plus TypeScript movement recipes that generate that read model.
+The beta is a local, filesystem-backed TypeScript/SVG pipeline for a capoeira movement universe. The current CLI consumes one runtime JSON read model; the Phase 2 authoring model is modular pose JSON plus TypeScript movement recipes that generate that read model.
 
 ```text
 modular pose JSON + TypeScript movement recipes
@@ -16,7 +16,7 @@ modular pose JSON + TypeScript movement recipes
   -> root README rendered movement glossary
 ```
 
-The current beta is not a hosted product, ML ingestion tool, database product, MediaPipe pipeline, or Rust/WASM engine. The core remains TypeScript. Pose anatomy should be hand-authored in modular JSON; movement composition should be hand-authored in TypeScript recipes; `content/movements/universe.json` should become the generated runtime read model.
+The current beta is not a hosted product, ML ingestion tool, database product, MediaPipe pipeline, or Rust/WASM engine. The core remains TypeScript. Pose anatomy is hand-authored in modular JSON; movement composition is hand-authored in TypeScript recipes; `content/movements/universe.json` is the generated runtime read model.
 
 ## Current Phase Contract
 
@@ -31,7 +31,7 @@ Phase 2 is still active. Its remaining product task is to complete the root `REA
 7. `Meia Lua de Compasso - two hands`
 8. `Meia Lua de Compasso - one hand`
 
-Phase 2 must also address the shareability feedback in `docs/capoeira_feedback_5_3.md` where the rendered glossary teaches the art incorrectly: Ginga through Cocorinha, floating/narrow Ginga base, incorrect kick ordering, Queixada double-load, missing Bênção chamber, Cocorinha hand placement, and user-facing naming nits.
+Phase 2 must also address the shareability feedback in `docs/capoeira_feedback_5_3.md` where the rendered glossary teaches the art incorrectly: Ginga through Cocorinha, floating/narrow Ginga base, incorrect kick ordering, Queixada double-load, missing Bênção chamber, Cocorinha hand placement, and user-facing naming nits. These are explicit movement-content tasks. Refactors must preserve current rendered figures unless the task asks for a visual/content change.
 
 Phase 3 starts after Phase 2 completion and builds the Sequencia Notebook MVP.
 
@@ -67,7 +67,7 @@ Acceptance criteria:
 5. Each pose atom includes label, role, stance, joints, body, angles, and phase metadata.
 6. `derived_from` may reuse geometry for exactly one hop.
 7. Movement `transitions` may be sparse annotations; missing adjacent pairs are derived from `pose_interface`.
-8. After the Phase 2 authoring simplification, this file is generated from modular pose JSON and TypeScript movement recipes rather than hand-authored as the primary source.
+8. This file is generated from modular pose JSON and TypeScript movement recipes rather than hand-authored as the primary source.
 
 ### Req 2: TypeScript Domain Core
 
@@ -120,13 +120,15 @@ Acceptance criteria:
 
 1. Every blank Phase 2 README movement row has real content and a committed rendered artifact.
 2. No unimplemented movement has a fake rendered placeholder row.
-3. Ginga uses an upright base/paralela connector instead of Cocorinha.
+3. Ginga uses an upright base/paralela connector instead of Cocorinha after an explicit content-quality revision.
 4. Ginga base stances are grounded and athletic.
 5. Kick pose order is mechanically truthful and guarded by tests or validation.
-6. Bênção has a chamber CP before impact.
+6. Bênção has a deliberate chamber CP before impact when the owner approves that content revision; do not satisfy this by silently inserting `MLF_CP3` into the current five-CP row.
 7. Cocorinha hand placement is deliberate.
 8. User-facing names prefer `Step Finta` and `Bênção`.
 9. `npm test`, `npm run render:readme`, and artifact freshness checks pass.
+
+Compatibility note: current rendered rows are the source of visual truth until deliberately revised. Current Ginga uses Cocorinha middle beats, and current Bênção has five CPs without `MLF_CP3`; architecture work must keep those stable.
 
 ### Req 7: Phase 2 Pose Authoring Simplification
 

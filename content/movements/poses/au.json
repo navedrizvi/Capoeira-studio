@@ -1,0 +1,1039 @@
+{
+  "pose_atoms": [
+    {
+      "id": "AU_CP2",
+      "label": "Au standing preparation",
+      "role": "start_exit",
+      "stance": {
+        "id": "transient"
+      },
+      "joints": {
+        "head": {
+          "x": 0,
+          "y": 1.72,
+          "z": 0
+        },
+        "neck": {
+          "x": 0,
+          "y": 1.48,
+          "z": 0
+        },
+        "left_shoulder": {
+          "x": -0.24,
+          "y": 1.42,
+          "z": 0.02
+        },
+        "right_shoulder": {
+          "x": 0.24,
+          "y": 1.42,
+          "z": 0.02
+        },
+        "left_elbow": {
+          "x": -0.5,
+          "y": 1.5,
+          "z": 0
+        },
+        "right_elbow": {
+          "x": 0.5,
+          "y": 1.5,
+          "z": 0
+        },
+        "left_wrist": {
+          "x": -0.7,
+          "y": 1.8,
+          "z": 0
+        },
+        "right_wrist": {
+          "x": 0.7,
+          "y": 1.8,
+          "z": 0
+        },
+        "pelvis": {
+          "x": 0,
+          "y": 0.96,
+          "z": 0
+        },
+        "left_hip": {
+          "x": -0.16,
+          "y": 0.9,
+          "z": 0
+        },
+        "right_hip": {
+          "x": 0.16,
+          "y": 0.9,
+          "z": 0
+        },
+        "left_knee": {
+          "x": -0.16,
+          "y": 0.46,
+          "z": 0
+        },
+        "right_knee": {
+          "x": 0.16,
+          "y": 0.46,
+          "z": 0
+        },
+        "left_ankle": {
+          "x": -0.18,
+          "y": 0.02,
+          "z": 0
+        },
+        "right_ankle": {
+          "x": 0.18,
+          "y": 0.02,
+          "z": 0
+        }
+      },
+      "body": {
+        "ground_contacts": [
+          "left_foot",
+          "right_foot"
+        ],
+        "airborne_parts": [
+          "left_hand",
+          "right_hand"
+        ]
+      },
+      "angles": {
+        "rotation_degrees": 0,
+        "notes": "Neutral start/exit facing the viewer."
+      },
+      "phase": {
+        "entrada": "Standing preparation before entering the cartwheel.",
+        "exit": "Also serves as the family shape for the final recovery.",
+        "momentum": "creating",
+        "rhythm": "Beat 1: settle and prepare to tip into the entry."
+      }
+    },
+    {
+      "id": "AU_CP3",
+      "label": "Au one-hand entry",
+      "role": "entry_tilt",
+      "stance": {
+        "id": "transient"
+      },
+      "joints": {
+        "head": {
+          "x": 0.22,
+          "y": 0.62,
+          "z": 0
+        },
+        "neck": {
+          "x": 0.08,
+          "y": 0.7,
+          "z": 0
+        },
+        "left_shoulder": {
+          "x": -0.04,
+          "y": 0.77,
+          "z": 0.02
+        },
+        "right_shoulder": {
+          "x": 0.1,
+          "y": 0.56,
+          "z": 0.02
+        },
+        "left_elbow": {
+          "x": 0.24,
+          "y": 0.94,
+          "z": 0.02
+        },
+        "right_elbow": {
+          "x": 0.13,
+          "y": 0.28,
+          "z": 0.01
+        },
+        "left_wrist": {
+          "x": 0.48,
+          "y": 1.12,
+          "z": 0
+        },
+        "right_wrist": {
+          "x": 0.18,
+          "y": 0.02,
+          "z": 0
+        },
+        "pelvis": {
+          "x": -0.18,
+          "y": 0.82,
+          "z": 0
+        },
+        "left_hip": {
+          "x": -0.3,
+          "y": 0.88,
+          "z": 0
+        },
+        "right_hip": {
+          "x": -0.18,
+          "y": 0.72,
+          "z": 0
+        },
+        "left_knee": {
+          "x": -0.7,
+          "y": 1.18,
+          "z": 0
+        },
+        "right_knee": {
+          "x": -0.46,
+          "y": 0.34,
+          "z": 0.01
+        },
+        "left_ankle": {
+          "x": -1.08,
+          "y": 1.52,
+          "z": 0
+        },
+        "right_ankle": {
+          "x": -0.62,
+          "y": 0.08,
+          "z": 0
+        }
+      },
+      "body": {
+        "ground_contacts": [
+          "right_hand"
+        ],
+        "airborne_parts": [
+          "left_hand",
+          "left_foot",
+          "right_foot"
+        ]
+      },
+      "angles": {
+        "rotation_degrees": 55,
+        "notes": "Reference pose 1: right hand supports the floor, head and free hand stay to the right of the torso, and both legs sweep left in a C shape."
+      },
+      "phase": {
+        "entrada": "Plant one hand and tip the body sideways as the legs begin to pass over.",
+        "momentum": "creating",
+        "rhythm": "Beat 2: commit weight into the planted hand and begin the leg sweep."
+      }
+    },
+    {
+      "id": "AU_CP4",
+      "label": "Au inverted support",
+      "role": "inversion",
+      "stance": {
+        "id": "transient"
+      },
+      "joints": {
+        "head": {
+          "x": 0,
+          "y": 0.42,
+          "z": 0
+        },
+        "neck": {
+          "x": 0,
+          "y": 0.58,
+          "z": 0
+        },
+        "left_shoulder": {
+          "x": -0.22,
+          "y": 0.48,
+          "z": 0
+        },
+        "right_shoulder": {
+          "x": 0.22,
+          "y": 0.48,
+          "z": 0
+        },
+        "left_elbow": {
+          "x": -0.28,
+          "y": 0.24,
+          "z": 0
+        },
+        "right_elbow": {
+          "x": 0.28,
+          "y": 0.24,
+          "z": 0
+        },
+        "left_wrist": {
+          "x": -0.32,
+          "y": 0.02,
+          "z": 0
+        },
+        "right_wrist": {
+          "x": 0.32,
+          "y": 0.02,
+          "z": 0
+        },
+        "pelvis": {
+          "x": 0,
+          "y": 1.2,
+          "z": 0
+        },
+        "left_hip": {
+          "x": -0.12,
+          "y": 1.16,
+          "z": 0
+        },
+        "right_hip": {
+          "x": 0.12,
+          "y": 1.16,
+          "z": 0
+        },
+        "left_knee": {
+          "x": -0.36,
+          "y": 1.5,
+          "z": 0
+        },
+        "right_knee": {
+          "x": 0.36,
+          "y": 1.5,
+          "z": 0
+        },
+        "left_ankle": {
+          "x": -0.58,
+          "y": 1.78,
+          "z": 0
+        },
+        "right_ankle": {
+          "x": 0.58,
+          "y": 1.78,
+          "z": 0
+        }
+      },
+      "body": {
+        "ground_contacts": [
+          "left_hand",
+          "right_hand"
+        ],
+        "airborne_parts": [
+          "left_foot",
+          "right_foot"
+        ]
+      },
+      "angles": {
+        "rotation_degrees": 90,
+        "notes": "Peak inverted Au shape with both hands bearing weight and the legs open."
+      },
+      "phase": {
+        "momentum": "maintaining",
+        "rhythm": "Beat 3: pass through the inverted support without pausing."
+      }
+    },
+    {
+      "id": "AU_CP5",
+      "label": "Au one-hand exit",
+      "role": "exit_tilt",
+      "stance": {
+        "id": "transient"
+      },
+      "joints": {
+        "head": {
+          "x": -0.22,
+          "y": 0.9,
+          "z": 0
+        },
+        "neck": {
+          "x": -0.08,
+          "y": 0.78,
+          "z": 0
+        },
+        "left_shoulder": {
+          "x": -0.1,
+          "y": 0.58,
+          "z": 0.02
+        },
+        "right_shoulder": {
+          "x": 0.04,
+          "y": 0.84,
+          "z": 0.02
+        },
+        "left_elbow": {
+          "x": -0.18,
+          "y": 0.3,
+          "z": 0.01
+        },
+        "right_elbow": {
+          "x": 0.18,
+          "y": 1.12,
+          "z": 0.02
+        },
+        "left_wrist": {
+          "x": -0.26,
+          "y": 0.04,
+          "z": 0
+        },
+        "right_wrist": {
+          "x": 0.28,
+          "y": 1.4,
+          "z": 0
+        },
+        "pelvis": {
+          "x": 0.22,
+          "y": 0.66,
+          "z": 0
+        },
+        "left_hip": {
+          "x": 0.14,
+          "y": 0.58,
+          "z": 0
+        },
+        "right_hip": {
+          "x": 0.34,
+          "y": 0.66,
+          "z": 0
+        },
+        "left_knee": {
+          "x": 0.38,
+          "y": 0.24,
+          "z": 0
+        },
+        "right_knee": {
+          "x": 0.68,
+          "y": 0.8,
+          "z": 0.01
+        },
+        "left_ankle": {
+          "x": 0.56,
+          "y": 0.06,
+          "z": 0
+        },
+        "right_ankle": {
+          "x": 1.02,
+          "y": 0.72,
+          "z": 0
+        }
+      },
+      "body": {
+        "ground_contacts": [
+          "left_hand"
+        ],
+        "airborne_parts": [
+          "right_hand",
+          "left_foot",
+          "right_foot"
+        ]
+      },
+      "angles": {
+        "rotation_degrees": 125,
+        "notes": "Reference pose 4: left hand catches the floor, free hand rises above the head, and both legs sweep right with one dropping and one held outward."
+      },
+      "phase": {
+        "exit": "Catch the exit on one hand as the legs finish sweeping through.",
+        "momentum": "recovering",
+        "rhythm": "Beat 4: control the exit through the planted hand before stepping down."
+      }
+    },
+    {
+      "id": "AU_CP6",
+      "label": "Au standing recovery",
+      "role": "step_exit",
+      "stance": {
+        "id": "transient"
+      },
+      "joints": {
+        "head": {
+          "x": 0.22,
+          "y": 1.72,
+          "z": 0
+        },
+        "neck": {
+          "x": 0.22,
+          "y": 1.48,
+          "z": 0
+        },
+        "left_shoulder": {
+          "x": -0.02,
+          "y": 1.42,
+          "z": 0.02
+        },
+        "right_shoulder": {
+          "x": 0.46,
+          "y": 1.42,
+          "z": 0.02
+        },
+        "left_elbow": {
+          "x": -0.5,
+          "y": 1.5,
+          "z": 0
+        },
+        "right_elbow": {
+          "x": 0.5,
+          "y": 1.5,
+          "z": 0
+        },
+        "left_wrist": {
+          "x": -0.7,
+          "y": 1.8,
+          "z": 0
+        },
+        "right_wrist": {
+          "x": 0.7,
+          "y": 1.8,
+          "z": 0
+        },
+        "pelvis": {
+          "x": 0.22,
+          "y": 0.96,
+          "z": 0
+        },
+        "left_hip": {
+          "x": 0.06,
+          "y": 0.9,
+          "z": 0
+        },
+        "right_hip": {
+          "x": 0.38,
+          "y": 0.9,
+          "z": 0
+        },
+        "left_knee": {
+          "x": -0.02,
+          "y": 0.48,
+          "z": 0
+        },
+        "right_knee": {
+          "x": 0.48,
+          "y": 0.46,
+          "z": 0
+        },
+        "left_ankle": {
+          "x": -0.08,
+          "y": 0.02,
+          "z": 0
+        },
+        "right_ankle": {
+          "x": 0.54,
+          "y": 0.02,
+          "z": 0
+        }
+      },
+      "body": {
+        "ground_contacts": [
+          "left_foot",
+          "right_foot"
+        ],
+        "airborne_parts": [
+          "left_hand",
+          "right_hand"
+        ]
+      },
+      "angles": {
+        "rotation_degrees": 180,
+        "notes": "Standing recovery after crossing to the far side."
+      },
+      "phase": {
+        "exit": "Step out and recover upright.",
+        "momentum": "recovering",
+        "rhythm": "Beat 5: finish the Au and return to standing timing."
+      }
+    },
+    {
+      "id": "AU_DE_UMA_MAO_CP4",
+      "label": "Au one-hand peak",
+      "role": "one_hand_inversion",
+      "stance": {
+        "id": "transient"
+      },
+      "joints": {
+        "head": {
+          "x": 0,
+          "y": 0.42,
+          "z": 0
+        },
+        "neck": {
+          "x": 0,
+          "y": 0.58,
+          "z": 0
+        },
+        "left_shoulder": {
+          "x": -0.22,
+          "y": 0.48,
+          "z": 0
+        },
+        "right_shoulder": {
+          "x": 0.22,
+          "y": 0.48,
+          "z": 0
+        },
+        "left_elbow": {
+          "x": 0.1,
+          "y": 0.5,
+          "z": 0.06
+        },
+        "right_elbow": {
+          "x": 0.28,
+          "y": 0.24,
+          "z": 0
+        },
+        "left_wrist": {
+          "x": 0.48,
+          "y": 0.5,
+          "z": 0.08
+        },
+        "right_wrist": {
+          "x": 0.32,
+          "y": 0.02,
+          "z": 0
+        },
+        "pelvis": {
+          "x": 0,
+          "y": 1.2,
+          "z": 0
+        },
+        "left_hip": {
+          "x": -0.12,
+          "y": 1.16,
+          "z": 0
+        },
+        "right_hip": {
+          "x": 0.12,
+          "y": 1.16,
+          "z": 0
+        },
+        "left_knee": {
+          "x": -0.36,
+          "y": 1.5,
+          "z": 0
+        },
+        "right_knee": {
+          "x": 0.36,
+          "y": 1.5,
+          "z": 0
+        },
+        "left_ankle": {
+          "x": -0.58,
+          "y": 1.78,
+          "z": 0
+        },
+        "right_ankle": {
+          "x": 0.58,
+          "y": 1.78,
+          "z": 0
+        }
+      },
+      "body": {
+        "ground_contacts": [
+          "right_hand"
+        ],
+        "airborne_parts": [
+          "left_hand",
+          "left_foot",
+          "right_foot"
+        ]
+      },
+      "angles": {
+        "rotation_degrees": 90,
+        "notes": "One-hand Au peak: right hand supports the floor while the left hand stays lifted sideways around the 3 o clock line."
+      },
+      "phase": {
+        "momentum": "maintaining",
+        "rhythm": "Beat 3: pass through the inverted peak on one supporting hand."
+      }
+    },
+    {
+      "id": "AU_DE_UMA_MAO_CP5",
+      "label": "Au one-hand exit",
+      "role": "one_hand_exit",
+      "stance": {
+        "id": "transient"
+      },
+      "joints": {
+        "head": {
+          "x": -0.22,
+          "y": 0.9,
+          "z": 0
+        },
+        "neck": {
+          "x": -0.08,
+          "y": 0.78,
+          "z": 0
+        },
+        "left_shoulder": {
+          "x": -0.1,
+          "y": 0.58,
+          "z": 0.02
+        },
+        "right_shoulder": {
+          "x": 0.04,
+          "y": 0.84,
+          "z": 0.02
+        },
+        "left_elbow": {
+          "x": -0.28,
+          "y": 0.88,
+          "z": 0.08
+        },
+        "right_elbow": {
+          "x": -0.06,
+          "y": 0.45,
+          "z": 0.04
+        },
+        "left_wrist": {
+          "x": -0.48,
+          "y": 1.12,
+          "z": 0.1
+        },
+        "right_wrist": {
+          "x": -0.16,
+          "y": 0.04,
+          "z": 0
+        },
+        "pelvis": {
+          "x": 0.22,
+          "y": 0.66,
+          "z": 0
+        },
+        "left_hip": {
+          "x": 0.14,
+          "y": 0.58,
+          "z": 0
+        },
+        "right_hip": {
+          "x": 0.34,
+          "y": 0.66,
+          "z": 0
+        },
+        "left_knee": {
+          "x": 0.38,
+          "y": 0.24,
+          "z": 0
+        },
+        "right_knee": {
+          "x": 0.68,
+          "y": 0.8,
+          "z": 0.01
+        },
+        "left_ankle": {
+          "x": 0.56,
+          "y": 0.06,
+          "z": 0
+        },
+        "right_ankle": {
+          "x": 1.02,
+          "y": 0.72,
+          "z": 0
+        }
+      },
+      "body": {
+        "ground_contacts": [
+          "right_hand"
+        ],
+        "airborne_parts": [
+          "left_hand",
+          "left_foot",
+          "right_foot"
+        ]
+      },
+      "angles": {
+        "rotation_degrees": 125,
+        "notes": "One-hand Au exit: the same supporting hand from the entry stays grounded while the body moves through the landing side."
+      },
+      "phase": {
+        "exit": "Keep the same supporting hand grounded while the body moves through the exit side.",
+        "momentum": "recovering",
+        "rhythm": "Beat 4: control the one-hand exit before stepping down."
+      }
+    },
+    {
+      "id": "AU_SEM_MAO_CP3",
+      "label": "Au sem mao aerial entry",
+      "role": "aerial_entry",
+      "stance": {
+        "id": "transient"
+      },
+      "joints": {
+        "head": {
+          "x": 0.22,
+          "y": 0.62,
+          "z": 0
+        },
+        "neck": {
+          "x": 0.08,
+          "y": 0.7,
+          "z": 0
+        },
+        "left_shoulder": {
+          "x": -0.04,
+          "y": 0.77,
+          "z": 0.02
+        },
+        "right_shoulder": {
+          "x": 0.1,
+          "y": 0.56,
+          "z": 0.02
+        },
+        "left_elbow": {
+          "x": 0.24,
+          "y": 0.94,
+          "z": 0.02
+        },
+        "right_elbow": {
+          "x": 0.34,
+          "y": 0.56,
+          "z": 0.08
+        },
+        "left_wrist": {
+          "x": 0.48,
+          "y": 1.12,
+          "z": 0
+        },
+        "right_wrist": {
+          "x": 0.58,
+          "y": 0.72,
+          "z": 0.1
+        },
+        "pelvis": {
+          "x": -0.18,
+          "y": 0.82,
+          "z": 0
+        },
+        "left_hip": {
+          "x": -0.3,
+          "y": 0.88,
+          "z": 0
+        },
+        "right_hip": {
+          "x": -0.18,
+          "y": 0.72,
+          "z": 0
+        },
+        "left_knee": {
+          "x": -0.7,
+          "y": 1.18,
+          "z": 0
+        },
+        "right_knee": {
+          "x": -0.46,
+          "y": 0.34,
+          "z": 0.01
+        },
+        "left_ankle": {
+          "x": -1.08,
+          "y": 1.52,
+          "z": 0
+        },
+        "right_ankle": {
+          "x": -0.62,
+          "y": 0.08,
+          "z": 0
+        }
+      },
+      "body": {
+        "ground_contacts": [],
+        "airborne_parts": [
+          "left_hand",
+          "right_hand",
+          "left_foot",
+          "right_foot"
+        ]
+      },
+      "angles": {
+        "rotation_degrees": 55,
+        "notes": "Aerial entry derived from Au CP3: the right hand lifts away from the floor so momentum carries the body into flight."
+      },
+      "phase": {
+        "entrada": "Tip into the aerial cartwheel without planting the first hand.",
+        "momentum": "creating",
+        "rhythm": "Beat 2: commit to the jump and keep both hands airborne."
+      }
+    },
+    {
+      "id": "AU_SEM_MAO_CP4",
+      "label": "Au sem mao aerial peak",
+      "role": "aerial_inversion",
+      "stance": {
+        "id": "transient"
+      },
+      "joints": {
+        "head": {
+          "x": 0,
+          "y": 0.42,
+          "z": 0
+        },
+        "neck": {
+          "x": 0,
+          "y": 0.58,
+          "z": 0
+        },
+        "left_shoulder": {
+          "x": -0.22,
+          "y": 0.48,
+          "z": 0
+        },
+        "right_shoulder": {
+          "x": 0.22,
+          "y": 0.48,
+          "z": 0
+        },
+        "left_elbow": {
+          "x": -0.52,
+          "y": 0.5,
+          "z": 0.08
+        },
+        "right_elbow": {
+          "x": 0.52,
+          "y": 0.5,
+          "z": 0.08
+        },
+        "left_wrist": {
+          "x": -0.82,
+          "y": 0.5,
+          "z": 0.1
+        },
+        "right_wrist": {
+          "x": 0.82,
+          "y": 0.5,
+          "z": 0.1
+        },
+        "pelvis": {
+          "x": 0,
+          "y": 1.2,
+          "z": 0
+        },
+        "left_hip": {
+          "x": -0.12,
+          "y": 1.16,
+          "z": 0
+        },
+        "right_hip": {
+          "x": 0.12,
+          "y": 1.16,
+          "z": 0
+        },
+        "left_knee": {
+          "x": -0.36,
+          "y": 1.5,
+          "z": 0
+        },
+        "right_knee": {
+          "x": 0.36,
+          "y": 1.5,
+          "z": 0
+        },
+        "left_ankle": {
+          "x": -0.58,
+          "y": 1.78,
+          "z": 0
+        },
+        "right_ankle": {
+          "x": 0.58,
+          "y": 1.78,
+          "z": 0
+        }
+      },
+      "body": {
+        "ground_contacts": [],
+        "airborne_parts": [
+          "left_hand",
+          "right_hand",
+          "left_foot",
+          "right_foot"
+        ]
+      },
+      "angles": {
+        "rotation_degrees": 90,
+        "notes": "No-hand Au peak: both hands stay clear of the floor while the legs pass through the inverted cartwheel arc."
+      },
+      "phase": {
+        "momentum": "maintaining",
+        "rhythm": "Beat 3: float through the peak without hand support."
+      }
+    },
+    {
+      "id": "AU_SEM_MAO_CP5",
+      "label": "Au sem mao aerial exit",
+      "role": "aerial_exit",
+      "stance": {
+        "id": "transient"
+      },
+      "joints": {
+        "head": {
+          "x": -0.22,
+          "y": 0.9,
+          "z": 0
+        },
+        "neck": {
+          "x": -0.08,
+          "y": 0.78,
+          "z": 0
+        },
+        "left_shoulder": {
+          "x": -0.1,
+          "y": 0.58,
+          "z": 0.02
+        },
+        "right_shoulder": {
+          "x": 0.04,
+          "y": 0.84,
+          "z": 0.02
+        },
+        "left_elbow": {
+          "x": -0.34,
+          "y": 0.74,
+          "z": 0.08
+        },
+        "right_elbow": {
+          "x": 0.18,
+          "y": 1.12,
+          "z": 0.02
+        },
+        "left_wrist": {
+          "x": -0.58,
+          "y": 0.96,
+          "z": 0.1
+        },
+        "right_wrist": {
+          "x": 0.28,
+          "y": 1.4,
+          "z": 0
+        },
+        "pelvis": {
+          "x": 0.22,
+          "y": 0.66,
+          "z": 0
+        },
+        "left_hip": {
+          "x": 0.14,
+          "y": 0.58,
+          "z": 0
+        },
+        "right_hip": {
+          "x": 0.34,
+          "y": 0.66,
+          "z": 0
+        },
+        "left_knee": {
+          "x": 0.38,
+          "y": 0.24,
+          "z": 0
+        },
+        "right_knee": {
+          "x": 0.68,
+          "y": 0.8,
+          "z": 0.01
+        },
+        "left_ankle": {
+          "x": 0.56,
+          "y": 0.06,
+          "z": 0
+        },
+        "right_ankle": {
+          "x": 1.02,
+          "y": 0.72,
+          "z": 0
+        }
+      },
+      "body": {
+        "ground_contacts": [],
+        "airborne_parts": [
+          "left_hand",
+          "right_hand",
+          "left_foot",
+          "right_foot"
+        ]
+      },
+      "angles": {
+        "rotation_degrees": 125,
+        "notes": "Aerial exit derived from Au CP5: the left hand stays lifted instead of catching the floor."
+      },
+      "phase": {
+        "exit": "Recover from the aerial phase without touching a hand down.",
+        "momentum": "recovering",
+        "rhythm": "Beat 4: descend from the flight path and prepare to step out."
+      }
+    }
+  ]
+}

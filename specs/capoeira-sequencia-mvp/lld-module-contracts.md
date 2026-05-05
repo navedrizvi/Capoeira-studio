@@ -219,7 +219,9 @@ A static Phase 3 Sequencia Notebook MVP will use the browser-safe domain layer f
 
 The universe JSON contains `pose_atoms`, `movements`, `sequences`, `rhythms`, and `lineages`. Each pose atom object must include the full fields from `CanonicalPose` or reference a source via `derived_from`. Movement objects must reference pose atoms.
 
-After the Phase 2 pose authoring simplification, this file is a generated runtime read model. The CLI and browser-safe domain layer may continue to load it, but human movement composition edits should happen in TypeScript movement recipes and modular pose JSON.
+This file is a generated runtime read model. The CLI and browser-safe domain layer may continue to load it, but human movement composition edits should happen in TypeScript movement recipes and modular pose JSON.
+
+Compatibility rule: compiler or contract changes must preserve existing rendered CP order, pose geometry, and README-visible figures unless an explicit content-quality task changes them.
 
 ## LLD-10: Pose Authoring Compiler
 
@@ -229,6 +231,8 @@ After the Phase 2 pose authoring simplification, this file is a generated runtim
 `src/authoring/defineMovement.ts`
 `src/authoring/compileUniverse.ts`
 `src/authoring/build-universe-cli.ts`
+`src/authoring/check-universe-fresh-cli.ts`
+`src/authoring/universeMetadata.ts`
 `src/authoring/movements/*.ts`
 `content/movements/poses/*.json`
 
@@ -263,4 +267,4 @@ Phase 2 modeling aid. See [`specs/pattern-language.md`](../pattern-language.md).
 
 ## LLD-12: Verification Commands
 
-Use the repo's real package scripts. After the authoring simplification lands, verification must include generated universe freshness, validation/resolution/purity, and README artifact freshness. Until then, use `npm test` for validation/resolution/purity plus README artifact checks, and `npm run render:readme` to refresh committed SVG artifacts.
+Use the repo's real package scripts. Verification must include generated universe freshness, validation/resolution/purity, and README artifact freshness. Use `npm test` for the full local check, `npm run author:build` to regenerate `content/movements/universe.json`, and `npm run render:readme` to refresh committed SVG artifacts.

@@ -1,0 +1,212 @@
+{
+  "pose_atoms": [
+    {
+      "id": "GINGA_RLB",
+      "label": "Ginga (right leg back)",
+      "role": "ginga_stance",
+      "stance": {
+        "id": "rlb",
+        "ginga_side": "right_back"
+      },
+      "joints": {
+        "head": {
+          "x": 0.05,
+          "y": 1.1,
+          "z": 0
+        },
+        "neck": {
+          "x": 0.05,
+          "y": 0.95,
+          "z": 0
+        },
+        "left_shoulder": {
+          "x": -0.2,
+          "y": 0.95,
+          "z": 0
+        },
+        "right_shoulder": {
+          "x": 0.2,
+          "y": 0.95,
+          "z": 0
+        },
+        "left_elbow": {
+          "x": 0.1,
+          "y": 0.8,
+          "z": 0.1
+        },
+        "right_elbow": {
+          "x": -0.3,
+          "y": 0.7,
+          "z": 0
+        },
+        "left_wrist": {
+          "x": 0.2,
+          "y": 1.1,
+          "z": 0.2
+        },
+        "right_wrist": {
+          "x": -0.6,
+          "y": 0.4,
+          "z": 0.2
+        },
+        "pelvis": {
+          "x": -0.05,
+          "y": 0.5,
+          "z": 0
+        },
+        "left_hip": {
+          "x": 0.05,
+          "y": 0.45,
+          "z": 0
+        },
+        "right_hip": {
+          "x": -0.15,
+          "y": 0.45,
+          "z": 0
+        },
+        "left_knee": {
+          "x": 0.2,
+          "y": 0.2,
+          "z": 0
+        },
+        "right_knee": {
+          "x": -0.1,
+          "y": 0.25,
+          "z": 0.1
+        },
+        "left_ankle": {
+          "x": 0.3,
+          "y": 0,
+          "z": -0.1
+        },
+        "right_ankle": {
+          "x": -0.2,
+          "y": 0.5,
+          "z": 1
+        }
+      },
+      "body": {
+        "ground_contacts": [
+          "left_foot",
+          "right_foot"
+        ],
+        "airborne_parts": [
+          "left_hand",
+          "right_hand"
+        ]
+      },
+      "angles": {
+        "rotation_degrees": 0,
+        "notes": "Right-leg-back ginga stance, lower and deeper, building block."
+      },
+      "phase": {
+        "momentum": "maintaining",
+        "rhythm": "Ginga base."
+      }
+    },
+    {
+      "id": "GINGA_LLB",
+      "label": "Ginga (left leg back)",
+      "role": "ginga_stance",
+      "stance": {
+        "id": "llb",
+        "ginga_side": "left_back"
+      },
+      "joints": {
+        "head": {
+          "x": -0.05,
+          "y": 1.1,
+          "z": 0
+        },
+        "neck": {
+          "x": -0.05,
+          "y": 0.95,
+          "z": 0
+        },
+        "left_shoulder": {
+          "x": -0.2,
+          "y": 0.95,
+          "z": 0
+        },
+        "right_shoulder": {
+          "x": 0.2,
+          "y": 0.95,
+          "z": 0
+        },
+        "left_elbow": {
+          "x": 0.3,
+          "y": 0.7,
+          "z": 0
+        },
+        "right_elbow": {
+          "x": -0.1,
+          "y": 0.8,
+          "z": 0.1
+        },
+        "left_wrist": {
+          "x": 0.6,
+          "y": 0.4,
+          "z": 0.2
+        },
+        "right_wrist": {
+          "x": -0.2,
+          "y": 1.1,
+          "z": 0.2
+        },
+        "pelvis": {
+          "x": 0.05,
+          "y": 0.5,
+          "z": 0
+        },
+        "left_hip": {
+          "x": 0.15,
+          "y": 0.45,
+          "z": 0
+        },
+        "right_hip": {
+          "x": -0.05,
+          "y": 0.45,
+          "z": 0
+        },
+        "left_knee": {
+          "x": 0.1,
+          "y": 0.25,
+          "z": 0.1
+        },
+        "right_knee": {
+          "x": -0.2,
+          "y": 0.2,
+          "z": 0
+        },
+        "left_ankle": {
+          "x": 0.2,
+          "y": 0.5,
+          "z": 1
+        },
+        "right_ankle": {
+          "x": -0.3,
+          "y": 0,
+          "z": -0.1
+        }
+      },
+      "body": {
+        "ground_contacts": [
+          "left_foot",
+          "right_foot"
+        ],
+        "airborne_parts": [
+          "left_hand",
+          "right_hand"
+        ]
+      },
+      "angles": {
+        "rotation_degrees": 0,
+        "notes": "Left-leg-back ginga stance, lower and deeper, building block."
+      },
+      "phase": {
+        "momentum": "maintaining",
+        "rhythm": "Ginga base."
+      }
+    }
+  ]
+}

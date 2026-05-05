@@ -8,10 +8,12 @@
   },
   "scripts": {
     "build": "tsc -p tsconfig.json",
-    "test": "npm run test:pure && npm run render:readme && npm run check:artifacts-fresh",
+    "author:build": "npm run build --silent && node dist/src/authoring/build-universe-cli.js",
+    "author:check": "npm run build --silent && node dist/src/authoring/check-universe-fresh-cli.js",
+    "test": "npm run test:pure && npm run author:check && npm run check:artifacts-fresh",
     "test:pure": "npm run build && node --test dist/tests",
     "test:integration": "npm run build && node --test dist/tests/cli.test.js",
-    "check:artifacts-fresh": "git diff --exit-code -- README.md output-movements",
+    "check:artifacts-fresh": "npm run build --silent && node scripts/check-readme-artifacts-fresh.mjs",
     "cli": "npm run build --silent && node dist/src/cli.js",
     "render:au": "npm run cli -- au",
     "render:readme": "npm run build && node scripts/render-readme.mjs"

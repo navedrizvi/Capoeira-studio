@@ -4,6 +4,17 @@
 > Authority: this is the Phase 2 authoring architecture target. It updates the older "hand-authored universe JSON" wording without changing the CLI renderer contract.
 > Scope: local TypeScript/filesystem authoring only. No browser UI, parser, LLM provider, animation, MediaPipe, database, Rust/WASM, or Movement Studio.
 
+## Implementation Status
+
+This architecture has been implemented in the repo. Current human authoring sources are:
+
+- anatomical pose atoms in `content/movements/poses/*.json`
+- movement recipes in `src/authoring/movements/*.ts`
+- compiler/domain tooling in `src/authoring/`
+- generated read model at `content/movements/universe.json`
+
+The implementation deliberately preserves current rendered movement content unless a separate owner-approved content task says to change it. In particular, current `ginga` still renders through Cocorinha for visual compatibility, and current `bencao` remains a five-CP strip without inserting `MLF_CP3`. Future quality-gate fixes to those figures must be explicit movement-content work.
+
 ## Goal
 
 Humans should be able to author capoeira movement truth at the level they think in:
@@ -26,7 +37,7 @@ They should not have to hand-maintain:
 - pose-level optional markers that actually mean "this checkpoint is optional in this movement"
 - a 3000-line JSON file where movement-local CP ordinals and global pose IDs drift apart
 
-The target Phase 2 authoring pipeline is:
+The Phase 2 authoring pipeline is:
 
 ```text
 modular pose JSON files
@@ -38,7 +49,7 @@ modular pose JSON files
   -> existing README artifacts
 ```
 
-`content/movements/universe.json` remains the runtime read model consumed by the current CLI. After this migration, humans should treat it as generated output, not as the primary authoring surface.
+`content/movements/universe.json` remains the runtime read model consumed by the current CLI. Humans should treat it as generated output, not as the primary authoring surface.
 
 ## Why This Exists
 
@@ -116,7 +127,7 @@ Use CP ordinals only as generated display labels.
 
 ## Target Files
 
-Add this source shape:
+Current source shape:
 
 ```text
 content/
@@ -134,6 +145,8 @@ src/
     defineMovement.ts
     compileUniverse.ts
     build-universe-cli.ts
+    check-universe-fresh-cli.ts
+    universeMetadata.ts
     movements/
       au.ts
       au_de_uma_mao.ts
@@ -144,6 +157,7 @@ src/
       step_fienta.ts
       meia_lua_de_frente.ts
       queixada.ts
+      queixada_left.ts
       bencao.ts
 ```
 
@@ -200,7 +214,7 @@ If a pose is optional only in one movement, that optionality belongs in the move
 
 Movement composition should be authored in TypeScript. Prefer plain object literals over a clever fluent DSL.
 
-Target shape:
+Current recipe shape:
 
 ```ts
 import { defineMovement } from '../defineMovement.js';
@@ -217,8 +231,8 @@ export default defineMovement({
   sequence: [
     { pose: 'GINGA_RLB', action: 'base_entry', stance: 'rlb' },
     { pose: 'MLF_CP2', action: 'load', required: true },
-    { pose: 'MLF_CP3', action: 'lift', required: true },
     { pose: 'MLF_CP4', action: 'arc_peak', required: true },
+    { pose: 'MLF_CP3', action: 'lift', required: true },
     { pose: 'MLF_CP6', action: 'follow_through', required: true },
     { pose: 'MLF_CP5', action: 'recovery', required: true },
     { pose: 'GINGA_RLB', action: 'base_exit', stance: 'rlb' },
@@ -243,8 +257,8 @@ export default defineMovement({
     { pose: 'ESQUIVA_DE_LADO', action: 'esquiva', movement_ref: 'esquiva_de_lado' },
     { pose: 'Q_CP3', action: 'cross_step' },
     { pose: 'Q_LOAD', action: 'load' },
-    { pose: 'Q_CP4', action: 'arc_peak' },
     { pose: 'Q_IMPACT', action: 'impact' },
+    { pose: 'Q_CP4', action: 'arc_peak' },
     { pose: 'GINGA_LLB', action: 'base_exit', stance: 'llb' },
   ],
 });
@@ -327,7 +341,9 @@ The compiler owns inverse IDs. Use `${movementId}_inverse` unless the existing J
 
 ### Cyclic Oscillation
 
-For `cyclic_oscillation`, require the first and last sequence pose to match. Ginga may pass through `GINGA_BASE` / `PARALELA`, then the opposite ginga stance, then the base again, but its exit should remain equal to entry for the current cyclic runtime contract.
+For `cyclic_oscillation`, require the first and last sequence pose to match. Future Ginga content work may pass through `GINGA_BASE` / `PARALELA`, then the opposite ginga stance, then the base again, but its exit should remain equal to entry for the current cyclic runtime contract.
+
+Current compatibility note: the rendered `ginga` recipe intentionally remains `GINGA_RLB -> COCORINHA -> GINGA_LLB -> COCORINHA -> GINGA_RLB`. Do not change that sequence or the Ginga stance coordinates as part of authoring compiler work.
 
 ### Transitions
 
@@ -419,7 +435,7 @@ For every pose atom:
 - Ginga base stances should be athletic: ankle width should be meaningfully wider than shoulder width.
 - Cocorinha should choose either ground-support hands or guarda hands; do not leave hands floating without intent.
 
-These policies should catch the current `GINGA_RLB` style of bug where a foot is marked grounded while its ankle coordinate is far above the other grounded foot.
+These policies should catch new pose-art regressions where a foot is marked grounded while its ankle coordinate is far above the other grounded foot. They must also support documented legacy compatibility exceptions for current rendered rows, especially `GINGA_RLB` / `GINGA_LLB`, until the owner explicitly approves a Ginga figure revision.
 
 ### Kick Order Policies
 
@@ -439,11 +455,13 @@ base_entry -> load/cross_step/esquiva -> arc_peak -> impact -> recovery/base_exi
 
 Do not place an impact before the arc/peak unless the recipe names that later checkpoint as `recovery_arc` or carries an explicit owner-approved exception.
 
-Minimum order for Bencao before it is shareable:
+Future minimum order for Bencao before it is shareable:
 
 ```text
 base_entry -> load -> chamber -> impact -> recovery -> base_exit
 ```
+
+Current compatibility note: `bencao` renders five CPs today. Do not silently add the Meia Lua de Frente leg-lift/chamber pose `MLF_CP3` to that recipe to satisfy this future quality gate; author a deliberate Bênção chamber pose/content revision when the owner asks for it.
 
 Minimum future order for Martelo:
 
@@ -475,26 +493,26 @@ Example: Queixada should not silently include both `STEP_FIENTA` and `ESQUIVA_DE
 teaching_exception: 'Owner approved double-load Queixada setup on YYYY-MM-DD'
 ```
 
-## Commands To Add
+## Current Commands
 
-Add package scripts:
+Package scripts:
 
 ```json
 {
   "author:build": "npm run build --silent && node dist/src/authoring/build-universe-cli.js",
-  "author:check": "npm run author:build && git diff --exit-code -- content/movements/universe.json",
+  "author:check": "npm run build --silent && node dist/src/authoring/check-universe-fresh-cli.js",
   "test:pure": "npm run build && node --test dist/tests",
-  "test": "npm run test:pure && npm run author:build && npm run render:readme && npm run check:artifacts-fresh"
+  "test": "npm run test:pure && npm run author:check && npm run check:artifacts-fresh"
 }
 ```
 
 If the exact script names change, update this spec and `package.json` together. The important contract is: generated universe JSON freshness must be checked in CI/local tests.
 
-## Tests To Add Or Change
+## Tests To Maintain Or Extend
 
 ### Authoring Compiler Tests
 
-Add tests that compile recipes and assert:
+Compiler tests should compile recipes and assert:
 
 - generated `pose_interface` equals recipe sequence expansion
 - generated inverse is the reverse sequence
@@ -523,9 +541,9 @@ Add a test or script that fails when:
 - modular pose JSON + TS recipes generate a different `content/movements/universe.json` than the committed file
 - `npm run render:readme` changes `README.md` or `output-movements`
 
-## Migration Plan
+## Historical Migration Plan
 
-Implement in small PRs. Do not combine all of this into one large refactor.
+This plan describes how the implemented authoring refactor was intended to land. Keep it as historical context and as guidance for similarly small future refactors. New work should start from the current implemented source shape above, not from the old hand-authored universe JSON model.
 
 ### PR 1 - Authoring Scaffolding, No Behavior Change
 

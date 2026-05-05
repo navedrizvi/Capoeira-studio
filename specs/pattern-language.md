@@ -42,7 +42,7 @@ This is the "type signature" that makes later movement composition work.
 
 | Movement | Owner Aliases | Entry -> Exit | Notes |
 | --- | --- | --- | --- |
-| `ginga` | `Ginga` | opposite / cyclic oscillation | Target composition is right leg back -> upright `PARALELA` / `GINGA_BASE` -> left leg back; Cocorinha is not part of Ginga |
+| `ginga` | `Ginga` | opposite / cyclic oscillation | Current rendered row keeps legacy Cocorinha middle beats for visual compatibility; target future content is right leg back -> upright `PARALELA` / `GINGA_BASE` -> left leg back |
 | `meia_lua_de_frente` | `mia lua frent` | same | Starts right leg back and returns right leg back |
 | `queixada` | `quesada`, `Quesada` | opposite | Keep load/arc/impact/recovery mechanically ordered and avoid double-loading unless the owner chooses it |
 | `au` | `Au` | same after update | Regular two-hand cartwheel; add right-leg-back ginga start and right-leg-back ginga end around the existing five core Au CPs, for seven CPs total |
@@ -59,13 +59,15 @@ Some pattern steps are moves themselves. Preserve this structurally:
 
 | Parent | Step / CP | Referenced Movement |
 | --- | --- | --- |
-| `ginga` | CP2 / middle step | target `ginga_base` / `paralela`, not `cocorinha` |
+| `ginga` | CP2 / middle step | current rendered compatibility uses `cocorinha`; target future content is `ginga_base` / `paralela` |
 | `queixada` | CP2 | `step_fienta` |
 | `queixada` | CP3 | `esquiva_de_lado` |
 
 Structured metadata should use `MovementPattern.steps[].movement_ref`, not prose-only notes.
 
-During the Phase 2 pose authoring simplification, `MovementPattern` metadata should be generated from TypeScript movement recipes where practical. The pattern layer remains upstream of canonical poses, but humans should not hand-maintain a duplicate movement order in JSON when the recipe already states the ordered checkpoints.
+After the Phase 2 pose authoring simplification, `MovementPattern` metadata is generated from TypeScript movement recipes where practical. The pattern layer remains upstream of canonical poses, but humans should not hand-maintain a duplicate movement order in JSON when the recipe already states the ordered checkpoints.
+
+Pattern targets are not permission to change rendered figures during architecture work. Existing anatomical strips stay stable until an explicit content-quality task revises the movement.
 
 ## Renderer Idea
 

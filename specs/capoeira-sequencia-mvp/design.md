@@ -6,7 +6,7 @@
 
 The beta MVP is a local TypeScript/SVG renderer for a capoeira movement universe. It validates shared pose atoms plus movement functions that reference them, resolves a requested movement into a render view, projects each pose atom into a front-facing view, and writes static SVG plus HTML preview files to disk. The camera is treated as if it is looking at the stick figure's face.
 
-The current CLI still reads `content/movements/universe.json`. The Phase 2 authoring simplification changes how that file is produced: pose anatomy should live in modular JSON files, movement composition should live in TypeScript recipes, and the universe JSON should be generated as the runtime read model.
+The current CLI still reads `content/movements/universe.json`. The Phase 2 authoring simplification has changed how that file is produced: pose anatomy lives in modular JSON files, movement composition lives in TypeScript recipes, and the universe JSON is generated as the runtime read model.
 
 The Phase 2 design intentionally removes the v4 broad scope: no browser app, broad parser, relationship graph, Movement Studio, MediaPipe, WebM export, Rust/WASM, database, or ML runtime. Phase 3 may add the narrow Sequencia Notebook surface described below after the README glossary is complete.
 
@@ -56,7 +56,7 @@ static output directory
 
 ## 2. Repository Layout
 
-The beta implementation should stay small. The exact package layout can follow the existing repo if already scaffolded, but the target shape is:
+The beta implementation should stay small. The current package layout follows this shape:
 
 ```text
 content/
@@ -74,6 +74,8 @@ src/
     defineMovement.ts
     compileUniverse.ts
     build-universe-cli.ts
+    check-universe-fresh-cli.ts
+    universeMetadata.ts
     movements/
   cli.ts
   domain/
@@ -100,7 +102,7 @@ Do not add a monorepo, Hono server, browser-side loader, or `public/` source dir
 
 Pose is the universal connector. Store each canonical body configuration once as a pose atom. Movements must reference those atoms by pose interface instead of embedding their own pose keyframes. A renderer may work with a resolved movement view, but persistent movement data must stay referential.
 
-After the authoring simplification, the generated universe JSON is referential runtime data. Humans should author pose anatomy in modular JSON files and movement composition in TypeScript recipes; the compiler emits the runtime `pose_interface`, inverse, mirror, transition, and pattern metadata.
+The generated universe JSON is referential runtime data. Humans should author pose anatomy in modular JSON files and movement composition in TypeScript recipes; the compiler emits the runtime `pose_interface`, inverse, mirror, transition, and pattern metadata.
 
 ### Capoeira Universe
 
@@ -156,7 +158,7 @@ The Phase 2 Au refresh is additive, not a replacement. The current Au movement i
 GINGA_RLB -> AU_CP2 -> AU_CP3 -> AU_CP4 -> AU_CP5 -> AU_CP6 -> GINGA_RLB
 ```
 
-Ginga is different from Au. It should be modeled as `kind: 'cyclic_oscillation'`, with `pose_interface.exit` equal to `pose_interface.entry` and `through` carrying the oscillation states. The target Ginga path is right-leg-back -> upright `PARALELA` / `GINGA_BASE` -> left-leg-back. Cocorinha is a separate squat evasion and must not be used as the Ginga middle connector.
+Ginga is different from Au. It is modeled as `kind: 'cyclic_oscillation'`, with `pose_interface.exit` equal to `pose_interface.entry` and `through` carrying the oscillation states. The current rendered Ginga strip intentionally preserves the legacy path `GINGA_RLB -> COCORINHA -> GINGA_LLB -> COCORINHA -> GINGA_RLB` for visual compatibility. The target future content path is right-leg-back -> upright `PARALELA` / `GINGA_BASE` -> left-leg-back. Cocorinha is a separate squat evasion and should not be the intentional Ginga connector long term.
 
 ### Pose Atom
 
@@ -208,13 +210,14 @@ pattern steps over front/back limb relations
 
 This is a modeling layer, not a parser. If implemented, keep the first version as explicit structured metadata and a small static SVG renderer. It should help translate the owner's abstract algorithm into CPs without replacing mestre-reviewed pose atoms.
 
-For the immediate authoring simplification, TypeScript movement recipes are the composition layer. They should preserve the owner's pattern-language intent while deriving the expanded JSON fields required by the existing runtime.
+For the current authoring model, TypeScript movement recipes are the composition layer. They should preserve the owner's pattern-language intent while deriving the expanded JSON fields required by the existing runtime.
 
 Confirmed Phase 2 pattern corrections:
 
-- Ginga CP2/middle step should become an upright `PARALELA` / `GINGA_BASE`, not Cocorinha.
+- Ginga CP2/middle step should become an upright `PARALELA` / `GINGA_BASE`, not Cocorinha, only as explicit content-quality work; current rendered compatibility still uses Cocorinha.
 - Cocorinha remains its own movement and needs deliberate hand placement.
 - Queixada should keep load/arc/impact/recovery mechanically ordered and avoid double-loading unless the owner explicitly keeps that pedagogy.
+- Bênção chamber work should be a deliberate movement-content revision; do not silently insert the Meia Lua de Frente `MLF_CP3` leg-lift into the current five-CP Bênção row.
 - `Step Fienta` is the current legacy slug, but user-facing text should migrate to `Step Finta`.
 - Current remaining Phase 2 targets are the blank README glossary rows: four Martelo variants, Chapa, Armada, and two Meia Lua de Compasso variants.
 
@@ -295,7 +298,7 @@ Recommended defaults:
 
 ## 7. CLI Output And Static Viewing
 
-The current beta does not run a local server. The CLI reads `content/movements/universe.json` from disk and writes a static output directory. After the authoring simplification, regenerate that JSON before rendering when pose content or movement recipes change.
+The current beta does not run a local server. The CLI reads `content/movements/universe.json` from disk and writes a static output directory. Regenerate that JSON before rendering when pose content or movement recipes change.
 
 Default command:
 
@@ -320,9 +323,11 @@ output-movements/au/au/stick-figure/
   index.html
 ```
 
-The user opens the generated `index.html` directly. After the authoring simplification, editing Au should happen by changing its modular pose JSON and/or TypeScript movement recipe, then regenerating the runtime universe JSON.
+The user opens the generated `index.html` directly. Editing movement content should happen by changing modular pose JSON and/or TypeScript movement recipes, then regenerating the runtime universe JSON.
 
 README-visible output artifacts are intentionally refreshed with a dedicated render command, separate from normal integration tests. Normal tests write to temp directories; committed README preview SVGs update only when the agent runs the README render target after movement CPs, output paths, or SVG rendering change.
+
+Compatibility rule: architecture/refactor work must preserve existing rendered CP order, pose geometry, and README-visible figures unless an explicit movement-content task says otherwise.
 
 ### Phase 3 Sequencia Notebook Target
 
@@ -353,7 +358,7 @@ The top-level `.catch()` in `src/cli.ts` writes `Error: <message>` to stderr and
 
 ## 9. Phase 2 Success Criteria
 
-Phase 2 is successful when pose authoring has been simplified per `../pose-authoring-simplification.md`, a fresh local run can render every implemented movement, and the root `README.md` movement glossary has no blank rows from the active Phase 2 list. Each rendered row is generated from `content/movements/universe.json` and committed README artifacts are refreshed through `npm run render:readme`.
+Phase 2 is successful when the implemented pose authoring simplification remains in use, a fresh local run can render every implemented movement, and the root `README.md` movement glossary has no blank rows from the active Phase 2 list. Each rendered row is generated from `content/movements/universe.json` and committed README artifacts are refreshed through `npm run render:readme`.
 
 The Phase 1 Au-only five-panel target is historical context. The current Au row is the seven-panel ginga-entry/core-Au/ginga-exit strip.
 

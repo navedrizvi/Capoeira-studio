@@ -8,6 +8,8 @@ import type {
   Momentum,
   Movement,
   MovementKind,
+  MovementAction,
+  MovementCheckpointAnnotation,
   MovementId,
   MovementParameters,
   MovementPattern,
@@ -362,6 +364,33 @@ function parseMovementPattern(value: unknown, movementPath: string): MovementPat
   };
 }
 
+function parseMovementCheckpointAnnotation(
+  value: unknown,
+  index: number,
+  movementPath: string,
+): MovementCheckpointAnnotation {
+  const path = `${movementPath}.checkpoint_annotations[${index}]`;
+  if (!isRecord(value)) fail(`${path} must be an object`);
+  const ordinal = readFiniteNumber(value, 'ordinal', path);
+  if (!Number.isInteger(ordinal) || ordinal <= 0) {
+    fail(`${path}.ordinal must be a positive integer`);
+  }
+  const action = readString(value, 'action', path) as MovementAction;
+  const required = value.required;
+  if (typeof required !== 'boolean') {
+    fail(`${path}.required must be a boolean`);
+  }
+  return {
+    ordinal,
+    pose: parsePoseId(readString(value, 'pose', path), `${path}.pose`),
+    action,
+    required,
+    markers: parsePoseMarkers(value.markers, `${path}.markers`),
+    movement_ref: value.movement_ref === undefined ? undefined : parseMovementId(value.movement_ref, `${path}.movement_ref`),
+    label: readOptionalString(value, 'label', path),
+  };
+}
+
 function parseTransition(value: unknown, index: number, movementPath: string): Transition {
   const path = `${movementPath}.transitions[${index}]`;
   if (!isRecord(value)) fail(`${path} must be an object`);
@@ -405,6 +434,12 @@ function parseMovement(value: unknown, index: number): Movement {
   const transitions = Array.isArray(transitionsValue)
     ? transitionsValue.map((transition, transitionIndex) => parseTransition(transition, transitionIndex, path))
     : undefined;
+  const checkpointAnnotationsValue = value.checkpoint_annotations;
+  const checkpoint_annotations = Array.isArray(checkpointAnnotationsValue)
+    ? checkpointAnnotationsValue.map((annotation, annotationIndex) =>
+        parseMovementCheckpointAnnotation(annotation, annotationIndex, path),
+      )
+    : undefined;
 
   return {
     id: parseMovementId(value.id, `${path}.id`),
@@ -423,6 +458,7 @@ function parseMovement(value: unknown, index: number): Movement {
     lineage_dialect: parseId(value.lineage_dialect, `${path}.lineage_dialect`),
     transitions,
     pattern: parseMovementPattern(value.pattern, path),
+    checkpoint_annotations,
   };
 }
 
@@ -581,6 +617,20 @@ function assertUniverseReferences(universe: CapoeiraUniverse): void {
         fail(`${path}.pattern.steps[${stepIndex}].canonical_pose_ref references missing pose atom ${step.canonical_pose_ref}`);
       }
     });
+    movement.checkpoint_annotations?.forEach((annotation, annotationIndex) => {
+      const expectedPose = movementPoseOrder(movement)[annotation.ordinal - 1];
+      if (!expectedPose) {
+        fail(`${path}.checkpoint_annotations[${annotationIndex}].ordinal is outside the movement pose order`);
+      }
+      if (annotation.pose !== expectedPose) {
+        fail(
+          `${path}.checkpoint_annotations[${annotationIndex}].pose must match ordinal ${annotation.ordinal}; expected ${expectedPose}`,
+        );
+      }
+      if (annotation.movement_ref && !movementIds.has(annotation.movement_ref)) {
+        fail(`${path}.checkpoint_annotations[${annotationIndex}].movement_ref references missing movement ${annotation.movement_ref}`);
+      }
+    });
   });
 
   universe.sequences.forEach((sequencia, index) => {
@@ -701,17 +751,31 @@ export function resolveMovement(universe: CapoeiraUniverse, movementId: Movement
 
   const poseMap = new Map(universe.pose_atoms.map((pose) => [pose.id, pose]));
   const poseOrder = movementPoseOrder(movement);
-  const pose_atoms = poseOrder.map((poseId) => {
+  const pose_atoms = poseOrder.map((poseId, index) => {
     const pose = poseMap.get(poseId);
     if (!pose) fail(`${movement.id} references missing pose atom ${poseId}`);
-    const label = resolveLabel(pose, movement);
-    return label === pose.label ? pose : { ...pose, label };
+    const annotation = movement.checkpoint_annotations?.find((candidate) => candidate.ordinal === index + 1);
+    const label = annotation?.label ?? resolveLabel(pose, movement);
+    const markers = resolveMovementLocalMarkers(pose.markers, annotation);
+    return label === pose.label && markers === pose.markers ? pose : { ...pose, label, markers };
   });
 
   const transitions = resolveTransitions(movement.id, poseOrder, movement.transitions);
 
   const resolved = { ...movement, pose_atoms, transitions };
   return resolved;
+}
+
+function resolveMovementLocalMarkers(
+  poseMarkers: PoseMarker[],
+  annotation?: MovementCheckpointAnnotation,
+): PoseMarker[] {
+  if (!annotation) return poseMarkers;
+  const markers = [...poseMarkers, ...annotation.markers];
+  if (!annotation.required && !markers.some((marker) => marker.kind === 'optional')) {
+    markers.push({ kind: 'optional', label: 'optional' });
+  }
+  return markers.length === poseMarkers.length ? poseMarkers : markers;
 }
 
 function resolveLabel(pose: CanonicalPose, movement: Movement): string {

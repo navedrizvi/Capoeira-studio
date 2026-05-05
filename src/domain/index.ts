@@ -9,6 +9,8 @@ export type {
   CanonicalPoseId,
   CapoeiraUniverse,
   Movement,
+  MovementAction,
+  MovementCheckpointAnnotation,
   MovementId,
   MovementPattern,
   PoseInterface,
