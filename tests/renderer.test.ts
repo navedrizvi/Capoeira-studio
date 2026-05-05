@@ -21,21 +21,6 @@ test('front strips render panel count, width, and movement-specific aria labels 
   }
 });
 
-test('front strips render reusable pose markers as plain labels', async () => {
-  const universe = await loadUniverse();
-  const globalBox = computeProjectionBox(universe.pose_atoms);
-  const resolved = resolveMovement(universe, 'meia_lua_de_frente');
-  const svg = renderMovementStripSvg(resolved, 'front', globalBox);
-  const extensionPanel = svg.match(/data-panel-id="MLF_CP6"[\s\S]*?data-panel-id="MLF_CP5"/);
-  const landingPanel = svg.match(/data-panel-id="MLF_CP5"[\s\S]*?data-panel-id="GINGA_RLB"/);
-
-  assert.ok(extensionPanel);
-  assert.ok(landingPanel);
-  assert.match(extensionPanel[0], /data-pose-marker="optional"/);
-  assert.match(extensionPanel[0], />\(optional\)</);
-  assert.doesNotMatch(landingPanel[0], /data-pose-marker="optional"/);
-});
-
 function escapeRegExp(value: string): string {
   return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }

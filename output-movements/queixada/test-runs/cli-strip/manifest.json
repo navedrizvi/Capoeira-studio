@@ -18,57 +18,49 @@
       "files": {}
     },
     {
-      "id": "STEP_FIENTA",
-      "ordinal": 2,
-      "slug": "queixada-cp2-step-fienta",
-      "label": "right leg step in",
-      "role": "step_feint",
-      "files": {}
-    },
-    {
       "id": "ESQUIVA_DE_LADO",
-      "ordinal": 3,
-      "slug": "queixada-cp3-esquiva-de-lado",
+      "ordinal": 2,
+      "slug": "queixada-cp2-esquiva-de-lado",
       "label": "Esquiva de Lado",
       "role": "evasion",
       "files": {}
     },
     {
       "id": "Q_CP3",
-      "ordinal": 4,
-      "slug": "queixada-cp4-q-cp3",
+      "ordinal": 3,
+      "slug": "queixada-cp3-q-cp3",
       "label": "Queixada cross step (right leg step forward)",
       "role": "kick_prepare",
       "files": {}
     },
     {
       "id": "Q_LOAD",
-      "ordinal": 5,
-      "slug": "queixada-cp5-q-load",
+      "ordinal": 4,
+      "slug": "queixada-cp4-q-load",
       "label": "Queixada loading",
       "role": "kick_start",
       "files": {}
     },
     {
       "id": "Q_IMPACT",
-      "ordinal": 6,
-      "slug": "queixada-cp6-q-impact",
+      "ordinal": 5,
+      "slug": "queixada-cp5-q-impact",
       "label": "Queixada impact",
       "role": "kick_start",
       "files": {}
     },
     {
       "id": "Q_CP4",
-      "ordinal": 7,
-      "slug": "queixada-cp7-q-cp4",
+      "ordinal": 6,
+      "slug": "queixada-cp6-q-cp4",
       "label": "queixada arc",
       "role": "kick_peak",
       "files": {}
     },
     {
       "id": "GINGA_LLB",
-      "ordinal": 8,
-      "slug": "queixada-cp8-ginga-llb",
+      "ordinal": 7,
+      "slug": "queixada-cp7-ginga-llb",
       "label": "Ginga (left leg back)",
       "role": "ginga_stance",
       "files": {}
@@ -82,7 +74,6 @@
   "pose_interface": {
     "entry": "GINGA_RLB",
     "through": [
-      "STEP_FIENTA",
       "ESQUIVA_DE_LADO",
       "Q_CP3",
       "Q_LOAD",

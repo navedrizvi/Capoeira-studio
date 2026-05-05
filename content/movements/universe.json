@@ -1753,11 +1753,6 @@
       "label": "Meia Lua side extension",
       "role": "kick_follow_through",
       "stance": { "id": "transient" },
-      "markers": [
-        {
-          "kind": "optional"
-        }
-      ],
       "joints": {
         "head": {
           "x": -0.02,
@@ -2753,7 +2748,6 @@
       "pose_interface": {
         "entry": "GINGA_RLB",
         "through": [
-          "STEP_FIENTA",
           "ESQUIVA_DE_LADO",
           "Q_CP3",
           "Q_LOAD",
@@ -2771,8 +2765,7 @@
             "Q_IMPACT",
             "Q_LOAD",
             "Q_CP3",
-            "ESQUIVA_DE_LADO",
-            "STEP_FIENTA"
+            "ESQUIVA_DE_LADO"
           ],
           "exit": "GINGA_RLB"
         }
@@ -2783,51 +2776,44 @@
         {
           "id": "q_t1",
           "from": "GINGA_RLB",
-          "to": "STEP_FIENTA",
+          "to": "ESQUIVA_DE_LADO",
           "momentum": "creating",
           "rhythm_count": 1
         },
         {
           "id": "q_t2",
-          "from": "STEP_FIENTA",
-          "to": "ESQUIVA_DE_LADO",
-          "momentum": "creating",
+          "from": "ESQUIVA_DE_LADO",
+          "to": "Q_CP3",
+          "momentum": "maintaining",
           "rhythm_count": 2
         },
         {
           "id": "q_t3",
-          "from": "ESQUIVA_DE_LADO",
-          "to": "Q_CP3",
+          "from": "Q_CP3",
+          "to": "Q_LOAD",
           "momentum": "maintaining",
           "rhythm_count": 3
         },
         {
           "id": "q_t4",
-          "from": "Q_CP3",
-          "to": "Q_LOAD",
+          "from": "Q_LOAD",
+          "to": "Q_IMPACT",
           "momentum": "maintaining",
           "rhythm_count": 4
         },
         {
           "id": "q_t5",
-          "from": "Q_LOAD",
-          "to": "Q_IMPACT",
+          "from": "Q_IMPACT",
+          "to": "Q_CP4",
           "momentum": "maintaining",
           "rhythm_count": 5
         },
         {
           "id": "q_t6",
-          "from": "Q_IMPACT",
-          "to": "Q_CP4",
-          "momentum": "maintaining",
-          "rhythm_count": 6
-        },
-        {
-          "id": "q_t7",
           "from": "Q_CP4",
           "to": "GINGA_LLB",
           "momentum": "recovering",
-          "rhythm_count": 7
+          "rhythm_count": 6
         }
       ],
       "pattern": {
@@ -2841,11 +2827,6 @@
             "id": "q-p1",
             "label": "Right back",
             "ginga_side": "right_back"
-          },
-          {
-            "id": "q-p2",
-            "label": "Step Fienta",
-            "movement_ref": "step_fienta"
           },
           {
             "id": "q-p3",
@@ -2877,7 +2858,6 @@
       "pose_interface": {
         "entry": "GINGA_LLB",
         "through": [
-          "STEP_FIENTA_MIRROR",
           "ESQUIVA_DE_LADO_MIRROR",
           "Q_CP3_MIRROR",
           "Q_LOAD_MIRROR",

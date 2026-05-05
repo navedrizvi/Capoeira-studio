@@ -14,8 +14,8 @@ const EXPECTED_MOVEMENT_POSE_ORDERS = new Map([
   ['cocorinha', ['GINGA_RLB', 'COCORINHA', 'GINGA_RLB']],
   ['meia_lua_de_frente', ['GINGA_RLB', 'MLF_CP2', 'MLF_CP4', 'MLF_CP3', 'MLF_CP6', 'MLF_CP5', 'GINGA_RLB']],
   ['bencao', ['GINGA_RLB', 'MLF_CP2', 'BENCAO_IMPACT', 'BENCAO_LANDING', 'GINGA_RLB']],
-  ['queixada', ['GINGA_RLB', 'STEP_FIENTA', 'ESQUIVA_DE_LADO', 'Q_CP3', 'Q_LOAD', 'Q_IMPACT', 'Q_CP4', 'GINGA_LLB']],
-  ['queixada_left', ['GINGA_RLB_MIRROR', 'STEP_FIENTA_MIRROR', 'ESQUIVA_DE_LADO_MIRROR', 'Q_CP3_MIRROR', 'Q_LOAD_MIRROR', 'Q_IMPACT_MIRROR', 'Q_CP4_MIRROR', 'GINGA_LLB_MIRROR']],
+  ['queixada', ['GINGA_RLB', 'ESQUIVA_DE_LADO', 'Q_CP3', 'Q_LOAD', 'Q_IMPACT', 'Q_CP4', 'GINGA_LLB']],
+  ['queixada_left', ['GINGA_RLB_MIRROR', 'ESQUIVA_DE_LADO_MIRROR', 'Q_CP3_MIRROR', 'Q_LOAD_MIRROR', 'Q_IMPACT_MIRROR', 'Q_CP4_MIRROR', 'GINGA_LLB_MIRROR']],
   ['esquiva_de_lado', ['GINGA_RLB', 'ESQUIVA_DE_LADO', 'GINGA_RLB']],
   ['step_fienta', ['GINGA_RLB', 'STEP_FIENTA', 'ESQUIVA_DE_LADO', 'STEP_FIENTA_BACK', 'GINGA_RLB']],
 ] as const);
@@ -66,7 +66,7 @@ test('pose markers identify reusable optional and variation beats', async () => 
   const landing = meiaLua.pose_atoms.find((pose) => pose.id === 'MLF_CP5');
 
   assert.equal(renderedCp5.id, 'MLF_CP6');
-  assert.deepEqual(renderedCp5.markers, [{ kind: 'optional', label: undefined, notes: undefined }]);
+  assert.deepEqual(renderedCp5.markers, []);
   assert.ok(landing);
   assert.deepEqual(landing.markers, []);
 });

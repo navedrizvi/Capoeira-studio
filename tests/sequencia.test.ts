@@ -100,10 +100,10 @@ test('sequencia resolver composes runtime mirrored movements', async () => {
     movement_refs: ['queixada', 'queixada_left'],
   });
 
-  assert.equal(resolved.pose_atoms.length, 15);
+  assert.equal(resolved.pose_atoms.length, 13);
   assert.deepEqual(resolved.movement_segments, [
-    { movement_id: 'queixada', start_index: 0, end_index: 7 },
-    { movement_id: 'queixada_left', start_index: 7, end_index: 14 },
+    { movement_id: 'queixada', start_index: 0, end_index: 6 },
+    { movement_id: 'queixada_left', start_index: 6, end_index: 12 },
   ]);
   assert.equal(resolved.entry_stance, 'rlb');
   assert.equal(resolved.exit_stance, 'rlb');
