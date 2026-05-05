@@ -5,6 +5,7 @@ import bencao from './bencao.js';
 import cocorinha from './cocorinha.js';
 import esquivaDeLado from './esquiva_de_lado.js';
 import ginga from './ginga.js';
+import gingaCocorinha from './ginga_cocorinha.js';
 import meiaLuaDeFrente from './meia_lua_de_frente.js';
 import queixada from './queixada.js';
 import queixadaLeft from './queixada_left.js';
@@ -16,6 +17,7 @@ export const movementDefinitions: MovementDefinition[] = [
   auDeUmaMao,
   auSemMao,
   ginga,
+  gingaCocorinha,
   cocorinha,
   meiaLuaDeFrente,
   bencao,

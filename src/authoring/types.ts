@@ -14,14 +14,33 @@ import type {
   PoseMarker,
   RhythmId,
   Sequencia,
-  StanceId,
   StartEndParity,
   Transition,
 } from '../domain/types.js';
 
+export type ValidationException = {
+  rule: 'ground_contact_tolerance' | 'ginga_base_width';
+  reason: string;
+};
+
+export type PoseDescription = {
+  body_shape: string;
+  weight: 'left_foot' | 'right_foot' | 'both_feet' | 'hands' | 'transient';
+  facing: 'forward' | 'left' | 'right' | 'inverted';
+  landmarks?: string[];
+};
+
+export type MovementDescription = {
+  intent: string;
+  family?: string;
+  landing_intent: 'same_side' | 'opposite_side' | 'inverted_recovery' | 'cyclic';
+  aliases_extended?: string[];
+};
+
 export type AuthoredPoseAtom =
   & Pick<CanonicalPose, 'id' | 'label' | 'role' | 'stance' | 'phase'>
-  & Partial<Pick<CanonicalPose, 'derived_from' | 'joints' | 'body' | 'angles' | 'markers'>>;
+  & Partial<Pick<CanonicalPose, 'derived_from' | 'joints' | 'body' | 'angles' | 'markers'>>
+  & { validation_exceptions?: ValidationException[]; description?: PoseDescription };
 
 export type PoseAtomsFile = {
   pose_atoms: AuthoredPoseAtom[];
@@ -44,7 +63,6 @@ export type MovementCheckpoint = {
   action: MovementAction;
   required?: boolean;
   optional_reason?: string;
-  stance?: StanceId;
   movement_ref?: MovementId;
   canonical_pose_ref?: CanonicalPoseId;
   pattern?: boolean | PatternStepInput;
@@ -69,6 +87,7 @@ export type MovementRecipe = {
   pattern_steps?: PatternStepInput[];
   pattern_notes?: string;
   teaching_exception?: string;
+  description?: MovementDescription;
 };
 
 export type MirrorMovementRecipe = {

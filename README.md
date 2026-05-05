@@ -49,7 +49,8 @@ Phase 2 expanded the universe to include `Ginga`, `Meia Lua de Frente`, `Queixad
 
 | Movement | Render |
 | --- | --- |
-| Ginga | <img src="output-movements/ginga/test-runs/cli-strip/ginga-front-strip.svg" alt="Ginga front pose strip"> |
+| Ginga | <img src="output-movements/ginga/test-runs/cli-strip/ginga-front-strip.svg" alt="Ginga Paralela front pose strip"> |
+| Ginga (Cocorinha) | <img src="output-movements/ginga_cocorinha/test-runs/cli-strip/ginga_cocorinha-front-strip.svg" alt="Ginga Cocorinha front pose strip"> |
 | Au | <img src="output-movements/au/test-runs/cli-strip/au-front-strip.svg" alt="Au front pose strip"> |
 | Au de uma mão | <img src="output-movements/au_de_uma_mao/test-runs/cli-strip/au_de_uma_mao-front-strip.svg" alt="Au de uma mão front pose strip"> |
 | Au sem mão | <img src="output-movements/au_sem_mao/test-runs/cli-strip/au_sem_mao-front-strip.svg" alt="Au sem mão front pose strip"> |

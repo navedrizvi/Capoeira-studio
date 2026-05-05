@@ -9,9 +9,15 @@ export default defineMovement({
   lineage_dialect: 'neutral_beta',
   aliases: ['Esquiva de Lado'],
   start_end_parity: 'same',
+  description: {
+    intent: 'A lateral lean evasion — the body shifts weight to one side and leans away to dodge a kick, staying mobile and low.',
+    family: 'evasion',
+    landing_intent: 'same_side',
+    aliases_extended: ['esquiva de lado', 'side evasion', 'lateral dodge', 'esquiva lateral'],
+  },
   sequence: [
-    { pose: 'GINGA_RLB', action: 'base_entry', stance: 'rlb' },
+    { pose: 'GINGA_RLB', action: 'base_entry' },
     { pose: 'ESQUIVA_DE_LADO', action: 'esquiva', pattern: { label: 'Esquiva de Lado', canonical_pose_ref: 'ESQUIVA_DE_LADO' }, transition: { momentum: 'maintaining' } },
-    { pose: 'GINGA_RLB', action: 'base_exit', stance: 'rlb', transition: { momentum: 'recovering' } },
+    { pose: 'GINGA_RLB', action: 'base_exit', transition: { momentum: 'recovering' } },
   ],
 });

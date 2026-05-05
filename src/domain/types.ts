@@ -98,7 +98,43 @@ export type PoseMarker = {
   notes?: string;
 };
 
-export type MovementAction = string;
+export type ActionPhase = 'entry' | 'setup' | 'load' | 'peak' | 'impact' | 'recovery' | 'exit';
+
+export const ACTION_VOCABULARY = {
+  // entry
+  base_entry:       { phase: 'entry' as ActionPhase },
+  paralela:         { phase: 'entry' as ActionPhase },
+  opposite_base:    { phase: 'entry' as ActionPhase },
+  // setup
+  finta:            { phase: 'setup' as ActionPhase },
+  esquiva:          { phase: 'setup' as ActionPhase },
+  evasion:          { phase: 'setup' as ActionPhase },
+  cross_step:       { phase: 'setup' as ActionPhase },
+  hand_entry:       { phase: 'setup' as ActionPhase },
+  aerial_entry:     { phase: 'setup' as ActionPhase },
+  // load
+  load:             { phase: 'load' as ActionPhase },
+  chamber:          { phase: 'load' as ActionPhase },
+  lift:             { phase: 'load' as ActionPhase },
+  // peak
+  arc_peak:         { phase: 'peak' as ActionPhase },
+  one_hand_peak:    { phase: 'peak' as ActionPhase },
+  aerial_peak:      { phase: 'peak' as ActionPhase },
+  inversion:        { phase: 'peak' as ActionPhase },
+  // impact
+  impact:           { phase: 'impact' as ActionPhase },
+  follow_through:   { phase: 'impact' as ActionPhase },
+  // recovery
+  recovery:         { phase: 'recovery' as ActionPhase },
+  hand_exit:        { phase: 'recovery' as ActionPhase },
+  one_hand_exit:    { phase: 'recovery' as ActionPhase },
+  aerial_exit:      { phase: 'recovery' as ActionPhase },
+  recovery_step:    { phase: 'recovery' as ActionPhase },
+  // exit
+  base_exit:        { phase: 'exit' as ActionPhase },
+} as const satisfies Record<string, { phase: ActionPhase }>;
+
+export type MovementAction = keyof typeof ACTION_VOCABULARY;
 
 export type PhaseMetadata = {
   entrada?: string;

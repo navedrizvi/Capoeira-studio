@@ -4,6 +4,7 @@
       "id": "MLF_CP2",
       "label": "right leg step in",
       "role": "kick_prepare",
+      "markers": [{ "kind": "variation", "label": "paralela" }],
       "stance": {
         "id": "transient"
       },
@@ -636,6 +637,7 @@
       "derived_from": "MLF_CP2",
       "label": "{kick} landing",
       "role": "kick_recovery",
+      "markers": [{ "kind": "variation", "label": "paralela" }],
       "stance": {
         "id": "transient"
       },

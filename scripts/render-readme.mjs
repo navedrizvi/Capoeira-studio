@@ -4,7 +4,8 @@ import path from 'node:path';
 import fs from 'node:fs';
 
 const README_RENDER_ROWS = [
-  { id: 'ginga', label: 'Ginga', alt: 'Ginga front pose strip' },
+  { id: 'ginga', label: 'Ginga (Paralela)', alt: 'Ginga Paralela front pose strip' },
+  { id: 'ginga_cocorinha', label: 'Ginga (Cocorinha)', alt: 'Ginga Cocorinha front pose strip' },
   { id: 'au', label: 'Au', alt: 'Au front pose strip' },
   { id: 'au_de_uma_mao', label: 'Au de uma mão', alt: 'Au de uma mão front pose strip' },
   { id: 'au_sem_mao', label: 'Au sem mão', alt: 'Au sem mão front pose strip' },

@@ -9,13 +9,19 @@ export default defineMovement({
   lineage_dialect: 'neutral_beta',
   aliases: ['quesada', 'Quesada'],
   start_end_parity: 'opposite',
+  description: {
+    intent: 'A horizontal arc kick — the kicking leg sweeps outward in a wide arc after a cross-step and load, landing on the opposite ginga side.',
+    family: 'queixada',
+    landing_intent: 'opposite_side',
+    aliases_extended: ['queixada', 'quesada', 'outside crescent kick'],
+  },
   sequence: [
-    { pose: 'GINGA_RLB', action: 'base_entry', stance: 'rlb', pattern: { id: 'q-p1', label: 'Right back' } },
+    { pose: 'GINGA_RLB', action: 'base_entry', pattern: { label: 'Right back' } },
     {
       pose: 'ESQUIVA_DE_LADO',
       action: 'esquiva',
       movement_ref: 'esquiva_de_lado',
-      pattern: { id: 'q-p2', label: 'Esquiva de Lado', movement_ref: 'esquiva_de_lado' },
+      pattern: { label: 'Esquiva de Lado', movement_ref: 'esquiva_de_lado' },
       transition: { momentum: 'creating' },
     },
     { pose: 'Q_CP3', action: 'cross_step', transition: { momentum: 'maintaining' } },
@@ -24,9 +30,9 @@ export default defineMovement({
     {
       pose: 'Q_CP4',
       action: 'arc_peak',
-      pattern: { id: 'q-p3', label: 'Kick arc', canonical_pose_ref: 'Q_CP4' },
+      pattern: { label: 'Kick arc', canonical_pose_ref: 'Q_CP4' },
       transition: { momentum: 'maintaining' },
     },
-    { pose: 'GINGA_LLB', action: 'base_exit', stance: 'llb', pattern: { id: 'q-p4', label: 'Left back' }, transition: { momentum: 'recovering' } },
+    { pose: 'GINGA_LLB', action: 'base_exit', pattern: { label: 'Left back' }, transition: { momentum: 'recovering' } },
   ],
 });

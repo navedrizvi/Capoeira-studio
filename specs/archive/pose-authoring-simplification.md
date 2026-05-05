@@ -15,6 +15,14 @@ This architecture has been implemented in the repo. Current human authoring sour
 
 The implementation deliberately preserves current rendered movement content unless a separate owner-approved content task says to change it. In particular, current `ginga` still renders through Cocorinha for visual compatibility, and current `bencao` remains a five-CP strip without inserting `MLF_CP3`. Future quality-gate fixes to those figures must be explicit movement-content work.
 
+## Where This Doc Stops Being The Authority
+
+This spec is the authority for the authoring split that already shipped. It is **historical** for the parts of the architecture that are now implemented (modular pose JSON, recipe DSL, derived inverse/transitions/mirror/pattern, compiler/freshness check, technique grammar policies).
+
+The forward target — closing the action vocabulary, anatomical pose-atom renames, deterministic pose-modifier grammar, corporeal `description` blocks, per-pose preview rendering, and movement storyboard exporters — lives in `llm-authoring-handoff.md`. Read that doc first for any new authoring-architecture work.
+
+The two specs do not conflict. This one says "the authoring split is the right shape." The handoff says "the next move on top of that shape is to make the recipe layer a real pattern language so LLM-assisted authoring becomes safe." Both are true.
+
 ## Goal
 
 Humans should be able to author capoeira movement truth at the level they think in:

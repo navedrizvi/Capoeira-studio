@@ -318,3 +318,15 @@ Before starting Phase 3 implementation:
 6. Read `src/domain/types.ts`, `src/domain/schema.ts`, `src/domain/sequencia.ts`, `src/domain/mirror.ts`, `src/render/svgRenderer.ts`, and `src/cli.ts`.
 
 Then build the notebook MVP, not an unrelated app shell.
+
+## 11. Authoring Prerequisites For Free-Text Resolution
+
+The Phase 3 free-text input (`ginga esquiva queixada au ginga`) and variant-chip features rely on structured corporeal context that does not exist in the universe yet. Before the parser is rich enough to give "did you mean" feedback or to pick the right Au variant from prose, the authoring layer should add:
+
+1. A closed `MovementAction` vocabulary with typed phase classification — see `llm-authoring-handoff.md` §5.1. The parser uses this as a known shape.
+2. `description` blocks on movements: `intent` (1-2 sentence corporeal narration), `family` (e.g. `'au'`, `'martelo'`, `'compasso'` — drives variant chips), `landing_intent` (`same_side` / `opposite_side` / `inverted_recovery` / `cyclic`), `aliases_extended` (broader than the current `aliases`). See `llm-authoring-handoff.md` §5.10.
+3. `description` blocks on pose atoms: `body_shape` (1-2 sentence narration), `weight`, `facing`, `landmarks`. Same source.
+
+These are content edits, not architecture changes. The runtime stays deterministic. The MVP parser starts as alias matching; later it can match against `description` text using a small offline embedding without putting an ML provider in the runtime.
+
+The variant-chip feature specifically needs the `family` field — the current data has no notion that `au`, `au_de_uma_mao`, and `au_sem_mao` are the same family. `mirror_of` covers left/right within a family, not the family relation itself. Add `family` first; the chip UI is then a simple lookup.

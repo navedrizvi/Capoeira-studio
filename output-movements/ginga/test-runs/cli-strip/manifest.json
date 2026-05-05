@@ -18,11 +18,11 @@
       "files": {}
     },
     {
-      "id": "COCORINHA",
+      "id": "PARALELA",
       "ordinal": 2,
-      "slug": "ginga-cp2-cocorinha",
-      "label": "Cocorinha - squat evasion",
-      "role": "evasion",
+      "slug": "ginga-cp2-paralela",
+      "label": "upright parallel base",
+      "role": "step_feint",
       "files": {}
     },
     {
@@ -34,11 +34,11 @@
       "files": {}
     },
     {
-      "id": "COCORINHA",
+      "id": "PARALELA",
       "ordinal": 4,
-      "slug": "ginga-cp4-cocorinha",
-      "label": "Cocorinha - squat evasion",
-      "role": "evasion",
+      "slug": "ginga-cp4-paralela",
+      "label": "upright parallel base",
+      "role": "step_feint",
       "files": {}
     },
     {
@@ -58,9 +58,9 @@
   "pose_interface": {
     "entry": "GINGA_RLB",
     "through": [
-      "COCORINHA",
+      "PARALELA",
       "GINGA_LLB",
-      "COCORINHA"
+      "PARALELA"
     ],
     "exit": "GINGA_RLB"
   }

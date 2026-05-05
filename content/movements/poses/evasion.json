@@ -1,6 +1,20 @@
 {
   "pose_atoms": [
     {
+      "id": "PARALELA",
+      "derived_from": "MLF_CP2",
+      "label": "upright parallel base",
+      "role": "step_feint",
+      "markers": [{ "kind": "variation", "label": "paralela" }],
+      "stance": {
+        "id": "transient"
+      },
+      "phase": {
+        "momentum": "maintaining",
+        "rhythm": "Ginga middle beat — upright parallel step."
+      }
+    },
+    {
       "id": "COCORINHA",
       "label": "Cocorinha - squat evasion",
       "role": "evasion",
@@ -211,6 +225,7 @@
       "derived_from": "MLF_CP2",
       "label": "right leg step in",
       "role": "step_feint",
+      "markers": [{ "kind": "variation", "label": "paralela" }],
       "stance": {
         "id": "transient"
       },
@@ -225,6 +240,7 @@
       "derived_from": "MLF_CP2",
       "label": "left leg step back",
       "role": "step_back",
+      "markers": [{ "kind": "variation", "label": "paralela" }],
       "stance": {
         "id": "transient"
       },

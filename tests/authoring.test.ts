@@ -75,19 +75,20 @@ test('Meia Lua de Frente rendered CP5 requiredness is movement-local', async () 
   assert.equal(universe.pose_atoms.some((pose) => pose.markers.some((marker) => marker.kind === 'optional')), false);
 });
 
-test('Ginga preserves the existing rendered Cocorinha middle beat', async () => {
+test('Ginga uses Paralela as the middle beat (upright parallel step, not Cocorinha)', async () => {
   const recipe = recipeById('ginga');
   assert.deepEqual(recipe.sequence.map((checkpoint) => checkpoint.pose), [
     'GINGA_RLB',
-    'COCORINHA',
+    'PARALELA',
     'GINGA_LLB',
-    'COCORINHA',
+    'PARALELA',
     'GINGA_RLB',
   ]);
 
   const universe = parseCapoeiraUniverseJson(await compileAuthoredUniverse());
   const ginga = resolveMovement(universe, 'ginga');
-  assert.equal(ginga.pose_atoms.filter((pose) => pose.id === 'COCORINHA').length, 2);
+  assert.equal(ginga.pose_atoms.filter((pose) => pose.id === 'PARALELA').length, 2);
+  assert.equal(ginga.pose_atoms.some((pose) => pose.id === 'COCORINHA'), false);
 });
 
 test('Bencao keeps the five-CP rendered recipe without MLF leg lift chamber', async () => {
@@ -114,7 +115,7 @@ test('authoring policy rejects Queixada reintroducing Step Fienta without an own
       ...definition,
       sequence: [
         definition.sequence[0],
-        { pose: 'STEP_FIENTA', action: 'finta' },
+        { pose: 'STEP_FIENTA', action: 'finta' as const },
         ...definition.sequence.slice(1),
       ],
     };
