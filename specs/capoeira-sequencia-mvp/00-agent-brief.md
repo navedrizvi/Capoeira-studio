@@ -9,7 +9,8 @@ This spec pack is intentionally agent-neutral. The canonical files live under `s
 Phase 1 built the smallest useful beta: a local TypeScript/SVG renderer for one movement, `au`.
 
 ```text
-content/movements/universe.json
+modular pose JSON + TypeScript movement recipes
+  -> generated content/movements/universe.json
   -> runtime validation
   -> front-view projection
   -> CLI-rendered SVG stick-figure strips
@@ -19,7 +20,7 @@ Phase 2 is now active. It keeps the CLI/filesystem renderer but expands the doma
 
 Before Ginga is authored as a full movement, update `au` additively: add a right-leg-back ginga entry CP before the existing five core Au CPs and a right-leg-back ginga exit CP after them. The Phase 2 Au strip should then have seven CPs total, with integration expectations and root README rendered output updated in the same change.
 
-Current Phase 2 has one remaining product task: complete every blank row in the root `README.md` movement glossary with real movement content and rendered CLI artifacts. The pending rows are four Martelo variants, `Chapa`, `Armada`, and two `Meia Lua de Compasso` variants. Do not add placeholder rendered rows for unfinished movements.
+Current Phase 2 has a pre-Phase 3 authoring task and one remaining product task. First, simplify pose authoring per `../pose-authoring-simplification.md`: pose anatomy should live in modular JSON, movement composition should live in TypeScript recipes, and `content/movements/universe.json` should become the generated runtime read model. Then complete every blank row in the root `README.md` movement glossary with real movement content and rendered CLI artifacts. The pending rows are four Martelo variants, `Chapa`, `Armada`, and two `Meia Lua de Compasso` variants. Do not add placeholder rendered rows for unfinished movements.
 
 Treat `docs/capoeira_feedback_5_3.md` as the current high-level quality feedback. Before Phase 2 is considered complete, the shareable glossary should address the visible capoeira truth issues called out there: Ginga should pass through an upright `PARALELA` / `GINGA_BASE` atom rather than Cocorinha, base stances should keep grounded feet and athletic width, kick pose ordering should follow the actual load/arc/impact/recovery mechanics, Bênção should not be shown as complete without a chamber, Cocorinha hands need a deliberate support or guarda position, and user-facing names should use `Step Finta` and `Bênção` where practical.
 
@@ -49,6 +50,7 @@ Do not add these to the beta unless the requirements change:
 - End-to-end architecture: `../system-design.md`
 - Phase 2 handoff: `../phase-2-handoff.md`
 - Phase 2 movement glossary: `../movement-glossary.md`
+- Phase 2 pose authoring simplification: `../pose-authoring-simplification.md`
 - Phase 2 pattern language: `../pattern-language.md` and `pattern-language.md`
 - Au content readability: `mvp-resource-capture-plan.md`
 - Runtime content: `content/movements/universe.json`
@@ -61,6 +63,6 @@ If older docs disagree with this pack, follow this pack.
 - Preserve the existing simple TypeScript layout unless a spec explicitly says otherwise.
 - Validate movement JSON before rendering.
 - Surface loading and schema errors visibly.
-- Keep filesystem JSON as the beta source of truth.
+- Keep filesystem content local and committed. During the authoring simplification, make modular pose JSON plus TypeScript movement recipes the human authoring source; keep `content/movements/universe.json` as the generated runtime read model.
 - Keep the root README rendered movement strip current; use the dedicated README artifact render command when committed preview SVGs should change.
 - Run relevant checks before reporting completion, usually `npm test`.

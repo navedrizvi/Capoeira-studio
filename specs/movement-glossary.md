@@ -21,8 +21,9 @@ Completed earlier Phase 2 foundation:
 
 Current Phase 2 pending work:
 
-1. Complete every blank movement row in the root `README.md` glossary with real movement content, generated CLI artifacts, and updated tests.
-2. Keep the README variant rows, not generic placeholders:
+1. Simplify pose/movement authoring per `pose-authoring-simplification.md` before adding more movement rows. Remaining rows should be authored as TypeScript movement recipes over modular pose JSON, then compiled into the runtime universe JSON.
+2. Complete every blank movement row in the root `README.md` glossary with real movement content, generated CLI artifacts, and updated tests.
+3. Keep the README variant rows, not generic placeholders:
    - `Martelo - front leg - land sideways`
    - `Martelo - front leg - land back`
    - `Martelo - back leg - land sideways`
@@ -31,7 +32,7 @@ Current Phase 2 pending work:
    - `Armada`
    - `Meia Lua de Compasso - two hands`
    - `Meia Lua de Compasso - one hand`
-3. Address the content-quality issues from `docs/capoeira_feedback_5_3.md` that make rendered rows pedagogically misleading before calling Phase 2 complete.
+4. Address the content-quality issues from `docs/capoeira_feedback_5_3.md` that make rendered rows pedagogically misleading before calling Phase 2 complete.
 
 Phase 3 Sequencia Notebook work, animation, ML, parser, and capture pipelines remain later than this glossary completion. The Phase 3 MVP includes a deterministic mechanical clip, but no CondMDI/MDM or broad parser work.
 

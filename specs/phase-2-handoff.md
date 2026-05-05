@@ -2,10 +2,10 @@
 
 ## Current State
 
-The Phase 2 pipeline is a CLI/filesystem-first movement glossary pipeline:
+The current Phase 2 runtime is a CLI/filesystem-first movement glossary pipeline:
 
 ```text
-hand-authored universe JSON
+current universe JSON
   -> TypeScript structural validation
   -> stance/parity/reference validation
   -> movement or sequencia resolution
@@ -16,9 +16,21 @@ hand-authored universe JSON
 
 The domain now has shared pose atoms, stance metadata, derived pose reuse, sparse transition annotations, runtime mirror support, and explicit `Sequencia` resolution.
 
+The next pre-Phase 3 architecture task is pose authoring simplification:
+
+```text
+modular pose JSON
+  + TypeScript movement recipes
+  -> generated content/movements/universe.json
+  -> existing TypeScript validation
+  -> existing SVG projection/rendering
+```
+
+See `pose-authoring-simplification.md`. The CLI should still consume `content/movements/universe.json`; the change is that humans stop authoring expanded movement composition in that file.
+
 ## Phase 2 Goal
 
-Phase 2 proves the movement glossary, not a browser product. The active deliverable is the root `README.md` movement glossary with real rendered rows for every movement the owner wants represented there.
+Phase 2 proves the movement glossary, not a browser product. Before adding the remaining glossary rows, simplify pose/movement authoring so those rows are built from modular pose JSON plus TypeScript movement recipes. The product deliverable remains the root `README.md` movement glossary with real rendered rows for every movement the owner wants represented there.
 
 Current implemented foundation:
 
@@ -83,6 +95,6 @@ Known parity:
 - Do not build the Sequencia Notebook before Phase 2 glossary completion.
 - Do not build a browser UI as a substitute for missing glossary rows.
 - Do not add a parser or LLM provider.
-- Do not replace hand-authored JSON.
+- Do not remove the runtime JSON contract. `content/movements/universe.json` remains the CLI read model, but after the authoring simplification it should be generated from modular pose JSON plus TypeScript movement recipes.
 - Do not treat pattern-language stick figures as final anatomical CPs without owner review.
 - Do not add CondMDI/MDM, MediaPipe, Rust/WASM, database, auth, or hosted backend work in Phase 2.

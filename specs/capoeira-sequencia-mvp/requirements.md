@@ -4,10 +4,11 @@
 
 ## Introduction
 
-The beta is a local, filesystem-backed TypeScript/SVG pipeline for a hand-authored capoeira movement universe.
+The beta is a local, filesystem-backed TypeScript/SVG pipeline for a capoeira movement universe. The current CLI consumes one runtime JSON read model; the Phase 2 authoring target is modular pose JSON plus TypeScript movement recipes that generate that read model.
 
 ```text
-content/movements/universe.json
+modular pose JSON + TypeScript movement recipes
+  -> generated content/movements/universe.json
   -> TypeScript validation
   -> movement or sequencia resolution
   -> SVG stick-figure renderer
@@ -15,7 +16,7 @@ content/movements/universe.json
   -> root README rendered movement glossary
 ```
 
-The current beta is not a hosted product, ML ingestion tool, database product, MediaPipe pipeline, or Rust/WASM engine. The core remains TypeScript and the source of truth remains hand-authored JSON.
+The current beta is not a hosted product, ML ingestion tool, database product, MediaPipe pipeline, or Rust/WASM engine. The core remains TypeScript. Pose anatomy should be hand-authored in modular JSON; movement composition should be hand-authored in TypeScript recipes; `content/movements/universe.json` should become the generated runtime read model.
 
 ## Current Phase Contract
 
@@ -59,14 +60,14 @@ Persistent movement data MUST NOT embed a flat list of pose keyframes. Source JS
 
 Acceptance criteria:
 
-1. A single domain JSON file exists at `content/movements/universe.json`.
+1. A runtime domain JSON file exists at `content/movements/universe.json`.
 2. The file validates against the TypeScript schema.
 3. Top-level `pose_atoms` contain complete 15-joint `CanonicalPose` records.
 4. Movements reference pose atoms through `pose_interface`, not embedded keyframes.
 5. Each pose atom includes label, role, stance, joints, body, angles, and phase metadata.
 6. `derived_from` may reuse geometry for exactly one hop.
 7. Movement `transitions` may be sparse annotations; missing adjacent pairs are derived from `pose_interface`.
-8. The file remains hand-authored for the beta.
+8. After the Phase 2 authoring simplification, this file is generated from modular pose JSON and TypeScript movement recipes rather than hand-authored as the primary source.
 
 ### Req 2: TypeScript Domain Core
 
@@ -97,10 +98,10 @@ Acceptance criteria:
 
 1. `npm run cli -- <movement_id>` renders one movement.
 2. `npm run cli -- --sequencia <movement_id...>` renders one sequencia.
-3. The CLI reads `content/movements/universe.json`.
+3. The CLI reads generated `content/movements/universe.json`.
 4. The CLI validates before writing output.
 5. The CLI writes SVG files, `manifest.json`, and a self-contained `index.html`.
-6. Filesystem JSON remains the source of truth.
+6. Filesystem content remains local and committed; pose JSON plus TypeScript recipes are the authoring source, while `content/movements/universe.json` is the runtime read model.
 7. There is no database, auth, LLM call, network dependency, or ML runtime.
 
 ### Req 5: README Artifact Freshness
@@ -126,6 +127,20 @@ Acceptance criteria:
 7. Cocorinha hand placement is deliberate.
 8. User-facing names prefer `Step Finta` and `Bênção`.
 9. `npm test`, `npm run render:readme`, and artifact freshness checks pass.
+
+### Req 7: Phase 2 Pose Authoring Simplification
+
+Acceptance criteria:
+
+1. Pose anatomy is split into modular JSON files that contain pose atoms only.
+2. Movement composition is authored in TypeScript movement recipes, not by manually editing expanded `pose_interface` arrays in the runtime JSON.
+3. A local authoring compiler generates `content/movements/universe.json`.
+4. The generated universe validates through the existing TypeScript schema before rendering.
+5. Inverse movement order, mirror stubs, transition pairs, rhythm counts, and basic pattern metadata are derived from movement recipes.
+6. Movement-local required/optional checkpoint status is not stored as a global pose marker.
+7. The two correction use cases from commit `b7424e0524e41f9f3f70e05def6c84d9c486f596` are one-file authoring edits: removing Queixada's right-leg step-in and making the fifth rendered Meia Lua de Frente CP required.
+8. Generated universe freshness is checked by a package script and included in local verification.
+9. This work does not add a browser UI, parser, animation, ML provider, database, or Movement Studio.
 
 ## Phase 3 Sequencia Notebook Requirements
 

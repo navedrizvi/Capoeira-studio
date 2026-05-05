@@ -11,7 +11,7 @@ Phase 2 keeps this file as a historical readability checklist for the existing f
 The beta proof is:
 
 ```text
-hand-authored universe JSON -> TypeScript validation -> SVG projection -> front-view pose strip
+modular pose JSON + TypeScript movement recipes -> generated universe JSON -> TypeScript validation -> SVG projection -> front-view pose strip
 ```
 
 ## Content Source of Truth
@@ -22,7 +22,7 @@ Primary file:
 content/movements/universe.json
 ```
 
-`content/movements/universe.json` owns the current runtime data. The old `au.json` path is historical Phase 1 context only.
+`content/movements/universe.json` owns the current runtime data. After the Phase 2 authoring simplification, it should be generated from modular pose JSON and TypeScript movement recipes. The old `au.json` path is historical Phase 1 context only.
 
 - canonical pose order
 - 15-joint positions
@@ -31,7 +31,7 @@ content/movements/universe.json
 - entrada/exit/momentum/rhythm metadata
 - transition metadata between adjacent canonical poses
 
-No separate database, generated file, or alternate-view pose file should exist for beta.
+No separate database, browser editor, or alternate-view pose file should exist for beta.
 
 ## Au Pose Checklist
 

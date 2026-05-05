@@ -8,14 +8,15 @@ This `specs/` directory is the canonical source of truth for product and impleme
 
 1. `phase-2-handoff.md`
 2. `system-design.md`
-3. `movement-glossary.md`
-4. `pattern-language.md`
-5. `capoeira-sequencia-mvp/00-agent-brief.md`
-6. `capoeira-sequencia-mvp/requirements.md`
-7. `capoeira-sequencia-mvp/design.md`
-8. `capoeira-sequencia-mvp/lld-module-contracts.md`
-9. `capoeira-sequencia-mvp/tasks.md`
-10. `capoeira-sequencia-mvp/pattern-language.md` when working directly from the image-derived Phase 2 movement notes
+3. `pose-authoring-simplification.md`
+4. `movement-glossary.md`
+5. `pattern-language.md`
+6. `capoeira-sequencia-mvp/00-agent-brief.md`
+7. `capoeira-sequencia-mvp/requirements.md`
+8. `capoeira-sequencia-mvp/design.md`
+9. `capoeira-sequencia-mvp/lld-module-contracts.md`
+10. `capoeira-sequencia-mvp/tasks.md`
+11. `capoeira-sequencia-mvp/pattern-language.md` when working directly from the image-derived Phase 2 movement notes
 
 Use `mvp-resource-capture-plan.md` only when working on Au content quality or pose readability.
 Use `phase-3-handoff.md` only after the Phase 2 README movement glossary is complete. It is the current Phase 3 planning contract, not the active Phase 2 implementation contract.
@@ -31,10 +32,12 @@ hand-authored Au JSON -> TypeScript validation -> SVG projection -> front-view p
 Phase 2 is active:
 
 ```text
-owner pattern language -> multi-movement universe -> CLI-rendered glossary strips
+modular pose JSON + TypeScript movement recipes -> generated universe JSON -> CLI-rendered glossary strips
 ```
 
-Active Phase 2 now has one remaining product task: complete the root `README.md` movement glossary list with rendered, committed CLI artifacts for every blank glossary row. The pending README rows are:
+Active Phase 2 now has a pre-Phase 3 authoring simplification task: make pose/movement authoring humane before adding more glossary surface area. `pose-authoring-simplification.md` is the implementation contract. It keeps the existing CLI/runtime JSON path, but makes `content/movements/universe.json` a generated read model from modular pose JSON plus TypeScript movement recipes.
+
+The remaining product task is still to complete the root `README.md` movement glossary list with rendered, committed CLI artifacts for every blank glossary row. The pending README rows are:
 
 1. `Martelo - front leg - land sideways`
 2. `Martelo - front leg - land back`

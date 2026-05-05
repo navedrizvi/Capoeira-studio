@@ -2,7 +2,7 @@
 
 > Audience: any implementation agent building the beta.
 > Authority: subordinate to `requirements.md` and `design.md`.
-> Scope: TypeScript, hand-authored universe JSON, SVG renderer, CLI-generated static files, and Sequencia resolution. No Rust/WASM.
+> Scope: TypeScript, generated universe JSON, modular pose JSON, TypeScript movement recipes, SVG renderer, CLI-generated static files, and Sequencia resolution. No Rust/WASM.
 > Start: read `00-agent-brief.md` before applying these contracts.
 
 ## LLD-1: Domain Constants
@@ -219,13 +219,48 @@ A static Phase 3 Sequencia Notebook MVP will use the browser-safe domain layer f
 
 The universe JSON contains `pose_atoms`, `movements`, `sequences`, `rhythms`, and `lineages`. Each pose atom object must include the full fields from `CanonicalPose` or reference a source via `derived_from`. Movement objects must reference pose atoms.
 
-## LLD-10: Future Pattern-Language Contract
+After the Phase 2 pose authoring simplification, this file is a generated runtime read model. The CLI and browser-safe domain layer may continue to load it, but human movement composition edits should happen in TypeScript movement recipes and modular pose JSON.
+
+## LLD-10: Pose Authoring Compiler
+
+### Files
+
+`src/authoring/types.ts`
+`src/authoring/defineMovement.ts`
+`src/authoring/compileUniverse.ts`
+`src/authoring/build-universe-cli.ts`
+`src/authoring/movements/*.ts`
+`content/movements/poses/*.json`
+
+### Behavior Contract
+
+The authoring compiler must:
+
+1. Read modular pose JSON files containing only pose atom content.
+2. Read TypeScript movement recipes containing ordered movement-local checkpoints.
+3. Generate `content/movements/universe.json` in the existing `CapoeiraUniverse` shape.
+4. Derive `pose_interface.entry`, `pose_interface.through`, and `pose_interface.exit` from recipe sequence order.
+5. Derive reversible movement inverse pose interfaces by reversing the recipe sequence.
+6. Derive transition IDs and adjacent `from`/`to` pairs from recipe sequence order.
+7. Derive mirror movement stubs from `mirror_of` recipes without requiring authors to maintain mirror through arrays.
+8. Preserve or generate `Movement.pattern` metadata from recipe aliases, parity, stance checkpoints, movement refs, and explicit pattern steps.
+9. Keep movement-local required/optional checkpoint annotations out of global pose atom metadata.
+10. Validate technique grammar policies described in `../pose-authoring-simplification.md` before writing generated JSON.
+11. Validate the generated universe through `parseCapoeiraUniverseJson`.
+12. Provide a package script that fails if generated `content/movements/universe.json` differs from the committed file.
+
+### Do Not
+
+- Move rendering logic into the authoring compiler.
+- Require authors to hand-write inverse order, mirror order, or transition pairs.
+- Use a browser UI, parser, LLM provider, MediaPipe, database, or Rust/WASM in this compiler.
+
+## LLD-11: Future Pattern-Language Contract
 
 ### Status
 
 Phase 2 modeling aid. See [`specs/pattern-language.md`](../pattern-language.md).
 
-## LLD-11: Verification Commands
+## LLD-12: Verification Commands
 
-Use the repo's real package scripts: `npm test` for validation/resolution/purity, and `npm run render:readme` to refresh committed SVG artifacts.
-
+Use the repo's real package scripts. After the authoring simplification lands, verification must include generated universe freshness, validation/resolution/purity, and README artifact freshness. Until then, use `npm test` for validation/resolution/purity plus README artifact checks, and `npm run render:readme` to refresh committed SVG artifacts.

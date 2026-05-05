@@ -59,6 +59,19 @@ Phase 3 begins only after those README glossary rows are complete and shareable.
 
 ## Phase 2 Pending - README Movement Glossary Completion
 
+- [ ] 5A. Simplify pose/movement authoring before more glossary expansion
+  - [ ] 5A.1 Read `../pose-authoring-simplification.md` and keep the work CLI/filesystem-first
+  - [ ] 5A.2 Add `src/authoring/` types, `defineMovement`, `defineMirrorMovement`, and compiler scaffolding without changing runtime output
+  - [ ] 5A.3 Split pose atoms into modular JSON files under `content/movements/poses/`
+  - [ ] 5A.4 Add a build command that generates `content/movements/universe.json` and validates it through the existing schema
+  - [ ] 5A.5 Move simple support movements into TypeScript recipes first (`cocorinha`, `esquiva_de_lado`)
+  - [ ] 5A.6 Move `ginga`, `step_fienta`, `meia_lua_de_frente`, `queixada`, and `bencao` into recipes
+  - [ ] 5A.7 Generate pose interfaces, inverse interfaces, transitions, mirror stubs, and pattern metadata from recipes
+  - [ ] 5A.8 Add technique grammar policies for stance parity, grounded feet, ginga width, kick order, Bênção chamber, and double-load prevention
+  - [ ] 5A.9 Add regression tests proving the two correction commands are one-file recipe edits: Queixada has no right-leg step-in, and Meia Lua de Frente rendered CP5 is required
+  - [ ] 5A.10 Add generated universe freshness checking to local verification
+  - [ ] 5A.11 Do not add browser UI, animation, parser, LLM/ML provider, MediaPipe, database, Rust/WASM, or Movement Studio work
+
 - [ ] 6. Complete every blank README glossary row with real movement content
   - [ ] 6.1 `Martelo - front leg - land sideways`
   - [ ] 6.2 `Martelo - front leg - land back`
@@ -68,7 +81,7 @@ Phase 3 begins only after those README glossary rows are complete and shareable.
   - [ ] 6.6 `Armada`
   - [ ] 6.7 `Meia Lua de Compasso - two hands`
   - [ ] 6.8 `Meia Lua de Compasso - one hand`
-  - [ ] 6.9 For each row, update `content/movements/universe.json`, tests, README artifacts, and `specs/movement-glossary.md`
+  - [ ] 6.9 For each row, update modular pose JSON and TypeScript recipes, regenerate `content/movements/universe.json`, update tests, README artifacts, and `specs/movement-glossary.md`
   - [ ] 6.10 Do not add rendered placeholder rows for movements that are not implemented
 
 - [ ] 7. Resolve high-level glossary truth feedback before Phase 2 close

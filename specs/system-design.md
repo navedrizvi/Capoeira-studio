@@ -17,8 +17,9 @@ owner movement intent
   -> pattern-language sketch / notes
   -> structured MovementPattern metadata
   -> CP boundary selection
-  -> hand-authored CanonicalPose atoms
-  -> Movement pose_interface + stance metadata + optional transition annotations
+  -> modular CanonicalPose atom JSON
+  -> TypeScript MovementRecipe composition
+  -> generated Movement pose_interface + stance metadata + transition annotations
   -> TypeScript structural validation
   -> generic semantic validation
   -> ResolvedMovement
@@ -29,22 +30,33 @@ owner movement intent
   -> root README rendered movement glossary artifacts
 ```
 
-The current CLI uses one source file:
+The current CLI uses one runtime read-model file:
 
 ```text
 content/movements/universe.json
 ```
 
-Phase 2 continues to evolve this multi-movement universe while keeping the same local CLI/filesystem shape. The remaining Phase 2 product milestone is the root `README.md` movement glossary: every blank glossary row must become a real rendered CLI artifact. Phase 3 begins after that glossary is complete and focuses on the Sequencia Notebook MVP, not on ML, accounts, hosted backend, or broad app productionization.
+Phase 2 keeps the same local CLI/filesystem shape, but the pre-Phase 3 authoring target is now:
+
+```text
+content/movements/poses/*.json
+  + src/authoring/movements/*.ts
+  -> generated content/movements/universe.json
+```
+
+See `pose-authoring-simplification.md`. The generated universe remains committed so existing validation, rendering, README artifact generation, and future browser loading can continue to use one stable JSON read model. The remaining Phase 2 product milestone is the root `README.md` movement glossary: every blank glossary row must become a real rendered CLI artifact. Phase 3 begins after that glossary is complete and focuses on the Sequencia Notebook MVP, not on ML, accounts, hosted backend, or broad app productionization.
 
 ## Runtime Boundaries
 
 | Layer | Current Files | Responsibility |
 | --- | --- | --- |
 | Specs | `specs/` | Product and system contract. This file is the central architecture overview. |
-| Content | `content/movements/universe.json` | Filesystem source of truth for pose atoms, movements, sequencias, rhythms, and lineages. |
+| Pose Content | `content/movements/poses/*.json` | Human-authored anatomical pose atoms: joints, body contacts, stance, angles, labels, and intrinsic pose metadata. |
+| Movement Authoring | `src/authoring/movements/*.ts` | Human-authored movement recipes over pose atoms: ordered checkpoints, aliases, parity, support-movement references, and movement-local optionality. |
+| Generated Universe | `content/movements/universe.json` | Generated runtime read model for validation, CLI rendering, README artifacts, and later browser loading. |
 | Domain Types | `src/domain/types.ts` | Pure TypeScript domain vocabulary: pose atoms, movements, pattern metadata, sequencias, dialogues, rhythms, and lineages. |
 | Validation | `src/domain/schema.ts` | Structural validation, movement resolution, stance/parity checks, derived pose resolution, and sparse transition checks. |
+| Authoring Compiler | `src/authoring/` | Expands modular pose JSON and TypeScript movement recipes into the generated universe JSON. |
 | Sequencia Resolver | `src/domain/sequencia.ts` | Resolves ordered movement refs, validates stance compatibility, collapses connector stances, and records segment boundaries. |
 | Mirror Helpers | `src/domain/mirror.ts` | Builds runtime mirrored poses without authoring duplicate pose atoms. |
 | Projection | `src/render/project.ts` | Stable 3D-to-2D front-view projection across all resolved poses. |
@@ -68,7 +80,8 @@ It produces or updates:
 
 - `MovementPattern` metadata on movements.
 - `CanonicalPose` atoms.
-- `Movement.pose_interface` and sparse transition annotations.
+- `MovementRecipe` authoring records.
+- generated `Movement.pose_interface`, inverse metadata, mirror metadata, movement-local checkpoint annotations, and sparse transition annotations.
 - `Sequencia` records when multiple movement refs are composed.
 - Rendered movement and sequencia strips.
 
@@ -90,6 +103,8 @@ pattern step
   -> optional movement_ref
   -> optional canonical_pose_ref
   -> CP authoring decision
+  -> MovementRecipe checkpoint
+  -> generated pose_interface
 ```
 
 Phase 2 known pattern facts:
@@ -117,18 +132,45 @@ The CLI is the current runtime. There is no source browser app or server in Phas
 Normal tests render into system temp directories. Committed README preview artifacts are updated deliberately:
 
 ```bash
+npm run author:build
 npm run render:readme
 ```
+
+`author:build` is the target authoring command described in `pose-authoring-simplification.md`. Until that command exists, current agents still edit the existing universe JSON directly. After it lands, movement edits should happen in modular pose JSON or TypeScript movement recipes, then regenerate `content/movements/universe.json`.
 
 `render:readme` cleans the dedicated committed artifact directories before regenerating them, so stale SVG files are removed instead of lingering beside the current manifest.
 
 When CP count, CP order, output path, render logic, or movement content changes, agents must update:
 
-1. Source JSON / TypeScript code.
-2. Tests and integration expectations.
-3. Generated output artifacts when they are meant to be committed.
-4. The root README movement glossary render.
-5. This system design doc if the architecture or pipeline changed.
+1. Modular pose JSON and/or TypeScript movement recipes.
+2. Generated `content/movements/universe.json`.
+3. Tests and integration expectations.
+4. Generated output artifacts when they are meant to be committed.
+5. The root README movement glossary render.
+6. This system design doc if the architecture or pipeline changed.
+
+## Pose Authoring Simplification
+
+The runtime universe JSON is no longer the desired human authoring surface. The authoring model should separate the domain concerns:
+
+- Pose anatomy lives in modular JSON files.
+- Movement composition lives in TypeScript recipes.
+- The compiler derives pose interfaces, inverse order, transition pairs, rhythm counts, mirror stubs, and most pattern metadata.
+- Movement-local optionality and requiredness live on movement checkpoints, not on global pose atoms.
+
+This directly addresses the correction path from commit `b7424e0524e41f9f3f70e05def6c84d9c486f596`: removing one Queixada setup checkpoint or making one Meia Lua de Frente rendered CP required should be a one-file authoring edit, not manual updates across forward order, inverse order, transitions, mirror stubs, tests, and artifacts.
+
+The authoring compiler must keep the current renderer path boring:
+
+```text
+MovementRecipe[]
+  -> CapoeiraUniverse JSON
+  -> parseCapoeiraUniverseJson
+  -> resolveMovement / resolveSequencia
+  -> SVG renderer
+```
+
+Do not use this work to introduce a browser editor, parser, animation layer, ML assistance, or database.
 
 ## Movement Parameters
 
@@ -141,7 +183,8 @@ When CP count, CP order, output path, render logic, or movement content changes,
 Phase 2 should stay CLI-first and prove the domain model with multiple movements and explicit sequencia composition:
 
 ```text
-multi-movement universe
+modular pose JSON + TypeScript movement recipes
+  -> generated multi-movement universe
   -> structural validation
   -> stance/parity/reference validation
   -> movement composition metadata

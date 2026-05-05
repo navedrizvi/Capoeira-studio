@@ -14,12 +14,13 @@ The pipeline should treat it as:
 owner's abstract movement pattern
   -> pattern-language render
   -> canonical pose decisions
-  -> hand-authored universe JSON
+  -> modular pose JSON + TypeScript movement recipes
+  -> generated universe JSON
   -> TypeScript validation
   -> SVG pose strip
 ```
 
-This keeps the owner's "abstract algorithm" visible while still preserving the current hand-authored CP workflow.
+This keeps the owner's "abstract algorithm" visible while replacing expanded JSON editing with the authoring workflow in `../pose-authoring-simplification.md`.
 
 ## Phase 2 Movement Order
 
@@ -117,6 +118,6 @@ For Phase 2, the pattern language is a modeling aid and optional render target. 
 - an LLM provider
 - a pose editor
 - a video capture system
-- a replacement for hand-authored JSON
+- a replacement for mestre-reviewed pose atoms
 
 If implemented during Phase 2, keep it as explicit structured data plus a simple SVG renderer.

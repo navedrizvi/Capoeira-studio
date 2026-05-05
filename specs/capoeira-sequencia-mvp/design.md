@@ -4,13 +4,21 @@
 
 ## 0. Overview
 
-The beta MVP is a local TypeScript/SVG renderer for a hand-authored capoeira movement universe. It validates shared pose atoms plus movement functions that reference them, resolves a requested movement into a render view, projects each pose atom into a front-facing view, and writes static SVG plus HTML preview files to disk. The camera is treated as if it is looking at the stick figure's face.
+The beta MVP is a local TypeScript/SVG renderer for a capoeira movement universe. It validates shared pose atoms plus movement functions that reference them, resolves a requested movement into a render view, projects each pose atom into a front-facing view, and writes static SVG plus HTML preview files to disk. The camera is treated as if it is looking at the stick figure's face.
+
+The current CLI still reads `content/movements/universe.json`. The Phase 2 authoring simplification changes how that file is produced: pose anatomy should live in modular JSON files, movement composition should live in TypeScript recipes, and the universe JSON should be generated as the runtime read model.
 
 The Phase 2 design intentionally removes the v4 broad scope: no browser app, broad parser, relationship graph, Movement Studio, MediaPipe, WebM export, Rust/WASM, database, or ML runtime. Phase 3 may add the narrow Sequencia Notebook surface described below after the README glossary is complete.
 
 ## 1. Architecture
 
 ```text
+content/movements/poses/*.json + src/authoring/movements/*.ts
+        |
+        v
+authoring compiler
+        |
+        v
 content/movements/universe.json
         |
         v
@@ -37,7 +45,9 @@ static output directory
 
 | Boundary | Responsibility |
 | --- | --- |
-| Content JSON | Filesystem source of truth for pose atoms, movement functions, rhythm contracts, and lineage dialects |
+| Pose JSON | Human-authored pose atom content: joints, body contacts, stance, angles, labels, and intrinsic pose metadata |
+| Movement Recipes | Human-authored TypeScript movement composition: checkpoints, aliases, parity, support references, and movement-local optionality |
+| Generated Content JSON | Runtime read model for pose atoms, movement functions, rhythm contracts, and lineage dialects |
 | CLI | Parse arguments, read JSON, orchestrate validation, projection, rendering, and filesystem output |
 | Domain core | TypeScript types, validation, pose interfaces, and movement resolution |
 | Projection | Convert 3D canonical pose joints into normalized front-view 2D coordinates |
@@ -51,9 +61,20 @@ The beta implementation should stay small. The exact package layout can follow t
 ```text
 content/
   movements/
+    poses/
+      base.json
+      au.json
+      evasion.json
+      kicks.json
     universe.json
 
 src/
+  authoring/
+    types.ts
+    defineMovement.ts
+    compileUniverse.ts
+    build-universe-cli.ts
+    movements/
   cli.ts
   domain/
     types.ts
@@ -77,7 +98,9 @@ Do not add a monorepo, Hono server, browser-side loader, or `public/` source dir
 
 ### Domain Rule
 
-Pose is the universal connector. Store each canonical body configuration once as a top-level pose atom. Movements must reference those atoms by pose interface instead of embedding their own pose keyframes. A renderer may work with a resolved movement view, but persistent movement data must stay referential.
+Pose is the universal connector. Store each canonical body configuration once as a pose atom. Movements must reference those atoms by pose interface instead of embedding their own pose keyframes. A renderer may work with a resolved movement view, but persistent movement data must stay referential.
+
+After the authoring simplification, the generated universe JSON is referential runtime data. Humans should author pose anatomy in modular JSON files and movement composition in TypeScript recipes; the compiler emits the runtime `pose_interface`, inverse, mirror, transition, and pattern metadata.
 
 ### Capoeira Universe
 
@@ -183,7 +206,9 @@ pattern steps over front/back limb relations
   -> anatomical SVG strip
 ```
 
-This is a modeling layer, not a parser. If implemented, keep the first version as explicit structured metadata and a small static SVG renderer. It should help translate the owner's abstract algorithm into CPs without replacing hand-authored pose JSON.
+This is a modeling layer, not a parser. If implemented, keep the first version as explicit structured metadata and a small static SVG renderer. It should help translate the owner's abstract algorithm into CPs without replacing mestre-reviewed pose atoms.
+
+For the immediate authoring simplification, TypeScript movement recipes are the composition layer. They should preserve the owner's pattern-language intent while deriving the expanded JSON fields required by the existing runtime.
 
 Confirmed Phase 2 pattern corrections:
 
@@ -270,7 +295,7 @@ Recommended defaults:
 
 ## 7. CLI Output And Static Viewing
 
-The current beta does not run a local server. The CLI reads `content/movements/universe.json` from disk and writes a static output directory.
+The current beta does not run a local server. The CLI reads `content/movements/universe.json` from disk and writes a static output directory. After the authoring simplification, regenerate that JSON before rendering when pose content or movement recipes change.
 
 Default command:
 
@@ -295,7 +320,7 @@ output-movements/au/au/stick-figure/
   index.html
 ```
 
-The user opens the generated `index.html` directly. Editing Au still happens by changing JSON on disk.
+The user opens the generated `index.html` directly. After the authoring simplification, editing Au should happen by changing its modular pose JSON and/or TypeScript movement recipe, then regenerating the runtime universe JSON.
 
 README-visible output artifacts are intentionally refreshed with a dedicated render command, separate from normal integration tests. Normal tests write to temp directories; committed README preview SVGs update only when the agent runs the README render target after movement CPs, output paths, or SVG rendering change.
 
@@ -328,7 +353,7 @@ The top-level `.catch()` in `src/cli.ts` writes `Error: <message>` to stderr and
 
 ## 9. Phase 2 Success Criteria
 
-Phase 2 is successful when a fresh local run can render every implemented movement and the root `README.md` movement glossary has no blank rows from the active Phase 2 list. Each rendered row is generated from `content/movements/universe.json` and committed README artifacts are refreshed through `npm run render:readme`.
+Phase 2 is successful when pose authoring has been simplified per `../pose-authoring-simplification.md`, a fresh local run can render every implemented movement, and the root `README.md` movement glossary has no blank rows from the active Phase 2 list. Each rendered row is generated from `content/movements/universe.json` and committed README artifacts are refreshed through `npm run render:readme`.
 
 The Phase 1 Au-only five-panel target is historical context. The current Au row is the seven-panel ginga-entry/core-Au/ginga-exit strip.
 

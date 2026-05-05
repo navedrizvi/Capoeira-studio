@@ -19,7 +19,9 @@ owner's pattern sketch
   -> structured MovementPattern metadata
   -> optional pattern-language SVG render
   -> CP boundary decisions
-  -> hand-authored canonical pose atoms
+  -> modular canonical pose atom JSON
+  -> TypeScript movement recipe checkpoints
+  -> generated runtime pose interface
   -> movement or sequencia selection
   -> anatomical SVG strip
 ```
@@ -62,6 +64,8 @@ Some pattern steps are moves themselves. Preserve this structurally:
 | `queixada` | CP3 | `esquiva_de_lado` |
 
 Structured metadata should use `MovementPattern.steps[].movement_ref`, not prose-only notes.
+
+During the Phase 2 pose authoring simplification, `MovementPattern` metadata should be generated from TypeScript movement recipes where practical. The pattern layer remains upstream of canonical poses, but humans should not hand-maintain a duplicate movement order in JSON when the recipe already states the ordered checkpoints.
 
 ## Renderer Idea
 
