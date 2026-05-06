@@ -5,8 +5,8 @@ export default defineVariantMovement({
   name: 'Ginga (Cocorinha)',
   variant_of: 'ginga',
   replace: [
-    { ordinal: 2, checkpoint: { pose: 'COCORINHA', action: 'paralela', movement_ref: 'cocorinha', transition: { momentum: 'maintaining' } } },
-    { ordinal: 4, checkpoint: { pose: 'COCORINHA', action: 'paralela', transition: { momentum: 'maintaining' } } },
+    { ordinal: 2, checkpoint: { pose: 'COCORINHA', action: 'paralela', movement_ref: 'cocorinha' } },
+    { ordinal: 4, checkpoint: { pose: 'COCORINHA', action: 'paralela' } },
   ],
   aliases: ['Ginga Cocorinha'],
   description: {

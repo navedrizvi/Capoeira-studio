@@ -25,12 +25,12 @@ export default defineMovement({
     },
     { pose: 'CROSS_STEP_RIGHT_TO_LEFT', action: 'cross_step', transition: { momentum: 'maintaining' } },
     { pose: 'KICK_LOAD_OPPOSITE_HIP', action: 'load', transition: { momentum: 'maintaining' } },
-    { pose: 'KICK_IMPACT_HORIZONTAL_ARC', action: 'impact', transition: { momentum: 'maintaining' } },
+    { pose: 'KICK_IMPACT_HORIZONTAL_ARC', action: 'impact', transition: { momentum: 'maintaining', motion: { kind: 'limb_arc', limb: 'left_leg', direction: 'clockwise', arc_position: 180 } } },
     {
       pose: 'KICK_PEAK_HORIZONTAL_ARC',
       action: 'arc_peak',
-      transition: { momentum: 'maintaining' },
+      transition: { momentum: 'maintaining', motion: { kind: 'limb_arc', limb: 'left_leg', direction: 'clockwise', arc_position: 90 } },
     },
-    { pose: 'GINGA_LLB', action: 'base_exit', transition: { momentum: 'recovering' } },
+    { pose: 'GINGA_LLB', action: 'base_exit', transition: { momentum: 'recovering', motion: { kind: 'limb_arc', limb: 'left_leg', direction: 'clockwise', arc_position: 45 } }, final_motion: { kind: 'limb_arc', limb: 'left_leg', direction: 'clockwise', arc_position: 270 } },
   ],
 });

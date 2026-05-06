@@ -13,7 +13,7 @@
     "author:storyboard": "npm run build --silent && node dist/src/authoring/storyboard-cli.js",
     "author:preview": "npm run build --silent && node dist/src/authoring/preview-cli.js",
     "test": "npm run test:pure && npm run author:check && npm run check:artifacts-fresh",
-    "test:pure": "npm run build && node --test dist/tests",
+    "test:pure": "npm run build && node --test dist/tests/*.test.js",
     "test:integration": "npm run build && node --test dist/tests/cli.test.js",
     "check:artifacts-fresh": "npm run build --silent && node scripts/check-readme-artifacts-fresh.mjs",
     "cli": "npm run build --silent && node dist/src/cli.js",

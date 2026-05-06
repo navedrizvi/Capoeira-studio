@@ -17,9 +17,9 @@ export default defineMovement({
   },
   sequence: [
     { pose: 'GINGA_RLB', action: 'base_entry' },
-    { pose: 'PARALELA', action: 'paralela', transition: { momentum: 'maintaining' } },
-    { pose: 'GINGA_LLB', action: 'opposite_base', transition: { momentum: 'maintaining' } },
-    { pose: 'PARALELA', action: 'paralela', transition: { momentum: 'maintaining' } },
-    { pose: 'GINGA_RLB', action: 'base_exit', transition: { momentum: 'maintaining' } },
+    { pose: 'PARALELA', action: 'paralela', transition: { momentum: 'maintaining', motion: { kind: 'lateral', direction: 'right' } } },
+    { pose: 'GINGA_LLB', action: 'opposite_base', transition: { momentum: 'maintaining', motion: { kind: 'lateral', direction: 'right' } } },
+    { pose: 'PARALELA', action: 'paralela', transition: { momentum: 'maintaining', motion: { kind: 'lateral', direction: 'left' } } },
+    { pose: 'GINGA_RLB', action: 'base_exit', transition: { momentum: 'maintaining', motion: { kind: 'lateral', direction: 'left' } } },
   ],
 });

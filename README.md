@@ -117,9 +117,9 @@ Keep these rules close:
 - Keep optional and variation annotations movement-local when they only apply to one checkpoint.
 - Add or update tests when changing compiler behavior, validations, or movement composition.
 
-Phase 2 expanded the universe to include `Ginga`, `Meia Lua de Frente`, `Queixada`, `Cocorinha`, `Esquiva de Lado`, `Step Fienta`, `Step Fienta - Step Forward`, `Au de uma mão`, `Au sem mão`, and `Bênção`. It now continues by completing the blank README glossary rows for the four Martelo variants, Chapa, Armada, and the two Meia Lua de Compasso variants.
-
 ## Movement Glossary
+
+Orthodox stance (RLB):
 
 | Movement | Render |
 | --- | --- |
@@ -142,3 +142,19 @@ Phase 2 expanded the universe to include `Ginga`, `Meia Lua de Frente`, `Queixad
 | Armada |  |
 | Meia Lua de Compasso - two hands |  |
 | Meia Lua de Compasso - one hand |  |
+
+Southpaw stance (LFB)- read right to left:
+
+| Movement | Render |
+| --- | --- |
+| Ginga (Paralela) | <img src="output-movements/ginga_left/test-runs/cli-strip/ginga_left-front-strip.svg" alt="Ginga Paralela (left) front pose strip"> |
+| Ginga (Cocorinha) | <img src="output-movements/ginga_cocorinha_left/test-runs/cli-strip/ginga_cocorinha_left-front-strip.svg" alt="Ginga Cocorinha (left) front pose strip"> |
+| Au | <img src="output-movements/au_left/test-runs/cli-strip/au_left-front-strip.svg" alt="Au (left) front pose strip"> |
+| Au de uma mão | <img src="output-movements/au_de_uma_mao_left/test-runs/cli-strip/au_de_uma_mao_left-front-strip.svg" alt="Au de uma mão (left) front pose strip"> |
+| Au sem mão | <img src="output-movements/au_sem_mao_left/test-runs/cli-strip/au_sem_mao_left-front-strip.svg" alt="Au sem mão (left) front pose strip"> |
+| Meia Lua de Frente | <img src="output-movements/meia_lua_de_frente_left/test-runs/cli-strip/meia_lua_de_frente_left-front-strip.svg" alt="Meia Lua de Frente (left) front pose strip"> |
+| Esquiva de Lado | <img src="output-movements/esquiva_de_lado_left/test-runs/cli-strip/esquiva_de_lado_left-front-strip.svg" alt="Esquiva de Lado (left) front pose strip"> |
+| Step Fienta | <img src="output-movements/step_fienta_left/test-runs/cli-strip/step_fienta_left-front-strip.svg" alt="Step Fienta (left) front pose strip"> |
+| Step Fienta - Step Forward | <img src="output-movements/step_fienta_step_forward_left/test-runs/cli-strip/step_fienta_step_forward_left-front-strip.svg" alt="Step Fienta Step Forward (left) front pose strip"> |
+| Queixada | <img src="output-movements/queixada_left/test-runs/cli-strip/queixada_left-front-strip.svg" alt="Queixada (left) front pose strip"> |
+| Bênção | <img src="output-movements/bencao_left/test-runs/cli-strip/bencao_left-front-strip.svg" alt="Bencao (left) front pose strip"> |

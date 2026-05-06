@@ -101,36 +101,36 @@ export type ActionPhase = 'entry' | 'setup' | 'load' | 'peak' | 'impact' | 'reco
 
 export const ACTION_VOCABULARY = {
   // entry
-  base_entry:       { phase: 'entry' as ActionPhase },
-  paralela:         { phase: 'entry' as ActionPhase },
-  opposite_base:    { phase: 'entry' as ActionPhase },
+  base_entry:       { phase: 'entry' },
+  paralela:         { phase: 'entry' },
+  opposite_base:    { phase: 'entry' },
   // setup
-  finta:            { phase: 'setup' as ActionPhase },
-  esquiva:          { phase: 'setup' as ActionPhase },
-  evasion:          { phase: 'setup' as ActionPhase },
-  cross_step:       { phase: 'setup' as ActionPhase },
-  hand_entry:       { phase: 'setup' as ActionPhase },
-  aerial_entry:     { phase: 'setup' as ActionPhase },
+  finta:            { phase: 'setup' },
+  esquiva:          { phase: 'setup' },
+  evasion:          { phase: 'setup' },
+  cross_step:       { phase: 'setup' },
+  hand_entry:       { phase: 'setup' },
+  aerial_entry:     { phase: 'setup' },
   // load
-  load:             { phase: 'load' as ActionPhase },
-  chamber:          { phase: 'load' as ActionPhase },
-  lift:             { phase: 'load' as ActionPhase },
+  load:             { phase: 'load' },
+  chamber:          { phase: 'load' },
+  lift:             { phase: 'load' },
   // peak
-  arc_peak:         { phase: 'peak' as ActionPhase },
-  one_hand_peak:    { phase: 'peak' as ActionPhase },
-  aerial_peak:      { phase: 'peak' as ActionPhase },
-  inversion:        { phase: 'peak' as ActionPhase },
+  arc_peak:         { phase: 'peak' },
+  one_hand_peak:    { phase: 'peak' },
+  aerial_peak:      { phase: 'peak' },
+  inversion:        { phase: 'peak' },
   // impact
-  impact:           { phase: 'impact' as ActionPhase },
-  follow_through:   { phase: 'impact' as ActionPhase },
+  impact:           { phase: 'impact' },
+  follow_through:   { phase: 'impact' },
   // recovery
-  recovery:         { phase: 'recovery' as ActionPhase },
-  hand_exit:        { phase: 'recovery' as ActionPhase },
-  one_hand_exit:    { phase: 'recovery' as ActionPhase },
-  aerial_exit:      { phase: 'recovery' as ActionPhase },
-  recovery_step:    { phase: 'recovery' as ActionPhase },
+  recovery:         { phase: 'recovery' },
+  hand_exit:        { phase: 'recovery' },
+  one_hand_exit:    { phase: 'recovery' },
+  aerial_exit:      { phase: 'recovery' },
+  recovery_step:    { phase: 'recovery' },
   // exit
-  base_exit:        { phase: 'exit' as ActionPhase },
+  base_exit:        { phase: 'exit' },
 } as const satisfies Record<string, { phase: ActionPhase }>;
 
 export type MovementAction = keyof typeof ACTION_VOCABULARY;
@@ -177,7 +177,34 @@ export type Transition = {
   description?: string;
   momentum?: Momentum;
   rhythm_count?: number | null;
+  motion?: MotionAnnotation;
 };
+
+/**
+ * Describes motion happening between two checkpoints.
+ *
+ * Pure domain concept — no render concerns. Each kind is a typed
+ * transformation over a region of the body during the transition interval.
+ * This is the abstraction 3D will extend: `lateral` becomes a translation
+ * vector, `spin` a rotation around the body's up-axis, `limb_arc` a rotation
+ * of a limb chain around its anchor. For now, 2D front-view rendering is
+ * enough, so directions are:
+ *
+ * - `lateral.direction` — from the figure's own perspective ('right' = the
+ *   figure's own right side, i.e. viewer's left in a front view).
+ * - `spin.direction` — rotation around the figure's vertical axis, as seen
+ *   looking down from above ('clockwise' = figure turns to its own right).
+ * - `limb_arc.direction` — rotation of the limb as rendered in the current
+ *   view (front view: 'clockwise' is screen-clockwise). When 3D lands, this
+ *   will carry an axis vector instead.
+ */
+export type MotionAnnotation =
+  | { kind: 'lateral'; direction: 'left' | 'right' }
+  | { kind: 'spin'; direction: 'clockwise' | 'counter_clockwise' }
+  | { kind: 'limb_arc'; limb: MotionLimb; direction: 'clockwise' | 'counter_clockwise'; arc_position?: number }
+  | { kind: 'linear'; angle_degrees: number; limb?: MotionLimb };
+
+export type MotionLimb = 'left_leg' | 'right_leg' | 'left_arm' | 'right_arm';
 
 export type MovementDescription = {
   intent: string;
@@ -194,6 +221,7 @@ export type MovementCheckpointAnnotation = {
   markers: PoseMarker[];
   movement_ref?: MovementId;
   label?: string;
+  display_motion?: MotionAnnotation;
 };
 
 export type MovementParameters = {
@@ -217,6 +245,25 @@ export type Movement = {
   transitions?: Transition[];
   checkpoint_annotations?: MovementCheckpointAnnotation[];
   description?: MovementDescription;
+  weight_trajectory?: WeightTrajectory;
+};
+
+/**
+ * Movement-level summary of the body's motion, derived from transitions.
+ * Pure read model — never hand-authored; always computed from `transitions[*].motion`.
+ *
+ * `net_lateral` / `net_spin`: cumulative direction (left+1/right-1 etc. then sign).
+ * `phases`: contiguous runs of transitions sharing the same motion kind + direction
+ *   (and limb, for `limb_arc`). Ordinals are 1-based CP numbers.
+ */
+export type WeightTrajectory = {
+  net_lateral: 'left' | 'right' | 'neutral';
+  net_spin: 'clockwise' | 'counter_clockwise' | 'none';
+  phases: Array<{
+    from_ordinal: number;
+    to_ordinal: number;
+    motion: MotionAnnotation;
+  }>;
 };
 
 export type ResolvedMovement = Movement & {

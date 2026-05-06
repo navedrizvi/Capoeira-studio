@@ -1,0 +1,86 @@
+{
+  "id": "queixada_left",
+  "name": "Queixada (left)",
+  "renderer": "stick-figure-svg",
+  "output_mode": "strip",
+  "generated_views": [
+    "front"
+  ],
+  "cp_order": "reverse",
+  "domain_contract": "pose_atoms -> reversible_movement_function -> resolved_render_view",
+  "projection_scope": "global_universe",
+  "pose_atoms": [
+    {
+      "id": "GINGA_LLB_MIRROR",
+      "ordinal": 7,
+      "slug": "queixada_left-cp7-ginga-llb-mirror",
+      "label": "Ginga (right leg back)",
+      "role": "ginga_stance",
+      "files": {}
+    },
+    {
+      "id": "KICK_PEAK_HORIZONTAL_ARC_MIRROR",
+      "ordinal": 6,
+      "slug": "queixada_left-cp6-kick-peak-horizontal-arc-mirror",
+      "label": "queixada arc",
+      "role": "kick_peak",
+      "files": {}
+    },
+    {
+      "id": "KICK_IMPACT_HORIZONTAL_ARC_MIRROR",
+      "ordinal": 5,
+      "slug": "queixada_left-cp5-kick-impact-horizontal-arc-mirror",
+      "label": "Queixada impact",
+      "role": "kick_start",
+      "files": {}
+    },
+    {
+      "id": "KICK_LOAD_OPPOSITE_HIP_MIRROR",
+      "ordinal": 4,
+      "slug": "queixada_left-cp4-kick-load-opposite-hip-mirror",
+      "label": "Queixada loading",
+      "role": "kick_start",
+      "files": {}
+    },
+    {
+      "id": "CROSS_STEP_RIGHT_TO_LEFT_MIRROR",
+      "ordinal": 3,
+      "slug": "queixada_left-cp3-cross-step-right-to-left-mirror",
+      "label": "Queixada cross step (left leg step forward)",
+      "role": "kick_prepare",
+      "files": {}
+    },
+    {
+      "id": "ESQUIVA_DE_LADO_MIRROR",
+      "ordinal": 2,
+      "slug": "queixada_left-cp2-esquiva-de-lado-mirror",
+      "label": "Esquiva de Lado",
+      "role": "evasion",
+      "files": {}
+    },
+    {
+      "id": "GINGA_RLB_MIRROR",
+      "ordinal": 1,
+      "slug": "queixada_left-cp1-ginga-rlb-mirror",
+      "label": "Ginga (left leg back)",
+      "role": "ginga_stance",
+      "files": {}
+    }
+  ],
+  "strips": {
+    "front": "queixada_left-front-strip.svg"
+  },
+  "movement_id": "queixada_left",
+  "movement_name": "Queixada (left)",
+  "pose_interface": {
+    "entry": "GINGA_RLB",
+    "through": [
+      "ESQUIVA_DE_LADO",
+      "CROSS_STEP_RIGHT_TO_LEFT",
+      "KICK_LOAD_OPPOSITE_HIP",
+      "KICK_IMPACT_HORIZONTAL_ARC",
+      "KICK_PEAK_HORIZONTAL_ARC"
+    ],
+    "exit": "GINGA_LLB"
+  }
+}

@@ -2,7 +2,7 @@
 
 ## Active Scope
 
-**Phase 2 is the only active phase.** Phase 2.5, Phase 4, and all "Later" sections exist for continuity and planning. **Do not start them without owner greenlight.** If an agent lands in this file, finish Phase 2 work first.
+**Phase 2 is the only active phase.** Phase 2.5, Phase 4, Phase 5, and all "Later" sections exist for continuity and planning. **Do not start them without owner greenlight.** If an agent lands in this file, finish Phase 2 work first.
 
 ## Phase 2 — Glossary Completion
 
@@ -10,6 +10,9 @@
 
 - [x] Pose modifier grammar: extend `derived_from` with typed `modifiers: PoseModifier[]`. See `archive/llm-authoring-handoff.md` §5.2.
 - [x] Anatomical pose-atom renames (`Q_CP3` → `CROSS_STEP_RIGHT_TO_LEFT`, etc.). See `archive/llm-authoring-handoff.md` §5.3.
+
+- [x] using intelligent model like opus4.7 do a deep review of the source
+  code/core logic and composition before moving - make sure no duplication and redundancies
 
 ### New Movements
 
@@ -205,6 +208,35 @@ Starts after Phase 2 glossary is complete. NOT in scope: ML, accounts, backend, 
 - [ ] Verify with existing Phase 2 validators. Render. Update glossary.
 - [ ] Write up the workflow in `docs/capoeira_feedback_<date>.md` — how long it took, what broke, what the capture quality felt like vs hand-authoring.
 - **Done when:** Martelo renders in README, Phase 2 glossary row filled, retrospective written.
+
+## Phase 5 — Rust/WASM Domain Kernel Exploration (NOT ACTIVE)
+
+> **Do not start without owner greenlight.** This is a learning and performance exploration for after Phase 2.5, and preferably after Phase 4 has real captured-track workloads. It is **not** a wholesale port. TypeScript remains the authoring recipe language, compiler orchestration layer, CLI/browser shell, and SVG renderer unless measured bottlenecks prove otherwise.
+>
+> Rationale: at the current glossary scale, domain resolution and projection are already tiny costs. Rust becomes interesting when the project has heavier pure-domain work: 3D transforms, skeleton validation, ground-contact derivation, captured-track canonicalization, filtering, interpolation, and batch diagnostics over many frames.
+
+### T5.A — Boundary decision memo
+
+- [ ] Write `docs/rust-domain-kernel.md` describing the intended boundary: pure deterministic domain math only, no authoring recipe DSL, no rendered-figure changes.
+- [ ] List candidate Rust-owned functions: pose mirroring, root transforms, view projection, projection-box computation, bone-length measurement, ground-contact derivation, PoseTrack canonicalization, smoothing/filtering, and interpolation.
+- [ ] List non-goals: porting `src/authoring/movements/*.ts`, replacing `compileUniverse.ts`, replacing the SVG renderer, or changing `content/movements/universe.json`.
+- **Done when:** the memo makes the Rust boundary boringly explicit and leaves Phase 2/3/4 behavior untouched.
+
+### T5.B — Golden-test Rust sidecar spike
+
+- **Depends on:** T5.A.
+- [ ] Create a Rust crate or sidecar prototype that reads the committed `universe.json` and implements a tiny pure subset: mirror pose, compute projection box, and project front view.
+- [ ] Add golden tests against existing TypeScript output for every current pose atom. Front-view output must remain bit-for-bit compatible after agreed rounding.
+- [ ] Keep integration file-based/CLI-first. Do not introduce WASM until browser reuse is needed.
+- **Done when:** `npm test` remains green, Rust tests are green, and the prototype changes no rendered artifacts.
+
+### T5.C — Capture workload benchmark
+
+- **Depends on:** Phase 4 fixture data and T5.B.
+- [ ] Benchmark TypeScript vs Rust on real or fixture `PoseTrack` data for canonicalization, retargeting, filtering, interpolation, skeleton validation, and ground-contact diagnostics.
+- [ ] Compare whole-pipeline latency, not just inner-loop math. Include JSON/FFI/WASM boundary costs.
+- [ ] Decide whether Rust should stay a learning sidecar, become a CLI helper, or become a shared WASM domain kernel.
+- **Done when:** a short benchmark note justifies one path with measured numbers.
 
 ## Later
 

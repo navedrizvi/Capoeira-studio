@@ -17,10 +17,10 @@ const EXPECTED_MOVEMENT_POSE_ORDERS = new Map<string, string[]>([
     recipe.id,
     recipe.sequence.map((checkpoint) => checkpoint.pose),
   ]),
-  ...mirrorRecipes.map((recipe): [string, string[]] => {
+  ...mirrorRecipes.flatMap((recipe): [string, string[]][] => {
     const source = movementRecipes.find((candidate) => candidate.id === recipe.mirror_of);
-    assert.ok(source, `missing source recipe ${recipe.mirror_of}`);
-    return [recipe.id, source.sequence.map((checkpoint) => `${checkpoint.pose}_MIRROR`)];
+    if (!source) return []; // mirror of a variant — validated via universe resolution
+    return [[recipe.id, source.sequence.map((checkpoint) => `${checkpoint.pose}_MIRROR`)]];
   }),
 ]);
 
@@ -206,6 +206,8 @@ function poseHeight(pose: { joints: Record<string, { y: number }> }): number {
 
 test('structural universe parser supports cyclic oscillation movements', async () => {
   const raw = JSON.parse(await readFile('content/movements/universe.json', 'utf8')) as any;
+  // Remove mirrors that reference the movement we're replacing to avoid broken mirror_of refs
+  raw.movements = raw.movements.filter((m: any) => m.mirror_of !== 'au');
   raw.movements[0] = {
     id: 'cyclic_test',
     name: 'Cyclic Test',

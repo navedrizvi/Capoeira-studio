@@ -1,0 +1,86 @@
+{
+  "id": "meia_lua_de_frente_left",
+  "name": "Meia Lua de Frente (left)",
+  "renderer": "stick-figure-svg",
+  "output_mode": "strip",
+  "generated_views": [
+    "front"
+  ],
+  "cp_order": "reverse",
+  "domain_contract": "pose_atoms -> reversible_movement_function -> resolved_render_view",
+  "projection_scope": "global_universe",
+  "pose_atoms": [
+    {
+      "id": "GINGA_RLB_MIRROR",
+      "ordinal": 7,
+      "slug": "meia_lua_de_frente_left-cp7-ginga-rlb-mirror",
+      "label": "Ginga (left leg back)",
+      "role": "ginga_stance",
+      "files": {}
+    },
+    {
+      "id": "MLF_CP5_MIRROR",
+      "ordinal": 6,
+      "slug": "meia_lua_de_frente_left-cp6-mlf-cp5-mirror",
+      "label": "Meia Lua landing",
+      "role": "kick_recovery",
+      "files": {}
+    },
+    {
+      "id": "EXTENDED_LEFT_LEG_FOLLOW_THROUGH_MIRROR",
+      "ordinal": 5,
+      "slug": "meia_lua_de_frente_left-cp5-extended-left-leg-follow-through-mirror",
+      "label": "Meia Lua side extension",
+      "role": "kick_follow_through",
+      "files": {}
+    },
+    {
+      "id": "CHAMBER_LEFT_KNEE_FORWARD_MIRROR",
+      "ordinal": 4,
+      "slug": "meia_lua_de_frente_left-cp4-chamber-left-knee-forward-mirror",
+      "label": "Meia Lua leg lift",
+      "role": "kick_start",
+      "files": {}
+    },
+    {
+      "id": "MLF_CP4_MIRROR",
+      "ordinal": 3,
+      "slug": "meia_lua_de_frente_left-cp3-mlf-cp4-mirror",
+      "label": "Meia Lua de Frente arc",
+      "role": "kick_peak",
+      "files": {}
+    },
+    {
+      "id": "STANDING_PARALLEL_PRE_KICK_MIRROR",
+      "ordinal": 2,
+      "slug": "meia_lua_de_frente_left-cp2-standing-parallel-pre-kick-mirror",
+      "label": "left leg step in",
+      "role": "kick_prepare",
+      "files": {}
+    },
+    {
+      "id": "GINGA_RLB_MIRROR",
+      "ordinal": 1,
+      "slug": "meia_lua_de_frente_left-cp1-ginga-rlb-mirror",
+      "label": "Ginga (left leg back)",
+      "role": "ginga_stance",
+      "files": {}
+    }
+  ],
+  "strips": {
+    "front": "meia_lua_de_frente_left-front-strip.svg"
+  },
+  "movement_id": "meia_lua_de_frente_left",
+  "movement_name": "Meia Lua de Frente (left)",
+  "pose_interface": {
+    "entry": "GINGA_RLB",
+    "through": [
+      "STANDING_PARALLEL_PRE_KICK",
+      "MLF_CP4",
+      "CHAMBER_LEFT_KNEE_FORWARD",
+      "EXTENDED_LEFT_LEG_FOLLOW_THROUGH",
+      "MLF_CP5"
+    ],
+    "exit": "GINGA_RLB"
+  }
+}

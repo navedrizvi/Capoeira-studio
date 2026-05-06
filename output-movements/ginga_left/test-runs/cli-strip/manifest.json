@@ -1,0 +1,68 @@
+{
+  "id": "ginga_left",
+  "name": "Ginga (left)",
+  "renderer": "stick-figure-svg",
+  "output_mode": "strip",
+  "generated_views": [
+    "front"
+  ],
+  "cp_order": "reverse",
+  "domain_contract": "pose_atoms -> reversible_movement_function -> resolved_render_view",
+  "projection_scope": "global_universe",
+  "pose_atoms": [
+    {
+      "id": "GINGA_RLB_MIRROR",
+      "ordinal": 5,
+      "slug": "ginga_left-cp5-ginga-rlb-mirror",
+      "label": "Ginga (left leg back)",
+      "role": "ginga_stance",
+      "files": {}
+    },
+    {
+      "id": "PARALELA_MIRROR",
+      "ordinal": 4,
+      "slug": "ginga_left-cp4-paralela-mirror",
+      "label": "upright parallel base",
+      "role": "step_feint",
+      "files": {}
+    },
+    {
+      "id": "GINGA_LLB_MIRROR",
+      "ordinal": 3,
+      "slug": "ginga_left-cp3-ginga-llb-mirror",
+      "label": "Ginga (right leg back)",
+      "role": "ginga_stance",
+      "files": {}
+    },
+    {
+      "id": "PARALELA_MIRROR",
+      "ordinal": 2,
+      "slug": "ginga_left-cp2-paralela-mirror",
+      "label": "upright parallel base",
+      "role": "step_feint",
+      "files": {}
+    },
+    {
+      "id": "GINGA_RLB_MIRROR",
+      "ordinal": 1,
+      "slug": "ginga_left-cp1-ginga-rlb-mirror",
+      "label": "Ginga (left leg back)",
+      "role": "ginga_stance",
+      "files": {}
+    }
+  ],
+  "strips": {
+    "front": "ginga_left-front-strip.svg"
+  },
+  "movement_id": "ginga_left",
+  "movement_name": "Ginga (left)",
+  "pose_interface": {
+    "entry": "GINGA_RLB",
+    "through": [
+      "PARALELA",
+      "GINGA_LLB",
+      "PARALELA"
+    ],
+    "exit": "GINGA_RLB"
+  }
+}

@@ -48,7 +48,7 @@ export type PoseAtomsFile = {
 };
 
 export type CheckpointTransitionInput =
-  & Partial<Pick<Transition, 'id' | 'description' | 'rhythm_count'>>
+  & Partial<Pick<Transition, 'id' | 'description' | 'rhythm_count' | 'motion'>>
   & { momentum?: Momentum };
 
 export type MovementCheckpoint = {
@@ -57,7 +57,18 @@ export type MovementCheckpoint = {
   required?: boolean;
   optional_reason?: string;
   movement_ref?: MovementId;
+  /**
+   * Describes the transition ARRIVING at this checkpoint (from the previous one).
+   *
+   * RENDERING RULE: The arrow renders on the PREVIOUS panel (the source panel),
+   * not on this checkpoint's panel. So to show an arrow on CP3's rendered panel,
+   * put `transition` on CP4 (the next checkpoint in the sequence).
+   *
+   * Why: the compiler stores `sequence[N].transition` as `transitions[N-1]`,
+   * and the renderer draws `transitions[index]` on `panel[index]`.
+   */
   transition?: CheckpointTransitionInput;
+  final_motion?: CheckpointTransitionInput['motion'];
   markers?: PoseMarker[];
   label?: string;
   notes?: string;

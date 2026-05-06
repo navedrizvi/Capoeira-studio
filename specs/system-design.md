@@ -131,14 +131,17 @@ npm test                          # Front-end + back-end + freshness
 - **Stance is the composition connector.** `start_end_parity` is the type signature for sequencia composition.
 - **The IR is committed.** Freshness-checked. Back-end never touches source files.
 - **Refactors don't change renders.** The back-end's output is the compatibility surface.
+- **Transition `motion` renders on the PREVIOUS panel.** The `transition` field on checkpoint N describes the motion arriving at N. The compiler stores it as `transitions[N-1]`. The renderer draws `transitions[i]` on `panel[i]`. **To show an arrow on CP3, put `transition.motion` on CP4 in the recipe sequence.** This is not a bug — it's the semantic contract: a transition belongs to the edge between two poses, indexed by the source.
 
 
-## Forward: 3D Domain + Kinesthetic Authoring
+## Forward: 3D Domain + Kinesthetic Authoring + Rust
 
-Two upcoming phases are designed but NOT yet active. Agents touching renderer, projector, schema, or pose-atom code should know they exist so new work aligns with the planned shape.
+Upcoming phases are designed but NOT yet active. Agents touching renderer, projector, schema, pose-atom code, or capture code should know they exist so new work aligns with the planned shape.
 
 **Phase 2.5 — 3D Domain Formalization.** The domain is nominally 3D (`Vec3` on every joint) but effectively 2D (`project.ts` ignores `z`, `MovementParameters.view` has one case, no world frame, no anthropometric canon). Phase 2.5 adds: a `WORLD_FRAME` constant (+X right, +Y up, +Z toward viewer, floor y=0), an optional pelvis `root: { translation, yaw_deg }` on `CanonicalPose`, a `CANONICAL_SKELETON` bone-ratio constant, a view-aware `project.ts` (`front | side | three_quarter | top`), a `PoseProvenance` value object on `CanonicalPose`, and a derived-ground-contact service. Invariant: front-view renders stay bit-for-bit identical. See `tasks.md` §Phase 2.5 for atomic tasks (T2.5.A–T2.5.J).
 
 **Phase 4 — Kinesthetic Authoring.** A new bounded context (`src/capture/`) that ingests sensor data (MediaPipe MVP, IMU suit later) → canonicalized `PoseTrack` → author-marked checkpoints → `AuthoredPoseAtom[]` feeding the existing compiler. **The IR does not change.** Capture is purely a new front-end for pose-atom authoring. Rationale: hand-placing 15 × 3 numbers per pose doesn't scale past the current glossary; capture delegates geometry to the body while the author retains semantic ownership (what's the peak, what's the load).
+
+**Phase 5 — Rust/WASM Domain Kernel Exploration.** A possible later Rust layer is a bounded pure-domain kernel, not a rewrite. TypeScript should remain the recipe authoring language, compiler orchestration layer, CLI/browser shell, and SVG renderer unless benchmarks prove otherwise. Candidate Rust ownership is the math-heavy, deterministic domain surface that Phase 2.5 and Phase 4 make more substantial: pose mirroring, root transforms, view projection, projection boxes, skeleton/bone validation, derived ground contacts, captured-track canonicalization, smoothing/filtering, interpolation, and batch diagnostics. The first integration should be a golden-tested sidecar over `universe.json`; WASM only becomes relevant when the browser needs to share the same kernel.
 
 Rationale and target contracts: `../docs/capoeira_feedback_5_5.md`.

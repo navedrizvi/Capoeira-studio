@@ -30,6 +30,7 @@ export function compileUniverse(input: CompileUniverseInput): CompiledUniverseJs
   assertUniqueIds(input.movements, 'movement recipes');
 
   const rawPoseById = new Map(input.poseAtoms.map((pose) => [pose.id, pose]));
+  const stanceByPoseId = new Map(input.poseAtoms.map((pose) => [pose.id, pose.stance]));
   const normalRecipes = input.movements.filter((m): m is MovementRecipe => m.type === 'movement');
   const variantRecipes = input.movements.filter((m): m is VariantMovementRecipe => m.type === 'variant');
   const mirrorRecipes = input.movements.filter((m): m is MirrorMovementRecipe => m.type === 'mirror');
@@ -38,12 +39,12 @@ export function compileUniverse(input: CompileUniverseInput): CompiledUniverseJs
     validateRecipeShape(recipe, rawPoseById);
   }
 
-  const compiledMovements = normalRecipes.map((recipe) => compileMovementRecipe(recipe));
+  const compiledMovements = normalRecipes.map((recipe) => compileMovementRecipe(recipe, stanceByPoseId));
   const compiledById = new Map(compiledMovements.map((m) => [m.id, m]));
   const baseRecipes = new Map(normalRecipes.map((r) => [r.id, r]));
 
   const variantMovements = variantRecipes.map((recipe) => {
-    const compiled = compileVariantMovement(recipe, compiledById, baseRecipes);
+    const compiled = compileVariantMovement(recipe, compiledById, baseRecipes, stanceByPoseId);
     compiledById.set(compiled.id, compiled);
     return compiled;
   });

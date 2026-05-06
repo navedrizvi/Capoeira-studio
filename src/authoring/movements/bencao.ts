@@ -19,7 +19,7 @@ export default defineMovement({
     { pose: 'GINGA_RLB', action: 'base_entry' },
     { pose: 'STANDING_PARALLEL_PRE_KICK', action: 'load' },
     { pose: 'LINEAR_PUSH_KICK_IMPACT', action: 'impact' },
-    { pose: 'LINEAR_PUSH_KICK_LANDING', action: 'recovery' },
+    { pose: 'LINEAR_PUSH_KICK_LANDING', action: 'recovery', transition: { motion: { kind: 'linear', angle_degrees: 30, limb: 'left_leg' } } },
     { pose: 'GINGA_RLB', action: 'base_exit' },
   ],
 });

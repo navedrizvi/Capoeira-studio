@@ -1,0 +1,50 @@
+{
+  "id": "esquiva_de_lado_left",
+  "name": "Esquiva de Lado (left)",
+  "renderer": "stick-figure-svg",
+  "output_mode": "strip",
+  "generated_views": [
+    "front"
+  ],
+  "cp_order": "reverse",
+  "domain_contract": "pose_atoms -> reversible_movement_function -> resolved_render_view",
+  "projection_scope": "global_universe",
+  "pose_atoms": [
+    {
+      "id": "GINGA_RLB_MIRROR",
+      "ordinal": 3,
+      "slug": "esquiva_de_lado_left-cp3-ginga-rlb-mirror",
+      "label": "Ginga (left leg back)",
+      "role": "ginga_stance",
+      "files": {}
+    },
+    {
+      "id": "ESQUIVA_DE_LADO_MIRROR",
+      "ordinal": 2,
+      "slug": "esquiva_de_lado_left-cp2-esquiva-de-lado-mirror",
+      "label": "Esquiva de Lado",
+      "role": "evasion",
+      "files": {}
+    },
+    {
+      "id": "GINGA_RLB_MIRROR",
+      "ordinal": 1,
+      "slug": "esquiva_de_lado_left-cp1-ginga-rlb-mirror",
+      "label": "Ginga (left leg back)",
+      "role": "ginga_stance",
+      "files": {}
+    }
+  ],
+  "strips": {
+    "front": "esquiva_de_lado_left-front-strip.svg"
+  },
+  "movement_id": "esquiva_de_lado_left",
+  "movement_name": "Esquiva de Lado (left)",
+  "pose_interface": {
+    "entry": "GINGA_RLB",
+    "through": [
+      "ESQUIVA_DE_LADO"
+    ],
+    "exit": "GINGA_RLB"
+  }
+}

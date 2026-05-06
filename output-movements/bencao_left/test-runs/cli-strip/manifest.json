@@ -1,0 +1,68 @@
+{
+  "id": "bencao_left",
+  "name": "Bencao (left)",
+  "renderer": "stick-figure-svg",
+  "output_mode": "strip",
+  "generated_views": [
+    "front"
+  ],
+  "cp_order": "reverse",
+  "domain_contract": "pose_atoms -> reversible_movement_function -> resolved_render_view",
+  "projection_scope": "global_universe",
+  "pose_atoms": [
+    {
+      "id": "GINGA_RLB_MIRROR",
+      "ordinal": 5,
+      "slug": "bencao_left-cp5-ginga-rlb-mirror",
+      "label": "Ginga (left leg back)",
+      "role": "ginga_stance",
+      "files": {}
+    },
+    {
+      "id": "LINEAR_PUSH_KICK_LANDING_MIRROR",
+      "ordinal": 4,
+      "slug": "bencao_left-cp4-linear-push-kick-landing-mirror",
+      "label": "Bencao landing",
+      "role": "kick_recovery",
+      "files": {}
+    },
+    {
+      "id": "LINEAR_PUSH_KICK_IMPACT_MIRROR",
+      "ordinal": 3,
+      "slug": "bencao_left-cp3-linear-push-kick-impact-mirror",
+      "label": "Bencao impact",
+      "role": "kick_start",
+      "files": {}
+    },
+    {
+      "id": "STANDING_PARALLEL_PRE_KICK_MIRROR",
+      "ordinal": 2,
+      "slug": "bencao_left-cp2-standing-parallel-pre-kick-mirror",
+      "label": "left leg step in",
+      "role": "kick_prepare",
+      "files": {}
+    },
+    {
+      "id": "GINGA_RLB_MIRROR",
+      "ordinal": 1,
+      "slug": "bencao_left-cp1-ginga-rlb-mirror",
+      "label": "Ginga (left leg back)",
+      "role": "ginga_stance",
+      "files": {}
+    }
+  ],
+  "strips": {
+    "front": "bencao_left-front-strip.svg"
+  },
+  "movement_id": "bencao_left",
+  "movement_name": "Bencao (left)",
+  "pose_interface": {
+    "entry": "GINGA_RLB",
+    "through": [
+      "STANDING_PARALLEL_PRE_KICK",
+      "LINEAR_PUSH_KICK_IMPACT",
+      "LINEAR_PUSH_KICK_LANDING"
+    ],
+    "exit": "GINGA_RLB"
+  }
+}

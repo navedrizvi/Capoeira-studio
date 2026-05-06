@@ -2261,35 +2261,55 @@
           "from": "GINGA_RLB",
           "to": "AU_CP2",
           "momentum": "creating",
-          "rhythm_count": 1
+          "rhythm_count": 1,
+          "motion": {
+            "kind": "lateral",
+            "direction": "right"
+          }
         },
         {
           "id": "au_t2",
           "from": "AU_CP2",
           "to": "AU_CP3",
           "momentum": "creating",
-          "rhythm_count": 2
+          "rhythm_count": 2,
+          "motion": {
+            "kind": "lateral",
+            "direction": "right"
+          }
         },
         {
           "id": "au_t3",
           "from": "AU_CP3",
           "to": "AU_CP4",
           "momentum": "maintaining",
-          "rhythm_count": 3
+          "rhythm_count": 3,
+          "motion": {
+            "kind": "lateral",
+            "direction": "right"
+          }
         },
         {
           "id": "au_t4",
           "from": "AU_CP4",
           "to": "AU_CP5",
           "momentum": "maintaining",
-          "rhythm_count": 4
+          "rhythm_count": 4,
+          "motion": {
+            "kind": "lateral",
+            "direction": "right"
+          }
         },
         {
           "id": "au_t5",
           "from": "AU_CP5",
           "to": "AU_CP6",
           "momentum": "recovering",
-          "rhythm_count": 5
+          "rhythm_count": 5,
+          "motion": {
+            "kind": "lateral",
+            "direction": "right"
+          }
         },
         {
           "id": "au_t6",
@@ -2359,6 +2379,20 @@
           "cartwheel",
           "au normal"
         ]
+      },
+      "weight_trajectory": {
+        "net_lateral": "right",
+        "net_spin": "none",
+        "phases": [
+          {
+            "from_ordinal": 1,
+            "to_ordinal": 6,
+            "motion": {
+              "kind": "lateral",
+              "direction": "right"
+            }
+          }
+        ]
       }
     },
     {
@@ -2386,28 +2420,44 @@
           "from": "GINGA_RLB",
           "to": "PARALELA",
           "momentum": "maintaining",
-          "rhythm_count": 1
+          "rhythm_count": 1,
+          "motion": {
+            "kind": "lateral",
+            "direction": "right"
+          }
         },
         {
           "id": "ginga_t2",
           "from": "PARALELA",
           "to": "GINGA_LLB",
           "momentum": "maintaining",
-          "rhythm_count": 2
+          "rhythm_count": 2,
+          "motion": {
+            "kind": "lateral",
+            "direction": "right"
+          }
         },
         {
           "id": "ginga_t3",
           "from": "GINGA_LLB",
           "to": "PARALELA",
           "momentum": "maintaining",
-          "rhythm_count": 3
+          "rhythm_count": 3,
+          "motion": {
+            "kind": "lateral",
+            "direction": "left"
+          }
         },
         {
           "id": "ginga_t4",
           "from": "PARALELA",
           "to": "GINGA_RLB",
           "momentum": "maintaining",
-          "rhythm_count": 4
+          "rhythm_count": 4,
+          "motion": {
+            "kind": "lateral",
+            "direction": "left"
+          }
         }
       ],
       "checkpoint_annotations": [
@@ -2456,6 +2506,28 @@
           "base",
           "jogo de corpo"
         ]
+      },
+      "weight_trajectory": {
+        "net_lateral": "neutral",
+        "net_spin": "none",
+        "phases": [
+          {
+            "from_ordinal": 1,
+            "to_ordinal": 3,
+            "motion": {
+              "kind": "lateral",
+              "direction": "right"
+            }
+          },
+          {
+            "from_ordinal": 3,
+            "to_ordinal": 5,
+            "motion": {
+              "kind": "lateral",
+              "direction": "left"
+            }
+          }
+        ]
       }
     },
     {
@@ -2491,7 +2563,11 @@
           "from": "GINGA_RLB",
           "to": "COCORINHA",
           "momentum": "maintaining",
-          "rhythm_count": 1
+          "rhythm_count": 1,
+          "motion": {
+            "kind": "lateral",
+            "direction": "right"
+          }
         },
         {
           "id": "cocorinha_t2",
@@ -2533,6 +2609,20 @@
           "squat",
           "low evasion",
           "agachamento"
+        ]
+      },
+      "weight_trajectory": {
+        "net_lateral": "right",
+        "net_spin": "none",
+        "phases": [
+          {
+            "from_ordinal": 1,
+            "to_ordinal": 2,
+            "motion": {
+              "kind": "lateral",
+              "direction": "right"
+            }
+          }
         ]
       }
     },
@@ -2576,37 +2666,71 @@
           "id": "meia_lua_de_frente_t1",
           "from": "GINGA_RLB",
           "to": "STANDING_PARALLEL_PRE_KICK",
-          "rhythm_count": 1
+          "rhythm_count": 1,
+          "motion": {
+            "kind": "lateral",
+            "direction": "right"
+          }
         },
         {
           "id": "meia_lua_de_frente_t2",
           "from": "STANDING_PARALLEL_PRE_KICK",
           "to": "MLF_CP4",
-          "rhythm_count": 2
+          "rhythm_count": 2,
+          "motion": {
+            "kind": "limb_arc",
+            "limb": "left_leg",
+            "direction": "counter_clockwise",
+            "arc_position": 0
+          }
         },
         {
           "id": "meia_lua_de_frente_t3",
           "from": "MLF_CP4",
           "to": "CHAMBER_LEFT_KNEE_FORWARD",
-          "rhythm_count": 3
+          "rhythm_count": 3,
+          "motion": {
+            "kind": "limb_arc",
+            "limb": "left_leg",
+            "direction": "counter_clockwise",
+            "arc_position": 45
+          }
         },
         {
           "id": "meia_lua_de_frente_t4",
           "from": "CHAMBER_LEFT_KNEE_FORWARD",
           "to": "EXTENDED_LEFT_LEG_FOLLOW_THROUGH",
-          "rhythm_count": 4
+          "rhythm_count": 4,
+          "motion": {
+            "kind": "limb_arc",
+            "limb": "left_leg",
+            "direction": "counter_clockwise",
+            "arc_position": 90
+          }
         },
         {
           "id": "meia_lua_de_frente_t5",
           "from": "EXTENDED_LEFT_LEG_FOLLOW_THROUGH",
           "to": "MLF_CP5",
-          "rhythm_count": 5
+          "rhythm_count": 5,
+          "motion": {
+            "kind": "limb_arc",
+            "limb": "left_leg",
+            "direction": "counter_clockwise",
+            "arc_position": 180
+          }
         },
         {
           "id": "meia_lua_de_frente_t6",
           "from": "MLF_CP5",
           "to": "GINGA_RLB",
-          "rhythm_count": 6
+          "rhythm_count": 6,
+          "motion": {
+            "kind": "limb_arc",
+            "limb": "left_leg",
+            "direction": "counter_clockwise",
+            "arc_position": 270
+          }
         }
       ],
       "checkpoint_annotations": [
@@ -2670,6 +2794,30 @@
           "front crescent kick",
           "half moon front"
         ]
+      },
+      "weight_trajectory": {
+        "net_lateral": "right",
+        "net_spin": "none",
+        "phases": [
+          {
+            "from_ordinal": 1,
+            "to_ordinal": 2,
+            "motion": {
+              "kind": "lateral",
+              "direction": "right"
+            }
+          },
+          {
+            "from_ordinal": 2,
+            "to_ordinal": 7,
+            "motion": {
+              "kind": "limb_arc",
+              "limb": "left_leg",
+              "direction": "counter_clockwise",
+              "arc_position": 0
+            }
+          }
+        ]
       }
     },
     {
@@ -2708,7 +2856,11 @@
           "id": "bencao_t1",
           "from": "GINGA_RLB",
           "to": "STANDING_PARALLEL_PRE_KICK",
-          "rhythm_count": 1
+          "rhythm_count": 1,
+          "motion": {
+            "kind": "lateral",
+            "direction": "right"
+          }
         },
         {
           "id": "bencao_t2",
@@ -2720,7 +2872,12 @@
           "id": "bencao_t3",
           "from": "LINEAR_PUSH_KICK_IMPACT",
           "to": "LINEAR_PUSH_KICK_LANDING",
-          "rhythm_count": 3
+          "rhythm_count": 3,
+          "motion": {
+            "kind": "linear",
+            "angle_degrees": 30,
+            "limb": "left_leg"
+          }
         },
         {
           "id": "bencao_t4",
@@ -2777,6 +2934,29 @@
           "push kick",
           "front kick"
         ]
+      },
+      "weight_trajectory": {
+        "net_lateral": "right",
+        "net_spin": "none",
+        "phases": [
+          {
+            "from_ordinal": 1,
+            "to_ordinal": 2,
+            "motion": {
+              "kind": "lateral",
+              "direction": "right"
+            }
+          },
+          {
+            "from_ordinal": 3,
+            "to_ordinal": 4,
+            "motion": {
+              "kind": "linear",
+              "angle_degrees": 30,
+              "limb": "left_leg"
+            }
+          }
+        ]
       }
     },
     {
@@ -2820,7 +3000,11 @@
           "from": "GINGA_RLB",
           "to": "ESQUIVA_DE_LADO",
           "momentum": "creating",
-          "rhythm_count": 1
+          "rhythm_count": 1,
+          "motion": {
+            "kind": "lateral",
+            "direction": "right"
+          }
         },
         {
           "id": "queixada_t2",
@@ -2841,21 +3025,39 @@
           "from": "KICK_LOAD_OPPOSITE_HIP",
           "to": "KICK_IMPACT_HORIZONTAL_ARC",
           "momentum": "maintaining",
-          "rhythm_count": 4
+          "rhythm_count": 4,
+          "motion": {
+            "kind": "limb_arc",
+            "limb": "left_leg",
+            "direction": "clockwise",
+            "arc_position": 180
+          }
         },
         {
           "id": "queixada_t5",
           "from": "KICK_IMPACT_HORIZONTAL_ARC",
           "to": "KICK_PEAK_HORIZONTAL_ARC",
           "momentum": "maintaining",
-          "rhythm_count": 5
+          "rhythm_count": 5,
+          "motion": {
+            "kind": "limb_arc",
+            "limb": "left_leg",
+            "direction": "clockwise",
+            "arc_position": 90
+          }
         },
         {
           "id": "queixada_t6",
           "from": "KICK_PEAK_HORIZONTAL_ARC",
           "to": "GINGA_LLB",
           "momentum": "recovering",
-          "rhythm_count": 6
+          "rhythm_count": 6,
+          "motion": {
+            "kind": "limb_arc",
+            "limb": "left_leg",
+            "direction": "clockwise",
+            "arc_position": 45
+          }
         }
       ],
       "checkpoint_annotations": [
@@ -2907,7 +3109,13 @@
           "pose": "GINGA_LLB",
           "action": "base_exit",
           "required": true,
-          "markers": []
+          "markers": [],
+          "display_motion": {
+            "kind": "limb_arc",
+            "limb": "left_leg",
+            "direction": "clockwise",
+            "arc_position": 270
+          }
         }
       ],
       "description": {
@@ -2918,6 +3126,30 @@
           "queixada",
           "quesada",
           "outside crescent kick"
+        ]
+      },
+      "weight_trajectory": {
+        "net_lateral": "right",
+        "net_spin": "none",
+        "phases": [
+          {
+            "from_ordinal": 1,
+            "to_ordinal": 2,
+            "motion": {
+              "kind": "lateral",
+              "direction": "right"
+            }
+          },
+          {
+            "from_ordinal": 4,
+            "to_ordinal": 7,
+            "motion": {
+              "kind": "limb_arc",
+              "limb": "left_leg",
+              "direction": "clockwise",
+              "arc_position": 180
+            }
+          }
         ]
       }
     },
@@ -2954,7 +3186,11 @@
           "from": "GINGA_RLB",
           "to": "ESQUIVA_DE_LADO",
           "momentum": "maintaining",
-          "rhythm_count": 1
+          "rhythm_count": 1,
+          "motion": {
+            "kind": "lateral",
+            "direction": "right"
+          }
         },
         {
           "id": "esquiva_de_lado_t2",
@@ -2997,6 +3233,20 @@
           "lateral dodge",
           "esquiva lateral"
         ]
+      },
+      "weight_trajectory": {
+        "net_lateral": "right",
+        "net_spin": "none",
+        "phases": [
+          {
+            "from_ordinal": 1,
+            "to_ordinal": 2,
+            "motion": {
+              "kind": "lateral",
+              "direction": "right"
+            }
+          }
+        ]
       }
     },
     {
@@ -3036,7 +3286,11 @@
           "from": "GINGA_RLB",
           "to": "STEP_FIENTA",
           "momentum": "creating",
-          "rhythm_count": 1
+          "rhythm_count": 1,
+          "motion": {
+            "kind": "lateral",
+            "direction": "right"
+          }
         },
         {
           "id": "step_fienta_t2",
@@ -3118,6 +3372,20 @@
           "step feint",
           "fienta"
         ]
+      },
+      "weight_trajectory": {
+        "net_lateral": "right",
+        "net_spin": "none",
+        "phases": [
+          {
+            "from_ordinal": 1,
+            "to_ordinal": 2,
+            "motion": {
+              "kind": "lateral",
+              "direction": "right"
+            }
+          }
+        ]
       }
     },
     {
@@ -3157,7 +3425,11 @@
           "from": "GINGA_RLB",
           "to": "STEP_FIENTA",
           "momentum": "creating",
-          "rhythm_count": 1
+          "rhythm_count": 1,
+          "motion": {
+            "kind": "lateral",
+            "direction": "right"
+          }
         },
         {
           "id": "step_fienta_step_forward_t2",
@@ -3241,6 +3513,20 @@
           "step feint forward",
           "fienta rasteria forward"
         ]
+      },
+      "weight_trajectory": {
+        "net_lateral": "right",
+        "net_spin": "none",
+        "phases": [
+          {
+            "from_ordinal": 1,
+            "to_ordinal": 2,
+            "motion": {
+              "kind": "lateral",
+              "direction": "right"
+            }
+          }
+        ]
       }
     },
     {
@@ -3284,35 +3570,55 @@
           "from": "GINGA_RLB",
           "to": "AU_CP2",
           "momentum": "creating",
-          "rhythm_count": 1
+          "rhythm_count": 1,
+          "motion": {
+            "kind": "lateral",
+            "direction": "right"
+          }
         },
         {
           "id": "au_de_uma_mao_t2",
           "from": "AU_CP2",
           "to": "AU_CP3",
           "momentum": "creating",
-          "rhythm_count": 2
+          "rhythm_count": 2,
+          "motion": {
+            "kind": "lateral",
+            "direction": "right"
+          }
         },
         {
           "id": "au_de_uma_mao_t3",
           "from": "AU_CP3",
           "to": "AU_DE_UMA_MAO_CP4",
           "momentum": "maintaining",
-          "rhythm_count": 3
+          "rhythm_count": 3,
+          "motion": {
+            "kind": "lateral",
+            "direction": "right"
+          }
         },
         {
           "id": "au_de_uma_mao_t4",
           "from": "AU_DE_UMA_MAO_CP4",
           "to": "AU_DE_UMA_MAO_CP5",
           "momentum": "maintaining",
-          "rhythm_count": 4
+          "rhythm_count": 4,
+          "motion": {
+            "kind": "lateral",
+            "direction": "right"
+          }
         },
         {
           "id": "au_de_uma_mao_t5",
           "from": "AU_DE_UMA_MAO_CP5",
           "to": "AU_CP6",
           "momentum": "recovering",
-          "rhythm_count": 5
+          "rhythm_count": 5,
+          "motion": {
+            "kind": "lateral",
+            "direction": "right"
+          }
         },
         {
           "id": "au_de_uma_mao_t6",
@@ -3382,6 +3688,20 @@
           "one-hand au",
           "one hand cartwheel"
         ]
+      },
+      "weight_trajectory": {
+        "net_lateral": "right",
+        "net_spin": "none",
+        "phases": [
+          {
+            "from_ordinal": 1,
+            "to_ordinal": 6,
+            "motion": {
+              "kind": "lateral",
+              "direction": "right"
+            }
+          }
+        ]
       }
     },
     {
@@ -3425,35 +3745,55 @@
           "from": "GINGA_RLB",
           "to": "AU_CP2",
           "momentum": "creating",
-          "rhythm_count": 1
+          "rhythm_count": 1,
+          "motion": {
+            "kind": "lateral",
+            "direction": "right"
+          }
         },
         {
           "id": "au_sem_mao_t2",
           "from": "AU_CP2",
           "to": "AU_SEM_MAO_CP3",
           "momentum": "creating",
-          "rhythm_count": 2
+          "rhythm_count": 2,
+          "motion": {
+            "kind": "lateral",
+            "direction": "right"
+          }
         },
         {
           "id": "au_sem_mao_t3",
           "from": "AU_SEM_MAO_CP3",
           "to": "AU_SEM_MAO_CP4",
           "momentum": "maintaining",
-          "rhythm_count": 3
+          "rhythm_count": 3,
+          "motion": {
+            "kind": "lateral",
+            "direction": "right"
+          }
         },
         {
           "id": "au_sem_mao_t4",
           "from": "AU_SEM_MAO_CP4",
           "to": "AU_SEM_MAO_CP5",
           "momentum": "maintaining",
-          "rhythm_count": 4
+          "rhythm_count": 4,
+          "motion": {
+            "kind": "lateral",
+            "direction": "right"
+          }
         },
         {
           "id": "au_sem_mao_t5",
           "from": "AU_SEM_MAO_CP5",
           "to": "AU_CP6",
           "momentum": "recovering",
-          "rhythm_count": 5
+          "rhythm_count": 5,
+          "motion": {
+            "kind": "lateral",
+            "direction": "right"
+          }
         },
         {
           "id": "au_sem_mao_t6",
@@ -3523,6 +3863,20 @@
           "no-hands au",
           "aerial cartwheel"
         ]
+      },
+      "weight_trajectory": {
+        "net_lateral": "right",
+        "net_spin": "none",
+        "phases": [
+          {
+            "from_ordinal": 1,
+            "to_ordinal": 6,
+            "motion": {
+              "kind": "lateral",
+              "direction": "right"
+            }
+          }
+        ]
       }
     },
     {
@@ -3550,28 +3904,44 @@
           "from": "GINGA_RLB",
           "to": "COCORINHA",
           "momentum": "maintaining",
-          "rhythm_count": 1
+          "rhythm_count": 1,
+          "motion": {
+            "kind": "lateral",
+            "direction": "right"
+          }
         },
         {
           "id": "ginga_cocorinha_t2",
           "from": "COCORINHA",
           "to": "GINGA_LLB",
           "momentum": "maintaining",
-          "rhythm_count": 2
+          "rhythm_count": 2,
+          "motion": {
+            "kind": "lateral",
+            "direction": "right"
+          }
         },
         {
           "id": "ginga_cocorinha_t3",
           "from": "GINGA_LLB",
           "to": "COCORINHA",
           "momentum": "maintaining",
-          "rhythm_count": 3
+          "rhythm_count": 3,
+          "motion": {
+            "kind": "lateral",
+            "direction": "left"
+          }
         },
         {
           "id": "ginga_cocorinha_t4",
           "from": "COCORINHA",
           "to": "GINGA_RLB",
           "momentum": "maintaining",
-          "rhythm_count": 4
+          "rhythm_count": 4,
+          "motion": {
+            "kind": "lateral",
+            "direction": "left"
+          }
         }
       ],
       "checkpoint_annotations": [
@@ -3619,6 +3989,28 @@
         "aliases_extended": [
           "ginga cocorinha",
           "ginga with cocorinha"
+        ]
+      },
+      "weight_trajectory": {
+        "net_lateral": "neutral",
+        "net_spin": "none",
+        "phases": [
+          {
+            "from_ordinal": 1,
+            "to_ordinal": 3,
+            "motion": {
+              "kind": "lateral",
+              "direction": "right"
+            }
+          },
+          {
+            "from_ordinal": 3,
+            "to_ordinal": 5,
+            "motion": {
+              "kind": "lateral",
+              "direction": "left"
+            }
+          }
         ]
       }
     },

@@ -3,8 +3,8 @@ import {
   type CanonicalPose,
   type CanonicalPoseId,
   type MovementAction,
-  type Stance,
 } from '../../domain/types.js';
+import { oppositeGingaSide, sameStance } from '../../domain/stance.js';
 import type {
   AuthoredPoseAtom,
   MovementRecipe,
@@ -194,14 +194,6 @@ function assertActionsInOrder(recipe: MovementRecipe, requiredActions: MovementA
 
 function actionIndex(recipe: MovementRecipe, action: string): number {
   return recipe.sequence.findIndex((checkpoint) => checkpoint.action === action);
-}
-
-function sameStance(a: Stance, b: Stance): boolean {
-  return a.id === b.id && a.ginga_side === b.ginga_side;
-}
-
-function oppositeGingaSide(a: Stance, b: Stance): boolean {
-  return Boolean(a.ginga_side && b.ginga_side && a.ginga_side !== b.ginga_side);
 }
 
 function fail(message: string): never {

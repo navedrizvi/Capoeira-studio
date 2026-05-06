@@ -4,9 +4,10 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { parseCapoeiraUniverseJson, resolveMovement } from './domain/schema.js';
 import { resolveSequencia } from './domain/sequencia.js';
+import { mirrorMotion, mirrorPose } from './domain/mirror.js';
 import { computeProjectionBox } from './render/project.js';
 import { renderMovementStripSvg, renderPoseSvgFromCanonical } from './render/svgRenderer.js';
-import type { View } from './render/svgRenderer.js';
+import type { CpOrder, View } from './render/svgRenderer.js';
 
 type CliOptions = {
   id: string;
@@ -14,6 +15,9 @@ type CliOptions = {
   views: View[];
   mode: OutputMode;
   isSequencia: boolean;
+  hideArrows: boolean;
+  southpaw: boolean;
+  cpOrder: CpOrder;
   movement_refs?: string[];
 };
 
@@ -29,7 +33,29 @@ async function main(): Promise<void> {
     ? resolveSequencia(universe, { id: options.id, movement_refs: options.movement_refs ?? [] })
     : resolveMovement(universe, options.id);
 
+  // --southpaw: mirror the resolved movement at render time (no compiled mirror needed)
+  if (options.southpaw && !options.isSequencia) {
+    const r = resolved as import('./domain/types.js').ResolvedMovement;
+    r.pose_atoms = r.pose_atoms.map(mirrorPose);
+    r.id = `${r.id}_left`;
+    if (r.name) r.name = `${r.name} (left)`;
+    if (r.transitions) {
+      for (const t of r.transitions) {
+        t.from = `${t.from}_MIRROR`;
+        t.to = `${t.to}_MIRROR`;
+        if (t.motion) t.motion = mirrorMotion(t.motion);
+      }
+    }
+    if (r.checkpoint_annotations) {
+      for (const a of r.checkpoint_annotations) {
+        a.pose = `${a.pose}_MIRROR`;
+        if (a.display_motion) a.display_motion = mirrorMotion(a.display_motion);
+      }
+    }
+  }
+
   const box = computeProjectionBox([...universe.pose_atoms, ...resolved.pose_atoms]);
+  const panelEntries = orderedPanelEntries(resolved.pose_atoms, options.cpOrder);
 
   const outRoot = path.resolve(process.cwd(), options.outDir);
   const written: string[] = [];
@@ -42,18 +68,19 @@ async function main(): Promise<void> {
     renderer: 'stick-figure-svg',
     output_mode: options.mode,
     generated_views: options.views,
+    cp_order: options.cpOrder,
     domain_contract: options.isSequencia
       ? 'sequencia -> movement_composition -> resolved_render_strip'
       : 'pose_atoms -> reversible_movement_function -> resolved_render_view',
     projection_scope: 'global_universe',
-    pose_atoms: resolved.pose_atoms.map((pose, index) => ({
+    pose_atoms: panelEntries.map(({ pose, sourceIndex }) => ({
       id: pose.id,
-      ordinal: index + 1,
-      slug: panelSlug(resolved.id, pose.id, index),
+      ordinal: sourceIndex + 1,
+      slug: panelSlug(resolved.id, pose.id, sourceIndex),
       label: pose.label,
       role: pose.role,
       files: shouldWritePanels(options.mode)
-        ? Object.fromEntries(options.views.map((view) => [view, `${view}/${panelSlug(resolved.id, pose.id, index)}.svg`]))
+        ? Object.fromEntries(options.views.map((view) => [view, `${view}/${panelSlug(resolved.id, pose.id, sourceIndex)}.svg`]))
         : {},
     })),
     strips: shouldWriteStrip(options.mode)
@@ -80,11 +107,11 @@ async function main(): Promise<void> {
 
     if (shouldWritePanels(options.mode)) {
       await mkdir(viewDir, { recursive: true });
-      for (const [index, pose] of resolved.pose_atoms.entries()) {
+      for (const { pose, sourceIndex } of panelEntries) {
         const poseId = pose.id;
-        const fileName = `${panelSlug(resolved.id, poseId, index)}.svg`;
+        const fileName = `${panelSlug(resolved.id, poseId, sourceIndex)}.svg`;
         const outputPath = path.join(viewDir, fileName);
-        const sequentialLabel = `CP ${index + 1} - ${pose.label}`;
+        const sequentialLabel = `CP ${sourceIndex + 1} - ${pose.label}`;
         writes.push(writeFile(outputPath, renderPoseSvgFromCanonical(pose, box, { labelOverride: sequentialLabel }), 'utf8'));
         written.push(outputPath);
       }
@@ -92,7 +119,10 @@ async function main(): Promise<void> {
 
     if (shouldWriteStrip(options.mode)) {
       const stripPath = path.join(outRoot, stripFileName(resolved.id, view, options.isSequencia));
-      writes.push(writeFile(stripPath, renderMovementStripSvg(resolved, view, box), 'utf8'));
+      writes.push(writeFile(stripPath, renderMovementStripSvg(resolved, view, box, {
+        showArrows: !options.hideArrows,
+        cpOrder: options.cpOrder,
+      }), 'utf8'));
       written.push(stripPath);
     }
   }
@@ -102,7 +132,7 @@ async function main(): Promise<void> {
   written.push(manifestPath);
 
   const indexPath = path.join(outRoot, 'index.html');
-  writes.push(writeFile(indexPath, renderIndexHtml(resolved.id, options.views, options.mode, resolved.pose_atoms, options.isSequencia), 'utf8'));
+  writes.push(writeFile(indexPath, renderIndexHtml(resolved.id, options.views, options.mode, panelEntries, options.isSequencia), 'utf8'));
   written.push(indexPath);
 
   await Promise.all(writes);
@@ -144,6 +174,9 @@ function parseArgs(args: string[]): CliOptions {
     : `output-movements/${movementId}/${movementId}/stick-figure`;
   let viewArg = 'front';
   let modeArg = 'both';
+  let hideArrows = false;
+  let southpaw = false;
+  let cpOrder: CpOrder = 'source';
 
   for (let index = 0; index < args.length; index += 1) {
     const arg = args[index];
@@ -156,6 +189,15 @@ function parseArgs(args: string[]): CliOptions {
     } else if (arg === '--mode') {
       modeArg = readOptionValue(args, index, '--mode');
       index += 1;
+    } else if (arg === '--hide-arrows') {
+      hideArrows = true;
+    } else if (arg === '--southpaw') {
+      southpaw = true;
+    } else if (arg === '--reverse-cps') {
+      cpOrder = 'reverse';
+    } else if (arg === '--cp-order') {
+      cpOrder = parseCpOrder(readOptionValue(args, index, '--cp-order'));
+      index += 1;
     } else {
       throw new Error(`Unknown option: ${arg}`);
     }
@@ -163,7 +205,7 @@ function parseArgs(args: string[]): CliOptions {
 
   const views = parseViews(viewArg);
   const mode = parseMode(modeArg);
-  return { id: movementId, outDir, views, mode, isSequencia, movement_refs };
+  return { id: movementId, outDir, views, mode, isSequencia, hideArrows, southpaw, cpOrder, movement_refs };
 }
 
 function readOptionValue(args: string[], index: number, option: string): string {
@@ -184,11 +226,17 @@ function parseMode(value: string): OutputMode {
   throw new Error('--mode must be one of strip, panels, both');
 }
 
+function parseCpOrder(value: string): CpOrder {
+  if (value === 'source' || value === 'normal' || value === 'forward') return 'source';
+  if (value === 'reverse' || value === 'reversed') return 'reverse';
+  throw new Error('--cp-order must be one of source, reverse');
+}
+
 function renderIndexHtml(
   movementId: string,
   views: View[],
   mode: OutputMode,
-  poses: readonly { id: string }[],
+  panelEntries: readonly { pose: { id: string }; sourceIndex: number }[],
   isSequencia: boolean,
 ): string {
   const sections = views.map((view) => {
@@ -196,9 +244,9 @@ function renderIndexHtml(
     if (shouldWriteStrip(mode)) {
       return `<section><h2>${label}</h2><img src="./${stripFileName(movementId, view, isSequencia)}" alt="${label} pose strip"></section>`;
     }
-    const panels = poses.map((pose, index) => {
-      const fileName = `${view}/${panelSlug(movementId, pose.id, index)}.svg`;
-      return `<img src="./${fileName}" alt="${label} CP ${index + 1} ${pose.id}">`;
+    const panels = panelEntries.map(({ pose, sourceIndex }) => {
+      const fileName = `${view}/${panelSlug(movementId, pose.id, sourceIndex)}.svg`;
+      return `<img src="./${fileName}" alt="${label} CP ${sourceIndex + 1} ${pose.id}">`;
     }).join('');
     return `<section><h2>${label}</h2><div class="panel-grid">${panels}</div></section>`;
   }).join('\n');
@@ -235,8 +283,18 @@ function printHelp(): void {
 
 Examples:
   npm run cli -- au --mode strip --out output-movements/au/manual-runs/au-single-svg
+  npm run cli -- au --cp-order reverse --mode strip
+  npm run cli -- au --southpaw --cp-order reverse --mode strip
   npm run cli -- --sequencia au au --mode strip
 `);
+}
+
+function orderedPanelEntries(
+  poses: readonly import('./domain/types.js').CanonicalPose[],
+  cpOrder: CpOrder,
+): Array<{ pose: import('./domain/types.js').CanonicalPose; sourceIndex: number }> {
+  const entries = poses.map((pose, sourceIndex) => ({ pose, sourceIndex }));
+  return cpOrder === 'reverse' ? entries.reverse() : entries;
 }
 
 function panelSlug(movementId: string, poseId: string, index: number): string {

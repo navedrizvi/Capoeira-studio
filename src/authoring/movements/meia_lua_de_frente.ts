@@ -18,10 +18,10 @@ export default defineMovement({
   sequence: [
     { pose: 'GINGA_RLB', action: 'base_entry' },
     { pose: 'STANDING_PARALLEL_PRE_KICK', action: 'load' },
-    { pose: 'MLF_CP4', action: 'arc_peak' },
-    { pose: 'CHAMBER_LEFT_KNEE_FORWARD', action: 'lift' },
-    { pose: 'EXTENDED_LEFT_LEG_FOLLOW_THROUGH', action: 'follow_through', required: true },
-    { pose: 'MLF_CP5', action: 'recovery', required: true },
-    { pose: 'GINGA_RLB', action: 'base_exit' },
+    { pose: 'MLF_CP4', action: 'arc_peak', transition: { motion: { kind: 'limb_arc', limb: 'left_leg', direction: 'counter_clockwise', arc_position: 0 } } },
+    { pose: 'CHAMBER_LEFT_KNEE_FORWARD', action: 'lift', transition: { motion: { kind: 'limb_arc', limb: 'left_leg', direction: 'counter_clockwise', arc_position: 45 } } },
+    { pose: 'EXTENDED_LEFT_LEG_FOLLOW_THROUGH', action: 'follow_through', required: true, transition: { motion: { kind: 'limb_arc', limb: 'left_leg', direction: 'counter_clockwise', arc_position: 90 } } },
+    { pose: 'MLF_CP5', action: 'recovery', required: true, transition: { motion: { kind: 'limb_arc', limb: 'left_leg', direction: 'counter_clockwise', arc_position: 180 } } },
+    { pose: 'GINGA_RLB', action: 'base_exit', transition: { motion: { kind: 'limb_arc', limb: 'left_leg', direction: 'counter_clockwise', arc_position: 270 } } },
   ],
 });

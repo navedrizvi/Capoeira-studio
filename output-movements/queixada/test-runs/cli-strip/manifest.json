@@ -6,6 +6,7 @@
   "generated_views": [
     "front"
   ],
+  "cp_order": "source",
   "domain_contract": "pose_atoms -> reversible_movement_function -> resolved_render_view",
   "projection_scope": "global_universe",
   "pose_atoms": [

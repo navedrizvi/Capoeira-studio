@@ -1,0 +1,68 @@
+{
+  "id": "ginga_cocorinha_left",
+  "name": "Ginga (Cocorinha) (left)",
+  "renderer": "stick-figure-svg",
+  "output_mode": "strip",
+  "generated_views": [
+    "front"
+  ],
+  "cp_order": "reverse",
+  "domain_contract": "pose_atoms -> reversible_movement_function -> resolved_render_view",
+  "projection_scope": "global_universe",
+  "pose_atoms": [
+    {
+      "id": "GINGA_RLB_MIRROR",
+      "ordinal": 5,
+      "slug": "ginga_cocorinha_left-cp5-ginga-rlb-mirror",
+      "label": "Ginga (left leg back)",
+      "role": "ginga_stance",
+      "files": {}
+    },
+    {
+      "id": "COCORINHA_MIRROR",
+      "ordinal": 4,
+      "slug": "ginga_cocorinha_left-cp4-cocorinha-mirror",
+      "label": "Cocorinha - squat evasion",
+      "role": "evasion",
+      "files": {}
+    },
+    {
+      "id": "GINGA_LLB_MIRROR",
+      "ordinal": 3,
+      "slug": "ginga_cocorinha_left-cp3-ginga-llb-mirror",
+      "label": "Ginga (right leg back)",
+      "role": "ginga_stance",
+      "files": {}
+    },
+    {
+      "id": "COCORINHA_MIRROR",
+      "ordinal": 2,
+      "slug": "ginga_cocorinha_left-cp2-cocorinha-mirror",
+      "label": "Cocorinha - squat evasion",
+      "role": "evasion",
+      "files": {}
+    },
+    {
+      "id": "GINGA_RLB_MIRROR",
+      "ordinal": 1,
+      "slug": "ginga_cocorinha_left-cp1-ginga-rlb-mirror",
+      "label": "Ginga (left leg back)",
+      "role": "ginga_stance",
+      "files": {}
+    }
+  ],
+  "strips": {
+    "front": "ginga_cocorinha_left-front-strip.svg"
+  },
+  "movement_id": "ginga_cocorinha_left",
+  "movement_name": "Ginga (Cocorinha) (left)",
+  "pose_interface": {
+    "entry": "GINGA_RLB",
+    "through": [
+      "COCORINHA",
+      "GINGA_LLB",
+      "COCORINHA"
+    ],
+    "exit": "GINGA_RLB"
+  }
+}

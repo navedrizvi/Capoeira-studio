@@ -1,5 +1,6 @@
-import { mirrorPose } from './mirror.js';
+import { mirrorDirection, mirrorMotion, mirrorPose } from './mirror.js';
 import { JOINT_NAMES } from './types.js';
+import { deriveWeightTrajectory } from './weight_trajectory.js';
 import type {
   BodyPart,
   CanonicalPoseId,
@@ -7,6 +8,7 @@ import type {
   JointName,
   Lineage,
   Momentum,
+  MotionAnnotation,
   Movement,
   MovementDescription,
   MovementKind,
@@ -27,6 +29,7 @@ import type {
   Sequencia,
   Transition,
   Vec3,
+  WeightTrajectory,
 } from './types.js';
 
 const VALID_BODY_PARTS = new Set<BodyPart>([
@@ -377,6 +380,7 @@ function parseMovementCheckpointAnnotation(
     markers: parsePoseMarkers(value.markers, `${path}.markers`),
     movement_ref: value.movement_ref === undefined ? undefined : parseMovementId(value.movement_ref, `${path}.movement_ref`),
     label: readOptionalString(value, 'label', path),
+    display_motion: value.display_motion !== undefined ? parseMotionAnnotation(value.display_motion, `${path}.display_motion`) : undefined,
   };
 }
 
@@ -400,7 +404,52 @@ function parseTransition(value: unknown, index: number, movementPath: string): T
     description: readOptionalString(value, 'description', path),
     momentum: parseMomentum(value.momentum, `${path}.momentum`),
     rhythm_count: rhythmCount === undefined ? undefined : (rhythmCount as number | null),
+    motion: parseMotionAnnotation(value.motion, `${path}.motion`),
   };
+}
+
+function parseMotionAnnotation(value: unknown, path: string): MotionAnnotation | undefined {
+  if (value === undefined) return undefined;
+  if (!isRecord(value)) fail(`${path} must be an object when present`);
+  const kind = readString(value, 'kind', path);
+  if (kind === 'linear') {
+    const angle = (value as Record<string, unknown>)['angle_degrees'];
+    if (typeof angle !== 'number') fail(`${path}.angle_degrees must be a number for linear motion`);
+    const limb = (value as Record<string, unknown>)['limb'] as string | undefined;
+    if (limb !== undefined && limb !== 'left_leg' && limb !== 'right_leg' && limb !== 'left_arm' && limb !== 'right_arm') {
+      fail(`${path}.limb must be left_leg, right_leg, left_arm, or right_arm for linear motion`);
+    }
+    return { kind, angle_degrees: angle, limb: limb as 'left_leg' | 'right_leg' | 'left_arm' | 'right_arm' | undefined };
+  }
+  const direction = readString(value, 'direction', path);
+  if (kind === 'lateral') {
+    if (direction !== 'left' && direction !== 'right') {
+      fail(`${path}.direction must be left or right for lateral motion`);
+    }
+    return { kind, direction };
+  }
+  if (kind === 'spin') {
+    if (direction !== 'clockwise' && direction !== 'counter_clockwise') {
+      fail(`${path}.direction must be clockwise or counter_clockwise for spin motion`);
+    }
+    return { kind, direction };
+  }
+  if (kind === 'limb_arc') {
+    if (direction !== 'clockwise' && direction !== 'counter_clockwise') {
+      fail(`${path}.direction must be clockwise or counter_clockwise for limb_arc motion`);
+    }
+    const limb = readString(value, 'limb', path);
+    if (limb !== 'left_leg' && limb !== 'right_leg' && limb !== 'left_arm' && limb !== 'right_arm') {
+      fail(`${path}.limb must be left_leg, right_leg, left_arm, or right_arm for limb_arc motion`);
+    }
+    const arc_position = (value as Record<string, unknown>)['arc_position'];
+    if (arc_position !== undefined) {
+      if (typeof arc_position !== 'number') fail(`${path}.arc_position must be a number`);
+      return { kind, limb, direction, arc_position };
+    }
+    return { kind, limb, direction };
+  }
+  fail(`${path}.kind must be lateral, spin, limb_arc, or linear`);
 }
 
 function parseMovementDescription(value: unknown, movementPath: string): MovementDescription | undefined {
@@ -464,7 +513,33 @@ function parseMovement(value: unknown, index: number): Movement {
     transitions,
     checkpoint_annotations,
     description: parseMovementDescription(value.description, path),
+    weight_trajectory: parseWeightTrajectory(value.weight_trajectory, path),
   };
+}
+
+function parseWeightTrajectory(value: unknown, movementPath: string): WeightTrajectory | undefined {
+  if (value === undefined) return undefined;
+  const path = `${movementPath}.weight_trajectory`;
+  if (!isRecord(value)) fail(`${path} must be an object when present`);
+  const net_lateral = readString(value, 'net_lateral', path);
+  if (net_lateral !== 'left' && net_lateral !== 'right' && net_lateral !== 'neutral') {
+    fail(`${path}.net_lateral must be left, right, or neutral`);
+  }
+  const net_spin = readString(value, 'net_spin', path);
+  if (net_spin !== 'clockwise' && net_spin !== 'counter_clockwise' && net_spin !== 'none') {
+    fail(`${path}.net_spin must be clockwise, counter_clockwise, or none`);
+  }
+  if (!Array.isArray(value.phases)) fail(`${path}.phases must be an array`);
+  const phases = value.phases.map((phase, index) => {
+    const phasePath = `${path}.phases[${index}]`;
+    if (!isRecord(phase)) fail(`${phasePath} must be an object`);
+    const from_ordinal = readFiniteNumber(phase, 'from_ordinal', phasePath);
+    const to_ordinal = readFiniteNumber(phase, 'to_ordinal', phasePath);
+    const motion = parseMotionAnnotation(phase.motion, `${phasePath}.motion`);
+    if (!motion) fail(`${phasePath}.motion is required`);
+    return { from_ordinal, to_ordinal, motion };
+  });
+  return { net_lateral, net_spin, phases };
 }
 
 function parseRhythm(value: unknown, index: number): Rhythm {
@@ -714,12 +789,20 @@ function resolveMirror(universe: CapoeiraUniverse, movement: Movement): Resolved
     return { ...mirrored, label: mirrored.label.replaceAll(source.name, movement.name) };
   });
   const mirroredOrder = pose_atoms.map((p) => p.id);
+  const mirroredTransitions: Transition[] | undefined = source.transitions?.map((t, i) => ({
+    ...t,
+    id: `${movement.id}_t${i}`,
+    from: `${t.from}_MIRROR`,
+    to: `${t.to}_MIRROR`,
+    motion: t.motion ? mirrorMotion(t.motion) : undefined,
+  }));
   return {
     ...movement,
     parameters: { ...movement.parameters, direction: mirrorDirection(source.parameters.direction) },
     pose_atoms,
     pose_interface: { entry: mirroredOrder[0], through: mirroredOrder.slice(1, -1), exit: mirroredOrder[mirroredOrder.length - 1] },
-    transitions: source.transitions?.map((t, i) => ({ ...t, id: `${movement.id}_t${i}`, from: `${t.from}_MIRROR`, to: `${t.to}_MIRROR` })),
+    transitions: mirroredTransitions,
+    weight_trajectory: deriveWeightTrajectory(mirroredTransitions),
   };
 }
 
@@ -766,12 +849,6 @@ function resolveTransitions(
     return authoredTransitions?.find((t) => t.from === from && t.to === to)
       ?? { id: `${movementId}_t${i}`, from, to };
   });
-}
-
-function mirrorDirection(direction: MovementParameters['direction']): MovementParameters['direction'] {
-  if (direction === 'left_to_right') return 'right_to_left';
-  if (direction === 'right_to_left') return 'left_to_right';
-  return 'neutral';
 }
 
 export function parseMovementJson(input: unknown, id: string): ResolvedMovement {

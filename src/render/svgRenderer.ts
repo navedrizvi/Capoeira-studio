@@ -1,15 +1,18 @@
 import { BONE_CONNECTIONS } from '../domain/types.js';
-import type { BodyPart, CanonicalPose, JointName, PoseMarker } from '../domain/types.js';
+import type { BodyPart, CanonicalPose, JointName, MotionAnnotation, PoseMarker, Transition } from '../domain/types.js';
 import { computeProjectionBox, projectPose } from './project.js';
 import type { ProjectedPose, ProjectionBox } from './project.js';
 
 export type View = 'front';
+export type CpOrder = 'source' | 'reverse';
 
 export type RenderOptions = {
   width?: number;
   height?: number;
   showLabels?: boolean;
+  showArrows?: boolean;
   labelOverride?: string;
+  cpOrder?: CpOrder;
 };
 
 const DEFAULT_WIDTH = 220;
@@ -26,6 +29,7 @@ const HAND_FILL = '#d9f1ff';
 const FOOT_FILL = '#f0b08a';
 const JOINT_FILL = '#f7f2e4';
 const GROUNDED_RING = '#8b3a1f';
+const MOTION_STROKE = '#8e44ad';
 
 const ARM_JOINTS = new Set<JointName>([
   'left_shoulder',
@@ -77,7 +81,7 @@ export function renderPoseSvg(pose: ProjectedPose, options: RenderOptions = {}):
 }
 
 export function renderMovementStripSvg(
-  movement: { id: string; name?: string; pose_atoms: CanonicalPose[] },
+  movement: { id: string; name?: string; pose_atoms: CanonicalPose[]; transitions?: Transition[]; checkpoint_annotations?: { display_motion?: MotionAnnotation }[] },
   view: View,
   boxOverride?: ProjectionBox,
   options: RenderOptions = {},
@@ -85,21 +89,29 @@ export function renderMovementStripSvg(
   const width = options.width ?? DEFAULT_WIDTH;
   const height = options.height ?? DEFAULT_HEIGHT;
   const name = movement.name ?? movement.id;
+  const showArrows = options.showArrows ?? true;
   const renderOptions = { width, height, showLabels: options.showLabels ?? true };
   const box = boxOverride ?? computeProjectionBox(movement.pose_atoms);
-  const panelCount = movement.pose_atoms.length;
+  const panelEntries = orderedPanelEntries(movement.pose_atoms, options.cpOrder ?? 'source');
+  const panelCount = panelEntries.length;
   const stripWidth = panelCount * width + (panelCount - 1) * PANEL_GAP;
 
-  const panels = movement.pose_atoms.map((canonicalPose, index) => {
+  const panels = panelEntries.map(({ pose: canonicalPose, sourceIndex }, renderIndex) => {
     const pose = projectPose(canonicalPose, box);
-    const x = index * (width + PANEL_GAP);
-    const labelOverride = `CP ${index + 1} - ${options.labelOverride ?? pose.label}`;
+    const x = renderIndex * (width + PANEL_GAP);
+    const labelOverride = `CP ${sourceIndex + 1} - ${options.labelOverride ?? pose.label}`;
     const panelOptions = { ...renderOptions, labelOverride };
+    // The motion of the transition LEAVING this panel (transitions[sourceIndex] goes from CP[sourceIndex] to CP[sourceIndex+1]).
+    // Fall back to checkpoint_annotations[index].display_motion for the final panel.
+    const outgoingMotion = movement.transitions?.[sourceIndex]?.motion
+      ?? movement.checkpoint_annotations?.[sourceIndex]?.display_motion;
+    const motionOverlay = showArrows && outgoingMotion ? renderMotionAnnotation(outgoingMotion, width, height) : '';
 
     return [
       `<g transform="translate(${x} 0)" data-panel-id="${escapeXml(pose.id)}" data-view="${escapeXml(view)}">`,
       `<rect width="${width}" height="${height}" rx="8" fill="${PANEL_BG}" stroke="#d9cfb8"/>`,
       renderPoseBody(pose, panelOptions),
+      motionOverlay,
       '</g>',
     ].join('');
   }).join('');
@@ -109,6 +121,14 @@ export function renderMovementStripSvg(
     panels,
     '</svg>',
   ].join('');
+}
+
+function orderedPanelEntries(
+  poses: readonly CanonicalPose[],
+  cpOrder: CpOrder,
+): Array<{ pose: CanonicalPose; sourceIndex: number }> {
+  const entries = poses.map((pose, sourceIndex) => ({ pose, sourceIndex }));
+  return cpOrder === 'reverse' ? entries.reverse() : entries;
 }
 
 export function renderPoseSvgFromCanonical(
@@ -202,6 +222,109 @@ function renderPoseMarkers(markers: PoseMarker[], width: number, y: number): str
   const markerNames = markers.map((marker) => marker.kind).join(' ');
 
   return `<g class="pose-markers" data-pose-marker="${escapeXml(markerNames)}"><text x="${width / 2}" y="${y}" text-anchor="middle" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="12" font-weight="500" fill="#4a4a4a">${escapeXml(label)}</text></g>`;
+}
+
+/**
+ * Render a motion annotation as a small SVG glyph overlaid on a panel.
+ * - lateral: horizontal arrow, offset to the direction side, at mid-figure height.
+ * - spin: small circular arc with arrowhead, near the head.
+ * - limb_arc: larger arc with arrowhead; legs below pelvis, arms above shoulders.
+ */
+function renderMotionAnnotation(motion: MotionAnnotation, width: number, height: number): string {
+  const markerDef = `<defs><marker id="motion-arrow" viewBox="0 0 8 8" refX="6" refY="4" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L8 4 L0 8 z" fill="${MOTION_STROKE}"/></marker></defs>`;
+  if (motion.kind === 'lateral') {
+    const midY = height / 2 + 10;
+    const arrowLen = 60;
+    const cx = width / 2;
+    const x1 = motion.direction === 'right' ? cx - arrowLen / 2 : cx + arrowLen / 2;
+    const x2 = motion.direction === 'right' ? cx + arrowLen / 2 : cx - arrowLen / 2;
+    return [
+      `<g class="motion-annotation" data-motion-kind="lateral" data-motion-direction="${motion.direction}">`,
+      markerDef,
+      `<line x1="${x1}" y1="${midY}" x2="${x2}" y2="${midY}" stroke="${MOTION_STROKE}" stroke-width="3" stroke-linecap="round" marker-end="url(#motion-arrow)"/>`,
+      '</g>',
+    ].join('');
+  }
+  if (motion.kind === 'spin') {
+    // Circular arc near the head. Clockwise arrowhead at the right; CCW arrowhead at the left.
+    const cx = width / 2;
+    const cy = 95;
+    const r = 14;
+    // Full 3/4 arc sweeping, with arrowhead placed to indicate direction.
+    // CW: start at (cx, cy - r), sweep clockwise to (cx + r, cy).
+    // CCW: start at (cx, cy - r), sweep counter-clockwise to (cx - r, cy).
+    const cw = motion.direction === 'clockwise';
+    const startX = cx;
+    const startY = cy - r;
+    const endX = cw ? cx + r : cx - r;
+    const endY = cy;
+    const sweepFlag = cw ? 1 : 0;
+    const path = `M${startX} ${startY} A${r} ${r} 0 0 ${sweepFlag} ${endX} ${endY}`;
+    return [
+      `<g class="motion-annotation" data-motion-kind="spin" data-motion-direction="${motion.direction}">`,
+      markerDef,
+      `<path d="${path}" stroke="${MOTION_STROKE}" stroke-width="3" fill="none" stroke-linecap="round" marker-end="url(#motion-arrow)"/>`,
+      '</g>',
+    ].join('');
+  }
+  if (motion.kind === 'linear') {
+    // Straight arrow at a given angle. 0°=right, 90°=up (math convention).
+    // Placed at the figure's mid-right area for leg kicks.
+    const len = 50;
+    const isLeg = motion.limb === 'left_leg' || motion.limb === 'right_leg';
+    const cx = width * 0.25;
+    const cy = isLeg ? height / 2 + 10 : height / 2 - 30;
+    const rad = -(motion.angle_degrees * Math.PI) / 180; // negate for SVG y-down
+    const x1 = round(cx - (len / 2) * Math.cos(rad));
+    const y1 = round(cy - (len / 2) * Math.sin(rad));
+    const x2 = round(cx + (len / 2) * Math.cos(rad));
+    const y2 = round(cy + (len / 2) * Math.sin(rad));
+    return [
+      `<g class="motion-annotation" data-motion-kind="linear" data-motion-angle="${motion.angle_degrees}">`,
+      markerDef,
+      `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${MOTION_STROKE}" stroke-width="3" stroke-linecap="round" marker-end="url(#motion-arrow)"/>`,
+      '</g>',
+    ].join('');
+  }
+  // limb_arc
+  const isLeg = motion.limb === 'left_leg' || motion.limb === 'right_leg';
+  const cx = width / 2;
+  const cy = isLeg ? height - 55 : 80;
+  const r = 50;
+  const cw = motion.direction === 'clockwise';
+
+  let path: string;
+  if (motion.arc_position !== undefined) {
+    // arc_position: degrees, 0=3 o'clock, increasing counter-clockwise.
+    // Arrowhead sits at arc_position; semi-circle (180°) trails behind it in the
+    // direction opposite to movement (i.e. the arc start is 180° clockwise from tip).
+    // SVG coords: x right, y down → angle in SVG = -arc_position_rad (flip y).
+    const tipRad = -(motion.arc_position * Math.PI) / 180;
+    const tipX = round(cx + r * Math.cos(tipRad));
+    const tipY = round(cy + r * Math.sin(tipRad));
+    // Start of arc is 180° away (opposite side of circle)
+    const startRad = tipRad + Math.PI;
+    const startX = round(cx + r * Math.cos(startRad));
+    const startY = round(cy + r * Math.sin(startRad));
+    // sweep-flag: 0 = CCW in SVG (counter-clockwise), 1 = CW
+    const sweepFlag = cw ? 1 : 0;
+    path = `M${startX} ${startY} A${r} ${r} 0 0 ${sweepFlag} ${tipX} ${tipY}`;
+  } else {
+    // Legacy: flat half-arc
+    const startX = cw ? cx - r : cx + r;
+    const startY = cy - 4;
+    const endX = cw ? cx + r : cx - r;
+    const endY = cy - 4;
+    const sweepFlag = cw ? 1 : 0;
+    path = `M${startX} ${startY} A${r} ${r * 0.55} 0 0 ${sweepFlag} ${endX} ${endY}`;
+  }
+
+  return [
+    `<g class="motion-annotation" data-motion-kind="limb_arc" data-motion-limb="${motion.limb}" data-motion-direction="${motion.direction}">`,
+    markerDef,
+    `<path d="${path}" stroke="${MOTION_STROKE}" stroke-width="3" fill="none" stroke-linecap="round" marker-end="url(#motion-arrow)"/>`,
+    '</g>',
+  ].join('');
 }
 
 function getBoneStyle(from: JointName, to: JointName): { stroke: string; width: number; limb: string } {

@@ -2,8 +2,9 @@
 // Anything exported from this file MUST NOT import from `node:*`.
 // The `node:fs/promises` reads happen in src/cli.ts and tests/helpers.ts only.
 export { parseCapoeiraUniverseJson, resolveMovement, parseMovementJson } from './schema.js';
-export { resolveSequencia, sameStance, formatStance } from './sequencia.js';
-export { mirrorPose } from './mirror.js';
+export { resolveSequencia } from './sequencia.js';
+export { formatStance, sameStance } from './stance.js';
+export { mirrorDirection, mirrorMotion, mirrorPose } from './mirror.js';
 export type {
   CanonicalPose,
   CanonicalPoseId,

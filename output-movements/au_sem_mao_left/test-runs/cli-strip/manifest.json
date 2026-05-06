@@ -1,0 +1,86 @@
+{
+  "id": "au_sem_mao_left",
+  "name": "Au sem mao (left)",
+  "renderer": "stick-figure-svg",
+  "output_mode": "strip",
+  "generated_views": [
+    "front"
+  ],
+  "cp_order": "reverse",
+  "domain_contract": "pose_atoms -> reversible_movement_function -> resolved_render_view",
+  "projection_scope": "global_universe",
+  "pose_atoms": [
+    {
+      "id": "GINGA_RLB_MIRROR",
+      "ordinal": 7,
+      "slug": "au_sem_mao_left-cp7-ginga-rlb-mirror",
+      "label": "Ginga (left leg back)",
+      "role": "ginga_stance",
+      "files": {}
+    },
+    {
+      "id": "AU_CP6_MIRROR",
+      "ordinal": 6,
+      "slug": "au_sem_mao_left-cp6-au-cp6-mirror",
+      "label": "Au standing recovery",
+      "role": "step_exit",
+      "files": {}
+    },
+    {
+      "id": "AU_SEM_MAO_CP5_MIRROR",
+      "ordinal": 5,
+      "slug": "au_sem_mao_left-cp5-au-sem-mao-cp5-mirror",
+      "label": "Au sem mao aerial exit",
+      "role": "aerial_exit",
+      "files": {}
+    },
+    {
+      "id": "AU_SEM_MAO_CP4_MIRROR",
+      "ordinal": 4,
+      "slug": "au_sem_mao_left-cp4-au-sem-mao-cp4-mirror",
+      "label": "Au sem mao aerial peak",
+      "role": "aerial_inversion",
+      "files": {}
+    },
+    {
+      "id": "AU_SEM_MAO_CP3_MIRROR",
+      "ordinal": 3,
+      "slug": "au_sem_mao_left-cp3-au-sem-mao-cp3-mirror",
+      "label": "Au sem mao aerial entry",
+      "role": "aerial_entry",
+      "files": {}
+    },
+    {
+      "id": "AU_CP2_MIRROR",
+      "ordinal": 2,
+      "slug": "au_sem_mao_left-cp2-au-cp2-mirror",
+      "label": "Au standing preparation",
+      "role": "start_exit",
+      "files": {}
+    },
+    {
+      "id": "GINGA_RLB_MIRROR",
+      "ordinal": 1,
+      "slug": "au_sem_mao_left-cp1-ginga-rlb-mirror",
+      "label": "Ginga (left leg back)",
+      "role": "ginga_stance",
+      "files": {}
+    }
+  ],
+  "strips": {
+    "front": "au_sem_mao_left-front-strip.svg"
+  },
+  "movement_id": "au_sem_mao_left",
+  "movement_name": "Au sem mao (left)",
+  "pose_interface": {
+    "entry": "GINGA_RLB",
+    "through": [
+      "AU_CP2",
+      "AU_SEM_MAO_CP3",
+      "AU_SEM_MAO_CP4",
+      "AU_SEM_MAO_CP5",
+      "AU_CP6"
+    ],
+    "exit": "GINGA_RLB"
+  }
+}

@@ -2,18 +2,22 @@ import type {
   CanonicalPoseId,
   Movement,
   MovementCheckpointAnnotation,
-  MovementParameters,
   PoseInterface,
+  Stance,
 } from '../../domain/types.js';
 import type {
   MirrorMovementRecipe,
+  MovementCheckpoint,
   MovementRecipe,
   VariantMovementRecipe,
 } from '../types.js';
 import { compileTransitions } from './transitions.js';
+import { deriveWeightTrajectory } from '../../domain/weight_trajectory.js';
+import { mirrorDirection } from '../../domain/mirror.js';
 
 export function compileMovementRecipe(
   recipe: MovementRecipe,
+  stanceByPoseId?: ReadonlyMap<CanonicalPoseId, Stance>,
 ): Movement {
   const poseOrder = recipe.sequence.map((checkpoint) => checkpoint.pose);
   const pose_interface = poseInterfaceFromOrder(poseOrder);
@@ -24,6 +28,7 @@ export function compileMovementRecipe(
       }
     : undefined;
 
+  const transitions = compileTransitions(recipe, stanceByPoseId);
   return {
     id: recipe.id,
     name: recipe.name,
@@ -33,9 +38,10 @@ export function compileMovementRecipe(
     inverse,
     rhythm_contract: recipe.rhythm_contract,
     lineage_dialect: recipe.lineage_dialect,
-    transitions: compileTransitions(recipe),
+    transitions,
     checkpoint_annotations: compileCheckpointAnnotations(recipe),
     description: recipe.description,
+    weight_trajectory: deriveWeightTrajectory(transitions),
   };
 }
 
@@ -95,20 +101,16 @@ function compileCheckpointAnnotations(recipe: MovementRecipe): MovementCheckpoin
       markers,
       movement_ref: checkpoint.movement_ref,
       label: checkpoint.label,
+      display_motion: checkpoint.final_motion,
     };
   });
-}
-
-function mirrorDirection(direction: MovementParameters['direction']): MovementParameters['direction'] {
-  if (direction === 'left_to_right') return 'right_to_left';
-  if (direction === 'right_to_left') return 'left_to_right';
-  return 'neutral';
 }
 
 export function compileVariantMovement(
   recipe: VariantMovementRecipe,
   compiledById: ReadonlyMap<string, Movement>,
   baseRecipes: ReadonlyMap<string, MovementRecipe>,
+  stanceByPoseId?: ReadonlyMap<CanonicalPoseId, Stance>,
 ): Movement {
   const baseMovement = compiledById.get(recipe.variant_of);
   if (!baseMovement) {
@@ -119,9 +121,16 @@ export function compileVariantMovement(
     throw new Error(`Variant movement ${recipe.id} references missing base recipe ${recipe.variant_of}`);
   }
 
-  // Apply replacements to the base sequence
+  // Merge replacements with the base sequence: the override is a *patch*
+  // over the base checkpoint, so fields the variant does not mention
+  // (including `transition.motion`) inherit from the base. This keeps the
+  // derivation principle: author once on the base; variants only declare
+  // what's different.
   const replacements = new Map(recipe.replace.map((r) => [r.ordinal, r.checkpoint]));
-  const sequence = baseRecipe.sequence.map((cp, i) => replacements.get(i + 1) ?? cp);
+  const sequence = baseRecipe.sequence.map((cp, i) => {
+    const override = replacements.get(i + 1);
+    return override ? mergeCheckpoint(cp, override) : cp;
+  });
 
   // Compile as if it were a full recipe with the merged sequence
   const merged: MovementRecipe = {
@@ -138,5 +147,16 @@ export function compileVariantMovement(
     description: recipe.description ?? baseRecipe.description,
   };
 
-  return compileMovementRecipe(merged);
+  return compileMovementRecipe(merged, stanceByPoseId);
+}
+
+function mergeCheckpoint(base: MovementCheckpoint, override: MovementCheckpoint): MovementCheckpoint {
+  const mergedTransition = override.transition === undefined
+    ? base.transition
+    : { ...base.transition, ...override.transition };
+  return {
+    ...base,
+    ...override,
+    transition: mergedTransition,
+  };
 }

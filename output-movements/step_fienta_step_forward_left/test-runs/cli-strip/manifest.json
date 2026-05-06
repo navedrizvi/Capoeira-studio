@@ -1,0 +1,68 @@
+{
+  "id": "step_fienta_step_forward_left",
+  "name": "Step Fienta - Step Forward (left)",
+  "renderer": "stick-figure-svg",
+  "output_mode": "strip",
+  "generated_views": [
+    "front"
+  ],
+  "cp_order": "reverse",
+  "domain_contract": "pose_atoms -> reversible_movement_function -> resolved_render_view",
+  "projection_scope": "global_universe",
+  "pose_atoms": [
+    {
+      "id": "GINGA_RLB_MIRROR",
+      "ordinal": 5,
+      "slug": "step_fienta_step_forward_left-cp5-ginga-rlb-mirror",
+      "label": "Ginga (left leg back)",
+      "role": "ginga_stance",
+      "files": {}
+    },
+    {
+      "id": "STEP_FIENTA_MIRROR",
+      "ordinal": 4,
+      "slug": "step_fienta_step_forward_left-cp4-step-fienta-mirror",
+      "label": "left leg step forward",
+      "role": "step_feint",
+      "files": {}
+    },
+    {
+      "id": "ESQUIVA_DE_LADO_MIRROR",
+      "ordinal": 3,
+      "slug": "step_fienta_step_forward_left-cp3-esquiva-de-lado-mirror",
+      "label": "right leg step forward",
+      "role": "evasion",
+      "files": {}
+    },
+    {
+      "id": "STEP_FIENTA_MIRROR",
+      "ordinal": 2,
+      "slug": "step_fienta_step_forward_left-cp2-step-fienta-mirror",
+      "label": "left leg step in",
+      "role": "step_feint",
+      "files": {}
+    },
+    {
+      "id": "GINGA_RLB_MIRROR",
+      "ordinal": 1,
+      "slug": "step_fienta_step_forward_left-cp1-ginga-rlb-mirror",
+      "label": "Ginga (left leg back)",
+      "role": "ginga_stance",
+      "files": {}
+    }
+  ],
+  "strips": {
+    "front": "step_fienta_step_forward_left-front-strip.svg"
+  },
+  "movement_id": "step_fienta_step_forward_left",
+  "movement_name": "Step Fienta - Step Forward (left)",
+  "pose_interface": {
+    "entry": "GINGA_RLB",
+    "through": [
+      "STEP_FIENTA",
+      "ESQUIVA_DE_LADO",
+      "STEP_FIENTA"
+    ],
+    "exit": "GINGA_RLB"
+  }
+}

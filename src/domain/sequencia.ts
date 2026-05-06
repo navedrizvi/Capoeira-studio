@@ -1,5 +1,8 @@
 import { resolveMovement } from './schema.js';
-import type { CanonicalPose, CapoeiraUniverse, ResolvedMovement, ResolvedSequencia, Sequencia, Stance } from './types.js';
+import { formatStance, sameStance } from './stance.js';
+import type { CanonicalPose, CapoeiraUniverse, ResolvedMovement, ResolvedSequencia, Sequencia } from './types.js';
+
+export { formatStance, sameStance } from './stance.js';
 
 export function resolveSequencia(universe: CapoeiraUniverse, sequencia: Sequencia): ResolvedSequencia {
   if (sequencia.movement_refs.length === 0) {
@@ -50,12 +53,4 @@ function validateStanceChain(sequenciaId: string, movements: ResolvedMovement[])
       );
     }
   }
-}
-
-export function sameStance(a: Stance, b: Stance): boolean {
-  return a.id === b.id && a.ginga_side === b.ginga_side;
-}
-
-export function formatStance(stance: Stance): string {
-  return stance.ginga_side ? `${stance.id}:${stance.ginga_side}` : stance.id;
 }

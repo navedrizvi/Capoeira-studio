@@ -17,6 +17,20 @@ const README_RENDER_ROWS = [
   { id: 'bencao', label: 'Bênção', alt: 'Bencao front pose strip' },
 ];
 
+const SOUTHPAW_RENDER_ROWS = [
+  { id: 'ginga', outId: 'ginga_left', label: 'Ginga (Paralela)', alt: 'Ginga Paralela (left) front pose strip' },
+  { id: 'ginga_cocorinha', outId: 'ginga_cocorinha_left', label: 'Ginga (Cocorinha)', alt: 'Ginga Cocorinha (left) front pose strip' },
+  { id: 'au', outId: 'au_left', label: 'Au', alt: 'Au (left) front pose strip' },
+  { id: 'au_de_uma_mao', outId: 'au_de_uma_mao_left', label: 'Au de uma mão', alt: 'Au de uma mão (left) front pose strip' },
+  { id: 'au_sem_mao', outId: 'au_sem_mao_left', label: 'Au sem mão', alt: 'Au sem mão (left) front pose strip' },
+  { id: 'meia_lua_de_frente', outId: 'meia_lua_de_frente_left', label: 'Meia Lua de Frente', alt: 'Meia Lua de Frente (left) front pose strip' },
+  { id: 'esquiva_de_lado', outId: 'esquiva_de_lado_left', label: 'Esquiva de Lado', alt: 'Esquiva de Lado (left) front pose strip' },
+  { id: 'step_fienta', outId: 'step_fienta_left', label: 'Step Fienta', alt: 'Step Fienta (left) front pose strip' },
+  { id: 'step_fienta_step_forward', outId: 'step_fienta_step_forward_left', label: 'Step Fienta - Step Forward', alt: 'Step Fienta Step Forward (left) front pose strip' },
+  { id: 'queixada', outId: 'queixada_left', label: 'Queixada', alt: 'Queixada (left) front pose strip' },
+  { id: 'bencao', outId: 'bencao_left', label: 'Bênção', alt: 'Bencao (left) front pose strip' },
+];
+
 const README_TODO_ROWS = [
   'Martelo - front leg - land sideways',
   'Martelo - front leg - land back',
@@ -37,6 +51,11 @@ async function main() {
   for (const row of README_RENDER_ROWS) {
     if (!movementById.has(row.id)) {
       throw new Error(`README render row references missing movement ${row.id}`);
+    }
+  }
+  for (const row of SOUTHPAW_RENDER_ROWS) {
+    if (!movementById.has(row.id)) {
+      throw new Error(`Southpaw render row references missing base movement ${row.id}`);
     }
   }
 
@@ -74,6 +93,23 @@ async function main() {
     console.log('DONE');
   }
 
+  console.log('Rendering southpaw movements...');
+  for (const row of SOUTHPAW_RENDER_ROWS) {
+    process.stdout.write(`  ${row.outId}... `);
+    execFileSync(process.execPath, [
+      'dist/src/cli.js',
+      row.id,
+      '--southpaw',
+      '--cp-order',
+      'reverse',
+      '--mode',
+      'strip',
+      '--out',
+      `output-movements/${row.outId}/test-runs/cli-strip`,
+    ], { stdio: 'ignore' });
+    console.log('DONE');
+  }
+
   console.log('Rendering special artifacts...');
   execFileSync(process.execPath, [
     'dist/src/cli.js',
@@ -105,16 +141,22 @@ async function main() {
   
   const startMarker = '## Movement Glossary';
   const glossaryHeading = /^#{1,2} Movement Glossary$/m;
-  const tableHeader = '\n\n| Movement | Render |\n| --- | --- |';
+  const tableHeader = '\n\nOrthodox stance (RLB):\n\n| Movement | Render |\n| --- | --- |';
   const renderedRows = README_RENDER_ROWS.map(({ id, label, alt }) => {
     const stripPath = `output-movements/${id}/test-runs/cli-strip/${id}-front-strip.svg`;
     const resolvedLabel = existingLabels.get(id) || label;
     return `| ${resolvedLabel} | <img src="${stripPath}" alt="${alt}"> |`;
   });
   const todoRows = README_TODO_ROWS.map((label) => `| ${label} |  |`);
-  const tableRows = [...renderedRows, ...todoRows].join('\n');
+  const orthodoxRows = [...renderedRows, ...todoRows].join('\n');
 
-  const newGlossary = `${startMarker}${tableHeader}\n${tableRows}\n\n`;
+  const southpawHeader = '\n\nSouthpaw stance (LFB)- read right to left:\n\n| Movement | Render |\n| --- | --- |';
+  const southpawRows = SOUTHPAW_RENDER_ROWS.map(({ outId, label, alt }) => {
+    const stripPath = `output-movements/${outId}/test-runs/cli-strip/${outId}-front-strip.svg`;
+    return `| ${label} | <img src="${stripPath}" alt="${alt}"> |`;
+  }).join('\n');
+
+  const newGlossary = `${startMarker}${tableHeader}\n${orthodoxRows}${southpawHeader}\n${southpawRows}\n\n`;
   
   // Replace everything from startMarker to the next major section or end of file
   const nextSection = /^# /m;

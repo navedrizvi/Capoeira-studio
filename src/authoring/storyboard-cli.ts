@@ -73,3 +73,25 @@ for (const row of rows) {
   console.log(`| ${row} |`);
 }
 console.log();
+
+const traj = movement.weight_trajectory;
+if (traj) {
+  console.log(`### Weight trajectory`);
+  console.log(`- net_lateral: ${traj.net_lateral}`);
+  console.log(`- net_spin: ${traj.net_spin}`);
+  if (traj.phases.length === 0) {
+    console.log(`- phases: (none)`);
+  } else {
+    console.log(`- phases:`);
+    for (const p of traj.phases) {
+      const m = p.motion;
+      const desc = m.kind === 'limb_arc'
+        ? `${m.kind} ${m.limb} ${m.direction}`
+        : m.kind === 'linear'
+        ? `${m.kind} ${m.angle_degrees}° ${m.limb ?? ''}`
+        : `${m.kind} ${m.direction}`;
+      console.log(`    CP${p.from_ordinal} → CP${p.to_ordinal}: ${desc}`);
+    }
+  }
+  console.log();
+}
