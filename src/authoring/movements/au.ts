@@ -16,12 +16,12 @@ export default defineMovement({
     aliases_extended: ['au', 'cartwheel', 'au normal'],
   },
   sequence: [
-    { pose: 'GINGA_RLB', action: 'base_entry', pattern: { label: 'Ginga entry' } },
+    { pose: 'GINGA_RLB', action: 'base_entry' },
     { pose: 'AU_CP2', action: 'load', transition: { momentum: 'creating' } },
     { pose: 'AU_CP3', action: 'hand_entry', transition: { momentum: 'creating' } },
-    { pose: 'AU_CP4', action: 'inversion', pattern: { label: 'Au', canonical_pose_ref: 'AU_CP4' }, transition: { momentum: 'maintaining' } },
+    { pose: 'AU_CP4', action: 'inversion', transition: { momentum: 'maintaining' } },
     { pose: 'AU_CP5', action: 'hand_exit', transition: { momentum: 'maintaining' } },
     { pose: 'AU_CP6', action: 'recovery', transition: { momentum: 'recovering' } },
-    { pose: 'GINGA_RLB', action: 'base_exit', pattern: { label: 'Ginga exit' }, transition: { momentum: 'recovering' } },
+    { pose: 'GINGA_RLB', action: 'base_exit', transition: { momentum: 'recovering' } },
   ],
 });

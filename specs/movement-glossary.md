@@ -11,6 +11,8 @@ The source of truth for what movements exist and their status. Recipes live in `
 
 ## Rendered Movements
 
+Naming note: `step_fienta` and `step_fienta_step_forward` still render with the legacy "Step Fienta" spelling. The target user-facing spelling is "Step Finta" and remains tracked as a quality fix.
+
 | ID | Name | Parity | Status |
 | --- | --- | --- | --- |
 | `ginga` | Ginga (Paralela) | cyclic | Done |
@@ -21,6 +23,7 @@ The source of truth for what movements exist and their status. Recipes live in `
 | `meia_lua_de_frente` | Meia Lua de Frente | same | Quality fix — pose order |
 | `esquiva_de_lado` | Esquiva de Lado | contextual | Done |
 | `step_fienta` | Step Finta | contextual | Quality fix — naming |
+| `step_fienta_step_forward` | Step Finta - Step Forward | contextual | Quality fix — naming |
 | `queixada` | Queixada | opposite | Quality fix — pose order |
 | `queixada_left` | Queixada (left) | opposite | Done (mirror) |
 | `cocorinha` | Cocorinha | contextual | Quality fix — hand position |

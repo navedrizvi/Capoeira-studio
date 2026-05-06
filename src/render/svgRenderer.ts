@@ -1,5 +1,5 @@
 import { BONE_CONNECTIONS } from '../domain/types.js';
-import type { BodyPart, CanonicalPose, JointName, PoseMarker, ResolvedMovement } from '../domain/types.js';
+import type { BodyPart, CanonicalPose, JointName, PoseMarker } from '../domain/types.js';
 import { computeProjectionBox, projectPose } from './project.js';
 import type { ProjectedPose, ProjectionBox } from './project.js';
 

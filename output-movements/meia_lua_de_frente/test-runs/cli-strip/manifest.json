@@ -18,9 +18,9 @@
       "files": {}
     },
     {
-      "id": "MLF_CP2",
+      "id": "STANDING_PARALLEL_PRE_KICK",
       "ordinal": 2,
-      "slug": "meia_lua_de_frente-cp2-mlf-cp2",
+      "slug": "meia_lua_de_frente-cp2-standing-parallel-pre-kick",
       "label": "right leg step in",
       "role": "kick_prepare",
       "files": {}
@@ -34,17 +34,17 @@
       "files": {}
     },
     {
-      "id": "MLF_CP3",
+      "id": "CHAMBER_LEFT_KNEE_FORWARD",
       "ordinal": 4,
-      "slug": "meia_lua_de_frente-cp4-mlf-cp3",
+      "slug": "meia_lua_de_frente-cp4-chamber-left-knee-forward",
       "label": "Meia Lua leg lift",
       "role": "kick_start",
       "files": {}
     },
     {
-      "id": "MLF_CP6",
+      "id": "EXTENDED_LEFT_LEG_FOLLOW_THROUGH",
       "ordinal": 5,
-      "slug": "meia_lua_de_frente-cp5-mlf-cp6",
+      "slug": "meia_lua_de_frente-cp5-extended-left-leg-follow-through",
       "label": "Meia Lua side extension",
       "role": "kick_follow_through",
       "files": {}
@@ -74,10 +74,10 @@
   "pose_interface": {
     "entry": "GINGA_RLB",
     "through": [
-      "MLF_CP2",
+      "STANDING_PARALLEL_PRE_KICK",
       "MLF_CP4",
-      "MLF_CP3",
-      "MLF_CP6",
+      "CHAMBER_LEFT_KNEE_FORWARD",
+      "EXTENDED_LEFT_LEG_FOLLOW_THROUGH",
       "MLF_CP5"
     ],
     "exit": "GINGA_RLB"

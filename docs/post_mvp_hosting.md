@@ -5,7 +5,7 @@ Audience: builder + platform engineer
 Scope: post-MVP hosted deployment, public sharing, and optional cloud-backed libraries  
 Last pricing/context check: 2026-04-20
 
-> **MVP source-of-truth note:** Use `specs/capoeira-sequencia-mvp/` for current MVP architecture. Older references in this hosting note to Rust schemas, local parser providers, or flat-file library storage are long-term/deprecated context unless reintroduced by the current spec pack.
+> **Current-status note:** This is a post-MVP planning note, not implementation guidance. Use `../README.md` and `../specs/` for the current local compiler/render pipeline. Older references below to Rust schemas, parser providers, or hosted storage are long-term/deprecated context unless reintroduced by the active specs.
 
 ---
 
@@ -19,7 +19,9 @@ The goal here is not to lock a vendor too early. The goal is to name the infrast
 
 ---
 
-## 2. Source-of-Truth Constraints From Current Specs
+## 2. Historical Constraints To Revalidate
+
+The list below is preserved from an older MVP spec pack. Revalidate each item against `../specs/` before treating it as current.
 
 - MVP runs locally and offline after setup.
 - The app must not depend on cloud services for core Phase 1 behavior.

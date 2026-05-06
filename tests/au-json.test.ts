@@ -2,13 +2,14 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 import { movementDefinitions } from '../src/authoring/movements/index.js';
-import type { MirrorMovementRecipe, MovementRecipe } from '../src/authoring/types.js';
+import type { MirrorMovementRecipe, MovementRecipe, VariantMovementRecipe } from '../src/authoring/types.js';
 import { mirrorPose } from '../src/domain/mirror.js';
 import { parseCapoeiraUniverseJson, resolveMovement } from '../src/domain/schema.js';
 import { JOINT_NAMES } from '../src/domain/types.js';
 import { loadAu, loadUniverse } from './helpers.js';
 
 const movementRecipes = movementDefinitions.filter((definition): definition is MovementRecipe => definition.type === 'movement');
+const variantRecipes = movementDefinitions.filter((definition): definition is VariantMovementRecipe => definition.type === 'variant');
 const mirrorRecipes = movementDefinitions.filter((definition): definition is MirrorMovementRecipe => definition.type === 'mirror');
 
 const EXPECTED_MOVEMENT_POSE_ORDERS = new Map<string, string[]>([
@@ -25,6 +26,7 @@ const EXPECTED_MOVEMENT_POSE_ORDERS = new Map<string, string[]>([
 
 const EXPECTED_MOVEMENT_IDS = [
   ...movementRecipes.map((recipe) => recipe.id),
+  ...variantRecipes.map((recipe) => recipe.id),
   ...mirrorRecipes.map((recipe) => recipe.id),
 ];
 
@@ -73,7 +75,7 @@ test('pose markers identify reusable optional and variation beats', async () => 
   const renderedCp5 = meiaLua.pose_atoms[4];
   const landing = meiaLua.pose_atoms.find((pose) => pose.id === 'MLF_CP5');
 
-  assert.equal(renderedCp5.id, 'MLF_CP6');
+  assert.equal(renderedCp5.id, 'EXTENDED_LEFT_LEG_FOLLOW_THROUGH');
   assert.deepEqual(renderedCp5.markers, []);
   assert.ok(landing);
   assert.deepEqual(landing.markers, []);
@@ -83,47 +85,47 @@ test('Step Fienta CP2 uses the right-leg step-in silhouette', async () => {
   const universe = await loadUniverse();
   const cp2 = universe.pose_atoms.find((p) => p.id === 'STEP_FIENTA');
   assert.ok(cp2);
-  assert.equal(cp2.derived_from, 'MLF_CP2');
+  assert.equal(cp2.derived_from, 'STANDING_PARALLEL_PRE_KICK');
 });
 
 test('Step Fienta CP4 steps back with the CP2 silhouette', async () => {
   const universe = await loadUniverse();
   const cp4 = universe.pose_atoms.find((p) => p.id === 'STEP_FIENTA_BACK');
   assert.ok(cp4);
-  assert.equal(cp4.derived_from, 'MLF_CP2');
+  assert.equal(cp4.derived_from, 'STANDING_PARALLEL_PRE_KICK');
 });
 
 test('Bencao impact uses the Queixada impact figure', async () => {
   const universe = await loadUniverse();
-  const impact = universe.pose_atoms.find((p) => p.id === 'BENCAO_IMPACT');
+  const impact = universe.pose_atoms.find((p) => p.id === 'LINEAR_PUSH_KICK_IMPACT');
   assert.ok(impact);
-  assert.equal(impact.derived_from, 'MLF_CP3');
+  assert.equal(impact.derived_from, 'CHAMBER_LEFT_KNEE_FORWARD');
 });
 
 test('Bencao landing uses the Meia Lua step-in figure', async () => {
   const universe = await loadUniverse();
-  const landing = universe.pose_atoms.find((p) => p.id === 'BENCAO_LANDING');
+  const landing = universe.pose_atoms.find((p) => p.id === 'LINEAR_PUSH_KICK_LANDING');
   assert.ok(landing);
-  assert.equal(landing.derived_from, 'MLF_CP2');
+  assert.equal(landing.derived_from, 'STANDING_PARALLEL_PRE_KICK');
 });
 
 test('Queixada loading uses the Meia Lua side extension figure as-is', async () => {
   const universe = await loadUniverse();
-  const qLoad = universe.pose_atoms.find((p) => p.id === 'Q_LOAD');
+  const qLoad = universe.pose_atoms.find((p) => p.id === 'KICK_LOAD_OPPOSITE_HIP');
   assert.ok(qLoad);
-  assert.equal(qLoad.derived_from, 'MLF_CP6');
+  assert.equal(qLoad.derived_from, 'EXTENDED_LEFT_LEG_FOLLOW_THROUGH');
 });
 
 test('Queixada impact uses the Meia Lua leg lift figure', async () => {
   const universe = await loadUniverse();
-  const impact = universe.pose_atoms.find((p) => p.id === 'Q_IMPACT');
+  const impact = universe.pose_atoms.find((p) => p.id === 'KICK_IMPACT_HORIZONTAL_ARC');
   assert.ok(impact);
-  assert.equal(impact.derived_from, 'MLF_CP3');
+  assert.equal(impact.derived_from, 'CHAMBER_LEFT_KNEE_FORWARD');
 });
 
 test('Queixada arc uses the Meia Lua peak arc figure', async () => {
   const universe = await loadUniverse();
-  const qArc = universe.pose_atoms.find((p) => p.id === 'Q_CP4');
+  const qArc = universe.pose_atoms.find((p) => p.id === 'KICK_PEAK_HORIZONTAL_ARC');
   assert.ok(qArc);
   assert.equal(qArc.derived_from, 'MLF_CP4');
 });
@@ -133,7 +135,7 @@ test('universe parser rejects non-Au transition chains that diverge from pose in
   const queixadaIndex = raw.movements.findIndex((movement: { id: string }) => movement.id === 'queixada');
   assert.notEqual(queixadaIndex, -1);
   const queixada = raw.movements[queixadaIndex];
-  queixada.transitions[0] = { ...queixada.transitions[0], from: 'Q_CP4', to: 'Q_CP3' };
+  queixada.transitions[0] = { ...queixada.transitions[0], from: 'KICK_PEAK_HORIZONTAL_ARC', to: 'CROSS_STEP_RIGHT_TO_LEFT' };
 
   assert.throws(
     () => parseCapoeiraUniverseJson(raw),
@@ -141,23 +143,11 @@ test('universe parser rejects non-Au transition chains that diverge from pose in
   );
 });
 
-test('universe parser validates authored start/end parity against pose stances', async () => {
-  const raw = JSON.parse(await readFile('content/movements/universe.json', 'utf8')) as any;
-  const gingaIndex = raw.movements.findIndex((movement: { id: string }) => movement.id === 'ginga');
-  assert.notEqual(gingaIndex, -1);
-  raw.movements[gingaIndex].pattern.start_end_parity = 'opposite';
-
-  assert.throws(
-    () => parseCapoeiraUniverseJson(raw),
-    new RegExp(`movements\\[${gingaIndex}\\]\\.pattern\\.start_end_parity is 'opposite' but entry/exit stances are the same`),
-  );
-});
-
 test('runtime mirror flips Queixada stances without mirrored authored pose atoms', async () => {
   const universe = await loadUniverse();
   const mirrored = resolveMovement(universe, 'queixada_left');
-  const sourceArc = universe.pose_atoms.find((pose) => pose.id === 'Q_CP4');
-  const mirroredArc = mirrored.pose_atoms.find((pose) => pose.id === 'Q_CP4_MIRROR');
+  const sourceArc = universe.pose_atoms.find((pose) => pose.id === 'KICK_PEAK_HORIZONTAL_ARC');
+  const mirroredArc = mirrored.pose_atoms.find((pose) => pose.id === 'KICK_PEAK_HORIZONTAL_ARC_MIRROR');
 
   assert.ok(sourceArc);
   assert.ok(mirroredArc);

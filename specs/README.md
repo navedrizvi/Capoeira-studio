@@ -9,9 +9,20 @@
 
 Historical context: `specs/archive/`
 
+Project quickstart: `../README.md`
+
+Broader docs map: `../docs/README.md`
+
+Forward-looking design (read before Phase 2.5 or Phase 4 work — NOT before Phase 2):
+
+- `../docs/capoeira_feedback_5_3.md` — current render truthfulness feedback
+- `../docs/capoeira_feedback_5_5.md` — 3D domain formalization + kinesthetic authoring ideation
+
 ## Scope
 
-Phase 2 is active: complete the blank README glossary rows (see `tasks.md`). Don't expand into Phase 3 browser work, animation, ML, parser, database, or anything not in the explicit glossary list.
+**Phase 2 is active:** complete the blank README glossary rows (see `tasks.md`). Don't expand into Phase 3 browser work, animation, ML, parser, database, or anything not in the explicit glossary list.
+
+**Phase 2.5 (3D Domain Formalization) and Phase 4 (Kinesthetic Authoring) are planned but NOT active.** They exist in `tasks.md` so we don't lose the design context. Do not start them without owner greenlight. If you're a quick agent landing in the repo, work Phase 2 only.
 
 ## Rules
 

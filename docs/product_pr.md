@@ -1,7 +1,9 @@
 # Capoeira Sequencia Product PR
 
-Status: draft
+Status: historical product draft
 Owner: builder
+
+> This preserves product positioning context. It is not the current implementation scope; use `../README.md` and `../specs/` for the live local compiler/render pipeline.
 
 ## Product Intent
 

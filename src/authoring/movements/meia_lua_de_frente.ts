@@ -16,12 +16,12 @@ export default defineMovement({
     aliases_extended: ['meia lua de frente', 'mia lua frent', 'front crescent kick', 'half moon front'],
   },
   sequence: [
-    { pose: 'GINGA_RLB', action: 'base_entry', pattern: { label: 'Right back' } },
-    { pose: 'MLF_CP2', action: 'load' },
-    { pose: 'MLF_CP4', action: 'arc_peak', pattern: { label: 'Kick arc', canonical_pose_ref: 'MLF_CP4' } },
-    { pose: 'MLF_CP3', action: 'lift' },
-    { pose: 'MLF_CP6', action: 'follow_through', required: true },
+    { pose: 'GINGA_RLB', action: 'base_entry' },
+    { pose: 'STANDING_PARALLEL_PRE_KICK', action: 'load' },
+    { pose: 'MLF_CP4', action: 'arc_peak' },
+    { pose: 'CHAMBER_LEFT_KNEE_FORWARD', action: 'lift' },
+    { pose: 'EXTENDED_LEFT_LEG_FOLLOW_THROUGH', action: 'follow_through', required: true },
     { pose: 'MLF_CP5', action: 'recovery', required: true },
-    { pose: 'GINGA_RLB', action: 'base_exit', pattern: { label: 'Right back' } },
+    { pose: 'GINGA_RLB', action: 'base_exit' },
   ],
 });

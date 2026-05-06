@@ -59,7 +59,7 @@ test('Meia Lua de Frente rendered CP5 requiredness is movement-local', async () 
   const recipe = recipeById('meia_lua_de_frente');
   const cp5 = recipe.sequence[4];
   assert.deepEqual({ pose: cp5.pose, action: cp5.action, required: cp5.required ?? true }, {
-    pose: 'MLF_CP6',
+    pose: 'EXTENDED_LEFT_LEG_FOLLOW_THROUGH',
     action: 'follow_through',
     required: true,
   });
@@ -69,7 +69,7 @@ test('Meia Lua de Frente rendered CP5 requiredness is movement-local', async () 
   const annotation = movement?.checkpoint_annotations?.find((candidate) => candidate.ordinal === 5);
 
   assert.ok(annotation);
-  assert.equal(annotation.pose, 'MLF_CP6');
+  assert.equal(annotation.pose, 'EXTENDED_LEFT_LEG_FOLLOW_THROUGH');
   assert.equal(annotation.required, true);
   assert.deepEqual(annotation.markers, []);
   assert.equal(universe.pose_atoms.some((pose) => pose.markers.some((marker) => marker.kind === 'optional')), false);
@@ -95,16 +95,16 @@ test('Bencao keeps the five-CP rendered recipe without MLF leg lift chamber', as
   const recipe = recipeById('bencao');
   assert.deepEqual(recipe.sequence.map((checkpoint) => checkpoint.pose), [
     'GINGA_RLB',
-    'MLF_CP2',
-    'BENCAO_IMPACT',
-    'BENCAO_LANDING',
+    'STANDING_PARALLEL_PRE_KICK',
+    'LINEAR_PUSH_KICK_IMPACT',
+    'LINEAR_PUSH_KICK_LANDING',
     'GINGA_RLB',
   ]);
 
   const universe = parseCapoeiraUniverseJson(await compileAuthoredUniverse());
   const bencao = resolveMovement(universe, 'bencao');
   assert.equal(bencao.pose_atoms.length, 5);
-  assert.equal(bencao.pose_atoms.some((pose) => pose.id === 'MLF_CP3'), false);
+  assert.equal(bencao.pose_atoms.some((pose) => pose.id === 'CHAMBER_LEFT_KNEE_FORWARD'), false);
 });
 
 test('authoring policy rejects Queixada reintroducing Step Fienta without an owner exception', async () => {
@@ -125,6 +125,37 @@ test('authoring policy rejects Queixada reintroducing Step Fienta without an own
     () => compileUniverse({ poseAtoms, movements: badDefinitions, metadata: universeMetadata }),
     AuthoringValidationError,
   );
+});
+
+test('Step Fienta variants put Esquiva de Lado and Fienta Rasteria markers on CP3 only', async () => {
+  const universe = parseCapoeiraUniverseJson(await compileAuthoredUniverse());
+  const base = resolveMovement(universe, 'step_fienta');
+  const forward = resolveMovement(universe, 'step_fienta_step_forward');
+
+  assert.deepEqual(base.pose_atoms.map((pose) => pose.id), [
+    'GINGA_RLB',
+    'STEP_FIENTA',
+    'ESQUIVA_DE_LADO',
+    'STEP_FIENTA_BACK',
+    'GINGA_RLB',
+  ]);
+  assert.deepEqual(forward.pose_atoms.map((pose) => pose.id), [
+    'GINGA_RLB',
+    'STEP_FIENTA',
+    'ESQUIVA_DE_LADO',
+    'STEP_FIENTA',
+    'GINGA_RLB',
+  ]);
+
+  assert.equal(base.pose_atoms[2].label, 'Left leg step forward');
+  assert.equal(forward.pose_atoms[2].label, 'Left leg step forward');
+  assert.deepEqual(base.pose_atoms[2].markers.map((marker) => marker.label), ['esquiva de lado', 'fienta rasteria']);
+  assert.deepEqual(forward.pose_atoms[2].markers.map((marker) => marker.label), ['esquiva de lado', 'fienta rasteria']);
+  assert.equal(base.pose_atoms[1].markers.some((marker) => marker.label === 'fienta rasteria'), false);
+  assert.equal(base.pose_atoms[3].markers.some((marker) => marker.label === 'fienta rasteria'), false);
+  assert.equal(forward.pose_atoms[1].markers.some((marker) => marker.label === 'fienta rasteria'), false);
+  assert.equal(forward.pose_atoms[3].markers.some((marker) => marker.label === 'fienta rasteria'), false);
+  assert.equal(forward.pose_atoms[3].label, 'right leg step forward');
 });
 
 async function compileAuthoredUniverse() {

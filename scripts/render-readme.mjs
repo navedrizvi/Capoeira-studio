@@ -12,6 +12,7 @@ const README_RENDER_ROWS = [
   { id: 'meia_lua_de_frente', label: 'Meia Lua de Frente', alt: 'Meia Lua de Frente front pose strip' },
   { id: 'esquiva_de_lado', label: 'Esquiva de Lado', alt: 'Esquiva de Lado front pose strip' },
   { id: 'step_fienta', label: 'Step Fienta', alt: 'Step Fienta front pose strip' },
+  { id: 'step_fienta_step_forward', label: 'Step Fienta - Step Forward', alt: 'Step Fienta Step Forward front pose strip' },
   { id: 'queixada', label: 'Queixada', alt: 'Queixada front pose strip' },
   { id: 'bencao', label: 'Bênção', alt: 'Bencao front pose strip' },
 ];

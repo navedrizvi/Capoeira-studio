@@ -16,10 +16,10 @@ export default defineMovement({
     aliases_extended: ['bencao', 'bênção', 'blessing kick', 'push kick', 'front kick'],
   },
   sequence: [
-    { pose: 'GINGA_RLB', action: 'base_entry', pattern: { label: 'Ginga entry' } },
-    { pose: 'MLF_CP2', action: 'load' },
-    { pose: 'BENCAO_IMPACT', action: 'impact', pattern: { label: 'Impact', canonical_pose_ref: 'BENCAO_IMPACT' } },
-    { pose: 'BENCAO_LANDING', action: 'recovery' },
-    { pose: 'GINGA_RLB', action: 'base_exit', pattern: { label: 'Ginga exit' } },
+    { pose: 'GINGA_RLB', action: 'base_entry' },
+    { pose: 'STANDING_PARALLEL_PRE_KICK', action: 'load' },
+    { pose: 'LINEAR_PUSH_KICK_IMPACT', action: 'impact' },
+    { pose: 'LINEAR_PUSH_KICK_LANDING', action: 'recovery' },
+    { pose: 'GINGA_RLB', action: 'base_exit' },
   ],
 });

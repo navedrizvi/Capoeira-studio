@@ -1,6 +1,6 @@
 # Capoeira Sequencia — Product & Engineering Spec
 
-> **Planning background:** The current MVP source of truth is `specs/capoeira-sequencia-mvp/`. This document preserves longer-term product vision and older negotiated decisions, but do not use its Phase 1 scope literally when it conflicts with the current MVP spec pack.
+> **Planning background:** The current implementation source of truth is `../README.md` and `../specs/`. This document preserves longer-term product vision and older negotiated decisions, but do not use its Phase 1 scope literally when it conflicts with the active specs.
 
 > **Document status:** spec (what & why), not design (how). Technology, infrastructure, and library choices live in the companion design doc, which consumes this spec as input.
 > **Audience:** the builder (Naved), future collaborators, portfolio reviewers.

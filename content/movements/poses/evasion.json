@@ -2,7 +2,7 @@
   "pose_atoms": [
     {
       "id": "PARALELA",
-      "derived_from": "MLF_CP2",
+      "derived_from": "STANDING_PARALLEL_PRE_KICK",
       "label": "upright parallel base",
       "role": "step_feint",
       "markers": [{ "kind": "variation", "label": "paralela" }],
@@ -222,7 +222,7 @@
     },
     {
       "id": "STEP_FIENTA",
-      "derived_from": "MLF_CP2",
+      "derived_from": "STANDING_PARALLEL_PRE_KICK",
       "label": "right leg step in",
       "role": "step_feint",
       "markers": [{ "kind": "variation", "label": "paralela" }],
@@ -237,7 +237,7 @@
     },
     {
       "id": "STEP_FIENTA_BACK",
-      "derived_from": "MLF_CP2",
+      "derived_from": "STANDING_PARALLEL_PRE_KICK",
       "label": "left leg step back",
       "role": "step_back",
       "markers": [{ "kind": "variation", "label": "paralela" }],

@@ -17,7 +17,7 @@ export default defineMovement({
   },
   sequence: [
     { pose: 'GINGA_RLB', action: 'base_entry' },
-    { pose: 'ESQUIVA_DE_LADO', action: 'esquiva', pattern: { label: 'Esquiva de Lado', canonical_pose_ref: 'ESQUIVA_DE_LADO' }, transition: { momentum: 'maintaining' } },
+    { pose: 'ESQUIVA_DE_LADO', action: 'esquiva', transition: { momentum: 'maintaining' } },
     { pose: 'GINGA_RLB', action: 'base_exit', transition: { momentum: 'recovering' } },
   ],
 });

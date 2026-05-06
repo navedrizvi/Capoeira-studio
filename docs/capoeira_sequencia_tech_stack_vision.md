@@ -1,9 +1,11 @@
 # Capoeira Sequencia Tech Stack Vision
 
-Status: current planning baseline  
+Status: historical planning baseline  
 Audience: builder, implementation agents, future platform collaborators  
-Source of truth: `specs/capoeira-sequencia-mvp/`
+Current source of truth: `../README.md` and `../specs/`
 Last updated: 2026-04-22
+
+> This predates the current Capoeira Studio CLI/compiler shape. Keep it as product/stack context, but do not let it override the active specs.
 
 ---
 

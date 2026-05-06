@@ -9,7 +9,6 @@ import type {
   AuthoredPoseAtom,
   MovementRecipe,
   PoseCatalog,
-  ValidationException,
 } from '../types.js';
 
 export class AuthoringValidationError extends Error {

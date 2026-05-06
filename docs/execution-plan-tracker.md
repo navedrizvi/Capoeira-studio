@@ -1,8 +1,10 @@
 # MVP Execution Plan Tracker
 
-Status: active tracker
+Status: historical tracker
 Last updated: 2026-04-22
-Source of truth: `specs/capoeira-sequencia-mvp/`
+Current source of truth: `../README.md` and `../specs/`
+
+> This is no longer the active execution tracker for the current Capoeira Studio CLI/compiler work. Preserve it for product context only.
 
 ## Purpose
 
@@ -106,5 +108,5 @@ First ship also includes:
 
 | Date | Item | Evidence |
 |---|---|---|
-| 2026-04-22 | Specs updated to Movement Studio / glossary-connection-first posture | `specs/capoeira-sequencia-mvp/` v4 docs |
+| 2026-04-22 | Specs updated to Movement Studio / glossary-connection-first posture | old v4 spec pack, now superseded |
 | 2026-04-22 | MVP execution tracker created | `docs/execution-plan-tracker.md` |

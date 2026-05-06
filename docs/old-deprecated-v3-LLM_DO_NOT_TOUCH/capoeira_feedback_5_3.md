@@ -1,3 +1,7 @@
+# Capoeira Feedback - May 3
+
+> Status note: Current implementation source of truth is `../README.md` and `../specs/`. This file remains current for movement truthfulness feedback and named quality gates, but embedded task snippets from older spec-pack work are historical unless mirrored in `../specs/tasks.md`.
+
 Got it. I read the README and pulled the manifests + the actual SVG geometry for the Ginga strip so I can speak to what you're showing, not just the labels. Camará, here's an honest read from both sides of the brain — the roda and the repo.
 
 ## What's working (and worth protecting)
@@ -726,7 +730,9 @@ export type {
   CapoeiraUniverse,
   Movement,
   MovementId,
-  MovementPattern,
+  MovementAction,
+  MovementCheckpointAnnotation,
+  MovementDescription,
   PoseInterface,
   ResolvedMovement,
   ResolvedSequencia,
@@ -881,15 +887,17 @@ All new tests pass. Existing tests still pass. The total test count goes up by 6
 
 ## T9 — Shrink `lld-module-contracts.md` to behavior contracts only
 
+> Historical cleanup note: the old oversized LLD contract doc is no longer part of the live spec read order. The compacted historical version lives at `specs/archive/lld-module-contracts.md`; use `../specs/system-design.md` and source types for current implementation truth.
+
 ### Problem
 
-`specs/capoeira-sequencia-mvp/lld-module-contracts.md` is 635 lines. About 60% of it restates TypeScript type definitions verbatim from `src/domain/types.ts`. These will decay every time the source changes, and they have already started to drift (the doc still lists Phase 1 Au-specific assertions that no longer exist in code).
+The old LLD module-contracts doc was overlong and restated TypeScript type definitions verbatim from `src/domain/types.ts`. Those restatements decayed as source changed.
 
 The doc's actual value is the **behavior contract** sections — "must," "must not," "do not." Keep those. Drop the type re-statements; reference the source.
 
 ### Files
 
-- `specs/capoeira-sequencia-mvp/lld-module-contracts.md`
+- `specs/archive/lld-module-contracts.md`
 
 ### Edit
 
@@ -921,13 +929,13 @@ The post-edit file should be under 250 lines and contain no TypeScript blocks lo
 ### Verify
 
 ```bash
-wc -l specs/capoeira-sequencia-mvp/lld-module-contracts.md
+wc -l specs/archive/lld-module-contracts.md
 ```
 
-Must be under 250. Read through the result top to bottom — no section should reference a function or constant that does not exist in the current `src/`. (`AU_CANONICAL_ORDER`, `assertAuCanonicalOrder`, `getAuPose`, `parseMovementJson(input, id = "au")`, `CP1`, `CP1_STEP_EXIT` are the smell words to grep for and remove.)
+Read through the result top to bottom — no section should reference a function or constant that does not exist in the current `src/`. (`AU_CANONICAL_ORDER`, `assertAuCanonicalOrder`, `getAuPose`, `parseMovementJson(input, id = "au")`, `CP1`, `CP1_STEP_EXIT` are the smell words to grep for and remove.)
 
 ```bash
-grep -nE 'AU_CANONICAL_ORDER|assertAuCanonicalOrder|getAuPose|CP1_STEP_EXIT' specs/capoeira-sequencia-mvp/lld-module-contracts.md
+grep -nE 'AU_CANONICAL_ORDER|assertAuCanonicalOrder|getAuPose|CP1_STEP_EXIT' specs/archive/lld-module-contracts.md
 ```
 
 Must produce no output.

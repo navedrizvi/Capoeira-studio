@@ -18,25 +18,25 @@
       "files": {}
     },
     {
-      "id": "MLF_CP2",
+      "id": "STANDING_PARALLEL_PRE_KICK",
       "ordinal": 2,
-      "slug": "bencao-cp2-mlf-cp2",
+      "slug": "bencao-cp2-standing-parallel-pre-kick",
       "label": "right leg step in",
       "role": "kick_prepare",
       "files": {}
     },
     {
-      "id": "BENCAO_IMPACT",
+      "id": "LINEAR_PUSH_KICK_IMPACT",
       "ordinal": 3,
-      "slug": "bencao-cp3-bencao-impact",
+      "slug": "bencao-cp3-linear-push-kick-impact",
       "label": "Bencao impact",
       "role": "kick_start",
       "files": {}
     },
     {
-      "id": "BENCAO_LANDING",
+      "id": "LINEAR_PUSH_KICK_LANDING",
       "ordinal": 4,
-      "slug": "bencao-cp4-bencao-landing",
+      "slug": "bencao-cp4-linear-push-kick-landing",
       "label": "Bencao landing",
       "role": "kick_recovery",
       "files": {}
@@ -58,9 +58,9 @@
   "pose_interface": {
     "entry": "GINGA_RLB",
     "through": [
-      "MLF_CP2",
-      "BENCAO_IMPACT",
-      "BENCAO_LANDING"
+      "STANDING_PARALLEL_PRE_KICK",
+      "LINEAR_PUSH_KICK_IMPACT",
+      "LINEAR_PUSH_KICK_LANDING"
     ],
     "exit": "GINGA_RLB"
   }

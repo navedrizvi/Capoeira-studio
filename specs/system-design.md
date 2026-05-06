@@ -1,52 +1,144 @@
 # System Design
 
-Update this file when the pipeline, file layout, or commands change.
+This is a compiler. Source representations (pose atoms plus movement, variant, and mirror recipes) are lowered through validation passes into a stable IR (`universe.json`), which is then consumed by deterministic back-end passes (resolve -> project -> render).
 
-## Pipeline
+Update this file when the pipeline shape changes.
+
+## Compiler Phases
 
 ```
-content/movements/poses/*.json + src/authoring/movements/*.ts
-  -> compiler (src/authoring/)
-  -> content/movements/universe.json
-  -> validation + resolution (src/domain/)
-  -> projection + SVG rendering (src/render/)
-  -> CLI output (src/cli.ts)
-  -> README glossary artifacts
+┌─────────────────────────────────────────────────────────┐
+│ SOURCE                                                  │
+│   content/movements/poses/*.json   (pose atoms)         │
+│   src/authoring/movements/*.ts     (movement definitions)│
+└────────────────────────┬────────────────────────────────┘
+                         │
+              ┌──────────▼──────────┐
+              │ FRONT-END           │
+              │  validate shape     │
+              │  validate grammar   │
+              │  compile movements  │
+              │  compile variants   │
+              │  compile mirrors    │
+              │  compile transitions│
+              │  compile annotations│
+              └──────────┬──────────┘
+                         │
+              ┌──────────▼──────────┐
+              │ IR (committed)      │
+              │  universe.json      │
+              └──────────┬──────────┘
+                         │
+              ┌──────────▼──────────┐
+              │ BACK-END            │
+              │  parse + validate   │
+              │  resolve movement   │
+              │  resolve sequencia  │
+              │  project 3D -> 2D   │
+              │  emit SVG           │
+              └─────────────────────┘
 ```
 
-## File Layout
+## Source Layer
 
-| Path | What |
-| --- | --- |
-| `content/movements/poses/*.json` | Pose atoms: joints, contacts, stance, validation_exceptions |
-| `src/authoring/movements/*.ts` | Movement recipes: ordered checkpoints, descriptions |
-| `src/authoring/compile/` | Compiler: movement, transitions, pattern |
-| `src/authoring/validate/grammar.ts` | Technique grammar policies |
-| `src/authoring/compileUniverse.ts` | Compiler orchestrator |
-| `content/movements/universe.json` | Generated runtime read model |
-| `src/domain/types.ts` | `ACTION_VOCABULARY`, all domain types |
-| `src/domain/schema.ts` | Structural validation, movement resolution |
-| `src/domain/sequencia.ts` | Sequencia composition with stance trace |
-| `src/domain/mirror.ts` | Runtime mirrored poses |
-| `src/render/` | Projection + SVG stick-figure rendering |
-| `src/cli.ts` | CLI entry point |
+**Pose atoms** (`content/movements/poses/*.json`): The irreducible anatomical vocabulary. 15 joints in 3D, ground contacts, stance, role. A pose atom is a body configuration — it carries no movement semantics.
+
+**Movement definitions** (`src/authoring/movements/*.ts`): The grammar. A normal movement recipe is a typed sequence of `(action x pose_atom)` checkpoints. It declares composition intent (parity, description, aliases) and the compiler derives everything else.
+
+**Variant recipes** (`defineVariantMovement`): A compact movement definition that points to a normal base recipe and replaces selected checkpoint ordinals. The compiler expands the merged sequence into a full `Movement`.
+
+**Mirror recipes** (`defineMirrorMovement`): A compact movement definition that points to an already-compiled source movement. The compiler emits a mirrored pose interface using `_MIRROR` pose ids and flips movement direction.
+
+The source layer is where affect lives. A recipe should read as a corporeal sentence: what the body does, in what order, with what intent.
+
+## Front-End (Compiler)
+
+`src/authoring/compileUniverse.ts` orchestrates. The passes:
+
+| Pass | File | Input -> Output |
+|------|------|----------------|
+| Definition partition | `compileUniverse.ts` | `MovementDefinition[]` -> normal, variant, and mirror buckets |
+| Shape validation | `validate/grammar.ts` | Normal recipe -> errors if malformed |
+| Movement compilation | `compile/movement.ts` | Normal recipe -> `Movement` (`pose_interface`, inverse, annotations, description) |
+| Variant compilation | `compile/movement.ts` | Variant recipe + base recipe -> `Movement` |
+| Mirror compilation | `compile/movement.ts` | Mirror recipe + source movement -> `Movement` |
+| Transition compilation | `compile/transitions.ts` | Checkpoint sequence -> `Transition[]` (adjacent pairs) |
+| Technique grammar | `validate/grammar.ts` | Normal recipes + resolved poses -> errors if capoeira-untrue |
+
+The compiler's job: lower expressive source into a flat, validated IR. Authors edit one movement definition; the compiler propagates derived runtime shape.
+
+### Derived vs Authored
+
+The compiler derives these — authors never maintain them:
+- `pose_interface` (from checkpoint order)
+- `inverse` (reversed order)
+- `transitions` (adjacent pairs)
+- `checkpoint_annotations` (from checkpoints + markers)
+- full variant movement sequences (from base recipe + replacement checkpoints)
+- mirrored pose interfaces (from source movement + runtime mirror pose ids)
+
+## IR (universe.json)
+
+The single committed read model. Properties:
+- **Stable**: back-end code, tests, and future browser loading all read this one file
+- **Validated**: the front-end runs the full parse + grammar check before emitting
+- **Freshness-checked**: `npm run author:check` fails if source and IR diverge
+
+### IR Fields — Intensity Map
+
+| Field | Consumed by | Intensity |
+|-------|-------------|-----------|
+| `pose_atoms` | resolver, projector, renderer | **high** — carries the actual body |
+| `checkpoint_annotations` | resolver (labels, markers, optionality) | **high** — carries movement semantics |
+| `description` | future free-text resolver, variant chips | **high** — carries compositional intent |
+| `pose_interface` | resolver (pose order) | medium — redundant with annotations but is the resolver's entry point |
+| `mirror_of` | compiler/runtime mirror resolution | medium — compact mirror linkage |
+| `transitions` | resolver (fills gaps anyway) | low — fully derivable from pose order |
+| `inverse` | unused at runtime | vestigial — kept for IR stability |
+
+The vestigial fields exist because the IR contract is stable. They cost nothing at runtime (the resolver ignores them) and removing them would churn tests for no behavioral gain. When Phase 3 lands a breaking IR revision, they can be dropped.
+
+## Back-End
+
+`src/domain/schema.ts` — Parse the IR, validate structural integrity, resolve `derived_from` poses.
+
+`src/domain/schema.ts:resolveMovement` — The key back-end pass. Takes a Movement + pose catalog -> ResolvedMovement with concrete pose atoms, resolved labels, resolved transitions, movement-local markers, and runtime `_MIRROR` pose resolution.
+
+`src/domain/sequencia.ts` — Composes resolved movements: validates stance compatibility, collapses connector poses, produces stance trace.
+
+`src/render/project.ts` — Pure geometric transform: 3D joints -> 2D normalized coordinates within a global projection box. Current output is front view only.
+
+`src/render/svgRenderer.ts` — Emits SVG from projected poses. No domain logic.
+
+`src/cli.ts` — Orchestrates the back-end: load IR → resolve → project → render → write files.
 
 ## Commands
 
 ```bash
-npm run author:build              # Regenerate universe.json
-npm run author:storyboard <id>    # Movement review table
-npm run author:preview <id>       # Single-pose SVG
-npm run render:readme             # Regenerate README artifacts
-npm test                          # Everything: build + tests + freshness checks
+npm run author:build              # Run front-end: source → IR
+npm run author:storyboard <id>    # Inspect compiled movement as markdown
+npm run author:preview <id>       # Render single pose through back-end
+npm run cli -- au --mode strip    # Render a movement or sequencia from the committed IR
+npm run render:readme             # Run full back-end for all movements
+npm test                          # Front-end + back-end + freshness
 ```
 
-## Key Decisions
+## Key Invariants
 
-- **Closed action vocabulary.** `MovementAction = keyof typeof ACTION_VOCABULARY` with `ActionPhase` classification. Generic phase-order validation. New actions go in `src/domain/types.ts`.
-- **Recipes are the grammar.** Compiler derives pose_interface, inverse, transitions, pattern metadata, checkpoint annotations from recipe checkpoints.
+- **One source of truth per fact.** Pose anatomy in JSON. Movement composition in TS. Everything else derived.
+- **Action vocabulary is closed.** `MovementAction = keyof typeof ACTION_VOCABULARY`. New actions require a type-level change.
 - **Movement-local optionality.** `required` on checkpoints, not global pose atoms.
-- **validation_exceptions on poses.** Per-pose documented exemptions, not hardcoded id lists.
-- **Generated universe is committed.** Freshness enforced by `npm run author:check`.
-- **Parity model.** `start_end_parity: 'same' | 'opposite'` — the type signature for sequencia composition.
-- **Direction validation.** Mirror pairs must have inverse directions.
+- **Stance is the composition connector.** `start_end_parity` is the type signature for sequencia composition.
+- **The IR is committed.** Freshness-checked. Back-end never touches source files.
+- **Refactors don't change renders.** The back-end's output is the compatibility surface.
+
+
+## Forward: 3D Domain + Kinesthetic Authoring
+
+Two upcoming phases are designed but NOT yet active. Agents touching renderer, projector, schema, or pose-atom code should know they exist so new work aligns with the planned shape.
+
+**Phase 2.5 — 3D Domain Formalization.** The domain is nominally 3D (`Vec3` on every joint) but effectively 2D (`project.ts` ignores `z`, `MovementParameters.view` has one case, no world frame, no anthropometric canon). Phase 2.5 adds: a `WORLD_FRAME` constant (+X right, +Y up, +Z toward viewer, floor y=0), an optional pelvis `root: { translation, yaw_deg }` on `CanonicalPose`, a `CANONICAL_SKELETON` bone-ratio constant, a view-aware `project.ts` (`front | side | three_quarter | top`), a `PoseProvenance` value object on `CanonicalPose`, and a derived-ground-contact service. Invariant: front-view renders stay bit-for-bit identical. See `tasks.md` §Phase 2.5 for atomic tasks (T2.5.A–T2.5.J).
+
+**Phase 4 — Kinesthetic Authoring.** A new bounded context (`src/capture/`) that ingests sensor data (MediaPipe MVP, IMU suit later) → canonicalized `PoseTrack` → author-marked checkpoints → `AuthoredPoseAtom[]` feeding the existing compiler. **The IR does not change.** Capture is purely a new front-end for pose-atom authoring. Rationale: hand-placing 15 × 3 numbers per pose doesn't scale past the current glossary; capture delegates geometry to the body while the author retains semantic ownership (what's the peak, what's the load).
+
+Rationale and target contracts: `../docs/capoeira_feedback_5_5.md`.

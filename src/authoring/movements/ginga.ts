@@ -16,9 +16,9 @@ export default defineMovement({
     aliases_extended: ['ginga', 'base', 'jogo de corpo'],
   },
   sequence: [
-    { pose: 'GINGA_RLB', action: 'base_entry', pattern: { label: 'Right back' } },
-    { pose: 'PARALELA', action: 'paralela', pattern: { label: 'Paralela', canonical_pose_ref: 'PARALELA' }, transition: { momentum: 'maintaining' } },
-    { pose: 'GINGA_LLB', action: 'opposite_base', pattern: { label: 'Left back' }, transition: { momentum: 'maintaining' } },
+    { pose: 'GINGA_RLB', action: 'base_entry' },
+    { pose: 'PARALELA', action: 'paralela', transition: { momentum: 'maintaining' } },
+    { pose: 'GINGA_LLB', action: 'opposite_base', transition: { momentum: 'maintaining' } },
     { pose: 'PARALELA', action: 'paralela', transition: { momentum: 'maintaining' } },
     { pose: 'GINGA_RLB', action: 'base_exit', transition: { momentum: 'maintaining' } },
   ],

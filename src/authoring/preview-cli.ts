@@ -10,7 +10,7 @@ import { compileUniverse } from './compileUniverse.js';
 import { movementDefinitions } from './movements/index.js';
 import { universeMetadata } from './universeMetadata.js';
 import { parseCapoeiraUniverseJson } from '../domain/schema.js';
-import { computeProjectionBox, projectPose } from '../render/project.js';
+import { computeProjectionBox } from '../render/project.js';
 import { renderPoseSvgFromCanonical } from '../render/svgRenderer.js';
 
 const poseId = process.argv[2];

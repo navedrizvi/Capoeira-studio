@@ -1,9 +1,11 @@
 # Capoeira Sequencia — AI Ops Design
 
-Status: working ops contract  
+Status: historical ops contract  
 Owner: builder  
 Audience: builder + implementation agents + review lanes  
 Repo mode: one canonical monorepo, many short-lived worktrees/branches  
+
+> This captures an older execution model. Use `../README.md`, `../AGENTS.md`, and `../specs/` for current implementation workflow and repo rules.
 
 ---
 
@@ -356,31 +358,26 @@ Rationale:
 
 ```text
 repo/
-  specs/capoeira-sequencia-mvp/
-    requirements.md
-    design.md
-    lld-module-contracts.md
+  README.md
+  specs/
+    README.md
+    system-design.md
+    movement-glossary.md
     tasks.md
+    archive/
   docs/
+    README.md
     execution-plan-tracker.md
     capoeira_sequencia_ops_design.md
-  apps/
-    api/
-  packages/
-    web/
-    shared/              # Zod schemas + TS engine modules
   content/
-    ontology/
-    moves/
-    toques/
-    reference-corpus/first-ship/
-    eval/
-  library/
-    sequences/
-  exports/
-  .github/
-    workflows/
-    pull_request_template.md
+    movements/
+      poses/
+      universe.json       # generated, committed runtime read model
+  src/
+    authoring/
+    domain/
+    render/
+  output-movements/
 ```
 
 ### Branch / worktree convention

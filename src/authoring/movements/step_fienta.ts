@@ -16,10 +16,20 @@ export default defineMovement({
     aliases_extended: ['step fienta', 'step finta', 'step feint', 'fienta'],
   },
   sequence: [
-    { pose: 'GINGA_RLB', action: 'base_entry', pattern: { label: 'Ginga entry' } },
-    { pose: 'STEP_FIENTA', action: 'finta', pattern: { label: 'Step Fienta', canonical_pose_ref: 'STEP_FIENTA' }, transition: { momentum: 'creating' } },
-    { pose: 'ESQUIVA_DE_LADO', action: 'esquiva', pattern: { label: 'Esquiva de Lado', canonical_pose_ref: 'ESQUIVA_DE_LADO' }, transition: { momentum: 'creating' } },
-    { pose: 'STEP_FIENTA_BACK', action: 'recovery_step', pattern: { label: 'Left leg step back', canonical_pose_ref: 'STEP_FIENTA_BACK' }, transition: { momentum: 'recovering' } },
-    { pose: 'GINGA_RLB', action: 'base_exit', pattern: { label: 'Ginga exit' }, transition: { momentum: 'recovering' } },
+    { pose: 'GINGA_RLB', action: 'base_entry' },
+    { pose: 'STEP_FIENTA', action: 'finta', transition: { momentum: 'creating' } },
+    {
+      pose: 'ESQUIVA_DE_LADO',
+      action: 'esquiva',
+      movement_ref: 'esquiva_de_lado',
+      label: 'Left leg step forward',
+      markers: [
+        { kind: 'variation', label: 'esquiva de lado' },
+        { kind: 'variation', label: 'fienta rasteria' },
+      ],
+      transition: { momentum: 'creating' },
+    },
+    { pose: 'STEP_FIENTA_BACK', action: 'recovery_step', transition: { momentum: 'recovering' } },
+    { pose: 'GINGA_RLB', action: 'base_exit', transition: { momentum: 'recovering' } },
   ],
 });

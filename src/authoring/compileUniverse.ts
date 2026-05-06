@@ -1,6 +1,5 @@
 import { parseCapoeiraUniverseJson } from '../domain/schema.js';
-import type { CanonicalPoseId } from '../domain/types.js';
-import { compileMirrorMovement, compileMovementRecipe } from './compile/movement.js';
+import { compileMirrorMovement, compileMovementRecipe, compileVariantMovement } from './compile/movement.js';
 import type {
   AuthoredPoseAtom,
   CompiledUniverseJson,
@@ -9,6 +8,7 @@ import type {
   MovementRecipe,
   PoseCatalog,
   UniverseMetadata,
+  VariantMovementRecipe,
 } from './types.js';
 import {
   AuthoringValidationError,
@@ -31,21 +31,30 @@ export function compileUniverse(input: CompileUniverseInput): CompiledUniverseJs
 
   const rawPoseById = new Map(input.poseAtoms.map((pose) => [pose.id, pose]));
   const normalRecipes = input.movements.filter((m): m is MovementRecipe => m.type === 'movement');
+  const variantRecipes = input.movements.filter((m): m is VariantMovementRecipe => m.type === 'variant');
   const mirrorRecipes = input.movements.filter((m): m is MirrorMovementRecipe => m.type === 'mirror');
 
   for (const recipe of normalRecipes) {
     validateRecipeShape(recipe, rawPoseById);
   }
 
-  const compiledMovements = normalRecipes.map((recipe) => compileMovementRecipe(recipe, rawPoseById));
+  const compiledMovements = normalRecipes.map((recipe) => compileMovementRecipe(recipe));
   const compiledById = new Map(compiledMovements.map((m) => [m.id, m]));
+  const baseRecipes = new Map(normalRecipes.map((r) => [r.id, r]));
+
+  const variantMovements = variantRecipes.map((recipe) => {
+    const compiled = compileVariantMovement(recipe, compiledById, baseRecipes);
+    compiledById.set(compiled.id, compiled);
+    return compiled;
+  });
+
   const mirroredMovements = mirrorRecipes.map((recipe) => compileMirrorMovement(recipe, compiledById));
 
   const universe: CompiledUniverseJson = {
     id: input.metadata.id,
     name: input.metadata.name,
     pose_atoms: input.poseAtoms,
-    movements: [...compiledMovements, ...mirroredMovements],
+    movements: [...compiledMovements, ...variantMovements, ...mirroredMovements],
     sequences: input.metadata.sequences,
     dialogues: input.metadata.dialogues,
     rhythms: input.metadata.rhythms,

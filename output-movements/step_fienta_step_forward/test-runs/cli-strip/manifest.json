@@ -1,0 +1,67 @@
+{
+  "id": "step_fienta_step_forward",
+  "name": "Step Fienta - Step Forward",
+  "renderer": "stick-figure-svg",
+  "output_mode": "strip",
+  "generated_views": [
+    "front"
+  ],
+  "domain_contract": "pose_atoms -> reversible_movement_function -> resolved_render_view",
+  "projection_scope": "global_universe",
+  "pose_atoms": [
+    {
+      "id": "GINGA_RLB",
+      "ordinal": 1,
+      "slug": "step_fienta_step_forward-cp1-ginga-rlb",
+      "label": "Ginga (right leg back)",
+      "role": "ginga_stance",
+      "files": {}
+    },
+    {
+      "id": "STEP_FIENTA",
+      "ordinal": 2,
+      "slug": "step_fienta_step_forward-cp2-step-fienta",
+      "label": "right leg step in",
+      "role": "step_feint",
+      "files": {}
+    },
+    {
+      "id": "ESQUIVA_DE_LADO",
+      "ordinal": 3,
+      "slug": "step_fienta_step_forward-cp3-esquiva-de-lado",
+      "label": "Left leg step forward",
+      "role": "evasion",
+      "files": {}
+    },
+    {
+      "id": "STEP_FIENTA",
+      "ordinal": 4,
+      "slug": "step_fienta_step_forward-cp4-step-fienta",
+      "label": "right leg step forward",
+      "role": "step_feint",
+      "files": {}
+    },
+    {
+      "id": "GINGA_RLB",
+      "ordinal": 5,
+      "slug": "step_fienta_step_forward-cp5-ginga-rlb",
+      "label": "Ginga (right leg back)",
+      "role": "ginga_stance",
+      "files": {}
+    }
+  ],
+  "strips": {
+    "front": "step_fienta_step_forward-front-strip.svg"
+  },
+  "movement_id": "step_fienta_step_forward",
+  "movement_name": "Step Fienta - Step Forward",
+  "pose_interface": {
+    "entry": "GINGA_RLB",
+    "through": [
+      "STEP_FIENTA",
+      "ESQUIVA_DE_LADO",
+      "STEP_FIENTA"
+    ],
+    "exit": "GINGA_RLB"
+  }
+}

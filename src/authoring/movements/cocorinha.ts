@@ -16,8 +16,8 @@ export default defineMovement({
     aliases_extended: ['cocorinha', 'squat', 'low evasion', 'agachamento'],
   },
   sequence: [
-    { pose: 'GINGA_RLB', action: 'base_entry', pattern: { label: 'Ginga entry' } },
-    { pose: 'COCORINHA', action: 'evasion', pattern: { label: 'Cocorinha', canonical_pose_ref: 'COCORINHA' }, transition: { momentum: 'maintaining' } },
-    { pose: 'GINGA_RLB', action: 'base_exit', pattern: { label: 'Ginga exit' }, transition: { momentum: 'recovering' } },
+    { pose: 'GINGA_RLB', action: 'base_entry' },
+    { pose: 'COCORINHA', action: 'evasion', transition: { momentum: 'maintaining' } },
+    { pose: 'GINGA_RLB', action: 'base_exit', transition: { momentum: 'recovering' } },
   ],
 });

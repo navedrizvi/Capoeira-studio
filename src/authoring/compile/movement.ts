@@ -1,4 +1,3 @@
-import { movementPoseOrder } from '../../domain/schema.js';
 import type {
   CanonicalPoseId,
   Movement,
@@ -7,16 +6,14 @@ import type {
   PoseInterface,
 } from '../../domain/types.js';
 import type {
-  AuthoredPoseAtom,
   MirrorMovementRecipe,
   MovementRecipe,
+  VariantMovementRecipe,
 } from '../types.js';
-import { compilePattern } from './pattern.js';
 import { compileTransitions } from './transitions.js';
 
 export function compileMovementRecipe(
   recipe: MovementRecipe,
-  rawPoseById: ReadonlyMap<CanonicalPoseId, AuthoredPoseAtom>,
 ): Movement {
   const poseOrder = recipe.sequence.map((checkpoint) => checkpoint.pose);
   const pose_interface = poseInterfaceFromOrder(poseOrder);
@@ -37,8 +34,8 @@ export function compileMovementRecipe(
     rhythm_contract: recipe.rhythm_contract,
     lineage_dialect: recipe.lineage_dialect,
     transitions: compileTransitions(recipe),
-    pattern: compilePattern(recipe, rawPoseById),
     checkpoint_annotations: compileCheckpointAnnotations(recipe),
+    description: recipe.description,
   };
 }
 
@@ -50,7 +47,7 @@ export function compileMirrorMovement(
   if (!source) {
     throw new Error(`Mirror movement ${recipe.id} references missing source movement ${recipe.mirror_of}`);
   }
-  const sourceOrder = movementPoseOrder(source);
+  const sourceOrder = [source.pose_interface.entry, ...source.pose_interface.through, source.pose_interface.exit];
   const mirroredOrder = sourceOrder.map((poseId) => `${poseId}_MIRROR`);
 
   return {
@@ -106,4 +103,40 @@ function mirrorDirection(direction: MovementParameters['direction']): MovementPa
   if (direction === 'left_to_right') return 'right_to_left';
   if (direction === 'right_to_left') return 'left_to_right';
   return 'neutral';
+}
+
+export function compileVariantMovement(
+  recipe: VariantMovementRecipe,
+  compiledById: ReadonlyMap<string, Movement>,
+  baseRecipes: ReadonlyMap<string, MovementRecipe>,
+): Movement {
+  const baseMovement = compiledById.get(recipe.variant_of);
+  if (!baseMovement) {
+    throw new Error(`Variant movement ${recipe.id} references missing base movement ${recipe.variant_of}`);
+  }
+  const baseRecipe = baseRecipes.get(recipe.variant_of);
+  if (!baseRecipe) {
+    throw new Error(`Variant movement ${recipe.id} references missing base recipe ${recipe.variant_of}`);
+  }
+
+  // Apply replacements to the base sequence
+  const replacements = new Map(recipe.replace.map((r) => [r.ordinal, r.checkpoint]));
+  const sequence = baseRecipe.sequence.map((cp, i) => replacements.get(i + 1) ?? cp);
+
+  // Compile as if it were a full recipe with the merged sequence
+  const merged: MovementRecipe = {
+    type: 'movement',
+    id: recipe.id,
+    name: recipe.name,
+    kind: baseRecipe.kind,
+    parameters: baseRecipe.parameters,
+    rhythm_contract: baseRecipe.rhythm_contract,
+    lineage_dialect: baseRecipe.lineage_dialect,
+    aliases: recipe.aliases,
+    start_end_parity: baseRecipe.start_end_parity,
+    sequence,
+    description: recipe.description ?? baseRecipe.description,
+  };
+
+  return compileMovementRecipe(merged);
 }

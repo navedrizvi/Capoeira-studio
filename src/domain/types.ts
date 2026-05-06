@@ -88,7 +88,6 @@ export type GingaSide = 'left_back' | 'right_back';
 export type StanceId = 'rlb' | 'llb' | 'cocorinha' | 'esquiva_lado' | 'transient';
 export type Stance = { id: StanceId; ginga_side?: GingaSide };
 
-export type PatternLimb = 'left_hand' | 'right_hand' | 'left_leg' | 'right_leg';
 export type StartEndParity = 'same' | 'opposite';
 export type PoseMarkerKind = 'optional' | 'variation';
 
@@ -180,6 +179,13 @@ export type Transition = {
   rhythm_count?: number | null;
 };
 
+export type MovementDescription = {
+  intent: string;
+  family?: string;
+  landing_intent: 'same_side' | 'opposite_side' | 'inverted_recovery' | 'cyclic';
+  aliases_extended?: string[];
+};
+
 export type MovementCheckpointAnnotation = {
   ordinal: number;
   pose: CanonicalPoseId;
@@ -193,24 +199,6 @@ export type MovementCheckpointAnnotation = {
 export type MovementParameters = {
   direction: 'left_to_right' | 'right_to_left' | 'neutral';
   view: 'front';
-};
-
-export type MovementPatternStep = {
-  id: string;
-  label: string;
-  ginga_side?: GingaSide;
-  front_limbs: PatternLimb[];
-  back_limbs: PatternLimb[];
-  movement_ref?: MovementId;
-  canonical_pose_ref?: CanonicalPoseId;
-  notes?: string;
-};
-
-export type MovementPattern = {
-  owner_aliases: string[];
-  start_end_parity: StartEndParity;
-  steps: MovementPatternStep[];
-  notes?: string;
 };
 
 export type Movement = {
@@ -227,8 +215,8 @@ export type Movement = {
   rhythm_contract: RhythmId;
   lineage_dialect: LineageId;
   transitions?: Transition[];
-  pattern?: MovementPattern;
   checkpoint_annotations?: MovementCheckpointAnnotation[];
+  description?: MovementDescription;
 };
 
 export type ResolvedMovement = Movement & {

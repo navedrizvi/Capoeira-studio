@@ -1,21 +1,23 @@
 import type {
+  BodyPart,
   CanonicalPose,
   CanonicalPoseId,
   CapoeiraUniverse,
-  GingaSide,
+  JointName,
   LineageId,
   Momentum,
   Movement,
   MovementAction,
+  MovementDescription,
   MovementId,
   MovementKind,
   MovementParameters,
-  MovementPatternStep,
   PoseMarker,
   RhythmId,
   Sequencia,
   StartEndParity,
   Transition,
+  Vec3,
 } from '../domain/types.js';
 
 export type ValidationException = {
@@ -30,33 +32,24 @@ export type PoseDescription = {
   landmarks?: string[];
 };
 
-export type MovementDescription = {
-  intent: string;
-  family?: string;
-  landing_intent: 'same_side' | 'opposite_side' | 'inverted_recovery' | 'cyclic';
-  aliases_extended?: string[];
-};
+export type PoseModifier =
+  | { op: 'translate_joint'; joint: JointName; delta: Partial<Vec3> }
+  | { op: 'rotate_limb'; root: JointName; tip: JointName; degrees: number; axis: 'x' | 'y' | 'z' }
+  | { op: 'set_ground_contact'; parts: BodyPart[] }
+  | { op: 'mirror_lr' };
 
 export type AuthoredPoseAtom =
   & Pick<CanonicalPose, 'id' | 'label' | 'role' | 'stance' | 'phase'>
   & Partial<Pick<CanonicalPose, 'derived_from' | 'joints' | 'body' | 'angles' | 'markers'>>
-  & { validation_exceptions?: ValidationException[]; description?: PoseDescription };
+  & { modifiers?: PoseModifier[]; validation_exceptions?: ValidationException[]; description?: PoseDescription };
 
 export type PoseAtomsFile = {
   pose_atoms: AuthoredPoseAtom[];
 };
 
-export type PatternStepInput =
-  & Partial<Pick<MovementPatternStep, 'id' | 'label' | 'ginga_side' | 'front_limbs' | 'back_limbs' | 'movement_ref' | 'canonical_pose_ref' | 'notes'>>
-  & {
-    include?: boolean;
-  };
-
 export type CheckpointTransitionInput =
-  & Partial<Pick<Transition, 'id' | 'description' | 'momentum' | 'rhythm_count'>>
-  & {
-    momentum?: Momentum;
-  };
+  & Partial<Pick<Transition, 'id' | 'description' | 'rhythm_count'>>
+  & { momentum?: Momentum };
 
 export type MovementCheckpoint = {
   pose: CanonicalPoseId;
@@ -64,8 +57,6 @@ export type MovementCheckpoint = {
   required?: boolean;
   optional_reason?: string;
   movement_ref?: MovementId;
-  canonical_pose_ref?: CanonicalPoseId;
-  pattern?: boolean | PatternStepInput;
   transition?: CheckpointTransitionInput;
   markers?: PoseMarker[];
   label?: string;
@@ -84,8 +75,6 @@ export type MovementRecipe = {
   aliases?: string[];
   start_end_parity: StartEndParity;
   sequence: MovementCheckpoint[];
-  pattern_steps?: PatternStepInput[];
-  pattern_notes?: string;
   teaching_exception?: string;
   description?: MovementDescription;
 };
@@ -97,7 +86,17 @@ export type MirrorMovementRecipe = {
   mirror_of: MovementId;
 };
 
-export type MovementDefinition = MovementRecipe | MirrorMovementRecipe;
+export type VariantMovementRecipe = {
+  type: 'variant';
+  id: MovementId;
+  name: string;
+  variant_of: MovementId;
+  replace: Array<{ ordinal: number; checkpoint: MovementCheckpoint }>;
+  aliases?: string[];
+  description?: MovementDescription;
+};
+
+export type MovementDefinition = MovementRecipe | MirrorMovementRecipe | VariantMovementRecipe;
 
 export type UniverseMetadata = {
   id: CapoeiraUniverse['id'];
@@ -118,12 +117,4 @@ export type PoseCatalog = {
   resolvedPoseAtoms: CanonicalPose[];
   rawPoseById: ReadonlyMap<CanonicalPoseId, AuthoredPoseAtom>;
   resolvedPoseById: ReadonlyMap<CanonicalPoseId, CanonicalPose>;
-};
-
-export type PatternStepDefaults = {
-  id: string;
-  label: string;
-  ginga_side?: GingaSide;
-  movement_ref?: MovementId;
-  canonical_pose_ref?: CanonicalPoseId;
 };

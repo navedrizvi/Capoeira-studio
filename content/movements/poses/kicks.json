@@ -1,7 +1,7 @@
 {
   "pose_atoms": [
     {
-      "id": "MLF_CP2",
+      "id": "STANDING_PARALLEL_PRE_KICK",
       "label": "right leg step in",
       "role": "kick_prepare",
       "markers": [{ "kind": "variation", "label": "paralela" }],
@@ -105,7 +105,7 @@
       }
     },
     {
-      "id": "MLF_CP3",
+      "id": "CHAMBER_LEFT_KNEE_FORWARD",
       "label": "Meia Lua leg lift",
       "role": "kick_start",
       "stance": {
@@ -311,7 +311,7 @@
       }
     },
     {
-      "id": "MLF_CP6",
+      "id": "EXTENDED_LEFT_LEG_FOLLOW_THROUGH",
       "label": "Meia Lua side extension",
       "role": "kick_follow_through",
       "stance": {
@@ -414,7 +414,7 @@
       }
     },
     {
-      "id": "Q_CP3",
+      "id": "CROSS_STEP_RIGHT_TO_LEFT",
       "label": "Queixada cross step (right leg step forward)",
       "role": "kick_prepare",
       "stance": {
@@ -620,8 +620,8 @@
       }
     },
     {
-      "id": "BENCAO_IMPACT",
-      "derived_from": "MLF_CP3",
+      "id": "LINEAR_PUSH_KICK_IMPACT",
+      "derived_from": "CHAMBER_LEFT_KNEE_FORWARD",
       "label": "{kick} impact",
       "role": "kick_start",
       "stance": {
@@ -633,8 +633,8 @@
       }
     },
     {
-      "id": "BENCAO_LANDING",
-      "derived_from": "MLF_CP2",
+      "id": "LINEAR_PUSH_KICK_LANDING",
+      "derived_from": "STANDING_PARALLEL_PRE_KICK",
       "label": "{kick} landing",
       "role": "kick_recovery",
       "markers": [{ "kind": "variation", "label": "paralela" }],
@@ -647,8 +647,8 @@
       }
     },
     {
-      "id": "Q_IMPACT",
-      "derived_from": "MLF_CP3",
+      "id": "KICK_IMPACT_HORIZONTAL_ARC",
+      "derived_from": "CHAMBER_LEFT_KNEE_FORWARD",
       "label": "Queixada impact",
       "role": "kick_start",
       "stance": {
@@ -660,7 +660,7 @@
       }
     },
     {
-      "id": "Q_CP4",
+      "id": "KICK_PEAK_HORIZONTAL_ARC",
       "derived_from": "MLF_CP4",
       "label": "queixada arc",
       "role": "kick_peak",
@@ -673,8 +673,8 @@
       }
     },
     {
-      "id": "Q_LOAD",
-      "derived_from": "MLF_CP6",
+      "id": "KICK_LOAD_OPPOSITE_HIP",
+      "derived_from": "EXTENDED_LEFT_LEG_FOLLOW_THROUGH",
       "label": "Queixada loading",
       "role": "kick_start",
       "stance": {

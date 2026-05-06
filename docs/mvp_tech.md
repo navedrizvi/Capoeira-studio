@@ -1,6 +1,6 @@
-# ⚠️ SUPERSEDED — See `specs/capoeira-sequencia-mvp/` instead
+# Superseded MVP Technical Design
 
-> **This document is the original MVP technical design and has been superseded by the current spec pack.**
+> **Historical note:** This is the original MVP technical design. The current implementation source of truth is `../README.md` plus `../specs/README.md`; active architecture lives in `../specs/system-design.md`.
 >
 > **Key changes from this design:**
 > - Backend: Python FastAPI → **TypeScript Hono**
@@ -11,7 +11,7 @@
 > - Schema chain: Rust → ts-rs → TS types (no Pydantic layer)
 > - MVP staging: single audio-bearing MVP → **Phase 1 Graphics MVP with optional drum cue, then Phase 2 Sound MVP**
 >
-> **Do not use this document for implementation.** Use `specs/capoeira-sequencia-mvp/` (requirements.md, design.md, tasks.md).
+> **Do not use this document for implementation.** Use `../README.md` and `../specs/`.
 
 ---
 

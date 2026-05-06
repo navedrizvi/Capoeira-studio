@@ -1,28 +1,86 @@
 # Capoeira Studio
 
-Local TypeScript core for rendering capoeira pose atoms through movement functions.
+Capoeira Studio is a local TypeScript authoring and rendering pipeline for capoeira movement diagrams. It turns small, human-authored pose atoms and movement recipes into a generated movement universe, validates the result, and renders front-view SVG pose strips for review.
 
-Current specs start at `specs/README.md`. The centralized architecture doc is `specs/system-design.md`; Phase 2 planning lives in `specs/phase-2-handoff.md`, `specs/movement-glossary.md`, and `specs/pattern-language.md`.
+Start with `specs/README.md` before changing behavior. It points to the current architecture, glossary scope, and task list.
 
-## CLI Rendering
-
-Render the beta Au stick-figure canonical poses:
+## Quick Start
 
 ```bash
-npm run cli -- au
+npm install
+npm test
+npm run cli -- au --mode strip --out output-movements/au/manual-runs/cli-strip
 ```
 
-Render one SVG strip containing the current front-view pose set:
+Open the generated `index.html` in the output directory, or inspect the SVG strip directly.
+
+## What It Does
+
+- Compiles authored sources into `content/movements/universe.json`
+- Validates movement structure, stance parity, action order, grounding, and artifact freshness
+- Renders movement strips, individual CP panels, and simple sequencia strips
+- Provides authoring helpers for movement storyboards and single-pose previews
+- Keeps the README movement glossary backed by committed render artifacts
+
+## Source Layout
+
+- `content/movements/poses/*.json` - authored pose atoms
+- `src/authoring/movements/*.ts` - authored movement, variant, and mirror recipes
+- `content/movements/universe.json` - generated read model; do not hand-edit
+- `src/domain/` - parser, resolver, sequencia composition, shared types
+- `src/render/` - projection and SVG rendering
+- `output-movements/` - committed README and manual render artifacts
+- `specs/` - active architecture, glossary status, and task scope
+
+## Domain Glossary
+
+**Pose Atom / Canonical Pose (CP)** — A named body configuration: 15 joints in 3D space, ground contacts, stance, role. The irreducible vocabulary of the system. In capoeira, a pose is a moment of truth — the body at a specific point in a movement where the shape carries meaning. Not a frame of animation; a checkpoint of intent.
+
+**Movement Recipe** — A typed sequence of `(action × pose)` checkpoints that describes what the body does. The grammar over the vocabulary. A recipe reads as a corporeal sentence: *enter ginga, load, arc, impact, recover, exit ginga*. The compiler derives everything else.
+
+**Variant** — A movement that IS another movement with specific CPs replaced. Au de uma mão is Au with the peak and exit swapped for one-hand versions. The family relationship is structural, not a string tag.
+
+**Mirror** — A full left/right geometric flip. Queixada (left) is Queixada mirrored. No duplicate authoring — the runtime derives mirrored poses from the source.
+
+**Action Vocabulary** — A closed set of corporeal verbs classified by phase (entry → setup → load → peak → impact → recovery → exit). The grammar that makes recipes readable and validators generic. You can't invent a new action without a type-level change.
+
+**Stance / Parity** — The composition connector. Every movement enters and exits a ginga-side state (right-leg-back or left-leg-back). `start_end_parity: 'same' | 'opposite'` is the type signature that determines whether two movements can be composed in sequence. This is the roda's logic: what can follow what.
+
+**Sequencia** — An ordered composition of movement refs. The domain validates stance compatibility at each join, collapses shared connector poses, and produces a stance trace. A sequencia is what you trained yesterday, written down before you forget it.
+
+**Universe** — The generated read model. All pose atoms + all compiled movements in one JSON file. The single artifact the renderer needs. Never hand-edited; always derived from source.
+
+## Commands
+
+Run the full contract before claiming work is done:
 
 ```bash
-npm run cli -- au --mode strip --out output-movements/au/manual-runs/au-single-svg
+npm test
 ```
 
-Render encoded CP SVG files under a custom directory:
+That runs unit/integration tests, checks that `content/movements/universe.json` is fresh, and checks that README render artifacts are fresh.
+
+Common commands:
 
 ```bash
-npm run cli -- au --mode panels --out output-movements/au/manual-runs/au-panels
+npm run build
+npm run author:build
+npm run author:check
+npm run render:readme
+npm run author:storyboard step_fienta
+npm run author:preview STEP_FIENTA output-movements/manual-step-fienta.svg
+npm run cli -- au --mode strip
+npm run cli -- au --mode panels --out output-movements/au/manual-runs/panels
+npm run cli -- --sequencia au au --mode strip
 ```
+
+Command notes:
+
+- `author:build` regenerates the committed universe from pose atoms and recipes.
+- `render:readme` regenerates README glossary strips and rewrites the Movement Glossary table.
+- `author:storyboard <movement_id>` prints the compiled checkpoint order, actions, phases, and labels.
+- `author:preview <pose_id> [output.svg]` renders one pose atom for quick visual review.
+- `cli` supports `--mode strip|panels|both`, `--out <dir>`, `--view front`, and `--sequencia <movement...>`.
 
 Default output:
 
@@ -41,9 +99,25 @@ output-movements/au/au/stick-figure/
   index.html
 ```
 
-The domain data lives in `content/movements/universe.json`. Pose atoms are stored once at the top level; movements reference them through a reversible `pose_interface` before the CLI resolves them for rendering.
+## Authoring Loop
 
-Phase 2 expanded the universe to include `Ginga`, `Meia Lua de Frente`, `Queixada`, `Cocorinha`, `Esquiva de Lado`, `Step Fienta`, `Au de uma mão`, `Au sem mão`, and `Bênção`. It now continues by completing the blank README glossary rows for the four Martelo variants, Chapa, Armada, and the two Meia Lua de Compasso variants.
+For movement or pose changes:
+
+1. Edit pose atoms in `content/movements/poses/*.json` or recipes in `src/authoring/movements/*.ts`.
+2. Register new movement recipes in `src/authoring/movements/index.ts`.
+3. Run `npm run author:build`.
+4. Use `npm run author:storyboard <movement_id>` and `npm run author:preview <pose_id> [output.svg]` for review.
+5. Run `npm run render:readme` when README-visible strips should change.
+6. Run `npm test`.
+
+Keep these rules close:
+
+- Never hand-edit `content/movements/universe.json`; regenerate it.
+- Do not change rendered figures during refactors.
+- Keep optional and variation annotations movement-local when they only apply to one checkpoint.
+- Add or update tests when changing compiler behavior, validations, or movement composition.
+
+Phase 2 expanded the universe to include `Ginga`, `Meia Lua de Frente`, `Queixada`, `Cocorinha`, `Esquiva de Lado`, `Step Fienta`, `Step Fienta - Step Forward`, `Au de uma mão`, `Au sem mão`, and `Bênção`. It now continues by completing the blank README glossary rows for the four Martelo variants, Chapa, Armada, and the two Meia Lua de Compasso variants.
 
 ## Movement Glossary
 
@@ -56,7 +130,8 @@ Phase 2 expanded the universe to include `Ginga`, `Meia Lua de Frente`, `Queixad
 | Au sem mão | <img src="output-movements/au_sem_mao/test-runs/cli-strip/au_sem_mao-front-strip.svg" alt="Au sem mão front pose strip"> |
 | Meia Lua de Frente | <img src="output-movements/meia_lua_de_frente/test-runs/cli-strip/meia_lua_de_frente-front-strip.svg" alt="Meia Lua de Frente front pose strip"> |
 | Esquiva de Lado | <img src="output-movements/esquiva_de_lado/test-runs/cli-strip/esquiva_de_lado-front-strip.svg" alt="Esquiva de Lado front pose strip"> |
-| Step Fienta TODO (LLM: dont remove this): add variation with cp4 as right leg step forward (forward moving) | <img src="output-movements/step_fienta/test-runs/cli-strip/step_fienta-front-strip.svg" alt="Step Fienta front pose strip"> |
+| Step Fienta | <img src="output-movements/step_fienta/test-runs/cli-strip/step_fienta-front-strip.svg" alt="Step Fienta front pose strip"> |
+| Step Fienta - Step Forward | <img src="output-movements/step_fienta_step_forward/test-runs/cli-strip/step_fienta_step_forward-front-strip.svg" alt="Step Fienta Step Forward front pose strip"> |
 | Queixada | <img src="output-movements/queixada/test-runs/cli-strip/queixada-front-strip.svg" alt="Queixada front pose strip"> |
 | Bênção | <img src="output-movements/bencao/test-runs/cli-strip/bencao-front-strip.svg" alt="Bencao front pose strip"> |
 | Martelo - front leg - land sideways |  |
