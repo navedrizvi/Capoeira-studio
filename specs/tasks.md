@@ -88,9 +88,9 @@
     `specs/archive/` (reference only, not to modify).
   - The three CLIs that answer most queries: `author:storyboard`,
     `author:preview`, `author:list`/`author:describe` (post-ACI.3).
-  - The "before claiming done" checklist: `npm run author:build`,
-    `npm test`, `git diff --stat output-movements/` must be empty unless
-    task intentionally changed output.
+  - The "before claiming done" checklist: source/content/runtime changes run
+    `npm run author:build`, `npm test`, and `git diff --stat output-movements/`;
+    docs/Markdown-only guidance changes skip the build/test loop.
 - [x] Target: ≤150 lines.
 - **Done when:** any agent reading only AGENTS.md + specs/README.md +
   tasks.md + one agent brief (ACI.5) has enough context for ≥80% of
@@ -139,29 +139,30 @@
 
 #### ACI.5 — Per-task agent briefs
 
-- [ ] Create `specs/agents/` directory.
-- [ ] Author one brief per common workflow. Each ≤3k tokens, self-contained,
+- [x] Create `specs/agents/` directory.
+- [x] Author one brief per common workflow. Each ≤3k tokens, self-contained,
   points at ONE task:
-  - `authoring-new-movement.md` — recipe DSL, action vocab, stance catalog,
+  - [x] `authoring-new-movement.md` — recipe DSL, action vocab, stance catalog,
     existing-atom cheat sheet, the validators that will check the output.
     The primary entry point for composing a new movement from existing
     atoms.
-  - `ingesting-pose-from-image.md` — VPI pipeline brief; redirects to
+  - [x] `ingesting-pose-from-image.md` — VPI pipeline brief; redirects to
     tasks.md §VPI for the full task list, shows the ingest CLI usage,
     and lists the review steps.
-  - `quality-fixing-existing-pose.md` — known-issue list (cf.
-    `docs/capoeira_feedback_5_3.md`), recapture flow, when to use
+  - [x] `quality-fixing-existing-pose.md` — known-issue list from live
+    glossary/tasks, archive-safe note for the absent
+    `docs/capoeira_feedback_5_3.md`, recapture flow, when to use
     `derived_from` + modifiers vs replace wholesale.
-  - `working-on-renderer.md` — bone connectivity, front-projection formula,
+  - [x] `working-on-renderer.md` — bone connectivity, front-projection formula,
     the "refactors don't change renders" invariant.
-  - `working-on-compiler.md` — pass order, validator responsibilities,
+  - [x] `working-on-compiler.md` — pass order, validator responsibilities,
     how to add a new validator safely.
-- [ ] Each brief's first line is a single-sentence scope declaration so
+- [x] Each brief's first line is a single-sentence scope declaration so
   an agent can accept/reject the brief in one read.
-- [ ] Update AGENTS.md to list the briefs under "read one of these after
+- [x] Update AGENTS.md to list the briefs under "read one of these after
   this file, based on your task."
 - **Done when:** any of the five workflows can be completed by an agent
-  reading only AGENTS.md + one brief + the one source file it edits.
+  reading only AGENTS.md + one brief + the one source file it edits. **Done.**
 
 #### ACI.6 — VPI prompt pack
 
@@ -198,9 +199,10 @@
 
 - [x] If the primary authoring workflow uses Kiro CLI:
   - Create `.kiro/agents/capoeira-studio.json` with `resources` globs
-    pointing at AGENTS.md, specs/README.md, specs/tasks.md, the appropriate
-    brief under specs/agents/, and the schema doc. Exclude `.archive/`,
-    `docs/old-deprecated-*`, `node_modules/`, `dist/`.
+    pointing at AGENTS.md, specs/schema.md, and the briefs under
+    specs/agents/. Specs/tasks/system-design/source files are loaded on
+    demand only. Exclude `.archive/`, `docs/old-deprecated-*`,
+    `node_modules/`, `dist/`.
   - Optional: `.kiro/skills/` for on-demand per-task briefs (each skill
     corresponds to one brief from ACI.5; Kiro loads them only when the
     model requests them).
@@ -282,7 +284,8 @@
 > tasks remain NOT ACTIVE.
 >
 > **Task ordering.** VPI.0 → VPI.1 → (VPI.2 ∥ VPI.3) → VPI.4 → VPI.5 → VPI.6
-> → VPI.7 (proof of concept) → VPI.8 (rollout to remaining glossary rows).
+> → VPI.6a (single-pose Beija-flor pilot) → VPI.7 (full-movement proof of
+> concept) → VPI.8 (rollout to remaining glossary rows).
 
 #### VPI.0 — Activate 3D-domain prerequisites
 
@@ -409,9 +412,45 @@
 - **Done when:** `npm run ingest -- --image <fixture> --pose-id TEST_POSE
   --movement chapa` produces both artifacts; `npm test` green.
 
+#### VPI.6a — Beija-flor impact pose insertion (single-pose pilot)
+
+- **Depends on:** VPI.6.
+- [ ] Gather 2-3 reference images for the Beija-flor impact moment into
+  `temp/move-images/beija_flor/`. Prefer one clear photo plus one
+  illustration/reference frame if available.
+- [ ] Run the ingest pipeline for one new atom, suggested id
+  `BEIJA_FLOR_IMPACT`, with `--movement beija_flor --method hybrid`
+  for photos or `--method llm_geometry` for a line drawing.
+- [ ] Review
+  `review/artifacts/proposed-atoms/beija_flor/BEIJA_FLOR_IMPACT.json`
+  and `.preview.svg`; verify the impact shape, grounded contacts,
+  stance `transient`, role/action semantics, and description.
+- [ ] Commit the accepted atom into the appropriate pose family file under
+  `content/movements/poses/` (likely a new Beija-flor/aerial family file
+  only if the existing families do not fit cleanly).
+- [ ] Update `src/authoring/movements/beija_flor.ts`: insert the new atom
+  between current CP2 and CP3 so it becomes the new CP3; renumbering is
+  implicit from sequence order.
+- [ ] If the new CP3 uses action `impact`, change the old CP3/new CP4
+  checkpoint action from `paralela` to `recovery` so phase order stays
+  valid: entry/paralela -> impact -> recovery -> base_exit.
+- [ ] Preserve Beija-flor's lateral transition intent: CP2 should still show
+  the right-moving arrow, the new impact CP3 should carry the impact
+  action/moment, and the following panel should still recover left toward
+  the ginga exit.
+- [ ] Run `npm run author:storyboard beija_flor`, `npm run author:build`,
+  `npm test`, and inspect rendered output. Because this intentionally
+  changes Beija-flor rendering, `output-movements/` diffs are expected but
+  must be limited to Beija-flor artifacts.
+- **Done when:** Beija-flor renders with a distinct impact CP inserted
+  between the old CP2 and old CP3, the new atom has reviewed VPI
+  provenance/description, and tests are green.
+
 #### VPI.7 — First captured movement (proof of concept)
 
 - **Depends on:** VPI.6.
+- [ ] Complete **VPI.6a** first if the owner wants the smaller Beija-flor
+  single-pose pilot before the full Chapa rollout.
 - [ ] Pick **Chapa** (linear push kick, bilaterally symmetric, static peak,
   easy to photograph, no rotation). Fallback candidate if references are
   hard to source: **Martelo front leg land back**.
@@ -457,14 +496,18 @@ until VPI.6 is complete. VPI.7 (Chapa) is the first row.
 - [ ] Meia Lua de Compasso - two hands
 - [ ] Meia Lua de Compasso - one hand
 improvements (human written):
+- [ ] in beija_flor, add VPI-authored impact pose between current CP2 and
+  CP3 (new CP3; tracked as VPI.6a)
 - [ ] in step fientas need to improve hands
 - [] in mlf, hands are suddnly going up in cp5
 
 
-For each: gather images → `npm run ingest` → review proposals → commit
-accepted atoms to `content/movements/poses/*.json` → author the recipe in
-`src/authoring/movements/*.ts` → `author:build` → tests → `render:readme` →
-update `movement-glossary.md`.
+For new movements: gather images → `npm run ingest` → review proposals →
+commit accepted atoms to `content/movements/poses/*.json` → author the recipe
+in `src/authoring/movements/*.ts` → `author:build` → tests →
+`render:readme` → update `movement-glossary.md`. For existing-movement
+quality fixes, update only the affected recipe/pose artifacts and inspect the
+intended rendered diff.
 
 
 ## Phase 2.5 — 3D Domain Formalization (NOT ACTIVE)

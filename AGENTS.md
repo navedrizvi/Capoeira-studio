@@ -1,20 +1,24 @@
 # Agent Instructions
 
 One-page prelude for agents landing on Capoeira Studio. Read this file
-first, then `specs/README.md`, then `specs/tasks.md`, then — based on
-your task — one per-task brief under `specs/agents/` (pending ACI.5)
-and the one or two source files you actually need to edit.
+first. Do not pre-read `specs/README.md`, all of `specs/tasks.md`,
+`specs/system-design.md`, or the glossary just to get oriented; this file
+is the orientation layer. After this, load only the one task brief and the
+one or two source files your task actually needs.
 
-## Read Order
+## Minimal Read Order
 
 1. **This file** — orientation, vocabulary, CLIs, NO-GO list, done-checklist.
-2. `specs/README.md` — scope, rules, read order across specs.
-3. `specs/tasks.md` — what to do next. **Only Phase 2 is active.**
-4. `specs/schema.md` — generated schema doc (ACI.7). Read before editing
+2. One brief: `authoring-new-movement`, `ingesting-pose-from-image`,
+   `quality-fixing-existing-pose`, `working-on-renderer`, or
+   `working-on-compiler`.
+3. `specs/schema.md` — generated schema doc (ACI.7). Read only before editing
    pose atoms or recipes instead of opening `src/domain/schema.ts`.
-5. `specs/agents/<brief>.md` — per-task brief *(coming in ACI.5)*.
-6. The source file you are editing, and only that file. Don't grep the
+4. The source file you are editing, and only that file. Don't grep the
    whole tree.
+5. `specs/tasks.md` — read only the subsection for the task you are updating.
+6. `specs/README.md`, `specs/system-design.md`, and glossary docs are
+   lookup references, not default startup context.
 
 `README.md` has the user-facing quickstart and glossary; the rendered
 movement table lives there.
@@ -111,19 +115,21 @@ npm run author:preview STEP_FIENTA output-movements/tmp.svg   # preview one pose
 `author:describe` output is ≤2 KB JSON by design — it's the LLM-friendly
 surface. Read it before opening the raw JSON or the recipe.
 
-## Before Claiming Done — Checklist
+## Before Claiming Done — Verification
+
+For source, content, compiler, renderer, CLI, schema, or generated-artifact
+changes, run the full loop:
 
 1. `npm run author:build` — regenerates `content/movements/universe.json`.
-2. `npm test` — runs unit/integration tests, checks that
-   `universe.json` is fresh, checks README render artifacts are fresh,
-   and checks `specs/schema.md` is fresh.
-3. `git diff --stat output-movements/` — **must be empty** unless the
-   task intentionally changed rendered output (glossary additions,
-   explicit render-fix tasks). Rendered figures don't move during
-   refactors; this check catches accidental drift.
-4. Update `specs/tasks.md` checkboxes for the task you completed.
-5. If README-visible strips should change (rare — new glossary row):
-   `npm run render:readme` before commit.
+2. `npm test` — runs unit/integration tests, freshness checks, and README
+   artifact checks.
+3. `git diff --stat output-movements/` — **must be empty** unless the task
+   intentionally changed rendered output.
+
+For docs/Markdown-only guidance changes, do **not** run the build/test loop
+just to prove prose. Review the diff and update `specs/tasks.md` checkboxes
+when the task itself is documentation/configuration. If README-visible strips
+should change, run `npm run render:readme`.
 
 ## Compiler & Validator Summary (just enough to debug)
 
@@ -142,6 +148,7 @@ checkpoint, not the atom.
 
 1. `content/movements/universe.json` is generated — never hand-edit.
 2. Don't change rendered figures during refactors.
-3. Run `npm test` before claiming completion.
+3. Run `npm test` before claiming completion only for source/content/runtime
+   changes, not docs-only edits.
 4. Update `specs/system-design.md` when architecture changes.
 5. Stay in active Phase 2 scope unless the owner greenlights otherwise.

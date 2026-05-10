@@ -12,10 +12,14 @@ Use this file to decide which docs are live, which are reference, and which are 
 
 ## Current Reference Docs
 
-- `capoeira_feedback_5_3.md` - movement truthfulness feedback and quality gates that still feed Phase 2.
 - `capoeira_feedback_5_5.md` - rationale for planned 3D domain formalization and kinesthetic authoring. Not active until owner greenlight.
 - `capoeira_corpus_strategy_updated.md` and `deep-research-report.md` - corpus/research context. They enrich product thinking but do not override specs.
 - `raw-notes-input.md` - unstructured owner notes for future parser/glossary work.
+
+Note: older `capoeira_feedback_5_3.md` truthfulness feedback is quarantined
+with deprecated docs and is not default agent context. Use
+`../specs/movement-glossary.md` plus `../specs/tasks.md` for the current
+Phase 2 quality-fix list unless a task explicitly restores a live copy.
 
 ## Historical Planning Docs
 

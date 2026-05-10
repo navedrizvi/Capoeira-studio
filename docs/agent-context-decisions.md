@@ -81,25 +81,24 @@ task. Every authoring turn pays this tax again.
 
 Measurement contract: compare the file list above (baseline) against the
 post-ACI read surface for the same task. Tokens estimated as `bytes / 4`.
-ACI.9 is the step that records the final measured number against this pin.
+ACI.9 records the final measured number against this pin.
 
 ---
 
-## Post-ACI Target Surface (projected)
+## Post-ACI Read Surface (actual)
 
-After ACI.1–ACI.8 land, the same task should read:
+After ACI.1–ACI.8, the same task reads:
 
 | # | File | Bytes | Tokens | Status |
 |---|---|---:|---:|---|
-| 1 | `AGENTS.md` (ACI.2, fattened) | ~6,000 | ~1,500 | **Target** — currently 894 B |
+| 1 | `AGENTS.md` (ACI.2, fattened) | 6,816 | ~1,704 | Live |
 | 2 | `specs/README.md` | 2,241 | ~560 | Unchanged |
-| 3 | `specs/schema.md` (ACI.7, auto-emitted) | 6,792 | ~1,698 | **Live** — replaces `types.ts` + `schema.ts` |
-| 4 | `specs/agents/authoring-new-movement.md` (ACI.5) | ~12,000 | ~3,000 | **Target** — not yet authored |
-| | **Total (projected)** | **~27,033 B** | **~6,758** | |
+| 3 | `specs/schema.md` (ACI.7, auto-emitted) | 6,792 | ~1,698 | Live - replaces `types.ts` + `schema.ts` |
+| 4 | `specs/agents/authoring-new-movement.md` (ACI.5) | 5,887 | ~1,472 | Live |
+| | **Total (actual)** | **21,736 B** | **~5,434** | |
 
-**Projected reduction: −66%** (~20.1k → ~6.8k tokens). Comfortably exceeds
-the ≥40% pin. ACI.9 will confirm against actuals once ACI.2 and ACI.5 are
-on disk.
+**Actual reduction: -73%** (~20.1k -> ~5.4k tokens). This comfortably
+exceeds the >=40% pin.
 
 Secondary surface (NOT in the first read; agents hit it on demand via the
 query CLIs introduced in ACI.3):
@@ -149,17 +148,16 @@ content. All configs below are committed to the repo.
 ### Kiro CLI (primary)
 
 `.kiro/agents/capoeira-studio.json` — resources glob:
-`AGENTS.md`, `specs/README.md`, `specs/tasks.md`, `specs/schema.md`,
-`specs/system-design.md`, `specs/agents/**/*.md`, `src/domain/types.ts`,
-`src/authoring/types.ts`, `src/authoring/movements/index.ts`,
-`content/movements/poses/*.json`. Excludes `.archive/`, `node_modules/`,
-`dist/`, `output-movements/`.
+`AGENTS.md`, `specs/schema.md`, and `specs/agents/**/*.md`. Everything
+else is loaded on demand from the selected brief or the exact task
+subsection. Excludes `.archive/`, `node_modules/`, `dist/`, and
+`output-movements/`.
 
 ### Claude Code / claude-code CLI
 
-`CLAUDE.md` at repo root — read order, key rules, query CLIs, ignore list.
-Same curated surface as the Kiro config. Claude Code auto-reads this file
-on session start.
+`CLAUDE.md` at repo root — read `AGENTS.md` first, then one brief and the
+edited file. Specs and architecture docs are lookup references, not startup
+context. Claude Code auto-reads this file on session start.
 
 ### Codex / OpenAI
 
@@ -168,25 +166,25 @@ Codex reads `AGENTS.md` directly — no separate file needed. The existing
 
 ### Gemini CLI
 
-`GEMINI.md` at repo root — auto-loaded every session. Same curated surface
-as CLAUDE.md and codex.md.
+`GEMINI.md` at repo root — auto-loaded every session. Same minimal
+AGENTS-first policy as CLAUDE.md and Codex.
 
 ### Claude Projects (web UI)
 
-In the file list: `AGENTS.md`, `specs/README.md`, `specs/schema.md`, and
-the relevant `specs/agents/<task>.md` brief. Exclude `.archive/`,
-`output-movements/`.
+In the file list: `AGENTS.md`, `specs/schema.md`, and the relevant
+`specs/agents/<task>.md` brief. Add `specs/tasks.md` only when updating a
+specific checkbox, and then read only that task subsection. Exclude
+`.archive/` and `output-movements/`.
 
 ---
 
-## Results (to be finalized by ACI.9)
+## Results
 
-| Metric | Baseline | Post-ACI (projected) | Δ |
+| Metric | Baseline | Post-ACI (actual) | Δ |
 |---|---:|---:|---:|
-| Setup tokens — author new movement | ~20,137 | ~6,758 | **−66%** |
-| Files to read before useful output | 7 | 3–4 | −43–57% |
-| Deprecated-doc noise in default context | ~132,000 tokens | 0 (quarantined) | −100% |
+| Setup tokens — author new movement | ~20,137 | ~5,434 | **-73%** |
+| Files to read before useful output | 7 | 4 | -43% |
+| Deprecated-doc noise in default context | ~132,000 tokens | 0 (quarantined) | -100% |
 
-Target `≥40%` reduction. Projected −66%. Final measurement — against actual
-`AGENTS.md` and `specs/agents/authoring-new-movement.md` once committed —
-lands in ACI.9 alongside the close/continue call.
+Target `>=40%` reduction. Actual result: -73%. The curation-first call
+holds; do not open ACI.10 unless one of the revisit triggers above hits.

@@ -1,27 +1,29 @@
 # Claude Code Instructions
 
-Start at `specs/README.md`. It has the read order, scope, and rules.
+Start at `AGENTS.md`. It is the Codex/agent guidance layer and should be
+read before any specs.
 
 ## Key Rules
 
 - `content/movements/universe.json` is generated — never hand-edit
-- Run `npm test` before claiming completion
+- Run `npm test` before claiming completion only for source/content/runtime changes
 - Don't change rendered figures during refactors
-- Read `specs/archive/llm-authoring-handoff.md` when touching the authoring compiler
+- Do not read `specs/archive/` unless a task explicitly points there
 
 ## Context Read Order
 
-For any task, read these first (minimal setup surface):
+For any task, read only the minimal setup surface:
 
 1. `AGENTS.md` — entry point, query CLIs
-2. `specs/README.md` — read order, scope
-3. `specs/schema.md` — auto-generated domain types reference (replaces reading `src/domain/types.ts` + `src/domain/schema.ts` directly)
-4. `specs/system-design.md` — architecture
+2. One task brief under `specs/agents/`
+3. `specs/schema.md` only before editing pose atoms or recipes
+4. The source file you are editing
 
-For movement authoring tasks, also read:
-- `specs/agents/authoring-new-movement.md` (if it exists)
-- `src/authoring/types.ts` — recipe DSL shapes
-- `src/authoring/movements/index.ts` — registry of all recipes
+`specs/README.md`, `specs/tasks.md`, `specs/system-design.md`, and glossary
+docs are lookup references, not default startup context. If you update
+`specs/tasks.md`, read only the relevant task subsection.
+
+For docs/Markdown-only changes, review the diff and skip the build/test loop.
 
 ## Querying the Universe
 
