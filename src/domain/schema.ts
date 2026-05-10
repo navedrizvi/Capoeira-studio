@@ -308,6 +308,7 @@ function parseCanonicalPose(value: unknown, index: number): CanonicalPose {
       ...optionalPropertyFromUndefined('rhythm', readOptionalString(phaseValue, 'rhythm', `${path}.phase`)),
     },
     ...optionalPropertyFromUndefined('derived_from', derivedFrom),
+    ...(value.suppress_panel_motion === true ? { suppress_panel_motion: true as const } : {}),
   };
 }
 
@@ -419,9 +420,15 @@ function parseMovementCheckpointAnnotation(
     ...optionalPropertyFromUndefined('label', readOptionalString(value, 'label', path)),
     ...optionalPropertyFromUndefined(
       'display_motion',
-      value.display_motion !== undefined ? parseMotionAnnotation(value.display_motion, `${path}.display_motion`) : undefined,
+      parseDisplayMotion(value.display_motion, `${path}.display_motion`),
     ),
   };
+}
+
+function parseDisplayMotion(value: unknown, path: string): MotionAnnotation | 'suppress' | undefined {
+  if (value === undefined) return undefined;
+  if (value === 'suppress') return 'suppress';
+  return parseMotionAnnotation(value, path);
 }
 
 function parseTransition(value: unknown, index: number, movementPath: string): Transition {

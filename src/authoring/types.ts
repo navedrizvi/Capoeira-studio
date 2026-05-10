@@ -40,7 +40,7 @@ export type PoseModifier =
 
 export type AuthoredPoseAtom =
   & Pick<CanonicalPose, 'id' | 'label' | 'role' | 'stance' | 'phase'>
-  & Partial<Pick<CanonicalPose, 'derived_from' | 'joints' | 'body' | 'angles' | 'markers'>>
+  & Partial<Pick<CanonicalPose, 'derived_from' | 'joints' | 'body' | 'angles' | 'markers' | 'suppress_panel_motion'>>
   & { modifiers?: PoseModifier[]; validation_exceptions?: ValidationException[]; description?: PoseDescription };
 
 export type PoseAtomsFile = {
@@ -68,6 +68,11 @@ export type MovementCheckpoint = {
    * and the renderer draws `transitions[index]` on `panel[index]`.
    */
   transition?: CheckpointTransitionInput;
+  /**
+   * Overrides the motion glyph shown on this checkpoint's rendered panel.
+   * Use `null` to hide the panel arrow while preserving semantic transition motion.
+   */
+  display_motion?: CheckpointTransitionInput['motion'] | 'suppress';
   final_motion?: CheckpointTransitionInput['motion'];
   markers?: PoseMarker[];
   label?: string;

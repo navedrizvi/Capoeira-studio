@@ -28,6 +28,10 @@ const EXPECTED_MOVEMENT_IDS = [
   ...movementRecipes.map((recipe) => recipe.id),
   ...variantRecipes.map((recipe) => recipe.id),
   ...mirrorRecipes.map((recipe) => recipe.id),
+  // auto-generated _left mirrors for every base+variant movement without an explicit mirror
+  ...[...movementRecipes, ...variantRecipes]
+    .filter((r) => !mirrorRecipes.some((m) => m.mirror_of === r.id))
+    .map((r) => `${r.id}_left`),
 ];
 
 test('au JSON validates and keeps canonical pose order', async () => {

@@ -172,6 +172,7 @@ export type CanonicalPose = Pose & {
   markers: PoseMarker[];
   stance: Stance;
   derived_from?: CanonicalPoseId;
+  suppress_panel_motion?: true;
 };
 
 export type PoseInterface = {
@@ -231,7 +232,7 @@ export type MovementCheckpointAnnotation = {
   markers: PoseMarker[];
   movement_ref?: MovementId;
   label?: string;
-  display_motion?: MotionAnnotation;
+  display_motion?: MotionAnnotation | 'suppress';
 };
 
 export type MovementParameters = {

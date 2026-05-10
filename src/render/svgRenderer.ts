@@ -83,7 +83,7 @@ export function renderPoseSvg(pose: ProjectedPose, options: RenderOptions = {}):
 }
 
 export function renderMovementStripSvg(
-  movement: { id: string; name?: string; pose_atoms: CanonicalPose[]; transitions?: Transition[]; checkpoint_annotations?: { display_motion?: MotionAnnotation }[] },
+  movement: { id: string; name?: string; pose_atoms: CanonicalPose[]; transitions?: Transition[]; checkpoint_annotations?: { display_motion?: MotionAnnotation | 'suppress' }[] },
   view: View,
   boxOverride?: ProjectionBox,
   options: RenderOptions = {},
@@ -105,8 +105,10 @@ export function renderMovementStripSvg(
     const panelOptions = { ...renderOptions, labelOverride };
     // The motion of the transition LEAVING this panel (transitions[sourceIndex] goes from CP[sourceIndex] to CP[sourceIndex+1]).
     // Fall back to checkpoint_annotations[index].display_motion for the final panel.
-    const outgoingMotion = movement.transitions?.[sourceIndex]?.motion
-      ?? movement.checkpoint_annotations?.[sourceIndex]?.display_motion;
+    const panelDisplayMotion = movement.checkpoint_annotations?.[sourceIndex]?.display_motion;
+    const outgoingMotion = panelDisplayMotion === 'suppress'
+      ? undefined
+      : panelDisplayMotion ?? movement.transitions?.[sourceIndex]?.motion;
     const motionOverlay = showArrows && outgoingMotion ? renderMotionAnnotation(outgoingMotion, width, height) : '';
 
     return [

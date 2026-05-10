@@ -6,6 +6,7 @@
       "id": "GINGA_RLB",
       "label": "Ginga (right leg back)",
       "role": "ginga_stance",
+      "suppress_panel_motion": true,
       "stance": {
         "id": "rlb",
         "ginga_side": "right_back"
@@ -116,6 +117,7 @@
       "id": "GINGA_LLB",
       "label": "Ginga (left leg back)",
       "role": "ginga_stance",
+      "suppress_panel_motion": true,
       "stance": {
         "id": "llb",
         "ginga_side": "left_back"
@@ -2325,7 +2327,8 @@
           "pose": "GINGA_RLB",
           "action": "base_entry",
           "required": true,
-          "markers": []
+          "markers": [],
+          "display_motion": "suppress"
         },
         {
           "ordinal": 2,
@@ -2367,7 +2370,8 @@
           "pose": "GINGA_RLB",
           "action": "base_exit",
           "required": true,
-          "markers": []
+          "markers": [],
+          "display_motion": "suppress"
         }
       ],
       "description": {
@@ -2390,6 +2394,114 @@
             "motion": {
               "kind": "lateral",
               "direction": "right"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "beija_flor",
+      "name": "Beija-flor",
+      "kind": "cyclic_oscillation",
+      "parameters": {
+        "direction": "neutral",
+        "view": "front"
+      },
+      "pose_interface": {
+        "entry": "GINGA_RLB",
+        "through": [
+          "PARALELA",
+          "PARALELA"
+        ],
+        "exit": "GINGA_RLB"
+      },
+      "rhythm_contract": "beta_even_7",
+      "lineage_dialect": "neutral_beta",
+      "transitions": [
+        {
+          "id": "beija_flor_t1",
+          "from": "GINGA_RLB",
+          "to": "PARALELA",
+          "momentum": "maintaining",
+          "rhythm_count": 1,
+          "motion": {
+            "kind": "lateral",
+            "direction": "right"
+          }
+        },
+        {
+          "id": "beija_flor_t2",
+          "from": "PARALELA",
+          "to": "PARALELA",
+          "momentum": "maintaining",
+          "rhythm_count": 2,
+          "motion": {
+            "kind": "lateral",
+            "direction": "left"
+          }
+        },
+        {
+          "id": "beija_flor_t3",
+          "from": "PARALELA",
+          "to": "GINGA_RLB",
+          "momentum": "maintaining",
+          "rhythm_count": 3,
+          "motion": {
+            "kind": "lateral",
+            "direction": "left"
+          }
+        }
+      ],
+      "checkpoint_annotations": [
+        {
+          "ordinal": 1,
+          "pose": "GINGA_RLB",
+          "action": "base_entry",
+          "required": true,
+          "markers": [],
+          "display_motion": "suppress"
+        },
+        {
+          "ordinal": 2,
+          "pose": "PARALELA",
+          "action": "paralela",
+          "required": true,
+          "markers": []
+        },
+        {
+          "ordinal": 3,
+          "pose": "PARALELA",
+          "action": "paralela",
+          "required": true,
+          "markers": []
+        },
+        {
+          "ordinal": 4,
+          "pose": "GINGA_RLB",
+          "action": "base_exit",
+          "required": true,
+          "markers": [],
+          "display_motion": "suppress"
+        }
+      ],
+      "weight_trajectory": {
+        "net_lateral": "left",
+        "net_spin": "none",
+        "phases": [
+          {
+            "from_ordinal": 1,
+            "to_ordinal": 2,
+            "motion": {
+              "kind": "lateral",
+              "direction": "right"
+            }
+          },
+          {
+            "from_ordinal": 2,
+            "to_ordinal": 4,
+            "motion": {
+              "kind": "lateral",
+              "direction": "left"
             }
           }
         ]
@@ -2466,7 +2578,8 @@
           "pose": "GINGA_RLB",
           "action": "base_entry",
           "required": true,
-          "markers": []
+          "markers": [],
+          "display_motion": "suppress"
         },
         {
           "ordinal": 2,
@@ -2480,7 +2593,8 @@
           "pose": "GINGA_LLB",
           "action": "opposite_base",
           "required": true,
-          "markers": []
+          "markers": [],
+          "display_motion": "suppress"
         },
         {
           "ordinal": 4,
@@ -2494,7 +2608,8 @@
           "pose": "GINGA_RLB",
           "action": "base_exit",
           "required": true,
-          "markers": []
+          "markers": [],
+          "display_motion": "suppress"
         }
       ],
       "description": {
@@ -2583,7 +2698,8 @@
           "pose": "GINGA_RLB",
           "action": "base_entry",
           "required": true,
-          "markers": []
+          "markers": [],
+          "display_motion": "suppress"
         },
         {
           "ordinal": 2,
@@ -2597,7 +2713,8 @@
           "pose": "GINGA_RLB",
           "action": "base_exit",
           "required": true,
-          "markers": []
+          "markers": [],
+          "display_motion": "suppress"
         }
       ],
       "description": {
@@ -2739,7 +2856,8 @@
           "pose": "GINGA_RLB",
           "action": "base_entry",
           "required": true,
-          "markers": []
+          "markers": [],
+          "display_motion": "suppress"
         },
         {
           "ordinal": 2,
@@ -2781,7 +2899,8 @@
           "pose": "GINGA_RLB",
           "action": "base_exit",
           "required": true,
-          "markers": []
+          "markers": [],
+          "display_motion": "suppress"
         }
       ],
       "description": {
@@ -2892,7 +3011,8 @@
           "pose": "GINGA_RLB",
           "action": "base_entry",
           "required": true,
-          "markers": []
+          "markers": [],
+          "display_motion": "suppress"
         },
         {
           "ordinal": 2,
@@ -2920,7 +3040,8 @@
           "pose": "GINGA_RLB",
           "action": "base_exit",
           "required": true,
-          "markers": []
+          "markers": [],
+          "display_motion": "suppress"
         }
       ],
       "description": {
@@ -3066,7 +3187,8 @@
           "pose": "GINGA_RLB",
           "action": "base_entry",
           "required": true,
-          "markers": []
+          "markers": [],
+          "display_motion": "suppress"
         },
         {
           "ordinal": 2,
@@ -3110,12 +3232,7 @@
           "action": "base_exit",
           "required": true,
           "markers": [],
-          "display_motion": {
-            "kind": "limb_arc",
-            "limb": "left_leg",
-            "direction": "clockwise",
-            "arc_position": 270
-          }
+          "display_motion": "suppress"
         }
       ],
       "description": {
@@ -3206,7 +3323,8 @@
           "pose": "GINGA_RLB",
           "action": "base_entry",
           "required": true,
-          "markers": []
+          "markers": [],
+          "display_motion": "suppress"
         },
         {
           "ordinal": 2,
@@ -3220,7 +3338,8 @@
           "pose": "GINGA_RLB",
           "action": "base_exit",
           "required": true,
-          "markers": []
+          "markers": [],
+          "display_motion": "suppress"
         }
       ],
       "description": {
@@ -3320,7 +3439,8 @@
           "pose": "GINGA_RLB",
           "action": "base_entry",
           "required": true,
-          "markers": []
+          "markers": [],
+          "display_motion": "suppress"
         },
         {
           "ordinal": 2,
@@ -3359,7 +3479,8 @@
           "pose": "GINGA_RLB",
           "action": "base_exit",
           "required": true,
-          "markers": []
+          "markers": [],
+          "display_motion": "suppress"
         }
       ],
       "description": {
@@ -3459,7 +3580,8 @@
           "pose": "GINGA_RLB",
           "action": "base_entry",
           "required": true,
-          "markers": []
+          "markers": [],
+          "display_motion": "suppress"
         },
         {
           "ordinal": 2,
@@ -3499,7 +3621,8 @@
           "pose": "GINGA_RLB",
           "action": "base_exit",
           "required": true,
-          "markers": []
+          "markers": [],
+          "display_motion": "suppress"
         }
       ],
       "description": {
@@ -3634,7 +3757,8 @@
           "pose": "GINGA_RLB",
           "action": "base_entry",
           "required": true,
-          "markers": []
+          "markers": [],
+          "display_motion": "suppress"
         },
         {
           "ordinal": 2,
@@ -3676,7 +3800,8 @@
           "pose": "GINGA_RLB",
           "action": "base_exit",
           "required": true,
-          "markers": []
+          "markers": [],
+          "display_motion": "suppress"
         }
       ],
       "description": {
@@ -3809,7 +3934,8 @@
           "pose": "GINGA_RLB",
           "action": "base_entry",
           "required": true,
-          "markers": []
+          "markers": [],
+          "display_motion": "suppress"
         },
         {
           "ordinal": 2,
@@ -3851,7 +3977,8 @@
           "pose": "GINGA_RLB",
           "action": "base_exit",
           "required": true,
-          "markers": []
+          "markers": [],
+          "display_motion": "suppress"
         }
       ],
       "description": {
@@ -3950,7 +4077,8 @@
           "pose": "GINGA_RLB",
           "action": "base_entry",
           "required": true,
-          "markers": []
+          "markers": [],
+          "display_motion": "suppress"
         },
         {
           "ordinal": 2,
@@ -3965,7 +4093,8 @@
           "pose": "GINGA_LLB",
           "action": "opposite_base",
           "required": true,
-          "markers": []
+          "markers": [],
+          "display_motion": "suppress"
         },
         {
           "ordinal": 4,
@@ -3979,7 +4108,8 @@
           "pose": "GINGA_RLB",
           "action": "base_exit",
           "required": true,
-          "markers": []
+          "markers": [],
+          "display_motion": "suppress"
         }
       ],
       "description": {
@@ -4015,6 +4145,133 @@
       }
     },
     {
+      "id": "au_left",
+      "name": "Au (left)",
+      "kind": "reversible_pose_function",
+      "parameters": {
+        "direction": "right_to_left",
+        "view": "front"
+      },
+      "pose_interface": {
+        "entry": "GINGA_RLB_MIRROR",
+        "through": [
+          "AU_CP2_MIRROR",
+          "AU_CP3_MIRROR",
+          "AU_CP4_MIRROR",
+          "AU_CP5_MIRROR",
+          "AU_CP6_MIRROR"
+        ],
+        "exit": "GINGA_RLB_MIRROR"
+      },
+      "mirror_of": "au",
+      "rhythm_contract": "beta_even_7",
+      "lineage_dialect": "neutral_beta"
+    },
+    {
+      "id": "beija_flor_left",
+      "name": "Beija-flor (left)",
+      "kind": "cyclic_oscillation",
+      "parameters": {
+        "direction": "neutral",
+        "view": "front"
+      },
+      "pose_interface": {
+        "entry": "GINGA_RLB_MIRROR",
+        "through": [
+          "PARALELA_MIRROR",
+          "PARALELA_MIRROR"
+        ],
+        "exit": "GINGA_RLB_MIRROR"
+      },
+      "mirror_of": "beija_flor",
+      "rhythm_contract": "beta_even_7",
+      "lineage_dialect": "neutral_beta"
+    },
+    {
+      "id": "ginga_left",
+      "name": "Ginga (left)",
+      "kind": "cyclic_oscillation",
+      "parameters": {
+        "direction": "neutral",
+        "view": "front"
+      },
+      "pose_interface": {
+        "entry": "GINGA_RLB_MIRROR",
+        "through": [
+          "PARALELA_MIRROR",
+          "GINGA_LLB_MIRROR",
+          "PARALELA_MIRROR"
+        ],
+        "exit": "GINGA_RLB_MIRROR"
+      },
+      "mirror_of": "ginga",
+      "rhythm_contract": "beta_even_7",
+      "lineage_dialect": "neutral_beta"
+    },
+    {
+      "id": "cocorinha_left",
+      "name": "Cocorinha (left)",
+      "kind": "reversible_pose_function",
+      "parameters": {
+        "direction": "neutral",
+        "view": "front"
+      },
+      "pose_interface": {
+        "entry": "GINGA_RLB_MIRROR",
+        "through": [
+          "COCORINHA_MIRROR"
+        ],
+        "exit": "GINGA_RLB_MIRROR"
+      },
+      "mirror_of": "cocorinha",
+      "rhythm_contract": "beta_even_7",
+      "lineage_dialect": "neutral_beta"
+    },
+    {
+      "id": "meia_lua_de_frente_left",
+      "name": "Meia Lua de Frente (left)",
+      "kind": "reversible_pose_function",
+      "parameters": {
+        "direction": "right_to_left",
+        "view": "front"
+      },
+      "pose_interface": {
+        "entry": "GINGA_RLB_MIRROR",
+        "through": [
+          "STANDING_PARALLEL_PRE_KICK_MIRROR",
+          "MLF_CP4_MIRROR",
+          "CHAMBER_LEFT_KNEE_FORWARD_MIRROR",
+          "EXTENDED_LEFT_LEG_FOLLOW_THROUGH_MIRROR",
+          "MLF_CP5_MIRROR"
+        ],
+        "exit": "GINGA_RLB_MIRROR"
+      },
+      "mirror_of": "meia_lua_de_frente",
+      "rhythm_contract": "beta_even_7",
+      "lineage_dialect": "neutral_beta"
+    },
+    {
+      "id": "bencao_left",
+      "name": "Bencao (left)",
+      "kind": "reversible_pose_function",
+      "parameters": {
+        "direction": "right_to_left",
+        "view": "front"
+      },
+      "pose_interface": {
+        "entry": "GINGA_RLB_MIRROR",
+        "through": [
+          "STANDING_PARALLEL_PRE_KICK_MIRROR",
+          "LINEAR_PUSH_KICK_IMPACT_MIRROR",
+          "LINEAR_PUSH_KICK_LANDING_MIRROR"
+        ],
+        "exit": "GINGA_RLB_MIRROR"
+      },
+      "mirror_of": "bencao",
+      "rhythm_contract": "beta_even_7",
+      "lineage_dialect": "neutral_beta"
+    },
+    {
       "id": "queixada_left",
       "name": "Queixada (left)",
       "kind": "reversible_pose_function",
@@ -4034,6 +4291,134 @@
         "exit": "GINGA_LLB_MIRROR"
       },
       "mirror_of": "queixada",
+      "rhythm_contract": "beta_even_7",
+      "lineage_dialect": "neutral_beta"
+    },
+    {
+      "id": "esquiva_de_lado_left",
+      "name": "Esquiva de Lado (left)",
+      "kind": "reversible_pose_function",
+      "parameters": {
+        "direction": "neutral",
+        "view": "front"
+      },
+      "pose_interface": {
+        "entry": "GINGA_RLB_MIRROR",
+        "through": [
+          "ESQUIVA_DE_LADO_MIRROR"
+        ],
+        "exit": "GINGA_RLB_MIRROR"
+      },
+      "mirror_of": "esquiva_de_lado",
+      "rhythm_contract": "beta_even_7",
+      "lineage_dialect": "neutral_beta"
+    },
+    {
+      "id": "step_fienta_left",
+      "name": "Step Fienta (left)",
+      "kind": "reversible_pose_function",
+      "parameters": {
+        "direction": "neutral",
+        "view": "front"
+      },
+      "pose_interface": {
+        "entry": "GINGA_RLB_MIRROR",
+        "through": [
+          "STEP_FIENTA_MIRROR",
+          "ESQUIVA_DE_LADO_MIRROR",
+          "STEP_FIENTA_BACK_MIRROR"
+        ],
+        "exit": "GINGA_RLB_MIRROR"
+      },
+      "mirror_of": "step_fienta",
+      "rhythm_contract": "beta_even_7",
+      "lineage_dialect": "neutral_beta"
+    },
+    {
+      "id": "step_fienta_step_forward_left",
+      "name": "Step Fienta - Step Forward (left)",
+      "kind": "reversible_pose_function",
+      "parameters": {
+        "direction": "neutral",
+        "view": "front"
+      },
+      "pose_interface": {
+        "entry": "GINGA_RLB_MIRROR",
+        "through": [
+          "STEP_FIENTA_MIRROR",
+          "ESQUIVA_DE_LADO_MIRROR",
+          "STEP_FIENTA_MIRROR"
+        ],
+        "exit": "GINGA_RLB_MIRROR"
+      },
+      "mirror_of": "step_fienta_step_forward",
+      "rhythm_contract": "beta_even_7",
+      "lineage_dialect": "neutral_beta"
+    },
+    {
+      "id": "au_de_uma_mao_left",
+      "name": "Au de uma mao (left)",
+      "kind": "reversible_pose_function",
+      "parameters": {
+        "direction": "right_to_left",
+        "view": "front"
+      },
+      "pose_interface": {
+        "entry": "GINGA_RLB_MIRROR",
+        "through": [
+          "AU_CP2_MIRROR",
+          "AU_CP3_MIRROR",
+          "AU_DE_UMA_MAO_CP4_MIRROR",
+          "AU_DE_UMA_MAO_CP5_MIRROR",
+          "AU_CP6_MIRROR"
+        ],
+        "exit": "GINGA_RLB_MIRROR"
+      },
+      "mirror_of": "au_de_uma_mao",
+      "rhythm_contract": "beta_even_7",
+      "lineage_dialect": "neutral_beta"
+    },
+    {
+      "id": "au_sem_mao_left",
+      "name": "Au sem mao (left)",
+      "kind": "reversible_pose_function",
+      "parameters": {
+        "direction": "right_to_left",
+        "view": "front"
+      },
+      "pose_interface": {
+        "entry": "GINGA_RLB_MIRROR",
+        "through": [
+          "AU_CP2_MIRROR",
+          "AU_SEM_MAO_CP3_MIRROR",
+          "AU_SEM_MAO_CP4_MIRROR",
+          "AU_SEM_MAO_CP5_MIRROR",
+          "AU_CP6_MIRROR"
+        ],
+        "exit": "GINGA_RLB_MIRROR"
+      },
+      "mirror_of": "au_sem_mao",
+      "rhythm_contract": "beta_even_7",
+      "lineage_dialect": "neutral_beta"
+    },
+    {
+      "id": "ginga_cocorinha_left",
+      "name": "Ginga (Cocorinha) (left)",
+      "kind": "cyclic_oscillation",
+      "parameters": {
+        "direction": "neutral",
+        "view": "front"
+      },
+      "pose_interface": {
+        "entry": "GINGA_RLB_MIRROR",
+        "through": [
+          "COCORINHA_MIRROR",
+          "GINGA_LLB_MIRROR",
+          "COCORINHA_MIRROR"
+        ],
+        "exit": "GINGA_RLB_MIRROR"
+      },
+      "mirror_of": "ginga_cocorinha",
       "rhythm_contract": "beta_even_7",
       "lineage_dialect": "neutral_beta"
     }

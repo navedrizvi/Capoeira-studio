@@ -2319,7 +2319,8 @@
       "phase": {
         "momentum": "maintaining",
         "rhythm": "Ginga base."
-      }
+      },
+      "suppress_panel_motion": true
     },
     {
       "id": "GINGA_LLB_MIRROR",
@@ -2424,7 +2425,8 @@
       "phase": {
         "momentum": "maintaining",
         "rhythm": "Ginga base."
-      }
+      },
+      "suppress_panel_motion": true
     },
     {
       "id": "AU_CP2_MIRROR",

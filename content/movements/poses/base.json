@@ -4,6 +4,7 @@
       "id": "GINGA_RLB",
       "label": "Ginga (right leg back)",
       "role": "ginga_stance",
+      "suppress_panel_motion": true,
       "stance": {
         "id": "rlb",
         "ginga_side": "right_back"
@@ -114,6 +115,7 @@
       "id": "GINGA_LLB",
       "label": "Ginga (left leg back)",
       "role": "ginga_stance",
+      "suppress_panel_motion": true,
       "stance": {
         "id": "llb",
         "ginga_side": "left_back"

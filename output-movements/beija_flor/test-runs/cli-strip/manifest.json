@@ -1,0 +1,59 @@
+{
+  "id": "beija_flor",
+  "name": "Beija-flor",
+  "renderer": "stick-figure-svg",
+  "output_mode": "strip",
+  "generated_views": [
+    "front"
+  ],
+  "cp_order": "source",
+  "domain_contract": "pose_atoms -> reversible_movement_function -> resolved_render_view",
+  "projection_scope": "global_universe",
+  "pose_atoms": [
+    {
+      "id": "GINGA_RLB",
+      "ordinal": 1,
+      "slug": "beija_flor-cp1-ginga-rlb",
+      "label": "Ginga (right leg back)",
+      "role": "ginga_stance",
+      "files": {}
+    },
+    {
+      "id": "PARALELA",
+      "ordinal": 2,
+      "slug": "beija_flor-cp2-paralela",
+      "label": "upright parallel base",
+      "role": "step_feint",
+      "files": {}
+    },
+    {
+      "id": "PARALELA",
+      "ordinal": 3,
+      "slug": "beija_flor-cp3-paralela",
+      "label": "upright parallel base",
+      "role": "step_feint",
+      "files": {}
+    },
+    {
+      "id": "GINGA_RLB",
+      "ordinal": 4,
+      "slug": "beija_flor-cp4-ginga-rlb",
+      "label": "Ginga (right leg back)",
+      "role": "ginga_stance",
+      "files": {}
+    }
+  ],
+  "strips": {
+    "front": "beija_flor-front-strip.svg"
+  },
+  "movement_id": "beija_flor",
+  "movement_name": "Beija-flor",
+  "pose_interface": {
+    "entry": "GINGA_RLB",
+    "through": [
+      "PARALELA",
+      "PARALELA"
+    ],
+    "exit": "GINGA_RLB"
+  }
+}

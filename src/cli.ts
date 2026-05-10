@@ -50,7 +50,7 @@ async function main(): Promise<void> {
     if (r.checkpoint_annotations) {
       for (const a of r.checkpoint_annotations) {
         a.pose = `${a.pose}_MIRROR`;
-        if (a.display_motion) a.display_motion = mirrorMotion(a.display_motion);
+        if (a.display_motion && a.display_motion !== 'suppress') a.display_motion = mirrorMotion(a.display_motion);
       }
     }
   }

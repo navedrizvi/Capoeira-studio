@@ -90,6 +90,8 @@ test('Ginga uses Paralela as the middle beat (upright parallel step, not Cocorin
   const ginga = resolveMovement(universe, 'ginga');
   assert.equal(ginga.pose_atoms.filter((pose) => pose.id === 'PARALELA').length, 2);
   assert.equal(ginga.pose_atoms.some((pose) => pose.id === 'COCORINHA'), false);
+
+  assert.deepEqual(ginga.transitions?.[0]?.motion, { kind: 'lateral', direction: 'right' });
 });
 
 test('Bencao keeps the five-CP rendered recipe without MLF leg lift chamber', async () => {

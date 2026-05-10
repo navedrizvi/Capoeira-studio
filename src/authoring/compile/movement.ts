@@ -11,6 +11,8 @@ import type {
   MovementRecipe,
   VariantMovementRecipe,
 } from '../types.js';
+import { Option } from 'effect';
+import { defaultOutgoingMotionForStance } from '../../domain/stance_defaults.js';
 import { compileTransitions } from './transitions.js';
 import { deriveWeightTrajectory } from '../../domain/weight_trajectory.js';
 import { mirrorDirection } from '../../domain/mirror.js';
@@ -20,6 +22,7 @@ import { optionalPropertyFromUndefined } from '../../fp/optional.js';
 export function compileMovementRecipe(
   recipe: MovementRecipe,
   stanceByPoseId?: ReadonlyMap<CanonicalPoseId, Stance>,
+  suppressByPoseId?: ReadonlyMap<CanonicalPoseId, boolean>,
 ): Movement {
   const poseOrder = recipe.sequence.map((checkpoint) => checkpoint.pose);
   const pose_interface = poseInterfaceFromOrder(poseOrder);
@@ -41,7 +44,7 @@ export function compileMovementRecipe(
     rhythm_contract: recipe.rhythm_contract,
     lineage_dialect: recipe.lineage_dialect,
     transitions,
-    checkpoint_annotations: compileCheckpointAnnotations(recipe),
+    checkpoint_annotations: compileCheckpointAnnotations(recipe, suppressByPoseId, stanceByPoseId),
     ...optionalPropertyFromUndefined('description', recipe.description),
     weight_trajectory: deriveWeightTrajectory(transitions),
   };
@@ -88,10 +91,28 @@ function poseInterfaceFromOrder(poseOrder: CanonicalPoseId[]): PoseInterface {
   };
 }
 
-function compileCheckpointAnnotations(recipe: MovementRecipe): MovementCheckpointAnnotation[] {
+function compileCheckpointAnnotations(
+  recipe: MovementRecipe,
+  suppressByPoseId?: ReadonlyMap<CanonicalPoseId, boolean>,
+  stanceByPoseId?: ReadonlyMap<CanonicalPoseId, Stance>,
+): MovementCheckpointAnnotation[] {
+  const lastIndex = recipe.sequence.length - 1;
   return recipe.sequence.map((checkpoint, index) => {
     const required = checkpoint.required ?? true;
     const markers = [...(checkpoint.markers ?? [])];
+    const isExit = index === lastIndex;
+    // For the exit panel there is no outgoing transition, so derive display_motion from:
+    // 1. explicit display_motion on the checkpoint
+    // 2. explicit final_motion on the checkpoint
+    // 3. the incoming transition's motion (transition on this checkpoint = arriving motion)
+    // 4. stance default
+    const incomingMotion = isExit ? checkpoint.transition?.motion : undefined;
+    const stanceDefault = isExit && stanceByPoseId
+      ? Option.getOrUndefined(defaultOutgoingMotionForStance(stanceByPoseId.get(checkpoint.pose)))
+      : undefined;
+    const displayMotion = checkpoint.display_motion !== undefined
+      ? checkpoint.display_motion
+      : suppressByPoseId?.get(checkpoint.pose) ? 'suppress' : (checkpoint.final_motion ?? incomingMotion ?? stanceDefault);
     if (!required) {
       markers.push({
         kind: 'optional',
@@ -107,7 +128,7 @@ function compileCheckpointAnnotations(recipe: MovementRecipe): MovementCheckpoin
       markers,
       ...optionalPropertyFromUndefined('movement_ref', checkpoint.movement_ref),
       ...optionalPropertyFromUndefined('label', checkpoint.label),
-      ...optionalPropertyFromUndefined('display_motion', checkpoint.final_motion),
+      ...optionalPropertyFromUndefined('display_motion', displayMotion),
     };
   });
 }
@@ -117,6 +138,7 @@ export function compileVariantMovement(
   compiledById: ReadonlyMap<string, Movement>,
   baseRecipes: ReadonlyMap<string, MovementRecipe>,
   stanceByPoseId?: ReadonlyMap<CanonicalPoseId, Stance>,
+  suppressByPoseId?: ReadonlyMap<CanonicalPoseId, boolean>,
 ): Movement {
   const baseMovement = compiledById.get(recipe.variant_of);
   if (!baseMovement) {
@@ -154,7 +176,7 @@ export function compileVariantMovement(
     ...optionalPropertyFromUndefined('description', description),
   };
 
-  return compileMovementRecipe(merged, stanceByPoseId);
+  return compileMovementRecipe(merged, stanceByPoseId, suppressByPoseId);
 }
 
 function mergeCheckpoint(base: MovementCheckpoint, override: MovementCheckpoint): MovementCheckpoint {

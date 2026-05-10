@@ -128,6 +128,7 @@ Orthodox stance (RLB):
 | Au | <img src="output-movements/au/test-runs/cli-strip/au-front-strip.svg" alt="Au front pose strip"> |
 | Au de uma mão | <img src="output-movements/au_de_uma_mao/test-runs/cli-strip/au_de_uma_mao-front-strip.svg" alt="Au de uma mão front pose strip"> |
 | Au sem mão | <img src="output-movements/au_sem_mao/test-runs/cli-strip/au_sem_mao-front-strip.svg" alt="Au sem mão front pose strip"> |
+| Beija-flor | <img src="output-movements/beija_flor/test-runs/cli-strip/beija_flor-front-strip.svg" alt="Beija-flor front pose strip"> |
 | Meia Lua de Frente | <img src="output-movements/meia_lua_de_frente/test-runs/cli-strip/meia_lua_de_frente-front-strip.svg" alt="Meia Lua de Frente front pose strip"> |
 | Esquiva de Lado | <img src="output-movements/esquiva_de_lado/test-runs/cli-strip/esquiva_de_lado-front-strip.svg" alt="Esquiva de Lado front pose strip"> |
 | Step Fienta | <img src="output-movements/step_fienta/test-runs/cli-strip/step_fienta-front-strip.svg" alt="Step Fienta front pose strip"> |
@@ -152,6 +153,7 @@ Southpaw stance (LFB)- read right to left:
 | Au | <img src="output-movements/au_left/test-runs/cli-strip/au_left-front-strip.svg" alt="Au (left) front pose strip"> |
 | Au de uma mão | <img src="output-movements/au_de_uma_mao_left/test-runs/cli-strip/au_de_uma_mao_left-front-strip.svg" alt="Au de uma mão (left) front pose strip"> |
 | Au sem mão | <img src="output-movements/au_sem_mao_left/test-runs/cli-strip/au_sem_mao_left-front-strip.svg" alt="Au sem mão (left) front pose strip"> |
+| Beija-flor | <img src="output-movements/beija_flor_left/test-runs/cli-strip/beija_flor_left-front-strip.svg" alt="Beija-flor (left) front pose strip"> |
 | Meia Lua de Frente | <img src="output-movements/meia_lua_de_frente_left/test-runs/cli-strip/meia_lua_de_frente_left-front-strip.svg" alt="Meia Lua de Frente (left) front pose strip"> |
 | Esquiva de Lado | <img src="output-movements/esquiva_de_lado_left/test-runs/cli-strip/esquiva_de_lado_left-front-strip.svg" alt="Esquiva de Lado (left) front pose strip"> |
 | Step Fienta | <img src="output-movements/step_fienta_left/test-runs/cli-strip/step_fienta_left-front-strip.svg" alt="Step Fienta (left) front pose strip"> |
