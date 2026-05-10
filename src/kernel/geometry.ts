@@ -9,6 +9,5 @@ export {
   roundToDecimals,
   roundToSvgPrecision,
 } from '../domain/numeric.js';
-export { computeProjectionBox, projectPose } from '../render/project.js';
-export type { ProjectedPose, ProjectionBox } from '../render/project.js';
-
+export { computeProjectionBox, projectPose } from '../domain/projection.js';
+export type { ProjectedPose, ProjectionBox } from '../domain/projection.js';

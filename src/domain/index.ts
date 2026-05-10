@@ -4,6 +4,7 @@
 export {
   parseCapoeiraUniverseJson,
   parseCapoeiraUniverseJsonResult,
+  parseRawCapoeiraUniverseJson,
   parseMovementJson,
   parseMovementJsonResult,
   resolveMovement,
@@ -11,6 +12,7 @@ export {
 export { resolveSequencia } from './sequencia.js';
 export { formatStance, sameStance } from './stance.js';
 export { mirrorDirection, mirrorMotion, mirrorPose } from './mirror.js';
+export { computeProjectionBox, projectPose } from './projection.js';
 export type {
   CanonicalPose,
   CanonicalPoseId,
@@ -20,6 +22,8 @@ export type {
   MovementCheckpointAnnotation,
   MovementDescription,
   MovementId,
+  MovementPoseOrder,
+  NonEmptyMovementRefs,
   PoseInterface,
   ResolvedMovement,
   ResolvedSequencia,
@@ -28,4 +32,6 @@ export type {
   StanceId,
   Transition,
 } from './types.js';
-export type { DomainResult } from './schema.js';
+export type { DomainError, DomainResult } from './schema.js';
+export type { RawCapoeiraUniverseJson } from './raw.js';
+export type { ProjectedPose, ProjectionBox } from './projection.js';

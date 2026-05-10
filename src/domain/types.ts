@@ -1,4 +1,5 @@
 import type { Brand } from '../fp/brand.js';
+import type { NonEmptyReadonlyArray } from '../fp/nonEmpty.js';
 
 export const JOINT_NAMES = [
   'head',
@@ -57,6 +58,8 @@ export type CheckpointOrdinal = Brand<number, 'CheckpointOrdinal'>;
 export type FrameIndex = Brand<number, 'FrameIndex'>;
 export type Degrees = Brand<number, 'Degrees'>;
 export type UnitInterval = Brand<number, 'UnitInterval'>;
+export type MovementPoseOrder = NonEmptyReadonlyArray<CanonicalPoseId>;
+export type NonEmptyMovementRefs = NonEmptyReadonlyArray<MovementId>;
 
 export type BodyPart =
   | 'head'
@@ -285,7 +288,7 @@ export type Sequencia = {
 
 export type ResolvedSequencia = {
   id: string;
-  movement_refs: MovementId[];
+  movement_refs: NonEmptyMovementRefs;
   pose_atoms: CanonicalPose[]; // collapsed, with connector dedup
   // Segment ranges are inclusive on both ends and SHARE the connector index.
   // For adjacent segments [a, b] and [b, c], pose_atoms[b] is both the exit of the

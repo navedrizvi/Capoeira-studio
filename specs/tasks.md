@@ -223,6 +223,11 @@ These are preparatory TypeScript refactors that make the later Rust boundary sma
 - [x] Add structured `Result`/`Either` entry points around domain parsing while preserving the existing throwing APIs.
 - [x] Isolate numeric contracts and pure kernel-facing exports for geometry/motion functions that are likely Rust candidates.
 - [x] Add focused tests for the new Rust-readiness contracts.
+- [x] Split JSON boundary DTOs from validated domain values.
+- [x] Make domain errors tagged data while preserving existing `MovementValidationError` throwing APIs.
+- [x] Push non-empty validated types into movement pose order / sequencia refs.
+- [x] Move projection into the pure domain/kernel surface while preserving existing render import paths.
+- [x] Add a golden fixture writer for the future Rust sidecar.
 - **Done when:** `npm test` is green and generated universe/render artifacts are unchanged. **Done.**
 
 ### T5.A — Boundary decision memo

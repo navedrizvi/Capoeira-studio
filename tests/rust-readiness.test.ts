@@ -9,6 +9,7 @@ import { parseCapoeiraUniverseJsonResult } from '../src/domain/schema.js';
 import type { MovementId } from '../src/domain/types.js';
 import { computeProjectionBox, projectPose } from '../src/render/project.js';
 import * as Kernel from '../src/kernel/geometry.js';
+import { buildRustGeometryGolden } from '../src/kernel/rustGolden.js';
 import { expectPresent, loadUniverse } from './helpers.js';
 
 test('Rust-readiness branded primitives are runtime-zero-cost', () => {
@@ -31,6 +32,7 @@ test('domain parser exposes Either result without removing throwing parser API',
   const failed = parseCapoeiraUniverseJsonResult({ id: 'wrong' });
   assert.equal(Either.isLeft(failed), true);
   if (Either.isLeft(failed)) {
+    assert.equal(failed.left.kind, 'validation');
     assert.match(failed.left.message, /universe.id must be capoeira-beta-universe/);
   }
 });
@@ -46,3 +48,8 @@ test('kernel geometry facade preserves current TypeScript outputs', async () => 
   assert.equal(Kernel.roundToSvgPrecision(1 / 3), 0.333);
 });
 
+test('Rust geometry golden fixture stays in sync with TypeScript kernel output', async () => {
+  const universe = await loadUniverse();
+  const expected = JSON.parse(await readFile('tests/__goldens__/rust-geometry.json', 'utf8')) as unknown;
+  assert.deepEqual(buildRustGeometryGolden(universe), expected);
+});

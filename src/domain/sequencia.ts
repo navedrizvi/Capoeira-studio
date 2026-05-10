@@ -1,17 +1,25 @@
 import { Array as Arr, Option } from 'effect';
 import { resolveMovement } from './schema.js';
 import { formatStance, sameStance } from './stance.js';
-import type { CanonicalPose, CapoeiraUniverse, ResolvedMovement, ResolvedSequencia, Sequencia, Stance } from './types.js';
+import type {
+  CanonicalPose,
+  CapoeiraUniverse,
+  NonEmptyMovementRefs,
+  ResolvedMovement,
+  ResolvedSequencia,
+  Sequencia,
+  Stance,
+} from './types.js';
 import * as NonEmpty from '../fp/nonEmpty.js';
 
 export { formatStance, sameStance } from './stance.js';
 
 export function resolveSequencia(universe: CapoeiraUniverse, sequencia: Sequencia): ResolvedSequencia {
-  if (sequencia.movement_refs.length === 0) {
-    throw new Error(`Sequencia ${sequencia.id} must have at least one movement`);
-  }
-
-  const resolved = sequencia.movement_refs.map((id) => resolveMovement(universe, id));
+  const movementRefs: NonEmptyMovementRefs = NonEmpty.getOrThrowWith(
+    sequencia.movement_refs,
+    () => new Error(`Sequencia ${sequencia.id} must have at least one movement`),
+  );
+  const resolved = movementRefs.map((id) => resolveMovement(universe, id));
   validateStanceChain(sequencia.id, resolved);
   const nonEmptyMovements = NonEmpty.getOrThrowWith(
     resolved,
@@ -37,7 +45,7 @@ export function resolveSequencia(universe: CapoeiraUniverse, sequencia: Sequenci
 
   return {
     id: sequencia.id,
-    movement_refs: sequencia.movement_refs,
+    movement_refs: movementRefs,
     pose_atoms: poseAtoms,
     movement_segments: segments,
     stance_trace: resolved.map((m) => ({

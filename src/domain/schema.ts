@@ -4,6 +4,7 @@ import { JOINT_NAMES } from './types.js';
 import { deriveWeightTrajectory } from './weight_trajectory.js';
 import * as NonEmpty from '../fp/nonEmpty.js';
 import { optionalPropertyFromUndefined } from '../fp/optional.js';
+import type { RawCapoeiraUniverseJson } from './raw.js';
 import type {
   BodyPart,
   CanonicalPoseId,
@@ -19,6 +20,7 @@ import type {
   MovementCheckpointAnnotation,
   MovementId,
   MovementParameters,
+  MovementPoseOrder,
   PoseMarker,
   PoseMarkerKind,
   CanonicalPose,
@@ -73,26 +75,40 @@ const VALID_POSE_ROLES = new Set<PoseRole>([
 ]);
 
 export class MovementValidationError extends Error {
-  constructor(message: string) {
-    super(message);
+  readonly issue: DomainError;
+
+  constructor(issue: DomainError | string) {
+    const normalizedIssue = typeof issue === 'string'
+      ? { kind: 'validation' as const, message: issue }
+      : issue;
+    super(normalizedIssue.message);
     this.name = 'MovementValidationError';
+    this.issue = normalizedIssue;
   }
 }
 
-export type DomainResult<A> = Either.Either<A, MovementValidationError>;
+export type DomainError =
+  | { kind: 'validation'; message: string; path?: string }
+  | { kind: 'unexpected'; message: string };
 
-function toMovementValidationError(error: unknown): MovementValidationError {
+export type DomainResult<A> = Either.Either<A, DomainError>;
+
+function toDomainError(error: unknown): DomainError {
   return error instanceof MovementValidationError
-    ? error
-    : new MovementValidationError(error instanceof Error ? error.message : String(error));
+    ? error.issue
+    : { kind: 'unexpected', message: error instanceof Error ? error.message : String(error) };
 }
 
 function fail(message: string): never {
-  throw new MovementValidationError(message);
+  throw new MovementValidationError({ kind: 'validation', message });
 }
 
-export function movementPoseOrder(movement: Movement): CanonicalPoseId[] {
-  return [movement.pose_interface.entry, ...movement.pose_interface.through, movement.pose_interface.exit];
+export function movementPoseOrder(movement: Movement): MovementPoseOrder {
+  return [
+    movement.pose_interface.entry,
+    ...movement.pose_interface.through,
+    movement.pose_interface.exit,
+  ] as MovementPoseOrder;
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -781,7 +797,7 @@ function parseSequencia(value: unknown, index: number): Sequencia {
   };
 }
 
-export function parseCapoeiraUniverseJson(input: unknown): CapoeiraUniverse {
+export function parseRawCapoeiraUniverseJson(input: unknown): RawCapoeiraUniverseJson {
   if (!isRecord(input)) fail('capoeira universe JSON must be an object');
 
   const id = readString(input, 'id', 'universe');
@@ -798,15 +814,30 @@ export function parseCapoeiraUniverseJson(input: unknown): CapoeiraUniverse {
   if (!Array.isArray(rhythmsInput)) fail('universe.rhythms must be an array');
   if (!Array.isArray(lineagesInput)) fail('universe.lineages must be an array');
 
-  const universe: CapoeiraUniverse = {
+  return {
     id,
-    name: readString(input, 'name', 'universe'),
-    pose_atoms: poseAtomsInput.map(parseCanonicalPose),
-    movements: movementsInput.map(parseMovement),
-    sequences: sequencesInput.map(parseSequencia),
+    name: input.name,
+    pose_atoms: poseAtomsInput,
+    movements: movementsInput,
+    sequences: sequencesInput,
+    dialogues: input.dialogues,
+    rhythms: rhythmsInput,
+    lineages: lineagesInput,
+  };
+}
+
+export function parseCapoeiraUniverseJson(input: unknown): CapoeiraUniverse {
+  const raw = parseRawCapoeiraUniverseJson(input);
+
+  const universe: CapoeiraUniverse = {
+    id: 'capoeira-beta-universe',
+    name: parseId(raw.name, 'universe.name'),
+    pose_atoms: raw.pose_atoms.map(parseCanonicalPose),
+    movements: raw.movements.map(parseMovement),
+    sequences: raw.sequences.map(parseSequencia),
     dialogues: [],
-    rhythms: rhythmsInput.map(parseRhythm),
-    lineages: lineagesInput.map(parseLineage),
+    rhythms: raw.rhythms.map(parseRhythm),
+    lineages: raw.lineages.map(parseLineage),
   };
 
   const poseMap = new Map(universe.pose_atoms.map((p) => [p.id, p]));
@@ -824,7 +855,7 @@ export function parseCapoeiraUniverseJson(input: unknown): CapoeiraUniverse {
       angles: { ...source.angles },
     };
     const rawPose = Option.getOrThrowWith(
-      Arr.get(poseAtomsInput, index),
+      Arr.get(raw.pose_atoms, index),
       () => new MovementValidationError(`pose_atoms[${index}] vanished while resolving derived pose ${pose.id}`),
     );
     const modifiers = isRecord(rawPose) ? rawPose.modifiers : undefined;
@@ -841,7 +872,7 @@ export function parseCapoeiraUniverseJson(input: unknown): CapoeiraUniverse {
 export function parseCapoeiraUniverseJsonResult(input: unknown): DomainResult<CapoeiraUniverse> {
   return Either.try({
     try: () => parseCapoeiraUniverseJson(input),
-    catch: toMovementValidationError,
+    catch: toDomainError,
   });
 }
 
@@ -929,7 +960,7 @@ function resolveLabel(pose: CanonicalPose, movement: Movement): string {
 
 function resolveTransitions(
   movementId: MovementId,
-  poseOrder: CanonicalPoseId[],
+  poseOrder: readonly CanonicalPoseId[],
   authoredTransitions?: Transition[],
 ): Transition[] {
   return poseOrder.slice(0, -1).map((from, i) => {
@@ -951,6 +982,6 @@ export function parseMovementJson(input: unknown, id: string): ResolvedMovement 
 export function parseMovementJsonResult(input: unknown, id: string): DomainResult<ResolvedMovement> {
   return Either.try({
     try: () => parseMovementJson(input, id),
-    catch: toMovementValidationError,
+    catch: toDomainError,
   });
 }

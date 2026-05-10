@@ -17,6 +17,7 @@
     "test:integration": "npm run build && node --test dist/tests/cli.test.js",
     "check:artifacts-fresh": "npm run build --silent && node scripts/check-readme-artifacts-fresh.mjs",
     "cli": "npm run build --silent && node dist/src/cli.js",
+    "kernel:golden": "npm run build --silent && node dist/src/kernel/write-rust-golden-cli.js",
     "render:au": "npm run cli -- au",
     "render:readme": "npm run build && node scripts/render-readme.mjs"
   },
