@@ -26,7 +26,32 @@ export {
 
 export {
   GeminiVisionLLM,
+  GEMINI_MODEL_LADDER,
 } from './gemini.js';
+
+export {
+  applyCritiquePatch,
+  buildSourceProportionReport,
+  measureProportions,
+  parseHighQualityCorrection,
+  parsePreviewCritique,
+} from './high-quality.js';
+
+export type {
+  HighQualityCorrection,
+  HighQualityReviewVisionLLM,
+  PreviewCritique,
+  QualityMode,
+  SourceProportionReport,
+} from './high-quality.js';
+
+export {
+  HIGH_QUALITY_CORRECTION_JSON_SCHEMA,
+  ILLUSTRATION_GEOMETRY_JSON_SCHEMA,
+  LANDMARKS_33_JSON_SCHEMA,
+  PREVIEW_CRITIQUE_JSON_SCHEMA,
+  SEMANTIC_FIELDS_JSON_SCHEMA,
+} from './schemas.js';
 
 export {
   buildIngestProposal,

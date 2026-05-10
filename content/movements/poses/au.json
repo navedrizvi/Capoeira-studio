@@ -1147,7 +1147,7 @@
     },
     {
       "id": "BEIJA_FLOR_IMPACT",
-      "label": "Beija Flor hummingbird impact",
+      "label": "Beija-flor hummingbird impact",
       "role": "one_hand_inversion",
       "stance": {
         "id": "transient"
@@ -1159,32 +1159,33 @@
         }
       ],
       "description": {
-        "body_shape": "Inverted one-hand balance: supported on the right hand (Viewer's Left); the left leg (Viewer's Right) extends high in a long line while the right leg (Viewer's Left) is chambered near the chest.",
+        "body_shape": "Suspended one-hand inversion: the right hand is the only ground contact while the pelvis lifts above and slightly to the left of the supporting shoulder; the left leg extends up-and-back in a long line while the right leg folds into a chambered bent-knee suspension with the foot trailing sideways, evoking a hummingbird hovering upside-down. The free left arm bends and tucks toward the chest and face.",
         "weight": "hands",
         "facing": "inverted",
         "landmarks": [
           "right_hand_planted",
+          "pelvis_above_support",
           "left_leg_extended_high",
-          "right_leg_chambered",
-          "pelvis_above_support"
+          "right_leg_chambered_bent_knee",
+          "free_arm_tucked_to_face"
         ]
       },
       "joints": {
-        "head": { "x": -0.05, "y": 0.15, "z": 0 },
-        "neck": { "x": 0, "y": 0.25, "z": 0 },
-        "left_shoulder": { "x": 0.12, "y": 0.25, "z": 0 },
-        "right_shoulder": { "x": -0.12, "y": 0.25, "z": 0 },
-        "left_elbow": { "x": 0.2, "y": 0.4, "z": 0 },
-        "right_elbow": { "x": -0.2, "y": 0.15, "z": 0 },
-        "left_wrist": { "x": 0.15, "y": 0.55, "z": 0 },
-        "right_wrist": { "x": -0.22, "y": 0, "z": 0 },
-        "pelvis": { "x": 0, "y": 0.75, "z": 0 },
-        "left_hip": { "x": 0.08, "y": 0.75, "z": 0 },
-        "right_hip": { "x": -0.08, "y": 0.75, "z": 0 },
-        "left_knee": { "x": 0.35, "y": 1.05, "z": 0 },
-        "right_knee": { "x": -0.15, "y": 0.55, "z": 0 },
-        "left_ankle": { "x": 0.65, "y": 1.35, "z": 0 },
-        "right_ankle": { "x": -0.3, "y": 0.45, "z": 0 }
+        "head": { "x": 0.12, "y": 0.42, "z": 0 },
+        "neck": { "x": 0.05, "y": 0.58, "z": 0 },
+        "left_shoulder": { "x": -0.08, "y": 0.68, "z": 0 },
+        "right_shoulder": { "x": 0.22, "y": 0.52, "z": 0 },
+        "left_elbow": { "x": -0.05, "y": 0.48, "z": 0 },
+        "right_elbow": { "x": 0.22, "y": 0.28, "z": 0 },
+        "left_wrist": { "x": 0.1, "y": 0.4, "z": 0 },
+        "right_wrist": { "x": 0.3, "y": 0.02, "z": 0 },
+        "pelvis": { "x": -0.35, "y": 0.85, "z": 0 },
+        "left_hip": { "x": -0.45, "y": 0.88, "z": 0 },
+        "right_hip": { "x": -0.25, "y": 0.8, "z": 0 },
+        "left_knee": { "x": -0.68, "y": 1.22, "z": 0 },
+        "right_knee": { "x": 0.05, "y": 1.3, "z": 0 },
+        "left_ankle": { "x": -0.88, "y": 1.62, "z": 0 },
+        "right_ankle": { "x": 0.42, "y": 0.95, "z": 0 }
       },
       "body": {
         "ground_contacts": ["right_hand"],
@@ -1192,14 +1193,20 @@
       },
       "angles": {
         "rotation_degrees": 90,
-        "notes": "Geometry hand-refined to match asymmetrical hummingbird pose in front-view perspective."
+        "notes": "High-quality VPI final: pose-model source-proportion draft, structured Gemini correction, and rendered preview critique. Critique decision: accept. Rendered preview keeps the one-hand support on viewer-right, matching the source support side. Extended source leg remains long and high instead of being compressed. Opposite leg stays chambered with the ankle reaching viewer-right, matching the source negative-space shape. Torso tilt and free-arm tuck are close enough for acceptance without further deltas."
       },
       "phase": {
         "momentum": "maintaining",
-        "rhythm": "Beat 3: hover inverted at the hummingbird peak before releasing into recovery."
+        "rhythm": "VPI hybrid proposal for impact (impact)."
       },
       "provenance": {
-        "kind": "hand_authored"
+        "kind": "captured",
+        "source": {
+          "image_path": "temp/move-images/beija-flor/impact-right.png",
+          "ingest_method": "hybrid",
+          "captured_at": "2026-05-10T17:31:21.075Z"
+        },
+        "author": "vpi-cli"
       }
     }
   ]

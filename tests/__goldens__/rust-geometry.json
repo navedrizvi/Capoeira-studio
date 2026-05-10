@@ -3609,8 +3609,8 @@
         "kind": "captured",
         "source": {
           "image_path": "temp/move-images/beija-flor/impact-right.png",
-          "ingest_method": "llm_geometry",
-          "captured_at": "2026-05-10T07:44:02.139Z"
+          "ingest_method": "hybrid",
+          "captured_at": "2026-05-10T17:31:21.075Z"
         },
         "author": "vpi-cli"
       },
@@ -3703,11 +3703,11 @@
       },
       "angles": {
         "rotation_degrees": -90,
-        "notes": "Beija-flor suspended impact: right hand alone supports the inverted body while the left leg extends up-back and the right leg hangs chambered; geometry sourced via VPI llm_geometry from temp/move-images/beija-flor/impact-right.png."
+        "notes": "High-quality VPI final: pose-model source-proportion draft, structured Gemini correction, and rendered preview critique. Critique decision: accept. Rendered preview keeps the one-hand support on viewer-right, matching the source support side. Extended source leg remains long and high instead of being compressed. Opposite leg stays chambered with the ankle reaching viewer-right, matching the source negative-space shape. Torso tilt and free-arm tuck are close enough for acceptance without further deltas."
       },
       "phase": {
         "momentum": "maintaining",
-        "rhythm": "Beat 3: hover inverted at the hummingbird peak before releasing into recovery."
+        "rhythm": "VPI hybrid proposal for impact (impact)."
       }
     },
     {

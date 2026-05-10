@@ -134,13 +134,57 @@ test('VPI Gemini provider uses the env-key contract and parses mocked semantic o
   assert.equal((calls[0]?.init.headers as Record<string, string>)['x-goog-api-key'], 'test-gemini-key');
   const requestBody = JSON.parse(String(calls[0]?.init.body)) as {
     contents: Array<{ parts: Array<{ text?: string; inline_data?: { mime_type: string } }> }>;
-    generationConfig: { responseMimeType: string };
+    generationConfig: { responseFormat: { text: { mimeType: string; schema: { type?: string } } } };
   };
-  assert.equal(requestBody.generationConfig.responseMimeType, 'application/json');
+  assert.equal(requestBody.generationConfig.responseFormat.text.mimeType, 'application/json');
+  assert.equal(requestBody.generationConfig.responseFormat.text.schema.type, 'object');
   const inlineData = requestBody.contents[0]?.parts.find((p) => p.inline_data !== undefined);
   assert.equal(inlineData?.inline_data?.mime_type, 'image/png');
   const promptText = requestBody.contents[0]?.parts.find((p) => p.text !== undefined)?.text ?? '';
   assert.match(promptText, /ACTION_VOCABULARY/);
+});
+
+test('VPI Gemini provider falls back to REST responseSchema when responseFormat is unsupported', async () => {
+  const fixture = await readFixture('vpi-semantic-fields.v1.fixture.json');
+  const calls: Array<{ url: string; init: RequestInit }> = [];
+  const provider = new GeminiVisionLLM({
+    apiKey: 'test-gemini-key',
+    model: 'gemini-3.1-pro-preview',
+    fetchImpl: async (url, init) => {
+      calls.push({ url: String(url), init: init ?? {} });
+      if (calls.length === 1) {
+        return new Response(JSON.stringify({
+          error: {
+            message: 'Invalid JSON payload received. Unknown name "responseFormat" at generation_config: Cannot find field.',
+          },
+        }), { status: 400 });
+      }
+      return new Response(JSON.stringify({
+        candidates: [{
+          content: { parts: [{ text: JSON.stringify(fixture.structured_output) }], role: 'model' },
+          finishReason: 'STOP',
+        }],
+      }), { status: 200 });
+    },
+  });
+
+  const parsed = await provider.describe(
+    { image_path: path.resolve('tests/__fixtures__/ingest/illustration-au.png'), media_type: 'image/png' },
+    { movement_id: 'ginga', pose_id: 'TEST_POSE' },
+  );
+
+  assert.equal(parsed.action, 'base_entry');
+  assert.equal(calls.length, 2);
+  const retryBody = JSON.parse(String(calls[1]?.init.body)) as {
+    generationConfig: {
+      responseMimeType?: string;
+      responseSchema?: unknown;
+      responseFormat?: unknown;
+    };
+  };
+  assert.equal(retryBody.generationConfig.responseMimeType, 'application/json');
+  assert.equal(retryBody.generationConfig.responseFormat, undefined);
+  assert.equal(JSON.stringify(retryBody.generationConfig.responseSchema).includes('additionalProperties'), false);
 });
 
 test('VPI Gemini provider parses mocked illustration geometry output', async () => {

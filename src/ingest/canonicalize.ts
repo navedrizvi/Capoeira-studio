@@ -7,12 +7,15 @@ export type CanonicalizeOptions = {
   confidenceThreshold?: number;
   groundContacts?: readonly BodyPart[];
   isInverted?: boolean;
+  preserveSourceProportions?: boolean;
 };
 
 export type CanonicalizedLandmarks = {
   joints: Record<JointName, Vec3>;
   confidence: Record<JointName, number>;
 };
+
+const SOURCE_PROPORTION_TORSO_TARGET = 0.5;
 
 const CONTACT_TO_JOINT: Record<BodyPart, JointName> = {
   head: 'head',
@@ -31,8 +34,10 @@ export function canonicalizeLandmarks(
 ): CanonicalizedLandmarks {
   const remapped = remapLandmarks33ToJoints(sample);
   const rotated = alignTorsoToVertical(remapped.joints, options.isInverted);
-  const retargeted = retargetBoneLengths(rotated);
-  const grounded = floorAndCenter(retargeted, options.groundContacts);
+  const normalized = options.preserveSourceProportions
+    ? normalizeSourceProportions(rotated)
+    : retargetBoneLengths(rotated);
+  const grounded = floorAndCenter(normalized, options.groundContacts);
   const threshold = options.confidenceThreshold ?? 0.5;
 
   for (const jointName of JOINT_NAMES) {
@@ -45,6 +50,22 @@ export function canonicalizeLandmarks(
     joints: grounded,
     confidence: remapped.confidence,
   };
+}
+
+function normalizeSourceProportions(joints: Record<JointName, Vec3>): Record<JointName, Vec3> {
+  const torsoLength = distance(joints.neck, joints.pelvis);
+  if (!Number.isFinite(torsoLength) || torsoLength < 1e-6) return cloneJoints(joints);
+
+  const scale = SOURCE_PROPORTION_TORSO_TARGET / torsoLength;
+  const pelvis = joints.pelvis;
+  return Object.fromEntries(JOINT_NAMES.map((jointName) => {
+    const joint = joints[jointName];
+    return [jointName, {
+      x: pelvis.x + (joint.x - pelvis.x) * scale,
+      y: pelvis.y + (joint.y - pelvis.y) * scale,
+      z: pelvis.z + (joint.z - pelvis.z) * scale,
+    }];
+  })) as Record<JointName, Vec3>;
 }
 
 function alignTorsoToVertical(joints: Record<JointName, Vec3>, isInverted?: boolean): Record<JointName, Vec3> {

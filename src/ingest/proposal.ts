@@ -59,6 +59,7 @@ export type ProposalArtifact = AuthoredPoseAtom & {
 
 export type WriteProposalOptions = {
   rootDir?: string;
+  artifactStem?: string;
   capturedAt?: Date;
   author?: string;
   notes?: string[];
@@ -119,9 +120,10 @@ export async function writeProposalArtifacts(
   const outDir = path.join(rootDir, 'review/artifacts/proposed-atoms', proposal.movement_id);
   await mkdir(outDir, { recursive: true });
 
-  const jsonPath = path.join(outDir, `${proposal.pose_id}.json`);
-  const commitJsonPath = path.join(outDir, `${proposal.pose_id}.commit.json`);
-  const previewPath = path.join(outDir, `${proposal.pose_id}.preview.svg`);
+  const artifactStem = options.artifactStem ?? proposal.pose_id;
+  const jsonPath = path.join(outDir, `${artifactStem}.json`);
+  const commitJsonPath = path.join(outDir, `${artifactStem}.commit.json`);
+  const previewPath = path.join(outDir, `${artifactStem}.preview.svg`);
   const capturedAt = (options.capturedAt ?? new Date()).toISOString();
   const provenance: Extract<PoseProvenance, { kind: 'captured' }> = {
     kind: 'captured',

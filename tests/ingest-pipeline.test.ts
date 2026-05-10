@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { mkdtemp, readFile, stat } from 'node:fs/promises';
+import { mkdtemp, readFile, stat, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
@@ -192,6 +192,89 @@ test('VPI.6 --method pose_model does not fall back when confidence is below thre
   ], { cwd: process.cwd(), stdio: 'pipe' });
 
   await assertProposal(outRoot, 'chapa', 'TEST_LOW_CONFIDENCE_POSE_MODEL', 'pose_model');
+});
+
+test('VPI.6b --quality high writes initial, corrected, proportion, critique, and final artifacts', async () => {
+  const outRoot = await mkdtemp(path.join(os.tmpdir(), 'capoeira-vpi-high-'));
+  const semanticFixture = JSON.parse(await readFile(
+    path.resolve('tests/__fixtures__/ingest/vpi-semantic-fields.v1.fixture.json'),
+    'utf8',
+  )) as { structured_output: unknown };
+  const geometryFixture = JSON.parse(await readFile(
+    path.resolve('tests/__fixtures__/ingest/vpi-geometry-from-illustration.v1.fixture.json'),
+    'utf8',
+  )) as { structured_output: { joints?: unknown } };
+  const correctionPath = path.join(outRoot, 'correction.json');
+  const critiquePath = path.join(outRoot, 'critique.json');
+  await writeFile(correctionPath, `${JSON.stringify({
+    semantic_fields: semanticFixture.structured_output,
+    joints: geometryFixture.structured_output.joints,
+    notes: ['Fixture high-quality correction.'],
+  }, null, 2)}\n`, 'utf8');
+  await writeFile(critiquePath, `${JSON.stringify({
+    decision: 'accept',
+    reasons: ['Fixture preview critique accepted the corrected proposal.'],
+    checks: {
+      height_envelope: 'match',
+      leg_length: 'match',
+      knee_ankle_reach: 'match',
+      support_hand: 'match',
+      torso_tilt: 'match',
+      arm_reach: 'match',
+      negative_space: 'match',
+    },
+  }, null, 2)}\n`, 'utf8');
+
+  execFileSync(process.execPath, [
+    'dist/src/ingest/ingest-cli.js',
+    '--image',
+    path.resolve('tests/__fixtures__/ingest/photo-ginga-sample.jpg'),
+    '--pose-id',
+    'TEST_HIGH_POSE',
+    '--movement',
+    'chapa',
+    '--quality',
+    'high',
+    '--correction-json',
+    correctionPath,
+    '--critique-json',
+    critiquePath,
+    '--out-root',
+    outRoot,
+  ], { cwd: process.cwd(), stdio: 'pipe' });
+
+  const artifactDir = path.join(outRoot, 'review/artifacts/proposed-atoms/chapa');
+  for (const fileName of [
+    'TEST_HIGH_POSE.initial.json',
+    'TEST_HIGH_POSE.initial.commit.json',
+    'TEST_HIGH_POSE.initial.preview.svg',
+    'TEST_HIGH_POSE.corrected.json',
+    'TEST_HIGH_POSE.corrected.commit.json',
+    'TEST_HIGH_POSE.corrected.preview.svg',
+    'TEST_HIGH_POSE.proportions.json',
+    'TEST_HIGH_POSE.critique.json',
+    'TEST_HIGH_POSE.json',
+    'TEST_HIGH_POSE.commit.json',
+    'TEST_HIGH_POSE.preview.svg',
+  ]) {
+    assert.ok((await stat(path.join(artifactDir, fileName))).isFile(), `${fileName} should exist`);
+  }
+
+  const initial = JSON.parse(await readFile(path.join(artifactDir, 'TEST_HIGH_POSE.initial.json'), 'utf8')) as Record<string, unknown>;
+  const final = JSON.parse(await readFile(path.join(artifactDir, 'TEST_HIGH_POSE.json'), 'utf8')) as Record<string, unknown>;
+  const proportions = JSON.parse(await readFile(path.join(artifactDir, 'TEST_HIGH_POSE.proportions.json'), 'utf8')) as {
+    contract?: unknown;
+    ratio_checks?: Record<string, unknown>;
+  };
+  const critique = JSON.parse(await readFile(path.join(artifactDir, 'TEST_HIGH_POSE.critique.json'), 'utf8')) as {
+    decision?: unknown;
+  };
+
+  assert.equal((initial.provenance as { source?: { ingest_method?: unknown } }).source?.ingest_method, 'pose_model');
+  assert.equal((final.provenance as { source?: { ingest_method?: unknown } }).source?.ingest_method, 'hybrid');
+  assert.equal(typeof proportions.contract, 'string');
+  assert.equal(typeof proportions.ratio_checks?.height_to_torso, 'number');
+  assert.equal(critique.decision, 'accept');
 });
 
 async function assertProposal(

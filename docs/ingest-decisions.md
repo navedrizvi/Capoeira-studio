@@ -98,3 +98,40 @@ is strong for pose-from-image extraction. We keep Claude as the default
 because it was first and its structured-output track record is proven;
 Gemini is the cheap/free alternative for authors without an Anthropic
 budget.
+
+## 2026-05-10 High-Quality VPI Provider Decision
+
+VPI.6b makes Gemini the primary structured-output provider for the
+high-quality authoring path when paid quota is available:
+`INGEST_GEMINI_MODEL_HIGH=gemini-3.1-pro-preview`. The budget ladder is
+`INGEST_GEMINI_MODEL_BUDGET=gemini-2.5-flash` by default, with
+`gemini-2.5-pro` still suitable when a caller wants a stronger budget-tier
+review and can tolerate slower/costlier calls.
+
+Gemini calls now send explicit JSON schemas for semantic fields,
+illustration geometry, 33-landmark extraction, high-quality correction, and
+preview critique. The provider first uses the current GenAI structured-output
+shape, `generationConfig.responseFormat.text.mimeType: application/json`, then
+falls back to the raw REST `generationConfig.responseMimeType` +
+`responseSchema` fields when the deployed REST endpoint rejects
+`responseFormat`. The same TypeScript parsers still validate the response
+before any artifact is written. Schema-constrained output catches provider
+drift early; runtime validation keeps the compiler/renderer contract
+authoritative.
+
+OpenAI and Claude remain optional second-opinion reviewers for humans, not the
+canonical high-quality joint-extraction path. Nano Banana Pro
+(`gemini-3-pro-image-preview`, configured as `INGEST_GEMINI_IMAGE_MODEL`) is
+allowed only for source-image cleanup or annotated visual references. If it is
+used, both the original source image and the generated helper must be kept in
+provenance/review notes. Canonical joints still come from the landmark draft,
+structured Gemini correction, rendered-preview critique, and human acceptance.
+
+High-quality VPI is a fuzzy form-match pipeline, not a body-size lock. The
+initial landmark draft estimates the source figure's height envelope, torso
+length, hip/shoulder width, upper/lower leg and arm lengths, torso/hip/shoulder
+axes, and major silhouette axis. It then normalizes with a uniform scale into
+Capoeira Studio project space so the visible person's relative proportions are
+not compressed before the correction pass. Later authoring tools may resize or
+retarget accepted atoms, but the initial VPI proposal should preserve the
+source figure's long legs, height envelope, and major negative-space shapes.
