@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="220" height="220" viewBox="0 0 220 220" role="img" aria-label="Deterministic ginga photo proxy fixture">
+  <rect width="220" height="220" fill="#f7f2e4"/>
+  <line x1="24" y1="194" x2="196" y2="194" stroke="#c7bda7" stroke-width="3"/>
+  <g fill="none" stroke="#222" stroke-width="8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M110 58 L110 96 L110 126"/>
+    <path d="M110 78 L80 106 L62 134"/>
+    <path d="M110 78 L140 104 L160 132"/>
+    <path d="M110 126 L82 154 L64 194"/>
+    <path d="M110 126 L142 154 L174 194"/>
+  </g>
+  <g fill="#8b3a1f">
+    <circle cx="110" cy="44" r="17"/>
+    <circle cx="62" cy="134" r="7"/>
+    <circle cx="160" cy="132" r="7"/>
+    <ellipse cx="64" cy="194" rx="13" ry="5"/>
+    <ellipse cx="174" cy="194" rx="13" ry="5"/>
+  </g>
+</svg>

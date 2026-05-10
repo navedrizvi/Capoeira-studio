@@ -49,6 +49,31 @@ export type Vec2 = {
   y: number;
 };
 
+export const WORLD_FRAME = {
+  x: 'right',
+  y: 'up',
+  z: 'toward_viewer',
+  floor_y: 0,
+  pelvis_origin: { x: 0, z: 0 },
+} as const;
+
+export const CANONICAL_SKELETON = {
+  'head:neck': 0.22,
+  'neck:left_shoulder': 0.24,
+  'neck:right_shoulder': 0.24,
+  'left_shoulder:left_elbow': 0.34,
+  'left_elbow:left_wrist': 0.32,
+  'right_shoulder:right_elbow': 0.34,
+  'right_elbow:right_wrist': 0.32,
+  'neck:pelvis': 1,
+  'pelvis:left_hip': 0.18,
+  'left_hip:left_knee': 0.52,
+  'left_knee:left_ankle': 0.52,
+  'pelvis:right_hip': 0.18,
+  'right_hip:right_knee': 0.52,
+  'right_knee:right_ankle': 0.52,
+} as const satisfies Partial<Record<`${JointName}:${JointName}`, number>>;
+
 export type CanonicalPoseId = Brand<string, 'CanonicalPoseId'>;
 export type MovementId = Brand<string, 'MovementId'>;
 export type RhythmId = Brand<string, 'RhythmId'>;
@@ -152,6 +177,18 @@ export type PhaseMetadata = {
   rhythm?: string;
 };
 
+export type PoseProvenance =
+  | { kind: 'hand_authored' }
+  | {
+      kind: 'captured';
+      source: {
+        image_path: string;
+        ingest_method: 'pose_model' | 'llm_geometry' | 'hybrid';
+        captured_at: string;
+      };
+      author: string;
+    };
+
 export type Pose = {
   joints: Record<JointName, Vec3>;
   body: {
@@ -171,6 +208,7 @@ export type CanonicalPose = Pose & {
   role: PoseRole;
   markers: PoseMarker[];
   stance: Stance;
+  provenance: PoseProvenance;
   derived_from?: CanonicalPoseId;
   suppress_panel_motion?: true;
 };

@@ -127,8 +127,11 @@ Use `display_motion: 'suppress'` only when the semantic motion should remain but
    - `note`: 1–3 sentence capoeira-cultural/historical blurb used in the
      "Cultural Notes" subsection below the tables.
    The renderer throws on missing meta; this is enforced, not optional.
-4. Run `npm run author:storyboard <movement_id>` and confirm checkpoint order, phases, and transitions.
-5. Run `npm run author:build`.
-6. Run `npm test`.
-7. Run `git diff --stat output-movements/`; it should be empty unless this task intentionally changes rendered README-visible output.
-8. If README-visible output should change, run `npm run render:readme`.
+4. If adding a VPI-captured atom, copy from the proposal's
+   `<POSE_ID>.commit.json` and preserve its `provenance` block; missing
+   provenance silently defaults to `hand_authored`.
+5. Run `npm run author:storyboard <movement_id>` and confirm checkpoint order, phases, and transitions.
+6. Run `npm run author:build`.
+7. Run `npm test`.
+8. Run `git diff --stat output-movements/`; it should be empty unless this task intentionally changes rendered README-visible output.
+9. If README-visible output should change, run `npm run render:readme`.

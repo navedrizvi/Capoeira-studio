@@ -53,7 +53,7 @@ export type PoseModifier =
 
 export type AuthoredPoseAtom =
   & Pick<CanonicalPose, 'id' | 'label' | 'role' | 'stance' | 'phase'>
-  & Partial<Pick<CanonicalPose, 'derived_from' | 'joints' | 'body' | 'angles' | 'markers' | 'suppress_panel_motion'>>
+  & Partial<Pick<CanonicalPose, 'derived_from' | 'joints' | 'body' | 'angles' | 'markers' | 'provenance' | 'suppress_panel_motion'>>
   & { modifiers?: PoseModifier[]; validation_exceptions?: ValidationException[]; description?: PoseDescriptionField };
 
 export type PoseAtomsFile = {

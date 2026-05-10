@@ -1,0 +1,84 @@
+{
+  "prompt_id": "vpi-geometry-from-illustration",
+  "version": 1,
+  "structured_output": {
+    "ingest_method": "llm_geometry",
+    "joints": {
+      "head": {
+        "x": 0.04,
+        "y": 1.12,
+        "z": 0
+      },
+      "neck": {
+        "x": 0.03,
+        "y": 0.96,
+        "z": 0
+      },
+      "left_shoulder": {
+        "x": -0.18,
+        "y": 0.94,
+        "z": 0
+      },
+      "right_shoulder": {
+        "x": 0.23,
+        "y": 0.93,
+        "z": 0
+      },
+      "left_elbow": {
+        "x": -0.34,
+        "y": 0.74,
+        "z": 0
+      },
+      "right_elbow": {
+        "x": 0.36,
+        "y": 0.72,
+        "z": 0
+      },
+      "left_wrist": {
+        "x": -0.46,
+        "y": 0.55,
+        "z": 0
+      },
+      "right_wrist": {
+        "x": 0.5,
+        "y": 0.54,
+        "z": 0
+      },
+      "pelvis": {
+        "x": 0,
+        "y": 0.5,
+        "z": 0
+      },
+      "left_hip": {
+        "x": -0.12,
+        "y": 0.48,
+        "z": 0
+      },
+      "right_hip": {
+        "x": 0.12,
+        "y": 0.48,
+        "z": 0
+      },
+      "left_knee": {
+        "x": -0.24,
+        "y": 0.24,
+        "z": 0
+      },
+      "right_knee": {
+        "x": 0.29,
+        "y": 0.23,
+        "z": 0
+      },
+      "left_ankle": {
+        "x": -0.34,
+        "y": 0,
+        "z": 0
+      },
+      "right_ankle": {
+        "x": 0.38,
+        "y": 0,
+        "z": 0
+      }
+    }
+  }
+}

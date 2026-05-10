@@ -14,6 +14,7 @@
     "author:preview": "npm run build --silent && node dist/src/authoring/preview-cli.js",
     "author:list": "npm run build --silent && node dist/src/authoring/list-cli.js",
     "author:describe": "npm run build --silent && node dist/src/authoring/describe-cli.js",
+    "ingest": "npm run build --silent && node dist/src/ingest/ingest-cli.js",
     "docs:schema": "node scripts/emit-schema-doc.mjs",
     "test": "npm run test:pure && npm run author:check && npm run check:artifacts-fresh && npm run check:schema-doc-fresh",
     "check:schema-doc-fresh": "node scripts/check-schema-doc-fresh.mjs",

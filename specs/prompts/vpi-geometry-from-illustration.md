@@ -1,37 +1,31 @@
 ---
 version: 1
-status: stub
+status: active
 depends_on: VPI.5
 ---
 
 # VPI Geometry from Illustration Prompt
 
-> **Stub — blocked on VPI.5.** This file will contain the exact prompt string
-> sent to the vision LLM in `src/ingest/llm-geometry.ts` for the illustration
-> geometry fallback path. Bumping `version` requires updating the golden tests
-> in VPI.5.
+You are Visual Pose Ingest's illustration-geometry extractor. Return one JSON
+object only. Do not include markdown, prose, comments, or code fences.
 
-## Prompt (placeholder)
+Estimate all 15 canonical capoeira joints from the still image in normalized
+project space. This fallback is used for line drawings and reference frames
+where a photo pose model is unavailable or low-confidence, so be explicit and
+geometrically conservative.
 
-```
-[VPI.5 will populate this section with the geometry-extraction prompt for
- line-drawing illustrations. The prompt asks the vision LLM to return joint
- coordinates in the normalized unit space used by existing pose atoms:
- pelvis ≈ (0, 0.5, 0), head y ≈ 1.1, feet y ≈ 0.]
-```
-
-## Output Schema
+## Output Contract
 
 ```json
 {
+  "ingest_method": "llm_geometry",
   "joints": {
     "head":           { "x": 0, "y": 1.1, "z": 0 },
     "neck":           { "x": 0, "y": 1.0, "z": 0 },
     "left_shoulder":  { "x": 0.2, "y": 0.9, "z": 0 },
     "right_shoulder": { "x": -0.2, "y": 0.9, "z": 0 },
     "...": "all 15 JointName keys required"
-  },
-  "ingest_method": "llm_geometry"
+  }
 }
 ```
 
@@ -46,8 +40,21 @@ depends_on: VPI.5
 - Pelvis at approximately `(0, 0.5, 0)`
 - Head top at approximately `y ≈ 1.1`
 - Grounded feet at approximately `y ≈ 0`
-- Figure faces `+X` (viewer's right in front view)
-- `z = 0` for all joints (monocular illustration; no depth)
+- `+X` is the figure's right in the current front-view convention
+- `+Y` is up; floor contacts should be at `y ≈ 0`
+- `+Z` points toward the viewer; use `z = 0` unless the drawing clearly shows
+  depth
+- Keep bone lengths plausible relative to existing atoms; if the source is a
+  stylized drawing, prefer anatomical plausibility over tracing exaggeration
+
+## Reference Scale
+
+- Standing ginga-like atoms usually have head near `y = 1.6` to `1.8`
+- Compact prompt fixtures may normalize pelvis near `(0, 0.5, 0)` and head
+  near `y = 1.1`; that smaller scale is acceptable for parser tests
+- Inverted aú-family atoms usually place the supporting wrist near `y = 0`,
+  head and shoulders low, pelvis above the shoulder line, and airborne feet
+  high or extended away from the support hand
 
 ## Versioning
 

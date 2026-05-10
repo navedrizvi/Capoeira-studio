@@ -40,6 +40,9 @@ exports/
 tmp/
 review/artifacts/*
 !review/artifacts/.gitkeep
+!review/artifacts/proposed-atoms/
+review/artifacts/proposed-atoms/**
+!review/artifacts/proposed-atoms/.gitkeep
 review/queue/*.jsonl
 !review/queue/.gitkeep
 

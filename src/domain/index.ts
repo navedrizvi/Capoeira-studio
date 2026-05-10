@@ -13,6 +13,7 @@ export { resolveSequencia } from './sequencia.js';
 export { formatStance, sameStance } from './stance.js';
 export { mirrorDirection, mirrorMotion, mirrorPose } from './mirror.js';
 export { computeProjectionBox, projectPose } from './projection.js';
+export { CANONICAL_SKELETON, WORLD_FRAME } from './types.js';
 export type {
   CanonicalPose,
   CanonicalPoseId,
@@ -24,6 +25,7 @@ export type {
   MovementId,
   MovementPoseOrder,
   NonEmptyMovementRefs,
+  PoseProvenance,
   PoseInterface,
   ResolvedMovement,
   ResolvedSequencia,

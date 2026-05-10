@@ -1,0 +1,25 @@
+{
+  "role": "ginga_stance",
+  "stance": {
+    "id": "rlb",
+    "ginga_side": "right_back"
+  },
+  "action": "base_entry",
+  "phase": "entry",
+  "label": "Fixture ginga right-leg-back",
+  "markers": [],
+  "ground_contacts": [
+    "left_foot",
+    "right_foot"
+  ],
+  "description": {
+    "body_shape": "Right leg reaches back into a low ginga base while the left foot stays forward and both hands guard the torso.",
+    "weight": "both_feet",
+    "facing": "forward",
+    "landmarks": [
+      "right_leg_back",
+      "left_foot_forward",
+      "hands_guarding"
+    ]
+  }
+}

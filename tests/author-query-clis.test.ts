@@ -58,10 +58,17 @@ test('author:describe returns a pose card under 2KB for GINGA_RLB', async () => 
     stance: pose.stance,
     markers: pose.markers,
     derived_from: pose.derived_from ?? null,
+    provenance: { kind: 'hand_authored' },
     description: null,
   };
   const json = JSON.stringify(card, null, 2);
   assert.ok(json.length < 2048, `pose card must be under 2KB, got ${json.length} bytes`);
+
+  const cli = JSON.parse(execFileSync(process.execPath, [
+    'dist/src/authoring/describe-cli.js',
+    'GINGA_RLB',
+  ], { cwd: process.cwd(), encoding: 'utf8' })) as typeof card;
+  assert.deepEqual(cli.provenance, { kind: 'hand_authored' });
 });
 
 test('author:describe returns a movement card under 2KB for au', async () => {

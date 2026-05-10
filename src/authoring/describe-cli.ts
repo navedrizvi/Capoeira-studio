@@ -10,6 +10,7 @@ import { movementDefinitions } from './movements/index.js';
 import { universeMetadata } from './universeMetadata.js';
 import { parseCapoeiraUniverseJson } from '../domain/schema.js';
 import type { AuthoredPoseAtom } from './types.js';
+import type { PoseProvenance } from '../domain/types.js';
 
 const id = process.argv[2];
 if (!id) {
@@ -36,6 +37,7 @@ if (pose) {
     stance: pose.stance,
     markers: pose.markers,
     derived_from: pose.derived_from ?? null,
+    provenance: describeProvenance(pose.provenance),
     description,
   };
   process.stdout.write(JSON.stringify(card, null, 2) + '\n');
@@ -67,3 +69,14 @@ if (movement) {
 
 console.error(`'${id}' not found. Use 'npm run author:list' to see available ids.`);
 process.exit(1);
+
+function describeProvenance(provenance: PoseProvenance): Record<string, string> {
+  if (provenance.kind === 'hand_authored') return { kind: 'hand_authored' };
+  return {
+    kind: 'captured',
+    source_image: provenance.source.image_path,
+    ingest_method: provenance.source.ingest_method,
+    captured_at: provenance.source.captured_at,
+    author: provenance.author,
+  };
+}

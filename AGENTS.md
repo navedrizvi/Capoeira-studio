@@ -113,12 +113,21 @@ npm run author:preview STEP_FIENTA output-movements/tmp.svg   # preview one pose
 ```
 
 `author:describe` output is ≤2 KB JSON by design — it's the LLM-friendly
-surface. Read it before opening the raw JSON or the recipe.
+surface, including pose provenance. Read it before opening the raw JSON or
+the recipe.
 
 ## Before Claiming Done — Verification
 
-For source, content, compiler, renderer, CLI, schema, or generated-artifact
-changes, run the full loop:
+**Classify the change first. Do not skip this step.**
+
+| Change includes any of…                                                                                                    | Then…                                                                                                                                         |
+| -------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/**`, `content/**`, `scripts/**`, `tests/**`, `package.json`, `tsconfig.json`, generated artifacts under `dist/`/goldens | Run the **full loop** below.                                                                                                                  |
+| **Only** `*.md`, `specs/**/*.md`, `docs/**/*.md`, `AGENTS.md`, `README.md` prose, or task-checkbox ticks in `specs/tasks.md` | **STOP. Do not run `npm test`, `npm run author:build`, `npm run render:readme`, or any build.** Review the diff, commit, done.                 |
+| Mix of code and docs                                                                                                       | Run the full loop; the code path dominates.                                                                                                   |
+| Prose change that is *intended* to alter a README-visible strip (rare — typically means you edited `MOVEMENT_META` in `scripts/render-readme.mjs`, which is code, not prose) | Run `npm run render:readme` and commit the strip diff. Still not a full `npm test` unless you also touched source. |
+
+Full loop (source/content/runtime path):
 
 1. `npm run author:build` — regenerates `content/movements/universe.json`.
 2. `npm test` — runs unit/integration tests, freshness checks, and README
@@ -126,10 +135,15 @@ changes, run the full loop:
 3. `git diff --stat output-movements/` — **must be empty** unless the task
    intentionally changed rendered output.
 
-For docs/Markdown-only guidance changes, do **not** run the build/test loop
-just to prove prose. Review the diff and update `specs/tasks.md` checkboxes
-when the task itself is documentation/configuration. If README-visible strips
-should change, run `npm run render:readme`.
+**Why this rule exists.** `npm test` takes ~10 seconds per run and rebuilds
+TypeScript + renders the README glossary. Running it to "prove" a prose edit
+wastes real time, teaches other agents to cargo-cult the same miss, and —
+worst — if a `render:readme` step silently rewrites a strip, you can
+attribute the diff to your prose edit and commit noise. **A Markdown diff
+that only touches prose cannot break the build. There is nothing to verify.**
+
+If you are tempted to "just run it to be safe," read this section again.
+The only safe `npm test` on a docs-only change is the one you did not run.
 
 ## Compiler & Validator Summary (just enough to debug)
 
@@ -148,8 +162,12 @@ checkpoint, not the atom.
 
 1. `content/movements/universe.json` is generated — never hand-edit.
 2. Don't change rendered figures during refactors.
-3. Run `npm test` before claiming completion only for source/content/runtime
-   changes, not docs-only edits.
+3. **Classify before verifying.** Docs-only edits (`*.md`, `AGENTS.md`,
+   `README.md` prose, `specs/tasks.md` checkbox ticks) do **not** get
+   `npm test`, `npm run author:build`, or `npm run render:readme`. Full
+   loop is for source, content, scripts, tests, config, goldens. See the
+   classification table in "Before Claiming Done — Verification" — it is
+   the gate, not a suggestion.
 4. Update `specs/system-design.md` when architecture changes.
 5. Stay in active Phase 2 scope unless the owner greenlights otherwise.
 6. Every README-glossary movement needs an English translation + cultural

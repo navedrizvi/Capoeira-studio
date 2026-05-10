@@ -23,6 +23,7 @@ import type {
   MovementPoseOrder,
   PoseMarker,
   PoseMarkerKind,
+  PoseProvenance,
   CanonicalPose,
   PoseInterface,
   PoseRole,
@@ -52,6 +53,7 @@ const VALID_MOVEMENT_KINDS = new Set<MovementKind>(['reversible_pose_function', 
 const VALID_GINGA_SIDES = new Set(['left_back', 'right_back']);
 const VALID_POSE_MARKERS = new Set<PoseMarkerKind>(['optional', 'variation']);
 const VALID_STANCE_IDS = new Set<StanceId>(['rlb', 'llb', 'cocorinha', 'esquiva_lado', 'transient']);
+const VALID_INGEST_METHODS = new Set(['pose_model', 'llm_geometry', 'hybrid']);
 const VALID_POSE_ROLES = new Set<PoseRole>([
   'aerial_entry',
   'aerial_exit',
@@ -215,6 +217,31 @@ function parsePoseMarkers(value: unknown, path: string): PoseMarker[] {
   });
 }
 
+function parsePoseProvenance(value: unknown, path: string): PoseProvenance {
+  if (value === undefined) return { kind: 'hand_authored' };
+  if (!isRecord(value)) fail(`${path} must be an object`);
+  const kind = readString(value, 'kind', path);
+  if (kind === 'hand_authored') return { kind };
+  if (kind !== 'captured') {
+    fail(`${path}.kind must be hand_authored or captured`);
+  }
+  const source = value.source;
+  if (!isRecord(source)) fail(`${path}.source must be an object`);
+  const ingestMethod = readString(source, 'ingest_method', `${path}.source`);
+  if (!VALID_INGEST_METHODS.has(ingestMethod)) {
+    fail(`${path}.source.ingest_method must be pose_model, llm_geometry, or hybrid`);
+  }
+  return {
+    kind,
+    source: {
+      image_path: readString(source, 'image_path', `${path}.source`),
+      ingest_method: ingestMethod as 'pose_model' | 'llm_geometry' | 'hybrid',
+      captured_at: readString(source, 'captured_at', `${path}.source`),
+    },
+    author: readString(value, 'author', path),
+  };
+}
+
 function parsePoseId(value: string, path: string): CanonicalPoseId {
   if (value.length === 0) {
     fail(`${path} must be a non-empty pose id`);
@@ -288,6 +315,7 @@ function parseCanonicalPose(value: unknown, index: number): CanonicalPose {
     role,
     markers: parsePoseMarkers(value.markers, `${path}.markers`),
     stance: parseStance(value.stance, `${path}.stance`),
+    provenance: parsePoseProvenance(value.provenance, `${path}.provenance`),
     joints,
     body: isRecord(bodyValue)
       ? {

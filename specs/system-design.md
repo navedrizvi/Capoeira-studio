@@ -140,14 +140,18 @@ Upcoming phases are designed but NOT yet active. Agents touching renderer, proje
 
 **Phase 2 — Visual Pose Ingest (VPI, active from 2026-05-09).** A new
 authoring-time bounded context lives under `src/ingest/`. It ingests static
-images (photographs + line-drawing illustrations) and emits proposed
-`AuthoredPoseAtom`s under `review/artifacts/proposed-atoms/`. The geometry
-stage is a deterministic off-the-shelf pose model (MediaPipe / BlazePose);
-the semantic stage is a vision LLM producing structured output against the
-pose-atom schema; a fallback branch lets the LLM produce geometry for line
-drawings that defeat the pose model. **The IR does not change.** The
-compiler, renderer, and `npm test` never import from `src/ingest/`;
-ML lives in authoring-time tooling only. VPI activates T2.5.A
+images (photographs + line-drawing illustrations) and emits review artifacts
+under `review/artifacts/proposed-atoms/`: reviewer JSON, pure
+`AuthoredPoseAtom` `*.commit.json`, and preview SVG. The geometry stage is a
+deterministic off-the-shelf pose model (MediaPipe / BlazePose); the semantic
+stage is a
+vision LLM producing structured output against the pose-atom schema; a
+fallback branch lets the LLM produce geometry for line drawings that defeat
+the pose model. **The IR does not change.** The
+compiler, renderer, and runtime CLI never import from `src/ingest/`; ingest
+tests may import deterministic parser/mock code, but `npm test` never
+requires ML, network, or API keys. ML lives in authoring-time tooling only.
+VPI activates T2.5.A
 (WORLD_FRAME), T2.5.D (CANONICAL_SKELETON), and T2.5.H (PoseProvenance) as
 prerequisites; the rest of Phase 2.5 remains inactive. VPI is a sibling of
 the planned Phase 4 capture context — same DDD discipline (author owns

@@ -175,9 +175,8 @@
   prompt for line-drawing geometry extraction.
 - [x] Versioned: each prompt file has a `version: N` front-matter; bumping
   the version requires updating the golden tests in VPI.3/VPI.5.
-- [ ] Tests: each prompt's committed structured-output fixtures parse
-  against the current schema. *(blocked: requires VPI.3/VPI.5 to ship
-  `src/ingest/` types before fixtures can be authored and validated)*
+- [x] Tests: each prompt's committed structured-output fixtures parse
+  against the current schema.
 - **Done when:** `src/ingest/llm-semantic.ts` and `src/ingest/llm-geometry.
   ts` load their prompts from `specs/prompts/` rather than inlining them.
 
@@ -257,8 +256,9 @@
 > `npm test` / CI. Writing directly to `content/movements/poses/`. Training
 > any custom model. Browser UI. WASM.
 >
-> **Invariants.** (1) The IR does not change. (2) The compiler and renderer
-> never import from `src/ingest/`. (3) `npm test` stays ML-free. (4) Every
+> **Invariants.** (1) The IR does not change. (2) The compiler, renderer,
+> and runtime CLI never import from `src/ingest/`. (3) `npm test` stays
+> ML-free. (4) Every
 > committed atom is resolved coordinates with `provenance` pointing at its
 > source image; the pipeline is not re-run on each build. (5) Existing
 > rendered figures stay bit-for-bit identical — VPI adds new atoms, it never
@@ -295,9 +295,9 @@
 - **Optional/deferable for:** VPI.1, VPI.3, VPI.5, and the VPI.6a
   Beija-flor `llm_geometry` fast path.
 - **Required before:** VPI.4, full VPI.6, VPI.7, and VPI.8.
-- [ ] Complete **T2.5.A** (WORLD_FRAME constant on `src/domain/types.ts`).
-- [ ] Complete **T2.5.D** (CANONICAL_SKELETON bone-ratio constant).
-- [ ] Complete **T2.5.H** (optional `provenance?: PoseProvenance` on
+- [x] Complete **T2.5.A** (WORLD_FRAME constant on `src/domain/types.ts`).
+- [x] Complete **T2.5.D** (CANONICAL_SKELETON bone-ratio constant).
+- [x] Complete **T2.5.H** (optional `provenance?: PoseProvenance` on
   `CanonicalPose`; schema parser defaults missing provenance to
   `{ kind: 'hand_authored' }`).
 - **Done when:** the three constants/types exist and are exported; every
@@ -307,36 +307,37 @@
 #### VPI.1 — Bounded-context skeleton
 
 - **Depends on:** none. May run before or in parallel with VPI.0.
-- [ ] Create `src/ingest/` with `README.md` stating: this is the Visual Pose
+- [x] Create `src/ingest/` with `README.md` stating: this is the Visual Pose
   Ingest bounded context; it produces proposed pose atoms under
   `review/artifacts/proposed-atoms/`; the IR never sees images; the
-  compiler, renderer, and `npm test` never import from `src/ingest/`.
-- [ ] `src/ingest/types.ts` exporting `ImageSource`, `LandmarkSample`,
+  compiler, renderer, and runtime CLI never import from `src/ingest/`, while
+  ingest tests remain deterministic and ML-free.
+- [x] `src/ingest/types.ts` exporting `ImageSource`, `LandmarkSample`,
   `IngestProposal`, `IngestMethod = 'pose_model' | 'llm_geometry' | 'hybrid'`.
-- [ ] Stub export from `src/ingest/index.ts`.
-- [ ] Add `review/artifacts/proposed-atoms/.gitkeep` so the directory exists;
+- [x] Stub export from `src/ingest/index.ts`.
+- [x] Add `review/artifacts/proposed-atoms/.gitkeep` so the directory exists;
   existing `.gitignore` rule `review/artifacts/*` keeps generated files out
   of git.
-- **Done when:** types compile, `npm test` green, nothing outside
-  `src/ingest/` imports from this context.
+- **Done when:** types compile, `npm test` green, and runtime code outside
+  `src/ingest/` does not import from this context.
 
 #### VPI.2 — Geometry stage (photographs)
 
 - **Depends on:** VPI.1. VPI.0 is not required to wrap the pose model, but
   is required later for VPI.4 canonicalization.
-- [ ] Write `docs/ingest-decisions.md` pinning the pose-model choice
+- [x] Write `docs/ingest-decisions.md` pinning the pose-model choice
   (MediaPipe vs alternatives), the runtime (python subprocess vs node
   bindings), and the 33→15 landmark collapse rules. One page, decision
   memo format.
-- [ ] Add `src/ingest/pose-model.ts` wrapping the chosen pose model. Input:
+- [x] Add `src/ingest/pose-model.ts` wrapping the chosen pose model. Input:
   image path. Output: `LandmarkSample { landmarks: Vec3[33], confidence:
   number[33] }`.
-- [ ] Add `src/ingest/landmark-remap.ts` collapsing 33 source landmarks →
+- [x] Add `src/ingest/landmark-remap.ts` collapsing 33 source landmarks →
   15 `JointName`s. Document each mapping (including which pairs average
   into our shoulder/hip canonical joints).
-- [ ] Commit a small fixture image (< 200 KB) at
+- [x] Commit a small fixture image (< 200 KB) at
   `tests/__fixtures__/ingest/photo-ginga-sample.jpg`.
-- [ ] Test: fixture → deterministic `LandmarkSample` with plausible ranges
+- [x] Test: fixture → deterministic `LandmarkSample` with plausible ranges
   (y values in [-0.1, 2.0], ankle y < knee y < hip y, etc.).
 - **Done when:** `npm test` green, fixture produces a valid
   `LandmarkSample`, remap documented.
@@ -344,18 +345,18 @@
 #### VPI.3 — Semantic stage (vision LLM, structured output)
 
 - **Depends on:** VPI.1.
-- [ ] Define `interface VisionLLM { describe(image, context): Promise<
+- [x] Define `interface VisionLLM { describe(image, context): Promise<
   SemanticFields> }` in `src/ingest/llm-semantic.ts`. `SemanticFields`
   covers: `role`, `stance`, `phase` (via inferred action → ACTION_VOCABULARY
   phase), `label`, `markers`, `ground_contacts`, `description`.
-- [ ] Implement one concrete provider (suggest Claude for structured-output
+- [x] Implement one concrete provider (suggest Claude for structured-output
   quality; keep the interface provider-agnostic so Gemini/GPT-4V/local
   Llava can swap in).
-- [ ] Prompt composition: pose-atom schema as JSON-schema, the full
+- [x] Prompt composition: pose-atom schema as JSON-schema, the full
   `ACTION_VOCABULARY` enum, the stance catalog, and 2–3 committed atoms as
   few-shot examples (e.g. `GINGA_RLB`, `STANDING_PARALLEL_PRE_KICK`).
-- [ ] API key sourced from `INGEST_LLM_API_KEY` env var. No key in repo.
-- [ ] Unit tests mock the provider; assert prompt structure and structured-
+- [x] API key sourced from `INGEST_LLM_API_KEY` env var. No key in repo.
+- [x] Unit tests mock the provider; assert prompt structure and structured-
   output parsing. Integration test is opt-in, skipped unless the env var
   is set.
 - **Done when:** unit tests green, structured output parses into valid
@@ -364,57 +365,72 @@
 #### VPI.4 — Canonicalization
 
 - **Depends on:** VPI.0 (CANONICAL_SKELETON, WORLD_FRAME), VPI.2.
-- [ ] Add `src/ingest/canonicalize.ts` exporting
+- [x] Add `src/ingest/canonicalize.ts` exporting
   `canonicalizeLandmarks(sample, options) → { joints: Record<JointName,
   Vec3>, confidence: Record<JointName, number> }`.
-- [ ] Steps: (1) retarget captured bone lengths to `CANONICAL_SKELETON`
+- [x] Steps: (1) retarget captured bone lengths to `CANONICAL_SKELETON`
   ratios relative to measured torso length; (2) align pelvis to origin,
   floor at y=0; (3) reorient so torso is vertical and figure faces +X;
   (4) zero z on joints flagged `monocular_2d` or with confidence below
   threshold (start at 0.5, tune on fixtures).
-- [ ] Tests against the VPI.2 fixture: pelvis at origin ±ε, bone lengths
+- [x] Tests against the VPI.2 fixture: pelvis at origin ±ε, bone lengths
   match canonical ±5%, grounded feet have y ≈ 0, deterministic output.
 - **Done when:** `npm test` green, fixture canonicalizes deterministically.
 
 #### VPI.5 — Illustration geometry fallback (line drawings)
 
 - **Depends on:** VPI.3.
-- [ ] Extend `VisionLLM` with `describeGeometry(image, context): Promise<
+- [x] Extend `VisionLLM` with `describeGeometry(image, context): Promise<
   Record<JointName, Vec3>>` — returns joint coordinates in the same
   normalized unit space as existing atoms (pelvis ≈ (0, 0.5, 0), head
   y ≈ 1.1, feet y ≈ 0).
-- [ ] Commit a small fixture line-drawing at
+- [x] Commit a small fixture line-drawing at
   `tests/__fixtures__/ingest/illustration-au.png` (extract one frame from
   a book illustration; verify the book's license permits it, or render a
   small stick-figure proxy with existing SVG tooling).
-- [ ] Test: fixture → all 15 joints present, bone-length sanity within the
-  T2.5.D tolerance, `ingest_method: 'llm_geometry'` in the resulting
-  proposal.
+- [x] Test: fixture → all 15 joints present, bone lengths are nonzero and
+  plausible, `ingest_method: 'llm_geometry'` in the resulting proposal, and
+  T2.5.D skeleton-ratio deviations surface as proposal advisory notes.
 - **Done when:** an illustration fixture produces a pose that
   `npm run author:preview` renders without schema errors.
 
 #### VPI.6 — Ingest CLI + proposal writer
 
 - **Depends on:** VPI.2, VPI.3, VPI.4, VPI.5.
-- [ ] Add `src/ingest/ingest-cli.ts` with flags:
+- [x] Add `src/ingest/ingest-cli.ts` with flags:
   `--image <path> --pose-id <ID> --movement <movement_id>`
   `[--method pose_model|llm_geometry|hybrid]`
   `[--derived-from <pose_id>]`
   `[--label <string>]`.
-- [ ] Orchestration: for `hybrid`, try pose model first; if mean confidence
+- [x] Orchestration: for `hybrid`, try pose model first; if mean confidence
   < threshold OR the caller passed `--method llm_geometry`, fall back to
   LLM geometry. Always run the semantic stage. Canonicalize.
-- [ ] Emit `review/artifacts/proposed-atoms/<movement_id>/<pose_id>.json`
+- [x] Emit `review/artifacts/proposed-atoms/<movement_id>/<pose_id>.json`
   with full `AuthoredPoseAtom` shape plus `provenance: { kind: 'captured',
   source: { image_path, ingest_method, captured_at }, author }`.
-- [ ] Also emit `<pose_id>.preview.svg` via `renderPoseSvgFromCanonical` so
+- [x] Also emit `<pose_id>.preview.svg` via `renderPoseSvgFromCanonical` so
   the reviewer sees the figure immediately.
-- [ ] Never auto-write to `content/movements/poses/`. The reviewer's job:
+- [x] Emit `<pose_id>.commit.json` with only the `AuthoredPoseAtom` shape so
+  reviewers do not have to prune `vpi_review` fields by hand.
+- [x] Wire `--derived-from` to `AuthoredPoseAtom.derived_from`; derived
+  proposals omit authored `joints`/`body`/`angles` in commit JSON while
+  retaining preview geometry for review.
+- [x] Surface captured provenance on `author:describe` pose cards.
+- [x] Add `llm_geometry` bone-ratio advisories against `CANONICAL_SKELETON`
+  instead of silently accepting stylized proportions.
+- [x] Document that `llm_geometry` is not retargeted through landmark
+  canonicalization; it is constrained to project space and quality-checked
+  with advisory notes.
+- [x] Cover explicit `--method pose_model` low-confidence behavior: it refuses
+  LLM fallback and stays `pose_model`.
+- [x] Add reviewer guidance to preserve captured `provenance` when copying
+  proposal atoms into `content/movements/poses/`.
+- [x] Never auto-write to `content/movements/poses/`. The reviewer's job:
   read the proposal JSON, inspect the preview SVG, run
   `npm run author:preview` after pasting, then hand-copy into the target
   poses file.
-- [ ] Add `npm run ingest` to `package.json`.
-- [ ] Golden test: fixture photo + fixture illustration → proposal JSON +
+- [x] Add `npm run ingest` to `package.json`.
+- [x] Golden test: fixture photo + fixture illustration → proposal JSON +
   preview SVG, both shape-validated.
 - **Done when:** `npm run ingest -- --image <fixture> --pose-id TEST_POSE
   --movement chapa` produces both artifacts; `npm test` green.
@@ -498,24 +514,271 @@
 - **Done when:** `specs/movement-glossary.md` WIP list is empty for the
   current scope.
 
+### Impact Motion Primitives (IMP) — intent-level strike vocabulary
+
+> **Activation:** owner-greenlit 2026-05-10. Active Phase 2 scope. Runs in
+> parallel with VPI. IMP.1–IMP.4 unblock the remaining blank glossary rows
+> (Armada, Meia Lua de Compasso ×2, Martelo ×4, Chapa) — those movements
+> cannot be meaningfully rendered from the front view without a primitive-
+> aware glyph, because today's renderer would draw Armada, MLC, Chapa, and
+> Queixada with nearly identical `limb_arc`/`linear` arrows.
+>
+> **Why this exists.** `MovementAction` tells us *what phase* a checkpoint
+> is (impact, peak, follow_through…). `MotionAnnotation` tells us *what
+> geometric transformation* happens on a transition (lateral translate,
+> rotate around vertical axis, arc around a limb anchor, linear translate).
+> Neither captures the *semantic shape* of a strike: a bênção is a thrust,
+> a queixada is a crescent arc, an armada is a full-body spin, a martelo is
+> a chambered diagonal. These shapes are how capoeiristas name and
+> distinguish movements, and they map 1:1 to distinct glyphs a reader can
+> recognize at a glance. Today this information lives only in prose
+> cultural notes. IMP lifts it to the type layer, the authored recipe, the
+> renderer, and the README glossary note — "at all levels."
+>
+> **Relationship to `MotionAnnotation`.** Additive, not replacing.
+> `MotionAnnotation` remains the geometric primitive (used by
+> `weight_trajectory`, mirror, and the existing transition arrows).
+> `ImpactPrimitive` is the intent-level primitive (used by the new glyph,
+> the README glossary note, and future agentic reasoning). A given spin
+> checkpoint may carry both — they must not contradict.
+>
+> **Non-goals.** Primitives for non-striking movements (ginga, esquiva,
+> step_fienta, au-family inversions — all primitive-less). 3D / side-view
+> rendering. Replacing the existing transition arrow system. ML.
+>
+> **Ordering.** IMP.0 → IMP.1 → (IMP.2 ∥ IMP.3) → IMP.4 → IMP.5 → IMP.6.
+> IMP.5 overlaps with the `New Movements` sub-section below; IMP.5 is the
+> authoring pass that uses primitives.
+
+#### IMP.0 — Decision memo: vocabulary, locus, mirror behavior
+
+- **Depends on:** none.
+- [ ] Write `docs/impact-primitive-decisions.md` (one page, memo format
+  consistent with `docs/ingest-decisions.md`).
+- [ ] Pin the closed vocabulary. Starting proposal (confirm or revise in the
+  memo — do not invent new values outside the memo): `thrust`, `arc`,
+  `spin`, `chambered_diagonal`. Justify each with one capoeira-cultural
+  sentence and one geometric sentence.
+- [ ] Assign each existing impact-carrying movement a primitive and record
+  the justification:
+  - bênção → `thrust` (sole-of-foot push along a straight outward line)
+  - chapa → `thrust` (same family — striking surface is the plate of the
+    foot on a linear outward trajectory)
+  - queixada → `arc` (outside-in crescent sweep, no full-body rotation)
+  - meia_lua_de_frente → `arc` (inside-out crescent; same primitive, mirror
+    sweep direction)
+  - armada → `spin` (full 360° body rotation carries the strike)
+  - meia_lua_de_compasso (both variants) → `spin` (compass-pivot spin;
+    hand(s) planted is the pivot, leg traces the half-moon)
+  - feinta-armada → `spin` (feint-then-spin; when authored, same primitive)
+  - martelo (all 4 variants) → `chambered_diagonal` (knee chambers up,
+    then leg snaps diagonally outward to target)
+- [ ] Pin the encoding locus. Starting proposal (confirm or revise): add
+  optional `impact_primitive?: ImpactPrimitive` to `MovementCheckpointAnnotation`
+  (compiled) and to the authored recipe checkpoint shape in
+  `src/authoring/types.ts`. Rationale: movement-local, attaches to the
+  specific checkpoint carrying the impact/peak/follow_through action, and
+  survives variant and mirror compilation cleanly. Reject alternatives in
+  the memo: movement-level (too coarse for variants like martelo-land-back
+  vs land-sideways where the primitive is the same but other fields differ)
+  and transition-level (the primitive describes a *moment*, not a
+  between-moment transformation).
+- [ ] Pin mirror behavior: primitives are invariant under left/right
+  mirroring. Rotation direction on any co-present `MotionAnnotation` is
+  already mirrored by `mirrorMotion`.
+- [ ] Pin the MotionAnnotation coexistence rule: if a checkpoint carries
+  both `impact_primitive: 'spin'` and a `MotionAnnotation` of
+  `kind: 'spin'`, the two must agree on rotation direction — the compiler
+  should assert this. Similarly for arc-kind primitives and `limb_arc`
+  MotionAnnotations.
+- [ ] Decide glyph placement at a high level (the renderer task will do the
+  SVG math). Starting proposal: `thrust` = straight outward arrow from the
+  hip in the kick direction, same weight as existing transition arrows;
+  `arc` = crescent path with arrowhead (reuses the existing `limb_arc`
+  arrow style but marked as a primitive glyph); `spin` = horizontal orbit
+  oval positioned above the figure's head, long axis horizontal, aspect
+  ratio ~3:1, with an arrowhead on the oval showing rotation direction
+  (this is visually distinct from the existing small-head-arc spin glyph
+  and is the main new asset); `chambered_diagonal` = two-segment path —
+  first segment straight up from hip to a chamber point, second segment
+  diagonal outward to the strike target, single arrowhead on the diagonal
+  segment.
+- **Done when:** memo committed; IMP.1 can cite section numbers for the
+  vocabulary, locus, and mirror/coexistence rules; no code changes.
+
+#### IMP.1 — Type-level introduction (additive, no behavior change)
+
+- **Depends on:** IMP.0.
+- [ ] Add the `ImpactPrimitive` closed string union to `src/domain/types.ts`
+  using exactly the vocabulary pinned in IMP.0. Export from
+  `src/domain/index.ts`.
+- [ ] Add optional `impact_primitive?: ImpactPrimitive` to
+  `MovementCheckpointAnnotation` (compiled) and to the authored recipe
+  checkpoint shape in `src/authoring/types.ts`. Do not make it required.
+- [ ] Extend `src/domain/schema.ts` to parse and validate the field; reject
+  unknown values with a path-scoped error (follow the existing
+  `readEnum`/`fail` pattern).
+- [ ] Compiler validator addition in
+  `src/authoring/validate/grammar.ts`: reject `impact_primitive` on
+  checkpoints whose action's phase is not `impact`, `peak`, or
+  `follow_through`. Include the action name and movement id in the error.
+- [ ] Compiler coexistence check: when a checkpoint carries both
+  `impact_primitive` and a `MotionAnnotation` on its incoming/outgoing
+  transition whose `kind` overlaps (primitive `spin` + `MotionAnnotation.
+  spin`, primitive `arc` + `MotionAnnotation.limb_arc`), assert rotation
+  directions agree. Primitives without a geometric partner (`thrust`,
+  `chambered_diagonal`) skip the check.
+- [ ] Regenerate `specs/schema.md` via `npm run docs:schema`.
+- [ ] Add `tests/impact-primitive.test.ts` covering: (a) every allowed
+  primitive parses; (b) unknown primitive fails with a clear error; (c)
+  primitive on a non-impact/peak/follow_through phase fails; (d)
+  coexistence-direction mismatch fails; (e) a matching pair passes.
+- **Done when:** `npm test` green; `git diff output-movements/` empty —
+  this task is purely additive at the type layer, no authored recipe
+  touches this field yet.
+
+#### IMP.2 — Annotate committed impact movements
+
+- **Depends on:** IMP.1.
+- [ ] Add `impact_primitive` on the impact/peak checkpoint of:
+  - `src/authoring/movements/bencao.ts` → `thrust`
+  - `src/authoring/movements/queixada.ts` → `arc`
+  - `src/authoring/movements/meia_lua_de_frente.ts` → `arc`
+- [ ] Verify the coexistence rule from IMP.1 passes for each — if queixada
+  or meia_lua_de_frente carries a `limb_arc` MotionAnnotation, its
+  direction must match the primitive's implied sweep direction (the memo
+  should have resolved this).
+- [ ] Extend `tests/impact-primitive.test.ts` with an assertion that each
+  of these three compiled movements resolves with the expected primitive.
+- [ ] Regenerate `content/movements/universe.json` via `npm run author:build`.
+- [ ] `output-movements/` should still match — renderer support lands in
+  IMP.3.
+- **Done when:** `npm test` green; `git diff output-movements/` empty; the
+  three authored recipes carry `impact_primitive`.
+
+#### IMP.3 — Renderer glyphs (first intentional rendered-output change)
+
+- **Depends on:** IMP.1. May run in parallel with IMP.2, but IMP.2 must land
+  before committing the rendered diff.
+- [ ] Extend `src/render/svgRenderer.ts` with one renderer per primitive.
+  Each renders on the checkpoint panel that carries the
+  `impact_primitive`, not on transitions.
+  - `thrust` — straight outward arrow from the striking hip/foot in the
+    kick direction. Reuse the existing `MOTION_STROKE` and arrow marker so
+    weight/colour are consistent. Direction resolved from the striking
+    limb's joint geometry, not from `MotionAnnotation`.
+  - `arc` — crescent path with arrowhead. Reuse the existing `limb_arc`
+    arc-drawing logic (including `arc_position` when the checkpoint's
+    outgoing `MotionAnnotation` provides it); the only delta is that the
+    glyph is tagged with `data-impact-primitive="arc"` so it can be
+    styled independently of a plain `limb_arc` annotation.
+  - `spin` — horizontal orbit oval above the figure's head. Long axis
+    horizontal, aspect ratio ~3:1. Arrowhead on the oval indicates
+    rotation direction (CW/CCW; default CW if no MotionAnnotation.spin is
+    present). This is the main new SVG asset. Deliberately visually
+    distinct from the existing small-head-arc spin glyph so readers can
+    tell "this strike is a spin" apart from "the body turns between
+    these two poses."
+  - `chambered_diagonal` — two-segment path. Segment 1: straight up from
+    the striking hip to a chamber point at roughly knee height on the
+    opposite side. Segment 2: diagonal line from chamber point outward to
+    the strike target. Single arrowhead on segment 2.
+- [ ] Each glyph emits a `<g class="impact-primitive" data-impact-primitive="
+  <name>">` wrapper so the strip CSS can style or hide it independently.
+- [ ] If a checkpoint has both a primitive glyph and a plain
+  `MotionAnnotation` arrow on the same panel and they would overdraw, the
+  primitive glyph wins and the plain arrow is suppressed for that panel
+  (document in code JSDoc and test). `display_motion: 'suppress'` on the
+  checkpoint already suppresses the plain arrow; the primitive glyph
+  ignores that and renders unconditionally when `impact_primitive` is set.
+- [ ] Update `tests/renderer.test.ts` with structural assertions per
+  primitive: the glyph's `<g>` wrapper is present with the right
+  `data-impact-primitive`, and the expected number of path segments is
+  emitted (1 for thrust, 1 for arc, 1 for spin, 2 for chambered_diagonal).
+  Keep assertions structural, not pixel-perfect.
+- [ ] Re-render the README glossary: `npm run render:readme`. Committed
+  SVGs for bênção, queixada, and meia_lua_de_frente (and their `_left`
+  mirrors, six files total) will change. Visually review each before
+  committing.
+- **Done when:** `npm test` green; `git diff output-movements/` is limited
+  to the six expected files; owner has done a visual review of at least
+  bênção and queixada to confirm the glyphs read correctly.
+
+#### IMP.4 — Mirror and sequencia invariance
+
+- **Depends on:** IMP.3.
+- [ ] Confirm `src/domain/mirror.ts` leaves `impact_primitive` invariant
+  under `mirrorMovement`. Add a test asserting
+  `bencao_left.impact_primitive === 'thrust'`, etc.
+- [ ] Confirm `resolveSequencia` does not alter `impact_primitive` across
+  composition; add a short JSDoc note on `resolveSequencia` clarifying
+  that primitives are a property of the checkpoint and are preserved
+  across stance joins.
+- [ ] Extend `tests/sequencia.test.ts` with one composition case that
+  asserts primitives survive a join.
+- **Done when:** mirror and sequencia tests green; no behavior regression.
+
+#### IMP.5 — New movements authored with primitives (overlaps `New Movements`)
+
+- **Depends on:** IMP.3 for glyph rendering; VPI pipeline (VPI.6 / VPI.7 /
+  VPI.8) for the underlying pose atoms.
+- [ ] As each blank glossary row lands via VPI, set its `impact_primitive`
+  per the IMP.0 memo:
+  - Chapa → `thrust`
+  - Armada → `spin`
+  - Meia Lua de Compasso — two hands → `spin`
+  - Meia Lua de Compasso — one hand → `spin`
+  - Martelo — front leg, land sideways → `chambered_diagonal`
+  - Martelo — front leg, land back → `chambered_diagonal`
+  - Martelo — back leg, land sideways → `chambered_diagonal`
+  - Martelo — back leg, land back → `chambered_diagonal`
+  - Feinta-armada (if/when authored as its own movement or variant) →
+    `spin`
+- [ ] Register each in `src/authoring/movements/index.ts` as usual.
+- [ ] Tick the matching checkbox in the `New Movements` sub-section below
+  as each lands.
+- **Done when:** every blank glossary row that lands via VPI carries the
+  correct `impact_primitive` and renders with the expected glyph.
+
+#### IMP.6 — README cultural-note pass
+
+- **Depends on:** IMP.5 (or may run earlier per-movement as IMP.2 / IMP.5
+  movements land).
+- [ ] Update `MOVEMENT_META` in `scripts/render-readme.mjs` so each
+  primitive-carrying movement's note mentions the primitive kind in plain
+  language. Example: bênção note ends "— a straight thrusting kick";
+  armada's ends "— a full-body spin"; martelo's ends "— a chambered
+  diagonal strike." No schema changes; just human-facing glossary text
+  that stays in lockstep with the visual glyph.
+- [ ] Keep notes short — a single added sub-clause is fine. Do not rewrite
+  the existing cultural history.
+- **Done when:** `npm test` green (the README-freshness check will rebuild
+  the glossary); all primitive-carrying glossary rows mention the
+  primitive in plain language.
+
 ### New Movements
 
 Author these via the VPI pipeline (see above). Do not start this sub-section
-until VPI.6 is complete. VPI.7 (Chapa) is the first row.
+until VPI.6 is complete. VPI.7 (Chapa) is the first row. Each row needs
+its `impact_primitive` set per IMP.5 before the rendered glossary row is
+accepted.
 
-- [ ] Martelo - front leg - land sideways
-- [ ] Martelo - front leg - land back
-- [ ] Martelo - back leg - land sideways
-- [ ] Martelo - back leg - land back
-- [ ] Chapa  *(VPI.7 proof of concept)*
-- [ ] Armada
-- [ ] Meia Lua de Compasso - two hands
-- [ ] Meia Lua de Compasso - one hand
+- [ ] Martelo - front leg - land sideways                *(primitive: `chambered_diagonal`)*
+- [ ] Martelo - front leg - land back                    *(primitive: `chambered_diagonal`)*
+- [ ] Martelo - back leg - land sideways                 *(primitive: `chambered_diagonal`)*
+- [ ] Martelo - back leg - land back                     *(primitive: `chambered_diagonal`)*
+- [ ] Chapa                                              *(VPI.7 proof of concept; primitive: `thrust`)*
+- [ ] Armada                                             *(primitive: `spin`)*
+- [ ] Meia Lua de Compasso - two hands                   *(primitive: `spin`)*
+- [ ] Meia Lua de Compasso - one hand                    *(primitive: `spin`)*
+
 improvements (human written):
 - [ ] in beija_flor, add VPI-authored impact pose between current CP2 and
   CP3 (new CP3; tracked as VPI.6a)
 - [ ] in step fientas need to improve hands
 - [] in mlf, hands are suddnly going up in cp5
+- [ ] annotate bênção, queixada, meia_lua_de_frente with their impact
+  primitives (tracked as IMP.2)
 
 
 For new movements: gather images → `npm run ingest` → review proposals →

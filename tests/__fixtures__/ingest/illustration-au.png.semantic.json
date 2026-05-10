@@ -1,0 +1,28 @@
+{
+  "role": "one_hand_inversion",
+  "stance": {
+    "id": "transient"
+  },
+  "action": "one_hand_peak",
+  "phase": "peak",
+  "label": "Fixture aú one-hand peak",
+  "markers": [
+    {
+      "kind": "variation",
+      "label": "one-hand"
+    }
+  ],
+  "ground_contacts": [
+    "right_hand"
+  ],
+  "description": {
+    "body_shape": "One hand supports the inverted body while the pelvis lifts above the shoulder line and the legs open into a suspended aú shape.",
+    "weight": "hands",
+    "facing": "inverted",
+    "landmarks": [
+      "right_hand_planted",
+      "pelvis_high",
+      "legs_open"
+    ]
+  }
+}
