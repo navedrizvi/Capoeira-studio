@@ -548,9 +548,93 @@ paths ships with unit tests and a documented env var
   between the old CP2 and old CP3, the new atom has reviewed VPI
   provenance/description, and tests are green.
 
+#### VPI.6b — High-quality VPI architecture pilot on Beija-flor CP3
+
+> **Activation:** next VPI task after the first Beija-flor CP3 attempt
+> exposed that `llm_geometry` alone is not high enough quality for the
+> impact pose. This task uses Beija-flor CP3 as the pilot for the winning
+> architecture before expanding VPI to more movements.
+
+- **Depends on:** VPI.2, VPI.3a, VPI.4, VPI.5, VPI.6, and the Beija-flor
+  reference set from VPI.6a.
+- **Goal:** VPI should produce the highest practical quality for a still
+  pose while remaining cheap enough to use repeatedly: local pose model
+  first, Gemini schema-bound correction second, rendered preview critique
+  third, Nano Banana Pro only as an optional visual-reference helper.
+- [ ] Update `docs/ingest-decisions.md` with the 2026-05-10 provider
+  decision: primary VPI structured-output model is Gemini
+  `gemini-3.1-pro-preview` when paid quota is available; budget fallback is
+  Gemini 2.5 Pro/Flash; OpenAI/Claude are optional second-opinion reviewers;
+  Nano Banana Pro (`gemini-3-pro-image-preview`) is for source-image cleanup
+  or annotated visual references, not canonical joint extraction.
+- [ ] Update `src/ingest/gemini.ts` to use Gemini's current structured-output
+  request shape (`generationConfig.responseFormat.text.mimeType:
+  application/json` plus a JSON schema) instead of relying only on prompt
+  text saying "return JSON".
+- [ ] Add explicit JSON schemas for VPI semantic fields, illustration
+  geometry, and 33-landmark output. Keep them local to `src/ingest/` and
+  parsed again by the existing TypeScript validators so provider output is
+  both schema-constrained and runtime-validated.
+- [ ] Add a source-proportion mapping contract for high-quality VPI output:
+  estimate the source figure's height envelope, torso length, hip width,
+  upper/lower leg lengths, arm lengths, and major silhouette axes, then
+  normalize into Capoeira Studio project space while preserving the visible
+  person's relative proportions. This is a fuzzy form match, not an
+  immutable body-size lock; later authoring tools may resize/retarget poses,
+  but the initial VPI proposal should not shorten long legs or flatten the
+  source figure's height/dimensions.
+- [ ] Add a `--quality` or equivalent CLI path for `high` mode:
+  `pose_model`/MediaPipe landmarks first, canonicalize to project space,
+  then ask Gemini to correct the 15-joint geometry and semantics using the
+  source image plus the rendered preview/pose-model draft as context.
+- [ ] Add a model-quality ladder to the Gemini provider configuration:
+  `INGEST_GEMINI_MODEL_HIGH=gemini-3.1-pro-preview`,
+  `INGEST_GEMINI_MODEL_BUDGET=gemini-2.5-flash` or `gemini-2.5-pro`, and an
+  optional `INGEST_GEMINI_IMAGE_MODEL=gemini-3-pro-image-preview` for Nano
+  Banana Pro visual-reference work. Document expected paid/free-tier
+  behavior in `.env.example`.
+- [ ] Add a preview critique pass that renders the proposed atom to SVG,
+  sends the source image + preview SVG/PNG back to the structured-output
+  reviewer, and asks for either `accept` or a bounded joint-delta patch with
+  reasons. The critique must compare the form and proportions of the source
+  figure, including height envelope, leg length, knee/ankle reach, torso
+  slope, arm reach, and major negative-space shapes, not just whether all
+  joints are present. The critique output must be deterministic JSON and
+  never write directly to `content/movements/poses/`.
+- [ ] Add reviewer artifact files under
+  `review/artifacts/proposed-atoms/<movement_id>/`: initial proposal,
+  corrected proposal, proportion report, critique JSON, and final
+  `.commit.json`, so a human can see the whole chain before accepting the
+  atom.
+- [ ] Run the new high-quality path on
+  `temp/move-images/beija-flor/impact-right.png` for
+  `BEIJA_FLOR_IMPACT`; compare specifically against the source image's
+  figure-left leg (viewer-right leg), leg length/proportion, one-hand
+  support, torso tilt, and chambered opposite leg.
+- [ ] Accept the corrected CP3 only after the rendered front preview matches
+  the Beija-flor impact intent better than the current VPI.6a proposal and
+  the critique pass returns `accept` or only minor reviewer-approved deltas.
+- [ ] Keep Nano Banana Pro out of the canonical path unless the source image
+  itself needs a clearer annotated reference. If used, preserve both the
+  original source image and generated/annotated helper in provenance notes;
+  canonical joints must still come from pose-model + structured Gemini review
+  and human acceptance.
+- [ ] Verification for this code/content task: run
+  `npm run author:storyboard beija_flor`, `npm run author:build`,
+  `npm test`, and `git diff --stat output-movements/`; output diffs should
+  be limited to Beija-flor artifacts unless the task intentionally broadens.
+- **Done when:** Beija-flor CP3 is produced through the high-quality VPI loop,
+  its provenance/review artifacts explain the model ladder and correction
+  chain, tests are green, and the accepted pose visibly fixes the
+  figure-left/viewer-right leg mismatch without compressing the source
+  figure's leg length or height proportions.
+
 #### VPI.7 — First captured movement (proof of concept)
 
 - **Depends on:** VPI.0 and full VPI.6.
+- [ ] Complete **VPI.6b** first if the owner wants the Beija-flor CP3 pilot
+  to validate the high-quality VPI architecture before the broader Chapa
+  rollout.
 - [ ] Complete **VPI.6a** first if the owner wants the smaller Beija-flor
   single-pose pilot before the full Chapa rollout.
 - [ ] Pick **Chapa** (linear push kick, bilaterally symmetric, static peak,

@@ -46,6 +46,12 @@ code fences.
 ## Instructions
 
 - Be precise with joint placements even in complex capoeira inversions.
+- **Perspective**: This is a FRONT view. The figure's LEFT side (left arm, left leg) must be on the RIGHT side of the image from the viewer's perspective. The figure's RIGHT side must be on the viewer's LEFT.
 - For `BEIJA_FLOR_IMPACT`, ensure the supporting hand (right) and airborne feet are correctly identified.
-- **IMPORTANT for Beija-flor**: The legs are NOT symmetrical. One leg (usually the left) is typically extended up-and-back in a long line, while the other leg (usually the right) is chambered (bent at the knee) near the chest. Do not produce a generic split; capture this specific asymmetry.
+- **IMPORTANT for Beija-flor (Hummingbird)**:
+  - The pose is an asymmetrical one-hand inversion.
+  - **Support**: Right hand is planted on the floor (lowest point in image).
+  - **Viewer's Right (Figure's Left Leg)**: This leg is EXTENDED high and away from the body in a long line. It is the "beak" of the hummingbird.
+  - **Viewer's Left (Figure's Right Leg)**: This leg is CHAMBERED (bent sharply at the knee) near the torso.
+  - Do NOT produce a symmetrical split. The contrast between the straight extended leg and the bent chambered leg is essential.
 - If a limb is occluded, estimate its position based on anatomical plausibility and give it a lower confidence score.

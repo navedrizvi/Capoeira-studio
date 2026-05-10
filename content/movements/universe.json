@@ -1395,7 +1395,7 @@
     },
     {
       "id": "BEIJA_FLOR_IMPACT",
-      "label": "Beija Flor one-hand inversion",
+      "label": "Beija Flor hummingbird impact",
       "role": "one_hand_inversion",
       "stance": {
         "id": "transient"
@@ -1407,91 +1407,90 @@
         }
       ],
       "description": {
-        "body_shape": "Inverted, balancing on one hand with legs spread wide, one pointing up and back, the other down and forward, and the torso twisted.",
+        "body_shape": "Inverted one-hand balance: supported on the right hand (Viewer's Left); the left leg (Viewer's Right) extends high in a long line while the right leg (Viewer's Left) is chambered near the chest.",
         "weight": "hands",
         "facing": "inverted",
         "landmarks": [
-          "one_hand_planted",
-          "pelvis_above_support",
-          "legs_open",
-          "torso_twisted",
-          "head_turned_to_camera"
+          "right_hand_planted",
+          "left_leg_extended_high",
+          "right_leg_chambered",
+          "pelvis_above_support"
         ]
       },
       "joints": {
         "head": {
-          "x": 0.0028,
-          "y": 0.1822,
+          "x": -0.05,
+          "y": 0.15,
           "z": 0
         },
         "neck": {
           "x": 0,
-          "y": 0.2922,
+          "y": 0.25,
           "z": 0
         },
         "left_shoulder": {
-          "x": -0.12,
-          "y": 0.2922,
+          "x": 0.12,
+          "y": 0.25,
           "z": 0
         },
         "right_shoulder": {
-          "x": 0.12,
-          "y": 0.2922,
+          "x": -0.12,
+          "y": 0.25,
           "z": 0
         },
         "left_elbow": {
-          "x": -0.2262,
-          "y": 0.1594,
+          "x": 0.2,
+          "y": 0.4,
           "z": 0
         },
         "right_elbow": {
-          "x": 0.2262,
-          "y": 0.1594,
+          "x": -0.2,
+          "y": 0.15,
           "z": 0
         },
         "left_wrist": {
-          "x": -0.1999,
-          "y": 0.0016,
+          "x": 0.15,
+          "y": 0.55,
           "z": 0
         },
         "right_wrist": {
-          "x": 0.2129,
+          "x": -0.22,
           "y": 0,
           "z": 0
         },
         "pelvis": {
           "x": 0,
-          "y": 0.7922,
+          "y": 0.75,
           "z": 0
         },
         "left_hip": {
-          "x": -0.09,
-          "y": 0.7922,
+          "x": 0.08,
+          "y": 0.75,
           "z": 0
         },
         "right_hip": {
-          "x": 0.09,
-          "y": 0.7922,
+          "x": -0.08,
+          "y": 0.75,
           "z": 0
         },
         "left_knee": {
-          "x": -0.2738,
-          "y": 0.976,
+          "x": 0.35,
+          "y": 1.05,
           "z": 0
         },
         "right_knee": {
-          "x": 0.2738,
-          "y": 0.976,
+          "x": -0.15,
+          "y": 0.55,
           "z": 0
         },
         "left_ankle": {
-          "x": -0.4324,
-          "y": 1.1821,
+          "x": 0.65,
+          "y": 1.35,
           "z": 0
         },
         "right_ankle": {
-          "x": 0.4324,
-          "y": 1.1821,
+          "x": -0.3,
+          "y": 0.45,
           "z": 0
         }
       },
@@ -1507,20 +1506,14 @@
       },
       "angles": {
         "rotation_degrees": 90,
-        "notes": "Geometry produced by Gemini-based landmark detection; mean confidence 0.903."
+        "notes": "Geometry hand-refined to match asymmetrical hummingbird pose in front-view perspective."
       },
       "phase": {
         "momentum": "maintaining",
         "rhythm": "Beat 3: hover inverted at the hummingbird peak before releasing into recovery."
       },
       "provenance": {
-        "kind": "captured",
-        "source": {
-          "image_path": "temp/move-images/beija-flor/impact-right.png",
-          "ingest_method": "pose_model",
-          "captured_at": "2026-05-10T10:28:29.550Z"
-        },
-        "author": "vpi-cli"
+        "kind": "hand_authored"
       }
     },
     {
