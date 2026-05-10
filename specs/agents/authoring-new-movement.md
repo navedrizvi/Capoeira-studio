@@ -117,8 +117,18 @@ Use `display_motion: 'suppress'` only when the semantic motion should remain but
 
 1. Add or edit the movement recipe.
 2. Register a new base movement in `src/authoring/movements/index.ts`.
-3. Run `npm run author:storyboard <movement_id>` and confirm checkpoint order, phases, and transitions.
-4. Run `npm run author:build`.
-5. Run `npm test`.
-6. Run `git diff --stat output-movements/`; it should be empty unless this task intentionally changes rendered README-visible output.
-7. If README-visible output should change, run `npm run render:readme`.
+3. **Add a glossary entry.** If this movement will appear in the root
+   `README.md` glossary (either as a rendered row in `README_RENDER_ROWS`
+   or as a TODO row in `README_TODO_ROWS` inside
+   `scripts/render-readme.mjs`), also add a `MOVEMENT_META` entry for it
+   in the same file with two fields:
+   - `translation`: short abstract/philosophical English phrase for the
+     table's Meaning column (plain text, no markdown or pipes).
+   - `note`: 1–3 sentence capoeira-cultural/historical blurb used in the
+     "Cultural Notes" subsection below the tables.
+   The renderer throws on missing meta; this is enforced, not optional.
+4. Run `npm run author:storyboard <movement_id>` and confirm checkpoint order, phases, and transitions.
+5. Run `npm run author:build`.
+6. Run `npm test`.
+7. Run `git diff --stat output-movements/`; it should be empty unless this task intentionally changes rendered README-visible output.
+8. If README-visible output should change, run `npm run render:readme`.

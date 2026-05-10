@@ -152,3 +152,8 @@ checkpoint, not the atom.
    changes, not docs-only edits.
 4. Update `specs/system-design.md` when architecture changes.
 5. Stay in active Phase 2 scope unless the owner greenlights otherwise.
+6. Every README-glossary movement needs an English translation + cultural
+   note in `MOVEMENT_META` (in `scripts/render-readme.mjs`). The renderer
+   throws if a row is missing meta, so `npm test` will fail — this is how
+   we keep the glossary from silently drifting. See
+   `specs/agents/authoring-new-movement.md` Done Checklist.

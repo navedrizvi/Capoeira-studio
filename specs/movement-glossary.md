@@ -2,6 +2,16 @@
 
 The source of truth for what movements exist and their status. Recipes live in `src/authoring/movements/`. The root `README.md` glossary shows rendered strips for Done movements.
 
+> **Cultural/translation glossary obligation.** Every row rendered in the
+> root `README.md` glossary (Done **or** WIP/TODO) must have a
+> `MOVEMENT_META` entry in `scripts/render-readme.mjs` containing a
+> `translation` (short abstract/philosophical English phrase) and a
+> `note` (1–3 sentence capoeira-cultural/historical blurb). The renderer
+> asserts completeness at build time, so adding a movement here without
+> also adding its meta will fail `npm test`. When adding or renaming a
+> movement in this file, update the glossary meta in the same change.
+> See `specs/agents/authoring-new-movement.md` Done Checklist step 3.
+
 ## Status Key
 
 - **Done** — rendered and in README

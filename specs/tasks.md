@@ -279,16 +279,22 @@
 >   `CANONICAL_SKELETON` ratios, align to `WORLD_FRAME`, snap pelvis to
 >   origin, zero z when monocular confidence is low.
 >
-> **Prerequisites — hereby activated from Phase 2.5.** T2.5.A (WORLD_FRAME),
-> T2.5.D (CANONICAL_SKELETON), T2.5.H (PoseProvenance). All other Phase 2.5
-> tasks remain NOT ACTIVE.
+> **Deferable prerequisites — hereby activated from Phase 2.5.** T2.5.A
+> (WORLD_FRAME), T2.5.D (CANONICAL_SKELETON), T2.5.H (PoseProvenance). These
+> are required before the full photo/canonicalization/provenance pipeline
+> (VPI.4, full VPI.6, VPI.7, VPI.8), but they are **not** blockers for VPI.1,
+> VPI.3, VPI.5, or the Beija-flor `llm_geometry` fast path in VPI.6a. All
+> other Phase 2.5 tasks remain NOT ACTIVE.
 >
-> **Task ordering.** VPI.0 → VPI.1 → (VPI.2 ∥ VPI.3) → VPI.4 → VPI.5 → VPI.6
-> → VPI.6a (single-pose Beija-flor pilot) → VPI.7 (full-movement proof of
-> concept) → VPI.8 (rollout to remaining glossary rows).
+> **Task ordering.** Fast Beija-flor path: VPI.1 → VPI.3 → VPI.5 → VPI.6a
+> using `llm_geometry`. Full pipeline path: (VPI.0 ∥ VPI.1) → (VPI.2 ∥ VPI.3)
+> → VPI.4 → VPI.5 → full VPI.6 → VPI.7 → VPI.8.
 
-#### VPI.0 — Activate 3D-domain prerequisites
+#### VPI.0 — Activate 3D-domain prerequisites (deferable)
 
+- **Optional/deferable for:** VPI.1, VPI.3, VPI.5, and the VPI.6a
+  Beija-flor `llm_geometry` fast path.
+- **Required before:** VPI.4, full VPI.6, VPI.7, and VPI.8.
 - [ ] Complete **T2.5.A** (WORLD_FRAME constant on `src/domain/types.ts`).
 - [ ] Complete **T2.5.D** (CANONICAL_SKELETON bone-ratio constant).
 - [ ] Complete **T2.5.H** (optional `provenance?: PoseProvenance` on
@@ -300,7 +306,7 @@
 
 #### VPI.1 — Bounded-context skeleton
 
-- **Depends on:** VPI.0.
+- **Depends on:** none. May run before or in parallel with VPI.0.
 - [ ] Create `src/ingest/` with `README.md` stating: this is the Visual Pose
   Ingest bounded context; it produces proposed pose atoms under
   `review/artifacts/proposed-atoms/`; the IR never sees images; the
@@ -316,7 +322,8 @@
 
 #### VPI.2 — Geometry stage (photographs)
 
-- **Depends on:** VPI.0, VPI.1.
+- **Depends on:** VPI.1. VPI.0 is not required to wrap the pose model, but
+  is required later for VPI.4 canonicalization.
 - [ ] Write `docs/ingest-decisions.md` pinning the pose-model choice
   (MediaPipe vs alternatives), the runtime (python subprocess vs node
   bindings), and the 33→15 landmark collapse rules. One page, decision
@@ -414,17 +421,26 @@
 
 #### VPI.6a — Beija-flor impact pose insertion (single-pose pilot)
 
-- **Depends on:** VPI.6.
+- **Depends on:** VPI.1, VPI.3, and VPI.5 for the fastest `llm_geometry`
+  path. Does not require VPI.0 unless the accepted atom must carry the final
+  `PoseProvenance` type immediately.
+- **Can start before:** VPI.2, VPI.4, and full VPI.6 if using a line drawing
+  or other reference where the LLM geometry fallback is the intended method.
 - [ ] Gather 2-3 reference images for the Beija-flor impact moment into
   `temp/move-images/beija_flor/`. Prefer one clear photo plus one
   illustration/reference frame if available.
 - [ ] Run the ingest pipeline for one new atom, suggested id
-  `BEIJA_FLOR_IMPACT`, with `--movement beija_flor --method hybrid`
-  for photos or `--method llm_geometry` for a line drawing.
+  `BEIJA_FLOR_IMPACT`, with `--movement beija_flor --method llm_geometry`
+  for the fast path. Use `--method hybrid` later only if the photo geometry
+  path is already available.
 - [ ] Review
   `review/artifacts/proposed-atoms/beija_flor/BEIJA_FLOR_IMPACT.json`
   and `.preview.svg`; verify the impact shape, grounded contacts,
   stance `transient`, role/action semantics, and description.
+- [ ] If VPI.0 is still deferred, mark the proposal as VPI-fast-path output
+  and do not block review on final `PoseProvenance`; add provenance when
+  VPI.0 lands or when committing the accepted atom if the type already
+  exists.
 - [ ] Commit the accepted atom into the appropriate pose family file under
   `content/movements/poses/` (likely a new Beija-flor/aerial family file
   only if the existing families do not fit cleanly).
@@ -448,7 +464,7 @@
 
 #### VPI.7 — First captured movement (proof of concept)
 
-- **Depends on:** VPI.6.
+- **Depends on:** VPI.0 and full VPI.6.
 - [ ] Complete **VPI.6a** first if the owner wants the smaller Beija-flor
   single-pose pilot before the full Chapa rollout.
 - [ ] Pick **Chapa** (linear push kick, bilaterally symmetric, static peak,
