@@ -7,6 +7,7 @@ import { ACTION_VOCABULARY, BONE_CONNECTIONS, JOINT_NAMES } from '../src/domain/
 import {
   buildIngestProposal,
   ClaudeVisionLLM,
+  GeminiVisionLLM,
   GEOMETRY_PROMPT_ID,
   loadGeometryPrompt,
   loadSemanticPrompt,
@@ -103,6 +104,128 @@ test('VPI Claude provider parses mocked illustration geometry output', async () 
   );
 
   assert.deepEqual(Object.keys(parsed).sort(), [...JOINT_NAMES].sort());
+});
+
+test('VPI Gemini provider uses the env-key contract and parses mocked semantic output', async () => {
+  const fixture = await readFixture('vpi-semantic-fields.v1.fixture.json');
+  const calls: Array<{ url: string; init: RequestInit }> = [];
+  const provider = new GeminiVisionLLM({
+    apiKey: 'test-gemini-key',
+    model: 'gemini-2.5-pro',
+    fetchImpl: async (url, init) => {
+      calls.push({ url: String(url), init: init ?? {} });
+      return new Response(JSON.stringify({
+        candidates: [{
+          content: { parts: [{ text: JSON.stringify(fixture.structured_output) }], role: 'model' },
+          finishReason: 'STOP',
+        }],
+      }), { status: 200 });
+    },
+  });
+
+  const parsed = await provider.describe(
+    { image_path: path.resolve('tests/__fixtures__/ingest/illustration-au.png'), media_type: 'image/png' },
+    { movement_id: 'ginga', pose_id: 'TEST_POSE' },
+  );
+
+  assert.equal(parsed.action, 'base_entry');
+  assert.equal(calls.length, 1);
+  assert.match(calls[0]?.url ?? '', /generativelanguage\.googleapis\.com.*gemini-2\.5-pro:generateContent/);
+  assert.equal((calls[0]?.init.headers as Record<string, string>)['x-goog-api-key'], 'test-gemini-key');
+  const requestBody = JSON.parse(String(calls[0]?.init.body)) as {
+    contents: Array<{ parts: Array<{ text?: string; inline_data?: { mime_type: string } }> }>;
+    generationConfig: { responseMimeType: string };
+  };
+  assert.equal(requestBody.generationConfig.responseMimeType, 'application/json');
+  const inlineData = requestBody.contents[0]?.parts.find((p) => p.inline_data !== undefined);
+  assert.equal(inlineData?.inline_data?.mime_type, 'image/png');
+  const promptText = requestBody.contents[0]?.parts.find((p) => p.text !== undefined)?.text ?? '';
+  assert.match(promptText, /ACTION_VOCABULARY/);
+});
+
+test('VPI Gemini provider parses mocked illustration geometry output', async () => {
+  const fixture = await readFixture('vpi-geometry-from-illustration.v1.fixture.json');
+  const provider = new GeminiVisionLLM({
+    apiKey: 'test-gemini-key',
+    fetchImpl: async () => new Response(JSON.stringify({
+      candidates: [{
+        content: { parts: [{ text: JSON.stringify(fixture.structured_output) }], role: 'model' },
+        finishReason: 'STOP',
+      }],
+    }), { status: 200 }),
+  });
+
+  const parsed = await provider.describeGeometry(
+    { image_path: path.resolve('tests/__fixtures__/ingest/illustration-au.png'), media_type: 'image/png' },
+    { movement_id: 'au', pose_id: 'TEST_GEOMETRY' },
+  );
+
+  assert.deepEqual(Object.keys(parsed).sort(), [...JOINT_NAMES].sort());
+});
+
+test('VPI Gemini provider parses mocked landmarks-33 output', async () => {
+  const provider = new GeminiVisionLLM({
+    apiKey: 'test-gemini-key',
+    fetchImpl: async () => new Response(JSON.stringify({
+      candidates: [{
+        content: {
+          parts: [{
+            text: JSON.stringify({
+              landmarks: Array.from({ length: 33 }, () => [0.1, 0.2, 0.3]),
+              confidence: Array.from({ length: 33 }, () => 0.9),
+            }),
+          }],
+          role: 'model',
+        },
+        finishReason: 'STOP',
+      }],
+    }), { status: 200 }),
+  });
+
+  const parsed = await provider.detectLandmarks(
+    { image_path: path.resolve('tests/__fixtures__/ingest/illustration-au.png'), media_type: 'image/png' },
+  );
+
+  assert.equal(parsed.landmarks.length, 33);
+  assert.equal(parsed.confidence.length, 33);
+  assert.equal(parsed.landmarks[0]?.x, 0.2);
+  assert.equal(parsed.landmarks[0]?.y, 0.1);
+});
+
+test('VPI Gemini provider requires an API key and surfaces safety blocks', async () => {
+  const originalIngest = process.env.INGEST_GEMINI_API_KEY;
+  const originalGemini = process.env.GEMINI_API_KEY;
+  delete process.env.INGEST_GEMINI_API_KEY;
+  delete process.env.GEMINI_API_KEY;
+  try {
+    const provider = new GeminiVisionLLM({
+      fetchImpl: async () => new Response('', { status: 200 }),
+    });
+    await assert.rejects(
+      () => provider.describe(
+        { image_path: path.resolve('tests/__fixtures__/ingest/illustration-au.png'), media_type: 'image/png' },
+        { movement_id: 'ginga', pose_id: 'TEST_POSE' },
+      ),
+      /INGEST_GEMINI_API_KEY \(or GEMINI_API_KEY\) is required/,
+    );
+  } finally {
+    if (originalIngest !== undefined) process.env.INGEST_GEMINI_API_KEY = originalIngest;
+    if (originalGemini !== undefined) process.env.GEMINI_API_KEY = originalGemini;
+  }
+
+  const blocked = new GeminiVisionLLM({
+    apiKey: 'test-gemini-key',
+    fetchImpl: async () => new Response(JSON.stringify({
+      promptFeedback: { blockReason: 'SAFETY' },
+    }), { status: 200 }),
+  });
+  await assert.rejects(
+    () => blocked.describe(
+      { image_path: path.resolve('tests/__fixtures__/ingest/illustration-au.png'), media_type: 'image/png' },
+      { movement_id: 'ginga', pose_id: 'TEST_POSE' },
+    ),
+    /blocked the prompt: SAFETY/,
+  );
 });
 
 test('VPI llm_geometry fixture builds a proposal JSON and preview SVG without live ML', async () => {

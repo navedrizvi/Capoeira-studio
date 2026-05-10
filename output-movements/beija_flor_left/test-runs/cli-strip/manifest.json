@@ -12,18 +12,26 @@
   "pose_atoms": [
     {
       "id": "GINGA_RLB_MIRROR",
-      "ordinal": 4,
-      "slug": "beija_flor_left-cp4-ginga-rlb-mirror",
+      "ordinal": 5,
+      "slug": "beija_flor_left-cp5-ginga-rlb-mirror",
       "label": "Ginga (left leg back)",
       "role": "ginga_stance",
       "files": {}
     },
     {
       "id": "PARALELA_MIRROR",
-      "ordinal": 3,
-      "slug": "beija_flor_left-cp3-paralela-mirror",
+      "ordinal": 4,
+      "slug": "beija_flor_left-cp4-paralela-mirror",
       "label": "upright parallel base",
       "role": "step_feint",
+      "files": {}
+    },
+    {
+      "id": "BEIJA_FLOR_IMPACT_MIRROR",
+      "ordinal": 3,
+      "slug": "beija_flor_left-cp3-beija-flor-impact-mirror",
+      "label": "Beija-flor hummingbird impact",
+      "role": "one_hand_inversion",
       "files": {}
     },
     {
@@ -52,6 +60,7 @@
     "entry": "GINGA_RLB",
     "through": [
       "PARALELA",
+      "BEIJA_FLOR_IMPACT",
       "PARALELA"
     ],
     "exit": "GINGA_RLB"

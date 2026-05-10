@@ -138,7 +138,7 @@ npm test                          # Front-end + back-end + freshness
 
 Upcoming phases are designed but NOT yet active. Agents touching renderer, projector, schema, pose-atom code, or capture code should know they exist so new work aligns with the planned shape.
 
-**Phase 2 — Visual Pose Ingest (VPI, active from 2026-05-09).** A new
+**Phase 2 — Visual Pose Ingest (VPI, active from 2026-05-09; VPI.0–VPI.6 + VPI.6a shipped as of 2026-05-10).** A new
 authoring-time bounded context lives under `src/ingest/`. It ingests static
 images (photographs + line-drawing illustrations) and emits review artifacts
 under `review/artifacts/proposed-atoms/`: reviewer JSON, pure
@@ -147,13 +147,19 @@ deterministic off-the-shelf pose model (MediaPipe / BlazePose); the semantic
 stage is a
 vision LLM producing structured output against the pose-atom schema; a
 fallback branch lets the LLM produce geometry for line drawings that defeat
-the pose model. **The IR does not change.** The
+the pose model. The CLI auto-detects `<image>.{semantic,geometry}.json`
+sidecars next to the input image, enabling offline runs for both tests and
+authoring when no API key is present. **The IR does not change.** The
 compiler, renderer, and runtime CLI never import from `src/ingest/`; ingest
 tests may import deterministic parser/mock code, but `npm test` never
 requires ML, network, or API keys. ML lives in authoring-time tooling only.
 VPI activates T2.5.A
 (WORLD_FRAME), T2.5.D (CANONICAL_SKELETON), and T2.5.H (PoseProvenance) as
-prerequisites; the rest of Phase 2.5 remains inactive. VPI is a sibling of
+prerequisites; the rest of Phase 2.5 remains inactive. VPI.6a
+(single-pose pilot) produced `BEIJA_FLOR_IMPACT`, the first atom in the
+pose universe carrying `provenance.kind === 'captured'`; beija-flor now
+renders with a 5-checkpoint sequence (entry → paralela → impact →
+recovery → exit). VPI is a sibling of
 the planned Phase 4 capture context — same DDD discipline (author owns
 semantics, geometry is delegated), different input modality (static
 images vs webcam). See `tasks.md` §Phase 2 → Visual Pose Ingest Pipeline.

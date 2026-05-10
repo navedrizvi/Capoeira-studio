@@ -58,3 +58,43 @@ geometry so the reviewer can compare the proposed silhouette.
 
 The Node package stays light and deterministic. VPI can still use a real pose
 model in authoring sessions, but CI validates the contract with small fixtures.
+
+## Vision-LLM Providers
+
+VPI supports two vision-LLM providers for the semantic and illustration-
+geometry stages. Both implement the `VisionLLM & GeometryVisionLLM`
+interfaces; the CLI selects via `--provider claude|gemini`.
+
+- **Claude** (`src/ingest/claude.ts`, env `INGEST_LLM_API_KEY`). Default
+  model `claude-sonnet-4-5`. Requires an Anthropic API key from
+  console.anthropic.com (separate from the $20/mo Pro subscription).
+  Strong structured-output discipline; first provider to ship.
+- **Gemini** (`src/ingest/gemini.ts`, env `INGEST_GEMINI_API_KEY` or the
+  Google-conventional `GEMINI_API_KEY`). Default model `gemini-2.5-pro`.
+  Requires a Google AI Studio API key from https://aistudio.google.com —
+  AI Studio offers a free tier sufficient for VPI authoring (low RPM but
+  generous daily quota; VPI calls are sequential during review, so the
+  rate ceiling is rarely reached). Also supports `gemini-2.5-flash` /
+  `gemini-3-flash` for faster/cheaper iteration and `gemini-3-pro` when
+  available in the caller's project via `INGEST_GEMINI_MODEL`.
+
+Both providers load the prompts from `specs/prompts/vpi-*.md` verbatim.
+Gemini requests `responseMimeType: "application/json"` in its
+`generationConfig`; Claude relies on prompt-level "return only the JSON"
+coaxing. Both responses go through the same `parseSemanticFields` /
+`parseIllustrationGeometry` validators, so downstream pipeline behavior is
+identical regardless of provider choice.
+
+**Auto-detection.** When `--provider` is omitted, the CLI inspects env:
+Gemini if only its key is present, Claude otherwise (including the
+"no-key" case, which then errors out with a clear "key required" message
+*only if* the pipeline actually needs to call the provider — sidecar JSONs
+skip that path entirely).
+
+**Why two providers.** Pro-tier chat subscriptions from both Anthropic and
+OpenAI do not grant API access. Google AI Studio is the only path that
+issues a free API key directly, and `gemini-2.5-pro`'s spatial grounding
+is strong for pose-from-image extraction. We keep Claude as the default
+because it was first and its structured-output track record is proven;
+Gemini is the cheap/free alternative for authors without an Anthropic
+budget.

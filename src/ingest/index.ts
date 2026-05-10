@@ -4,6 +4,7 @@ export type {
   IngestMethod,
   IngestProposal,
   LandmarkSample,
+  LandmarkVisionLLM,
   SemanticFields,
 } from './types.js';
 
@@ -22,6 +23,10 @@ export {
 export {
   ClaudeVisionLLM,
 } from './claude.js';
+
+export {
+  GeminiVisionLLM,
+} from './gemini.js';
 
 export {
   buildIngestProposal,

@@ -942,6 +942,89 @@
       }
     },
     {
+      "id": "BEIJA_FLOR_IMPACT",
+      "label": "Beija-flor hummingbird impact",
+      "role": "one_hand_inversion",
+      "markers": [
+        {
+          "kind": "variation",
+          "label": "beija-flor"
+        }
+      ],
+      "joints": {
+        "head": {
+          "x": 0.543498892755457,
+          "y": 0.7298850574712643
+        },
+        "neck": {
+          "x": 0.5158177791838026,
+          "y": 0.6532567049808429
+        },
+        "left_shoulder": {
+          "x": 0.46440999683644413,
+          "y": 0.6053639846743295
+        },
+        "right_shoulder": {
+          "x": 0.5830433407149636,
+          "y": 0.6819923371647509
+        },
+        "left_elbow": {
+          "x": 0.4762733312242961,
+          "y": 0.7011494252873564
+        },
+        "right_elbow": {
+          "x": 0.5830433407149636,
+          "y": 0.7969348659003831
+        },
+        "left_wrist": {
+          "x": 0.5355900031635559,
+          "y": 0.7394636015325671
+        },
+        "right_wrist": {
+          "x": 0.6146788990825688,
+          "y": 0.921455938697318
+        },
+        "pelvis": {
+          "x": 0.3576399873457767,
+          "y": 0.5239463601532568
+        },
+        "left_hip": {
+          "x": 0.3180955393862702,
+          "y": 0.5095785440613028
+        },
+        "right_hip": {
+          "x": 0.39718443530528313,
+          "y": 0.5478927203065134
+        },
+        "left_knee": {
+          "x": 0.22714330907940528,
+          "y": 0.3467432950191571
+        },
+        "right_knee": {
+          "x": 0.5158177791838026,
+          "y": 0.3084291187739464
+        },
+        "left_ankle": {
+          "x": 0.14805441316039233,
+          "y": 0.15517241379310331
+        },
+        "right_ankle": {
+          "x": 0.6621322366339766,
+          "y": 0.4760536398467434
+        }
+      },
+      "body": {
+        "ground_contacts": [
+          "right_hand"
+        ],
+        "airborne_parts": [
+          "left_hand",
+          "left_foot",
+          "right_foot"
+        ]
+      }
+    },
+    {
       "id": "PARALELA",
       "label": "upright parallel base",
       "role": "step_feint",
@@ -3507,6 +3590,124 @@
         "exit": "Recover from the aerial phase without touching a hand down.",
         "momentum": "recovering",
         "rhythm": "Beat 4: descend from the flight path and prepare to step out."
+      }
+    },
+    {
+      "id": "BEIJA_FLOR_IMPACT_MIRROR",
+      "label": "Beija-flor hummingbird impact",
+      "role": "one_hand_inversion",
+      "markers": [
+        {
+          "kind": "variation",
+          "label": "beija-flor"
+        }
+      ],
+      "stance": {
+        "id": "transient"
+      },
+      "provenance": {
+        "kind": "captured",
+        "source": {
+          "image_path": "temp/move-images/beija-flor/impact-right.png",
+          "ingest_method": "llm_geometry",
+          "captured_at": "2026-05-10T07:44:02.139Z"
+        },
+        "author": "vpi-cli"
+      },
+      "joints": {
+        "head": {
+          "x": -0.12,
+          "y": 0.42,
+          "z": 0
+        },
+        "neck": {
+          "x": -0.05,
+          "y": 0.58,
+          "z": 0
+        },
+        "right_shoulder": {
+          "x": 0.08,
+          "y": 0.68,
+          "z": 0
+        },
+        "left_shoulder": {
+          "x": -0.22,
+          "y": 0.52,
+          "z": 0
+        },
+        "right_elbow": {
+          "x": 0.05,
+          "y": 0.48,
+          "z": 0
+        },
+        "left_elbow": {
+          "x": -0.22,
+          "y": 0.28,
+          "z": 0
+        },
+        "right_wrist": {
+          "x": -0.1,
+          "y": 0.4,
+          "z": 0
+        },
+        "left_wrist": {
+          "x": -0.3,
+          "y": 0.02,
+          "z": 0
+        },
+        "pelvis": {
+          "x": 0.35,
+          "y": 0.85,
+          "z": 0
+        },
+        "right_hip": {
+          "x": 0.45,
+          "y": 0.88,
+          "z": 0
+        },
+        "left_hip": {
+          "x": 0.25,
+          "y": 0.8,
+          "z": 0
+        },
+        "right_knee": {
+          "x": 0.68,
+          "y": 1.22,
+          "z": 0
+        },
+        "left_knee": {
+          "x": -0.05,
+          "y": 1.3,
+          "z": 0
+        },
+        "right_ankle": {
+          "x": 0.88,
+          "y": 1.62,
+          "z": 0
+        },
+        "left_ankle": {
+          "x": -0.42,
+          "y": 0.95,
+          "z": 0
+        }
+      },
+      "body": {
+        "ground_contacts": [
+          "left_hand"
+        ],
+        "airborne_parts": [
+          "right_hand",
+          "right_foot",
+          "left_foot"
+        ]
+      },
+      "angles": {
+        "rotation_degrees": -90,
+        "notes": "Beija-flor suspended impact: right hand alone supports the inverted body while the left leg extends up-back and the right leg hangs chambered; geometry sourced via VPI llm_geometry from temp/move-images/beija-flor/impact-right.png."
+      },
+      "phase": {
+        "momentum": "maintaining",
+        "rhythm": "Beat 3: hover inverted at the hummingbird peak before releasing into recovery."
       }
     },
     {

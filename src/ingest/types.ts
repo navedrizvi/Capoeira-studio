@@ -40,6 +40,10 @@ export type IllustrationGeometryFields = {
   ingest_method: 'llm_geometry';
 };
 
+export interface LandmarkVisionLLM {
+  detectLandmarks(image: ImageSource): Promise<LandmarkSample>;
+}
+
 export type IngestProposal = {
   movement_id: MovementId;
   pose_id: CanonicalPoseId;

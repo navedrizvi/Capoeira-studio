@@ -64,7 +64,7 @@ Illustration path:
 
 ## CLI Usage
 
-When VPI.6 is implemented, the intended command is:
+The CLI is shipped (VPI.6). Typical command:
 
 ```bash
 npm run ingest -- \
@@ -78,8 +78,12 @@ Optional flags:
 
 ```bash
 --method pose_model|llm_geometry|hybrid
+--provider claude|gemini                # vision LLM provider (default: auto-detect from env)
 --derived-from <POSE_ID>
 --label "<display label>"
+--semantic-json <path>     # explicit semantic sidecar, overrides auto-detect
+--geometry-json <path>     # explicit geometry sidecar, overrides auto-detect
+--landmarks-json <path>    # explicit pose-model landmark sidecar
 ```
 
 Expected outputs:
@@ -90,7 +94,37 @@ review/artifacts/proposed-atoms/<movement_id>/<POSE_ID>.commit.json
 review/artifacts/proposed-atoms/<movement_id>/<POSE_ID>.preview.svg
 ```
 
-If the CLI does not exist yet, implement only the active VPI task assigned in `specs/tasks.md`. Do not skip ahead.
+## Live Provider vs Offline Sidecar Authoring
+
+The CLI supports two vision-LLM providers today:
+
+- **Claude** (default) — `src/ingest/claude.ts`, key `INGEST_LLM_API_KEY`.
+  Anthropic's $20/mo Pro plan does **not** include API access; an API key
+  from console.anthropic.com with funded credits is required.
+- **Gemini** — `src/ingest/gemini.ts`, key `INGEST_GEMINI_API_KEY` (or
+  `GEMINI_API_KEY`). Free tier available at https://aistudio.google.com;
+  default model `gemini-2.5-pro`, override with `INGEST_GEMINI_MODEL`.
+
+Select with `--provider claude|gemini`, or omit the flag and the CLI
+auto-detects from env: Gemini if only its key is present, Claude otherwise.
+See `tasks.md` §VPI.3a for the full provider / cost comparison.
+
+**Offline sidecar path** (works without any API key — used by all tests
+and proven in VPI.6a):
+
+- The CLI auto-detects `<image>.semantic.json` and `<image>.geometry.json`
+  next to the input image and uses them in place of live LLM calls.
+- Sidecar schemas must match `parseSemanticFields` (see
+  `src/ingest/llm-semantic.ts`) and `parseIllustrationGeometry` (see
+  `src/ingest/llm-geometry.ts`). Canonical examples live at
+  `tests/__fixtures__/ingest/illustration-au.png.{semantic,geometry}.json`.
+- All downstream pipeline stages (canonicalization where applicable,
+  bone-ratio advisories, proposal writer, preview renderer, schema
+  validation) still run — only the live vision call is skipped.
+
+This is the designed-for-this-case path when the authoring agent is
+itself a vision model (Kiro, Claude Code, etc.) and can produce the
+structured output directly.
 
 ## Review Steps
 

@@ -30,6 +30,7 @@ Naming note: `step_fienta` and `step_fienta_step_forward` still render with the 
 | `au` | Au | same | Done |
 | `au_de_uma_mao` | Au de uma mão | same | Done |
 | `au_sem_mao` | Au sem mão | same | Done |
+| `beija_flor` | Beija-flor | same | Done — impact CP3 added via VPI.6a (first captured-provenance atom, `BEIJA_FLOR_IMPACT`) |
 | `meia_lua_de_frente` | Meia Lua de Frente | same | Quality fix — pose order |
 | `esquiva_de_lado` | Esquiva de Lado | contextual | Done |
 | `step_fienta` | Step Finta | contextual | Quality fix — naming |

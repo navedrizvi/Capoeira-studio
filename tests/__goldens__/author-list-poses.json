@@ -72,6 +72,12 @@
     "stance": "transient"
   },
   {
+    "id": "BEIJA_FLOR_IMPACT",
+    "label": "Beija-flor hummingbird impact",
+    "role": "one_hand_inversion",
+    "stance": "transient"
+  },
+  {
     "id": "PARALELA",
     "label": "upright parallel base",
     "role": "step_feint",

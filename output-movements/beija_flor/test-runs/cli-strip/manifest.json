@@ -27,17 +27,25 @@
       "files": {}
     },
     {
-      "id": "PARALELA",
+      "id": "BEIJA_FLOR_IMPACT",
       "ordinal": 3,
-      "slug": "beija_flor-cp3-paralela",
+      "slug": "beija_flor-cp3-beija-flor-impact",
+      "label": "Beija-flor hummingbird impact",
+      "role": "one_hand_inversion",
+      "files": {}
+    },
+    {
+      "id": "PARALELA",
+      "ordinal": 4,
+      "slug": "beija_flor-cp4-paralela",
       "label": "upright parallel base",
       "role": "step_feint",
       "files": {}
     },
     {
       "id": "GINGA_RLB",
-      "ordinal": 4,
-      "slug": "beija_flor-cp4-ginga-rlb",
+      "ordinal": 5,
+      "slug": "beija_flor-cp5-ginga-rlb",
       "label": "Ginga (right leg back)",
       "role": "ginga_stance",
       "files": {}
@@ -52,6 +60,7 @@
     "entry": "GINGA_RLB",
     "through": [
       "PARALELA",
+      "BEIJA_FLOR_IMPACT",
       "PARALELA"
     ],
     "exit": "GINGA_RLB"

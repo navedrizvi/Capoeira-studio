@@ -1144,6 +1144,70 @@
         "momentum": "recovering",
         "rhythm": "Beat 4: descend from the flight path and prepare to step out."
       }
+    },
+    {
+      "id": "BEIJA_FLOR_IMPACT",
+      "label": "Beija Flor one-hand inversion",
+      "role": "one_hand_inversion",
+      "stance": {
+        "id": "transient"
+      },
+      "markers": [
+        {
+          "kind": "variation",
+          "label": "beija-flor"
+        }
+      ],
+      "description": {
+        "body_shape": "Inverted, balancing on one hand with legs spread wide, one pointing up and back, the other down and forward, and the torso twisted.",
+        "weight": "hands",
+        "facing": "inverted",
+        "landmarks": [
+          "one_hand_planted",
+          "pelvis_above_support",
+          "legs_open",
+          "torso_twisted",
+          "head_turned_to_camera"
+        ]
+      },
+      "joints": {
+        "head": { "x": 0.0028, "y": 0.1822, "z": 0 },
+        "neck": { "x": 0, "y": 0.2922, "z": 0 },
+        "left_shoulder": { "x": -0.12, "y": 0.2922, "z": 0 },
+        "right_shoulder": { "x": 0.12, "y": 0.2922, "z": 0 },
+        "left_elbow": { "x": -0.2262, "y": 0.1594, "z": 0 },
+        "right_elbow": { "x": 0.2262, "y": 0.1594, "z": 0 },
+        "left_wrist": { "x": -0.1999, "y": 0.0016, "z": 0 },
+        "right_wrist": { "x": 0.2129, "y": 0, "z": 0 },
+        "pelvis": { "x": 0, "y": 0.7922, "z": 0 },
+        "left_hip": { "x": -0.09, "y": 0.7922, "z": 0 },
+        "right_hip": { "x": 0.09, "y": 0.7922, "z": 0 },
+        "left_knee": { "x": -0.2738, "y": 0.976, "z": 0 },
+        "right_knee": { "x": 0.2738, "y": 0.976, "z": 0 },
+        "left_ankle": { "x": -0.4324, "y": 1.1821, "z": 0 },
+        "right_ankle": { "x": 0.4324, "y": 1.1821, "z": 0 }
+      },
+      "body": {
+        "ground_contacts": ["right_hand"],
+        "airborne_parts": ["left_hand", "left_foot", "right_foot"]
+      },
+      "angles": {
+        "rotation_degrees": 90,
+        "notes": "Geometry produced by Gemini-based landmark detection; mean confidence 0.903."
+      },
+      "phase": {
+        "momentum": "maintaining",
+        "rhythm": "Beat 3: hover inverted at the hummingbird peak before releasing into recovery."
+      },
+      "provenance": {
+        "kind": "captured",
+        "source": {
+          "image_path": "temp/move-images/beija-flor/impact-right.png",
+          "ingest_method": "pose_model",
+          "captured_at": "2026-05-10T10:28:29.550Z"
+        },
+        "author": "vpi-cli"
+      }
     }
   ]
 }

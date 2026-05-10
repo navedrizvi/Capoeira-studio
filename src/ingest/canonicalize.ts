@@ -6,6 +6,7 @@ import { remapLandmarks33ToJoints } from './landmark-remap.js';
 export type CanonicalizeOptions = {
   confidenceThreshold?: number;
   groundContacts?: readonly BodyPart[];
+  isInverted?: boolean;
 };
 
 export type CanonicalizedLandmarks = {
@@ -29,7 +30,7 @@ export function canonicalizeLandmarks(
   options: CanonicalizeOptions = {},
 ): CanonicalizedLandmarks {
   const remapped = remapLandmarks33ToJoints(sample);
-  const rotated = alignTorsoToVertical(remapped.joints);
+  const rotated = alignTorsoToVertical(remapped.joints, options.isInverted);
   const retargeted = retargetBoneLengths(rotated);
   const grounded = floorAndCenter(retargeted, options.groundContacts);
   const threshold = options.confidenceThreshold ?? 0.5;
@@ -46,23 +47,38 @@ export function canonicalizeLandmarks(
   };
 }
 
-function alignTorsoToVertical(joints: Record<JointName, Vec3>): Record<JointName, Vec3> {
+function alignTorsoToVertical(joints: Record<JointName, Vec3>, isInverted?: boolean): Record<JointName, Vec3> {
   const pelvis = joints.pelvis;
   const neck = joints.neck;
   const dx = neck.x - pelvis.x;
   const dy = neck.y - pelvis.y;
-  if (Math.hypot(dx, dy) < 1e-6) return cloneJoints(joints);
+  const dist = Math.hypot(dx, dy);
+  if (dist < 1e-6) return cloneJoints(joints);
 
+  // Angle of the torso vector in image space.
   const theta = Math.atan2(dx, dy);
-  const cos = Math.cos(theta);
-  const sin = Math.sin(theta);
+
+  // In image space (Y down), standing person has dy < 0 (theta near PI).
+  // In world space (Y up), standing person should have dy > 0 (theta near 0).
+  // So we normally rotate to point toward (0, -dist) in image space, which
+  // becomes (0, dist) after the Y-flip.
+  //
+  // For inversions, we want to point toward (0, dist) in image space, which
+  // becomes (0, -dist) after the Y-flip.
+  const targetAngle = isInverted ? 0 : Math.PI;
+  const rotation = targetAngle - theta;
+
+  const cos = Math.cos(rotation);
+  const sin = Math.sin(rotation);
+
   return Object.fromEntries(JOINT_NAMES.map((jointName) => {
     const joint = joints[jointName];
     const x = joint.x - pelvis.x;
     const y = joint.y - pelvis.y;
+    // Apply rotation and integrate the Y-flip for world space.
     return [jointName, {
       x: pelvis.x + x * cos - y * sin,
-      y: pelvis.y + x * sin + y * cos,
+      y: pelvis.y - (x * sin + y * cos),
       z: joint.z,
     }];
   })) as Record<JointName, Vec3>;

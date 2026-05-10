@@ -362,6 +362,76 @@
 - **Done when:** unit tests green, structured output parses into valid
   `SemanticFields`, no API key required for `npm test`.
 
+#### VPI.3a — Multi-provider vision LLM (cost + plan-access research)
+
+> **Activation:** deferred follow-up, opened 2026-05-10 after VPI.6a
+> exposed the "Claude Pro plan doesn't grant API access" gotcha. Not on
+> the critical path — the `VisionLLM` and `GeometryVisionLLM` interfaces
+> are already provider-agnostic, and the sidecar offline path works today
+> for tests and for authors without any API key. Activate this task if
+> (a) VPI.7 / VPI.8 rollout is blocked on recurring API cost or (b)
+> live vision quality on the chosen provider proves insufficient.
+
+**Findings — subscription plans vs API access (verified 2026-05-10):**
+
+| Plan | Grants API key? | Notes |
+|---|---|---|
+| Anthropic Pro ($20/mo) | **No** | claude.ai web/app only. |
+| Anthropic API pay-as-you-go | **Yes** | console.anthropic.com, $5 min. Works with existing `src/ingest/claude.ts` unchanged. |
+| ChatGPT Plus/Pro ($20/$200/mo) | **No** | OpenAI docs: "The API has its own [billing]" — ChatGPT plan ≠ API access. |
+| OpenAI API pay-as-you-go | **Yes** | platform.openai.com, separate billing. |
+| **Google AI Studio (free tier)** | **Yes, free** | aistudio.google.com issues a free API key. Gemini 2.5 Pro / 3.x — rate-limited (~5 RPM on free tier) but not paywalled. 1M-token context. |
+| Google AI Pro/Ultra ($20/$250+) | Web/app features; free API tier exists independently | |
+| Gemini paid API (Vertex / Developer API) | **Yes** | Gemini 3 Pro ~$2/$12 per Mtok, 2.5 Pro $1.25/$10, Flash-Lite $0.10/$0.40. Cheaper per call than Claude / GPT-4o. |
+
+**Cost estimate for full VPI.7 + VPI.8 rollout** (≈ 30 poses × 2 calls ×
+~2 iterations ≈ 120 calls): Anthropic / OpenAI ~$1–2 total;
+Gemini paid ~$0.10–1 total; Gemini via AI Studio free tier: $0.
+
+**Paths forward:**
+
+1. **Zero-code-change:** obtain an Anthropic API key (console.anthropic.com,
+   separate from any Pro plan), set `INGEST_LLM_API_KEY` in a local `.env`
+   (`.env` and `.env.*` are already `.gitignore`d). Load via
+   `set -a; source .env; set +a` before `npm run ingest`. No code changes.
+2. **Free via Google AI Studio — SHIPPED 2026-05-10.**
+   - [x] Add `src/ingest/gemini.ts` implementing `VisionLLM` +
+     `GeometryVisionLLM` against the Gemini Developer API
+     (`generativelanguage.googleapis.com/v1beta/models/<model>:generateContent`).
+     Uses `x-goog-api-key` header auth and
+     `generationConfig.responseMimeType: application/json` for strict JSON output.
+   - [x] Add `--provider claude|gemini` flag to `src/ingest/ingest-cli.ts`
+     and a `resolveProvider` factory so the CLI picks the right class.
+     Auto-detects from env when `--provider` is omitted: Gemini if only its
+     key is present, Claude otherwise.
+   - [x] Unit tests with mocked `fetchImpl` for both semantic and geometry
+     paths (`tests/ingest-prompts.test.ts`). Asserts the request hits the
+     correct URL, sends `x-goog-api-key`, base64-inlines the image, and
+     requests JSON-only output. Negative tests for missing key and safety
+     blocks.
+   - [x] Update `docs/ingest-decisions.md` with provider selection
+     rationale.
+   - [x] Update `.env.example` with `INGEST_GEMINI_API_KEY` and
+     `INGEST_GEMINI_MODEL` placeholders (both documented as commented-out
+     defaults).
+3. **OpenAI provider:** same shape as (2), separate `src/ingest/openai.ts`,
+   `chat/completions` with `image_url` content parts. Required if owner
+   prefers GPT-5 structured-output quality over Gemini. Not yet
+   implemented — open this sub-task if (a) or (b) in Activation holds.
+
+**Decision criteria:**
+- Sidecar-only authoring covers single-pose pilots (VPI.6a, done).
+- A live provider becomes necessary when the author wants pipeline output
+  without manually pre-producing structured JSON.
+- If free/cheap live-call is the goal, Gemini via AI Studio beats every
+  other option on cost and is competitive on quality for pose-from-image
+  extraction.
+
+**Done when:** this task is either (a) closed explicitly as "sidecar path
+is sufficient, live providers deferred" or (b) one of the two code-change
+paths ships with unit tests and a documented env var
+(`INGEST_GEMINI_API_KEY` or `INGEST_OPENAI_API_KEY`) plus provider flag.
+
 #### VPI.4 — Canonicalization
 
 - **Depends on:** VPI.0 (CANONICAL_SKELETON, WORLD_FRAME), VPI.2.
@@ -442,18 +512,18 @@
   `PoseProvenance` type immediately.
 - **Can start before:** VPI.2, VPI.4, and full VPI.6 if using a line drawing
   or other reference where the LLM geometry fallback is the intended method.
-- [ ] Gather 2-3 reference images for the Beija-flor impact moment into
+- [x] Gather 2-3 reference images for the Beija-flor impact moment into
   `temp/move-images/beija_flor/`. Prefer one clear photo plus one
   illustration/reference frame if available.
-- [ ] Run the ingest pipeline for one new atom, suggested id
+- [x] Run the ingest pipeline for one new atom, suggested id
   `BEIJA_FLOR_IMPACT`, with `--movement beija_flor --method llm_geometry`
   for the fast path. Use `--method hybrid` later only if the photo geometry
   path is already available.
-- [ ] Review
+- [x] Review
   `review/artifacts/proposed-atoms/beija_flor/BEIJA_FLOR_IMPACT.json`
   and `.preview.svg`; verify the impact shape, grounded contacts,
   stance `transient`, role/action semantics, and description.
-- [ ] If VPI.0 is still deferred, mark the proposal as VPI-fast-path output
+- [x] If VPI.0 is still deferred, mark the proposal as VPI-fast-path output
   and do not block review on final `PoseProvenance`; add provenance when
   VPI.0 lands or when committing the accepted atom if the type already
   exists.

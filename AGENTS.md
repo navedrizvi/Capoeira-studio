@@ -19,6 +19,10 @@ one or two source files your task actually needs.
 5. `specs/tasks.md` — read only the subsection for the task you are updating.
 6. `specs/README.md`, `specs/system-design.md`, and glossary docs are
    lookup references, not default startup context.
+7. `specs/patterns.md` — reference-only survey of abstract patterns
+   (goldens, freshness checks, branded types, bounded contexts,
+   discriminated unions, sidecar fixtures, provenance, etc.). Read when a
+   test or invariant surprises you; not part of normal startup.
 
 `README.md` has the user-facing quickstart and glossary; the rendered
 movement table lives there.

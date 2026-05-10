@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 
-export type PromptId = 'vpi-semantic-fields' | 'vpi-geometry-from-illustration';
+export type PromptId = 'vpi-semantic-fields' | 'vpi-geometry-from-illustration' | 'vpi-landmarks-33';
 
 export type PromptSpec = {
   id: PromptId;

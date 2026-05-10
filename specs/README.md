@@ -6,6 +6,7 @@
 2. `system-design.md` — architecture
 3. `movement-glossary.md` — what movements exist
 4. `tasks.md` — what to do next
+5. `patterns.md` — abstract patterns (goldens, freshness checks, branded types, bounded contexts, discriminated unions, etc.). Reference material, not a brief. Read when a test or invariant surprises you.
 
 Historical context: `specs/archive/`
 

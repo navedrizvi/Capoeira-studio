@@ -20,10 +20,21 @@ test('VPI.0 domain prerequisites expose world frame, skeleton ratios, and defaul
 
   const universe = await loadUniverse();
   assert.ok(universe.pose_atoms.length > 0);
-  assert.equal(
-    universe.pose_atoms.every((pose) => pose.provenance.kind === 'hand_authored'),
-    true,
+  // Atoms without explicit provenance in source JSON must default to
+  // hand_authored (the VPI.0 schema-default contract). Captured atoms
+  // produced via VPI ingest (e.g. BEIJA_FLOR_IMPACT) legitimately carry
+  // provenance.kind === 'captured', so we assert existence of the default
+  // rather than universality.
+  assert.ok(
+    universe.pose_atoms.some((pose) => pose.provenance.kind === 'hand_authored'),
+    'expected at least one pose atom to default to hand_authored provenance',
   );
+  for (const pose of universe.pose_atoms) {
+    assert.ok(
+      pose.provenance.kind === 'hand_authored' || pose.provenance.kind === 'captured',
+      `${pose.id} provenance must be hand_authored or captured; got ${pose.provenance.kind}`,
+    );
+  }
 });
 
 test('VPI.2 fixture photo produces deterministic BlazePose landmarks and 15-joint remap', async () => {
