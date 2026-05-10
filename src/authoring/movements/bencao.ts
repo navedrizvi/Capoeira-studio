@@ -1,6 +1,6 @@
-import { defineMovement } from '../defineMovement.js';
+import { defineMovementOverGinga } from '../defineMovement.js';
 
-export default defineMovement({
+export default defineMovementOverGinga({
   id: 'bencao',
   name: 'Bencao',
   kind: 'reversible_pose_function',
@@ -15,11 +15,9 @@ export default defineMovement({
     landing_intent: 'same_side',
     aliases_extended: ['bencao', 'bênção', 'blessing kick', 'push kick', 'front kick'],
   },
-  sequence: [
-    { pose: 'GINGA_RLB', action: 'base_entry' },
+  middle: [
     { pose: 'STANDING_PARALLEL_PRE_KICK', action: 'load' },
     { pose: 'LINEAR_PUSH_KICK_IMPACT', action: 'impact' },
     { pose: 'LINEAR_PUSH_KICK_LANDING', action: 'recovery', transition: { motion: { kind: 'linear', angle_degrees: 30, limb: 'left_leg' } } },
-    { pose: 'GINGA_RLB', action: 'base_exit' },
   ],
 });

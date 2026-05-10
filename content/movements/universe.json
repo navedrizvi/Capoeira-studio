@@ -2437,7 +2437,7 @@
           "rhythm_count": 2,
           "motion": {
             "kind": "lateral",
-            "direction": "left"
+            "direction": "right"
           }
         },
         {
@@ -2485,19 +2485,19 @@
         }
       ],
       "weight_trajectory": {
-        "net_lateral": "left",
+        "net_lateral": "right",
         "net_spin": "none",
         "phases": [
           {
             "from_ordinal": 1,
-            "to_ordinal": 2,
+            "to_ordinal": 3,
             "motion": {
               "kind": "lateral",
               "direction": "right"
             }
           },
           {
-            "from_ordinal": 2,
+            "from_ordinal": 3,
             "to_ordinal": 4,
             "motion": {
               "kind": "lateral",

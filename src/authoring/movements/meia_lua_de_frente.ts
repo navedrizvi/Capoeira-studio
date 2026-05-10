@@ -1,6 +1,6 @@
-import { defineMovement } from '../defineMovement.js';
+import { defineMovementOverGinga } from '../defineMovement.js';
 
-export default defineMovement({
+export default defineMovementOverGinga({
   id: 'meia_lua_de_frente',
   name: 'Meia Lua de Frente',
   kind: 'reversible_pose_function',
@@ -15,13 +15,12 @@ export default defineMovement({
     landing_intent: 'same_side',
     aliases_extended: ['meia lua de frente', 'mia lua frent', 'front crescent kick', 'half moon front'],
   },
-  sequence: [
-    { pose: 'GINGA_RLB', action: 'base_entry' },
+  middle: [
     { pose: 'STANDING_PARALLEL_PRE_KICK', action: 'load' },
     { pose: 'MLF_CP4', action: 'arc_peak', transition: { motion: { kind: 'limb_arc', limb: 'left_leg', direction: 'counter_clockwise', arc_position: 0 } } },
     { pose: 'CHAMBER_LEFT_KNEE_FORWARD', action: 'lift', transition: { motion: { kind: 'limb_arc', limb: 'left_leg', direction: 'counter_clockwise', arc_position: 45 } } },
     { pose: 'EXTENDED_LEFT_LEG_FOLLOW_THROUGH', action: 'follow_through', required: true, transition: { motion: { kind: 'limb_arc', limb: 'left_leg', direction: 'counter_clockwise', arc_position: 90 } } },
     { pose: 'MLF_CP5', action: 'recovery', required: true, transition: { motion: { kind: 'limb_arc', limb: 'left_leg', direction: 'counter_clockwise', arc_position: 180 } } },
-    { pose: 'GINGA_RLB', action: 'base_exit', transition: { motion: { kind: 'limb_arc', limb: 'left_leg', direction: 'counter_clockwise', arc_position: 270 } } },
   ],
+  exit: { transition: { motion: { kind: 'limb_arc', limb: 'left_leg', direction: 'counter_clockwise', arc_position: 270 } } },
 });

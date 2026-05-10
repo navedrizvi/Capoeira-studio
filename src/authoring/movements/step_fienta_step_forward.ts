@@ -1,6 +1,6 @@
-import { defineMovement } from '../defineMovement.js';
+import { defineMovementOverGinga } from '../defineMovement.js';
 
-export default defineMovement({
+export default defineMovementOverGinga({
   id: 'step_fienta_step_forward',
   name: 'Step Fienta - Step Forward',
   kind: 'reversible_pose_function',
@@ -21,8 +21,7 @@ export default defineMovement({
       'fienta rasteria forward',
     ],
   },
-  sequence: [
-    { pose: 'GINGA_RLB', action: 'base_entry' },
+  middle: [
     { pose: 'STEP_FIENTA', action: 'finta', transition: { momentum: 'creating' } },
     {
       pose: 'ESQUIVA_DE_LADO',
@@ -41,6 +40,6 @@ export default defineMovement({
       label: 'right leg step forward',
       transition: { momentum: 'recovering' },
     },
-    { pose: 'GINGA_RLB', action: 'base_exit', transition: { momentum: 'recovering' } },
   ],
+  exit: { transition: { momentum: 'recovering' } },
 });

@@ -1,6 +1,6 @@
-import { defineMovement } from '../defineMovement.js';
+import { defineMovementOverGinga } from '../defineMovement.js';
 
-export default defineMovement({
+export default defineMovementOverGinga({
   id: 'cocorinha',
   name: 'Cocorinha',
   kind: 'reversible_pose_function',
@@ -15,9 +15,8 @@ export default defineMovement({
     landing_intent: 'same_side',
     aliases_extended: ['cocorinha', 'squat', 'low evasion', 'agachamento'],
   },
-  sequence: [
-    { pose: 'GINGA_RLB', action: 'base_entry' },
+  middle: [
     { pose: 'COCORINHA', action: 'evasion', transition: { momentum: 'maintaining' } },
-    { pose: 'GINGA_RLB', action: 'base_exit', transition: { momentum: 'recovering' } },
   ],
+  exit: { transition: { momentum: 'recovering' } },
 });

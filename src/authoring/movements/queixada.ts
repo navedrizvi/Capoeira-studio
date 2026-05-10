@@ -1,6 +1,6 @@
-import { defineMovement } from '../defineMovement.js';
+import { defineMovementOverGinga } from '../defineMovement.js';
 
-export default defineMovement({
+export default defineMovementOverGinga({
   id: 'queixada',
   name: 'Queixada',
   kind: 'reversible_pose_function',
@@ -15,8 +15,7 @@ export default defineMovement({
     landing_intent: 'opposite_side',
     aliases_extended: ['queixada', 'quesada', 'outside crescent kick'],
   },
-  sequence: [
-    { pose: 'GINGA_RLB', action: 'base_entry' },
+  middle: [
     {
       pose: 'ESQUIVA_DE_LADO',
       action: 'esquiva',
@@ -31,6 +30,9 @@ export default defineMovement({
       action: 'arc_peak',
       transition: { momentum: 'maintaining', motion: { kind: 'limb_arc', limb: 'left_leg', direction: 'clockwise', arc_position: 90 } },
     },
-    { pose: 'GINGA_LLB', action: 'base_exit', transition: { momentum: 'recovering', motion: { kind: 'limb_arc', limb: 'left_leg', direction: 'clockwise', arc_position: 45 } }, final_motion: { kind: 'limb_arc', limb: 'left_leg', direction: 'clockwise', arc_position: 270 } },
   ],
+  exit: {
+    transition: { momentum: 'recovering', motion: { kind: 'limb_arc', limb: 'left_leg', direction: 'clockwise', arc_position: 45 } },
+    final_motion: { kind: 'limb_arc', limb: 'left_leg', direction: 'clockwise', arc_position: 270 },
+  },
 });

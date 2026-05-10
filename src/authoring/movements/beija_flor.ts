@@ -1,6 +1,6 @@
-import { defineMovement } from '../defineMovement.js';
+import { defineMovementOverGinga } from '../defineMovement.js';
 
-export default defineMovement({
+export default defineMovementOverGinga({
   id: 'beija_flor',
   name: 'Beija-flor',
   kind: 'cyclic_oscillation',
@@ -9,10 +9,12 @@ export default defineMovement({
   lineage_dialect: 'neutral_beta',
   aliases: ['Beija-flor'],
   start_end_parity: 'same',
-  sequence: [
-    { pose: 'GINGA_RLB', action: 'base_entry' },
+  // cp2 panel (PARALELA) should mirror ginga cp2's right arrow, so cp3's
+  // incoming transition is lateral right. cp3 panel's arrow comes from the
+  // exit transition (lateral left) — matching ginga cp4.
+  middle: [
     { pose: 'PARALELA', action: 'paralela', transition: { momentum: 'maintaining', motion: { kind: 'lateral', direction: 'right' } } },
-    { pose: 'PARALELA', action: 'paralela', transition: { momentum: 'maintaining', motion: { kind: 'lateral', direction: 'left' } } },
-    { pose: 'GINGA_RLB', action: 'base_exit', transition: { momentum: 'maintaining', motion: { kind: 'lateral', direction: 'left' } } },
+    { pose: 'PARALELA', action: 'paralela', transition: { momentum: 'maintaining', motion: { kind: 'lateral', direction: 'right' } } },
   ],
+  exit: { transition: { momentum: 'maintaining', motion: { kind: 'lateral', direction: 'left' } } },
 });
