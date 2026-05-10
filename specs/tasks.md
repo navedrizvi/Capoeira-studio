@@ -215,6 +215,16 @@ Starts after Phase 2 glossary is complete. NOT in scope: ML, accounts, backend, 
 >
 > Rationale: at the current glossary scale, domain resolution and projection are already tiny costs. Rust becomes interesting when the project has heavier pure-domain work: 3D transforms, skeleton validation, ground-contact derivation, captured-track canonicalization, filtering, interpolation, and batch diagnostics over many frames.
 
+### T5.0 — Rust Kernel Readiness in TypeScript (OWNER GREENLIT)
+
+These are preparatory TypeScript refactors that make the later Rust boundary smaller and more boring. They do not start a Rust crate, do not change rendered figures, and must leave `content/movements/universe.json` plus README artifacts fresh.
+
+- [x] Add type-theoretic helpers that mirror Rust shapes: branded primitives, non-empty arrays, and exhaustive union checks.
+- [x] Add structured `Result`/`Either` entry points around domain parsing while preserving the existing throwing APIs.
+- [x] Isolate numeric contracts and pure kernel-facing exports for geometry/motion functions that are likely Rust candidates.
+- [x] Add focused tests for the new Rust-readiness contracts.
+- **Done when:** `npm test` is green and generated universe/render artifacts are unchanged. **Done.**
+
 ### T5.A — Boundary decision memo
 
 - [ ] Write `docs/rust-domain-kernel.md` describing the intended boundary: pure deterministic domain math only, no authoring recipe DSL, no rendered-figure changes.

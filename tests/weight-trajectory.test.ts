@@ -3,10 +3,15 @@ import test from 'node:test';
 import type { Transition } from '../src/domain/types.js';
 import { deriveWeightTrajectory } from '../src/domain/weight_trajectory.js';
 import { resolveMovement } from '../src/domain/schema.js';
-import { loadUniverse } from './helpers.js';
+import { expectPresent, loadUniverse } from './helpers.js';
 
 function tx(from: string, to: string, motion?: Transition['motion']): Transition {
-  return { id: `${from}->${to}`, from, to, motion };
+  return {
+    id: `${from}->${to}`,
+    from,
+    to,
+    ...(motion === undefined ? {} : { motion }),
+  };
 }
 
 test('deriveWeightTrajectory returns neutral/none/empty for no transitions', () => {
@@ -65,8 +70,8 @@ test('deriveWeightTrajectory tracks limb_arc by limb and direction', () => {
   const traj = deriveWeightTrajectory(transitions);
   assert.equal(traj.net_lateral, 'neutral');
   assert.equal(traj.phases.length, 2);
-  assert.deepEqual(traj.phases[0].motion, { kind: 'limb_arc', limb: 'left_leg', direction: 'clockwise' });
-  assert.deepEqual(traj.phases[1].motion, { kind: 'limb_arc', limb: 'right_leg', direction: 'clockwise' });
+  assert.deepEqual(expectPresent(traj.phases[0]).motion, { kind: 'limb_arc', limb: 'left_leg', direction: 'clockwise' });
+  assert.deepEqual(expectPresent(traj.phases[1]).motion, { kind: 'limb_arc', limb: 'right_leg', direction: 'clockwise' });
 });
 
 test('ginga has neutral net lateral and two lateral phases (R then L)', async () => {
@@ -76,9 +81,11 @@ test('ginga has neutral net lateral and two lateral phases (R then L)', async ()
   assert.ok(ginga.weight_trajectory);
   assert.equal(ginga.weight_trajectory.net_lateral, 'neutral');
   assert.equal(ginga.weight_trajectory.phases.length, 2);
-  assert.equal(ginga.weight_trajectory.phases[0].motion.kind, 'lateral');
-  assert.equal((ginga.weight_trajectory.phases[0].motion as any).direction, 'right');
-  assert.equal((ginga.weight_trajectory.phases[1].motion as any).direction, 'left');
+  const firstPhase = expectPresent(ginga.weight_trajectory.phases[0]);
+  const secondPhase = expectPresent(ginga.weight_trajectory.phases[1]);
+  assert.equal(firstPhase.motion.kind, 'lateral');
+  assert.equal(firstPhase.motion.kind === 'lateral' ? firstPhase.motion.direction : undefined, 'right');
+  assert.equal(secondPhase.motion.kind === 'lateral' ? secondPhase.motion.direction : undefined, 'left');
 });
 
 test('au has net lateral right', async () => {

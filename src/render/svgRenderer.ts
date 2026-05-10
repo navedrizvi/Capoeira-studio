@@ -1,5 +1,7 @@
 import { BONE_CONNECTIONS } from '../domain/types.js';
 import type { BodyPart, CanonicalPose, JointName, MotionAnnotation, PoseMarker, Transition } from '../domain/types.js';
+import { roundToSvgPrecision } from '../domain/numeric.js';
+import { optionalPropertyFromUndefined } from '../fp/optional.js';
 import { computeProjectionBox, projectPose } from './project.js';
 import type { ProjectedPose, ProjectionBox } from './project.js';
 
@@ -52,7 +54,7 @@ const LEG_JOINTS = new Set<JointName>([
 const HAND_JOINTS = new Set<JointName>(['left_wrist', 'right_wrist']);
 const FOOT_JOINTS = new Set<JointName>(['left_ankle', 'right_ankle']);
 
-const CONTACT_TO_JOINT: Record<BodyPart, JointName | null> = {
+const CONTACT_TO_JOINT: Record<BodyPart, JointName> = {
   head: 'head',
   left_hand: 'left_wrist',
   right_hand: 'right_wrist',
@@ -70,7 +72,7 @@ export function renderPoseSvg(pose: ProjectedPose, options: RenderOptions = {}):
     width,
     height,
     showLabels: options.showLabels ?? true,
-    labelOverride: options.labelOverride,
+    ...optionalPropertyFromUndefined('labelOverride', options.labelOverride),
   };
   return [
     `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" role="img" aria-label="${escapeXml(options.labelOverride ?? pose.label)}" data-pose-id="${escapeXml(pose.id)}">`,
@@ -144,9 +146,7 @@ function renderPoseBody(
   options: { width: number; height: number; showLabels: boolean; labelOverride?: string },
 ): string {
   const groundedJoints = new Set(
-    pose.body.ground_contacts
-      .map((part) => CONTACT_TO_JOINT[part])
-      .filter((jointName): jointName is JointName => jointName !== null),
+    pose.body.ground_contacts.map((part) => CONTACT_TO_JOINT[part]),
   );
 
   const bones = BONE_CONNECTIONS.map(([from, to]) => {
@@ -360,7 +360,7 @@ function toPixel(point: { x: number; y: number }, width: number, height: number)
 }
 
 function round(value: number): number {
-  return Math.round(value * 1000) / 1000;
+  return roundToSvgPrecision(value);
 }
 
 function escapeXml(value: string): string {

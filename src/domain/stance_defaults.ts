@@ -1,3 +1,4 @@
+import { Option } from 'effect';
 import type { MotionAnnotation, Stance } from './types.js';
 
 /**
@@ -15,9 +16,9 @@ import type { MotionAnnotation, Stance } from './types.js';
  * pose has a stance default and no motion was authored; otherwise authored
  * motion always wins.
  */
-export function defaultOutgoingMotionForStance(stance: Stance | undefined): MotionAnnotation | undefined {
-  if (!stance) return undefined;
-  if (stance.id === 'rlb') return { kind: 'lateral', direction: 'right' };
-  if (stance.id === 'llb') return { kind: 'lateral', direction: 'left' };
-  return undefined;
+export function defaultOutgoingMotionForStance(stance: Stance | undefined): Option.Option<MotionAnnotation> {
+  if (!stance) return Option.none();
+  if (stance.id === 'rlb') return Option.some({ kind: 'lateral', direction: 'right' });
+  if (stance.id === 'llb') return Option.some({ kind: 'lateral', direction: 'left' });
+  return Option.none();
 }

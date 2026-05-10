@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { resolveSequencia } from '../src/domain/sequencia.js';
-import { loadUniverse } from './helpers.js';
+import { expectPresent, loadUniverse } from './helpers.js';
 
 test('sequencia resolver collapses duplicate connector stances', async () => {
   const universe = await loadUniverse();
@@ -29,7 +29,7 @@ test('sequencia resolver returns single-movement sequencia identical to its move
   const single = resolveSequencia(universe, { id: 'single-au', movement_refs: ['au'] });
   assert.equal(single.pose_atoms.length, 7);
   assert.equal(single.movement_segments.length, 1);
-  assert.deepEqual(single.movement_segments[0], { movement_id: 'au', start_index: 0, end_index: 6 });
+  assert.deepEqual(expectPresent(single.movement_segments[0]), { movement_id: 'au', start_index: 0, end_index: 6 });
   assert.equal(single.entry_stance, 'rlb');
   assert.equal(single.exit_stance, 'rlb');
 });
@@ -43,8 +43,11 @@ test('sequencia resolver composes three different movements with shared connecto
   // au=7, mlf=7, au=7; two connectors deduped => 7+6+6 = 19
   assert.equal(resolved.pose_atoms.length, 19);
   assert.equal(resolved.movement_segments.length, 3);
-  assert.equal(resolved.movement_segments[0].end_index, resolved.movement_segments[1].start_index);
-  assert.equal(resolved.movement_segments[1].end_index, resolved.movement_segments[2].start_index);
+  const firstSegment = expectPresent(resolved.movement_segments[0]);
+  const secondSegment = expectPresent(resolved.movement_segments[1]);
+  const thirdSegment = expectPresent(resolved.movement_segments[2]);
+  assert.equal(firstSegment.end_index, secondSegment.start_index);
+  assert.equal(secondSegment.end_index, thirdSegment.start_index);
   assert.equal(resolved.entry_stance, 'rlb');
   assert.equal(resolved.exit_stance, 'rlb');
 });

@@ -14,6 +14,8 @@ import type {
 import { compileTransitions } from './transitions.js';
 import { deriveWeightTrajectory } from '../../domain/weight_trajectory.js';
 import { mirrorDirection } from '../../domain/mirror.js';
+import * as NonEmpty from '../../fp/nonEmpty.js';
+import { optionalPropertyFromUndefined } from '../../fp/optional.js';
 
 export function compileMovementRecipe(
   recipe: MovementRecipe,
@@ -35,12 +37,12 @@ export function compileMovementRecipe(
     kind: recipe.kind,
     parameters: recipe.parameters,
     pose_interface,
-    inverse,
+    ...optionalPropertyFromUndefined('inverse', inverse),
     rhythm_contract: recipe.rhythm_contract,
     lineage_dialect: recipe.lineage_dialect,
     transitions,
     checkpoint_annotations: compileCheckpointAnnotations(recipe),
-    description: recipe.description,
+    ...optionalPropertyFromUndefined('description', recipe.description),
     weight_trajectory: deriveWeightTrajectory(transitions),
   };
 }
@@ -75,10 +77,14 @@ function poseInterfaceFromOrder(poseOrder: CanonicalPoseId[]): PoseInterface {
   if (poseOrder.length < 2) {
     throw new Error('A movement sequence must include at least entry and exit checkpoints');
   }
+  const nonEmptyPoseOrder = NonEmpty.getOrThrowWith(
+    poseOrder,
+    () => new Error('A movement sequence must include an entry checkpoint'),
+  );
   return {
-    entry: poseOrder[0],
+    entry: NonEmpty.head(nonEmptyPoseOrder),
     through: poseOrder.slice(1, -1),
-    exit: poseOrder[poseOrder.length - 1],
+    exit: NonEmpty.last(nonEmptyPoseOrder),
   };
 }
 
@@ -90,7 +96,7 @@ function compileCheckpointAnnotations(recipe: MovementRecipe): MovementCheckpoin
       markers.push({
         kind: 'optional',
         label: 'optional',
-        notes: checkpoint.optional_reason,
+        ...optionalPropertyFromUndefined('notes', checkpoint.optional_reason),
       });
     }
     return {
@@ -99,9 +105,9 @@ function compileCheckpointAnnotations(recipe: MovementRecipe): MovementCheckpoin
       action: checkpoint.action,
       required,
       markers,
-      movement_ref: checkpoint.movement_ref,
-      label: checkpoint.label,
-      display_motion: checkpoint.final_motion,
+      ...optionalPropertyFromUndefined('movement_ref', checkpoint.movement_ref),
+      ...optionalPropertyFromUndefined('label', checkpoint.label),
+      ...optionalPropertyFromUndefined('display_motion', checkpoint.final_motion),
     };
   });
 }
@@ -131,6 +137,7 @@ export function compileVariantMovement(
     const override = replacements.get(i + 1);
     return override ? mergeCheckpoint(cp, override) : cp;
   });
+  const description = recipe.description ?? baseRecipe.description;
 
   // Compile as if it were a full recipe with the merged sequence
   const merged: MovementRecipe = {
@@ -141,10 +148,10 @@ export function compileVariantMovement(
     parameters: baseRecipe.parameters,
     rhythm_contract: baseRecipe.rhythm_contract,
     lineage_dialect: baseRecipe.lineage_dialect,
-    aliases: recipe.aliases,
     start_end_parity: baseRecipe.start_end_parity,
     sequence,
-    description: recipe.description ?? baseRecipe.description,
+    ...optionalPropertyFromUndefined('aliases', recipe.aliases),
+    ...optionalPropertyFromUndefined('description', description),
   };
 
   return compileMovementRecipe(merged, stanceByPoseId);
@@ -154,9 +161,11 @@ function mergeCheckpoint(base: MovementCheckpoint, override: MovementCheckpoint)
   const mergedTransition = override.transition === undefined
     ? base.transition
     : { ...base.transition, ...override.transition };
+  const { transition: _baseTransition, ...baseFields } = base;
+  const { transition: _overrideTransition, ...overrideFields } = override;
   return {
-    ...base,
-    ...override,
-    transition: mergedTransition,
+    ...baseFields,
+    ...overrideFields,
+    ...optionalPropertyFromUndefined('transition', mergedTransition),
   };
 }

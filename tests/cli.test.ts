@@ -6,7 +6,7 @@ import path from 'node:path';
 import { promisify } from 'node:util';
 import test from 'node:test';
 import { resolveMovement } from '../src/domain/schema.js';
-import { loadUniverse } from './helpers.js';
+import { expectPresent, loadUniverse } from './helpers.js';
 
 const execFileAsync = promisify(execFile);
 
@@ -37,7 +37,7 @@ test('CLI renders strip artifacts with movement-specific manifests for every cur
     assert.equal(manifest.output_mode, 'strip');
     assert.equal(manifest.pose_atoms.length, expectedPoseCount);
     assert.equal(manifest.strips.front, `${movement.id}-front-strip.svg`);
-    assert.deepEqual(manifest.pose_atoms[0].files, {});
+    assert.deepEqual(expectPresent(manifest.pose_atoms[0]).files, {});
   }
 });
 

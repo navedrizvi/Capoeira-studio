@@ -8,6 +8,7 @@ import { movementDefinitions } from '../src/authoring/movements/index.js';
 import type { MovementRecipe } from '../src/authoring/types.js';
 import { universeMetadata } from '../src/authoring/universeMetadata.js';
 import { parseCapoeiraUniverseJson, resolveMovement } from '../src/domain/schema.js';
+import { expectPresent } from './helpers.js';
 
 test('authoring compiler regenerates the committed universe read model', async () => {
   const compiled = await compileAuthoredUniverse();
@@ -34,7 +35,7 @@ test('compiler derives movement interface, inverse, and transitions from recipe 
   );
   assert.deepEqual(
     queixada.transitions?.map((transition) => [transition.from, transition.to]),
-    recipeOrder.slice(0, -1).map((from, index) => [from, recipeOrder[index + 1]]),
+    recipeOrder.slice(0, -1).map((from, index) => [from, expectPresent(recipeOrder[index + 1])]),
   );
 });
 
@@ -57,7 +58,7 @@ test('Queixada correction is a one-recipe checkpoint deletion', async () => {
 
 test('Meia Lua de Frente rendered CP5 requiredness is movement-local', async () => {
   const recipe = recipeById('meia_lua_de_frente');
-  const cp5 = recipe.sequence[4];
+  const cp5 = expectPresent(recipe.sequence[4], 'missing Meia Lua CP5');
   assert.deepEqual({ pose: cp5.pose, action: cp5.action, required: cp5.required ?? true }, {
     pose: 'EXTENDED_LEFT_LEG_FOLLOW_THROUGH',
     action: 'follow_through',
@@ -114,7 +115,7 @@ test('authoring policy rejects Queixada reintroducing Step Fienta without an own
     return {
       ...definition,
       sequence: [
-        definition.sequence[0],
+        expectPresent(definition.sequence[0], 'missing Queixada entry checkpoint'),
         { pose: 'STEP_FIENTA', action: 'finta' as const },
         ...definition.sequence.slice(1),
       ],
@@ -147,15 +148,22 @@ test('Step Fienta variants put Esquiva de Lado and Fienta Rasteria markers on CP
     'GINGA_RLB',
   ]);
 
-  assert.equal(base.pose_atoms[2].label, 'Left leg step forward');
-  assert.equal(forward.pose_atoms[2].label, 'Left leg step forward');
-  assert.deepEqual(base.pose_atoms[2].markers.map((marker) => marker.label), ['esquiva de lado', 'fienta rasteria']);
-  assert.deepEqual(forward.pose_atoms[2].markers.map((marker) => marker.label), ['esquiva de lado', 'fienta rasteria']);
-  assert.equal(base.pose_atoms[1].markers.some((marker) => marker.label === 'fienta rasteria'), false);
-  assert.equal(base.pose_atoms[3].markers.some((marker) => marker.label === 'fienta rasteria'), false);
-  assert.equal(forward.pose_atoms[1].markers.some((marker) => marker.label === 'fienta rasteria'), false);
-  assert.equal(forward.pose_atoms[3].markers.some((marker) => marker.label === 'fienta rasteria'), false);
-  assert.equal(forward.pose_atoms[3].label, 'right leg step forward');
+  const baseCp2 = expectPresent(base.pose_atoms[1], 'missing Step Fienta CP2');
+  const baseCp3 = expectPresent(base.pose_atoms[2], 'missing Step Fienta CP3');
+  const baseCp4 = expectPresent(base.pose_atoms[3], 'missing Step Fienta CP4');
+  const forwardCp2 = expectPresent(forward.pose_atoms[1], 'missing Step Fienta forward CP2');
+  const forwardCp3 = expectPresent(forward.pose_atoms[2], 'missing Step Fienta forward CP3');
+  const forwardCp4 = expectPresent(forward.pose_atoms[3], 'missing Step Fienta forward CP4');
+
+  assert.equal(baseCp3.label, 'Left leg step forward');
+  assert.equal(forwardCp3.label, 'Left leg step forward');
+  assert.deepEqual(baseCp3.markers.map((marker) => marker.label), ['esquiva de lado', 'fienta rasteria']);
+  assert.deepEqual(forwardCp3.markers.map((marker) => marker.label), ['esquiva de lado', 'fienta rasteria']);
+  assert.equal(baseCp2.markers.some((marker) => marker.label === 'fienta rasteria'), false);
+  assert.equal(baseCp4.markers.some((marker) => marker.label === 'fienta rasteria'), false);
+  assert.equal(forwardCp2.markers.some((marker) => marker.label === 'fienta rasteria'), false);
+  assert.equal(forwardCp4.markers.some((marker) => marker.label === 'fienta rasteria'), false);
+  assert.equal(forwardCp4.label, 'right leg step forward');
 });
 
 async function compileAuthoredUniverse() {

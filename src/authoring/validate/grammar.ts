@@ -1,9 +1,11 @@
+import { Array as Arr, Option } from 'effect';
 import {
   ACTION_VOCABULARY,
   type CanonicalPose,
   type CanonicalPoseId,
   type MovementAction,
 } from '../../domain/types.js';
+import { GINGA_BASE_WIDTH_RATIO, GROUND_CONTACT_Y_TOLERANCE } from '../../domain/numeric.js';
 import { oppositeGingaSide, sameStance } from '../../domain/stance.js';
 import type {
   AuthoredPoseAtom,
@@ -41,7 +43,15 @@ export function validateRecipeShape(
     }
   });
 
-  if (recipe.kind === 'cyclic_oscillation' && recipe.sequence[0].pose !== recipe.sequence.at(-1)?.pose) {
+  const entry = Option.getOrThrowWith(
+    Arr.head(recipe.sequence),
+    () => new AuthoringValidationError(`${recipe.id} must include an entry checkpoint`),
+  );
+  const exit = Option.getOrThrowWith(
+    Arr.last(recipe.sequence),
+    () => new AuthoringValidationError(`${recipe.id} must include an exit checkpoint`),
+  );
+  if (recipe.kind === 'cyclic_oscillation' && entry.pose !== exit.pose) {
     fail(`${recipe.id} is cyclic and must exit through the same pose atom it entered`);
   }
 }
@@ -59,8 +69,16 @@ function validateMovementParity(
   resolvedPoseById: ReadonlyMap<CanonicalPoseId, CanonicalPose>,
 ): void {
   for (const recipe of recipes) {
-    const entry = resolvedPoseById.get(recipe.sequence[0].pose);
-    const exit = resolvedPoseById.get(recipe.sequence[recipe.sequence.length - 1].pose);
+    const firstCheckpoint = Option.getOrThrowWith(
+      Arr.head(recipe.sequence),
+      () => new AuthoringValidationError(`${recipe.id} must include an entry checkpoint`),
+    );
+    const lastCheckpoint = Option.getOrThrowWith(
+      Arr.last(recipe.sequence),
+      () => new AuthoringValidationError(`${recipe.id} must include an exit checkpoint`),
+    );
+    const entry = resolvedPoseById.get(firstCheckpoint.pose);
+    const exit = resolvedPoseById.get(lastCheckpoint.pose);
     if (!entry || !exit) continue;
     const same = sameStance(entry.stance, exit.stance);
     if (recipe.start_end_parity === 'same' && !same) {
@@ -89,7 +107,7 @@ export function validateGroundContacts(poses: CanonicalPose[], rawPoseById?: Rea
     if (groundedFootJoints.length > 0 && !skipGroundContact) {
       const groundY = Math.min(...groundedFootJoints.map((joint) => joint.y));
       groundedFootJoints.forEach((joint) => {
-        if (Math.abs(joint.y - groundY) > 0.12) {
+        if (Math.abs(joint.y - groundY) > GROUND_CONTACT_Y_TOLERANCE) {
           fail(`${pose.id} marks a foot grounded while its ankle is too high above the grounded foot line`);
         }
       });
@@ -99,7 +117,7 @@ export function validateGroundContacts(poses: CanonicalPose[], rawPoseById?: Rea
     if (pose.role === 'ginga_stance' && !skipGingaWidth) {
       const ankleWidth = Math.abs(pose.joints.left_ankle.x - pose.joints.right_ankle.x);
       const shoulderWidth = Math.abs(pose.joints.left_shoulder.x - pose.joints.right_shoulder.x);
-      if (ankleWidth <= shoulderWidth * 1.05) {
+      if (ankleWidth <= shoulderWidth * GINGA_BASE_WIDTH_RATIO) {
         fail(`${pose.id} must keep an athletic ginga base wider than shoulder width`);
       }
     }
@@ -122,9 +140,8 @@ function validateKickOrder(recipes: MovementRecipe[]): void {
   for (const recipe of recipes) {
     let maxPhaseIndex = -1;
     for (const checkpoint of recipe.sequence) {
-      const phase = ACTION_VOCABULARY[checkpoint.action as MovementAction]?.phase;
-      if (!phase) continue;
-      const phaseIndex = PHASE_ORDER.indexOf(phase as typeof PHASE_ORDER[number]);
+      const phase = ACTION_VOCABULARY[checkpoint.action].phase;
+      const phaseIndex = PHASE_ORDER.indexOf(phase);
       if (phaseIndex < maxPhaseIndex - 1) {
         fail(`${recipe.id} has out-of-order action phase: '${checkpoint.action}' (${phase}) appears after a later phase`);
       }

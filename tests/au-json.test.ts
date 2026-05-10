@@ -6,7 +6,7 @@ import type { MirrorMovementRecipe, MovementRecipe, VariantMovementRecipe } from
 import { mirrorPose } from '../src/domain/mirror.js';
 import { parseCapoeiraUniverseJson, resolveMovement } from '../src/domain/schema.js';
 import { JOINT_NAMES } from '../src/domain/types.js';
-import { loadAu, loadUniverse } from './helpers.js';
+import { expectPresent, loadAu, loadUniverse } from './helpers.js';
 
 const movementRecipes = movementDefinitions.filter((definition): definition is MovementRecipe => definition.type === 'movement');
 const variantRecipes = movementDefinitions.filter((definition): definition is VariantMovementRecipe => definition.type === 'variant');
@@ -72,7 +72,7 @@ test('current movement universe resolves expected pose and transition chains', a
 test('pose markers identify reusable optional and variation beats', async () => {
   const universe = await loadUniverse();
   const meiaLua = resolveMovement(universe, 'meia_lua_de_frente');
-  const renderedCp5 = meiaLua.pose_atoms[4];
+  const renderedCp5 = expectPresent(meiaLua.pose_atoms[4], 'missing rendered CP5');
   const landing = meiaLua.pose_atoms.find((pose) => pose.id === 'MLF_CP5');
 
   assert.equal(renderedCp5.id, 'EXTENDED_LEFT_LEG_FOLLOW_THROUGH');
@@ -151,11 +151,13 @@ test('runtime mirror flips Queixada stances without mirrored authored pose atoms
 
   assert.ok(sourceArc);
   assert.ok(mirroredArc);
+  const mirroredEntry = expectPresent(mirrored.pose_atoms[0], 'missing mirrored entry');
   assert.equal(universe.pose_atoms.some((pose) => pose.id.endsWith('_MIRROR')), false);
-  assert.equal(mirrored.pose_atoms[0].stance.id, 'llb');
-  assert.equal(mirrored.pose_atoms[0].stance.ginga_side, 'left_back');
-  assert.equal(mirrored.pose_atoms.at(-1)?.stance.id, 'rlb');
-  assert.equal(mirrored.pose_atoms.at(-1)?.stance.ginga_side, 'right_back');
+  assert.equal(mirroredEntry.stance.id, 'llb');
+  assert.equal(mirroredEntry.stance.ginga_side, 'left_back');
+  const mirroredExit = expectPresent(mirrored.pose_atoms.at(-1), 'missing mirrored exit');
+  assert.equal(mirroredExit.stance.id, 'rlb');
+  assert.equal(mirroredExit.stance.ginga_side, 'right_back');
   assert.deepEqual(mirroredArc.joints, mirrorPose(sourceArc).joints);
 });
 
@@ -219,7 +221,7 @@ test('structural universe parser supports cyclic oscillation movements', async (
     transitions: [{ id: 'c1', from: 'AU_CP2', to: 'AU_CP3' }, { id: 'c2', from: 'AU_CP3', to: 'AU_CP2' }],
   };
   const universe = parseCapoeiraUniverseJson(raw);
-  assert.equal(universe.movements[0].kind, 'cyclic_oscillation');
+  assert.equal(expectPresent(universe.movements[0], 'missing cyclic test movement').kind, 'cyclic_oscillation');
 });
 
 test('every Au pose atom has all 15 joints', async () => {

@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 
+import { Array as Arr, Option } from 'effect';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { parseCapoeiraUniverseJson, resolveMovement } from './domain/schema.js';
@@ -147,13 +148,16 @@ function parseArgs(args: string[]): CliOptions {
   let isSequencia = false;
   let movementId = '';
   let movement_refs: string[] = [];
+  const firstArg = Option.getOrUndefined(Arr.head(args));
 
-  if (args[0] === '--sequencia') {
+  if (firstArg === '--sequencia') {
     isSequencia = true;
     let i = 1;
-    while (i < args.length && !args[i].startsWith('--')) {
-      movement_refs.push(args[i]);
+    let next = Option.getOrUndefined(Arr.get(args, i));
+    while (next !== undefined && !next.startsWith('--')) {
+      movement_refs.push(next);
       i++;
+      next = Option.getOrUndefined(Arr.get(args, i));
     }
     movementId = movement_refs.join('-');
     if (movement_refs.length === 0) {
@@ -161,7 +165,7 @@ function parseArgs(args: string[]): CliOptions {
     }
     args = args.slice(i);
   } else {
-    movementId = args[0];
+    movementId = firstArg ?? '';
     if (!movementId || movementId === '--help' || movementId === '-h') {
       printHelp();
       process.exit(movementId ? 0 : 1);
@@ -179,7 +183,10 @@ function parseArgs(args: string[]): CliOptions {
   let cpOrder: CpOrder = 'source';
 
   for (let index = 0; index < args.length; index += 1) {
-    const arg = args[index];
+    const arg = Option.getOrThrowWith(
+      Arr.get(args, index),
+      () => new Error(`Missing argument at index ${index}`),
+    );
     if (arg === '--out') {
       outDir = readOptionValue(args, index, '--out');
       index += 1;
@@ -209,7 +216,7 @@ function parseArgs(args: string[]): CliOptions {
 }
 
 function readOptionValue(args: string[], index: number, option: string): string {
-  const value = args[index + 1];
+  const value = Option.getOrUndefined(Arr.get(args, index + 1));
   if (!value) {
     throw new Error(`${option} requires a value`);
   }

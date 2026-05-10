@@ -1,4 +1,5 @@
 import type { CanonicalPose, CanonicalPoseId, JointName, PoseRole, Vec2 } from '../domain/types.js';
+import { MIN_PROJECTION_SPAN, PROJECTION_PADDING_RATIO } from '../domain/numeric.js';
 
 export type ProjectedPose = {
   id: CanonicalPoseId;
@@ -15,8 +16,6 @@ export type ProjectionBox = {
   minY: number;
   maxY: number;
 };
-
-const PADDING_RATIO = 0.08;
 
 export function computeProjectionBox(poses: CanonicalPose[]): ProjectionBox {
   if (poses.length === 0) {
@@ -37,10 +36,10 @@ export function computeProjectionBox(poses: CanonicalPose[]): ProjectionBox {
     }
   }
 
-  const width = Math.max(maxX - minX, 0.001);
-  const height = Math.max(maxY - minY, 0.001);
-  const padX = width * PADDING_RATIO;
-  const padY = height * PADDING_RATIO;
+  const width = Math.max(maxX - minX, MIN_PROJECTION_SPAN);
+  const height = Math.max(maxY - minY, MIN_PROJECTION_SPAN);
+  const padX = width * PROJECTION_PADDING_RATIO;
+  const padY = height * PROJECTION_PADDING_RATIO;
 
   return {
     minX: minX - padX,

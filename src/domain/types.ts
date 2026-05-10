@@ -1,3 +1,5 @@
+import type { Brand } from '../fp/brand.js';
+
 export const JOINT_NAMES = [
   'head',
   'neck',
@@ -46,10 +48,15 @@ export type Vec2 = {
   y: number;
 };
 
-export type CanonicalPoseId = string;
-export type MovementId = string;
-export type RhythmId = string;
-export type LineageId = string;
+export type CanonicalPoseId = Brand<string, 'CanonicalPoseId'>;
+export type MovementId = Brand<string, 'MovementId'>;
+export type RhythmId = Brand<string, 'RhythmId'>;
+export type LineageId = Brand<string, 'LineageId'>;
+export type TransitionId = Brand<string, 'TransitionId'>;
+export type CheckpointOrdinal = Brand<number, 'CheckpointOrdinal'>;
+export type FrameIndex = Brand<number, 'FrameIndex'>;
+export type Degrees = Brand<number, 'Degrees'>;
+export type UnitInterval = Brand<number, 'UnitInterval'>;
 
 export type BodyPart =
   | 'head'
@@ -171,7 +178,7 @@ export type PoseInterface = {
 };
 
 export type Transition = {
-  id: string;
+  id: TransitionId;
   from: CanonicalPoseId;
   to: CanonicalPoseId;
   description?: string;
@@ -201,8 +208,8 @@ export type Transition = {
 export type MotionAnnotation =
   | { kind: 'lateral'; direction: 'left' | 'right' }
   | { kind: 'spin'; direction: 'clockwise' | 'counter_clockwise' }
-  | { kind: 'limb_arc'; limb: MotionLimb; direction: 'clockwise' | 'counter_clockwise'; arc_position?: number }
-  | { kind: 'linear'; angle_degrees: number; limb?: MotionLimb };
+  | { kind: 'limb_arc'; limb: MotionLimb; direction: 'clockwise' | 'counter_clockwise'; arc_position?: Degrees }
+  | { kind: 'linear'; angle_degrees: Degrees; limb?: MotionLimb };
 
 export type MotionLimb = 'left_leg' | 'right_leg' | 'left_arm' | 'right_arm';
 
@@ -214,7 +221,7 @@ export type MovementDescription = {
 };
 
 export type MovementCheckpointAnnotation = {
-  ordinal: number;
+  ordinal: CheckpointOrdinal;
   pose: CanonicalPoseId;
   action: MovementAction;
   required: boolean;

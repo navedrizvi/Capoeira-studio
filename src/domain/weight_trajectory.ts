@@ -1,4 +1,18 @@
+import { Option } from 'effect';
 import type { MotionAnnotation, Transition, WeightTrajectory } from './types.js';
+import { assertNever } from '../fp/exhaustive.js';
+
+type MotionRun = {
+  startIndex: number;
+  motion: MotionAnnotation;
+};
+
+type TrajectoryState = {
+  lateralSum: number;
+  spinSum: number;
+  phases: WeightTrajectory['phases'];
+  run: Option.Option<MotionRun>;
+};
 
 /**
  * Derive a movement-level weight trajectory from its compiled transitions.
@@ -16,61 +30,81 @@ export function deriveWeightTrajectory(transitions: Transition[] | undefined): W
   const empty: WeightTrajectory = { net_lateral: 'neutral', net_spin: 'none', phases: [] };
   if (!transitions || transitions.length === 0) return empty;
 
-  let lateralSum = 0;
-  let spinSum = 0;
-  const phases: WeightTrajectory['phases'] = [];
-
-  let runStart: number | null = null; // 0-based transition index at which the current run starts
-  let runMotion: MotionAnnotation | null = null;
-
-  const flushRun = (endIndex: number): void => {
-    if (runStart === null || runMotion === null) return;
-    phases.push({
-      from_ordinal: runStart + 1,
-      to_ordinal: endIndex + 2, // to-pose of transition at endIndex is CP index endIndex+1 → ordinal endIndex+2
-      motion: runMotion,
-    });
-    runStart = null;
-    runMotion = null;
+  const initialState: TrajectoryState = {
+    lateralSum: 0,
+    spinSum: 0,
+    phases: [],
+    run: Option.none(),
   };
 
-  transitions.forEach((transition, index) => {
+  const state = transitions.reduce((current, transition, index) => {
     const motion = transition.motion;
     if (!motion) {
-      flushRun(index - 1);
-      return;
+      return flushRun(current, index - 1);
     }
-    // Tally nets.
-    if (motion.kind === 'lateral') {
-      lateralSum += motion.direction === 'right' ? 1 : -1;
-    } else if (motion.kind === 'spin') {
-      spinSum += motion.direction === 'clockwise' ? 1 : -1;
+
+    const tallied = tallyMotion(current, motion);
+    if (Option.isSome(tallied.run) && motionsMatch(tallied.run.value.motion, motion)) {
+      return tallied;
     }
-    // Extend or start a run.
-    if (runMotion && motionsMatch(runMotion, motion)) {
-      // continue
-    } else {
-      flushRun(index - 1);
-      runStart = index;
-      runMotion = motion;
-    }
-  });
-  flushRun(transitions.length - 1);
+    return {
+      ...flushRun(tallied, index - 1),
+      run: Option.some({ startIndex: index, motion }),
+    };
+  }, initialState);
+
+  const finalState = flushRun(state, transitions.length - 1);
 
   return {
-    net_lateral: lateralSum > 0 ? 'right' : lateralSum < 0 ? 'left' : 'neutral',
-    net_spin: spinSum > 0 ? 'clockwise' : spinSum < 0 ? 'counter_clockwise' : 'none',
-    phases,
+    net_lateral: finalState.lateralSum > 0 ? 'right' : finalState.lateralSum < 0 ? 'left' : 'neutral',
+    net_spin: finalState.spinSum > 0 ? 'clockwise' : finalState.spinSum < 0 ? 'counter_clockwise' : 'none',
+    phases: finalState.phases,
   };
 }
 
+function flushRun(state: TrajectoryState, endIndex: number): TrajectoryState {
+  return Option.match(state.run, {
+    onNone: () => state,
+    onSome: ({ startIndex, motion }) => ({
+      ...state,
+      phases: [
+        ...state.phases,
+        {
+          from_ordinal: startIndex + 1,
+          to_ordinal: endIndex + 2, // to-pose of transition at endIndex is CP index endIndex+1 -> ordinal endIndex+2
+          motion,
+        },
+      ],
+      run: Option.none(),
+    }),
+  });
+}
+
+function tallyMotion(state: TrajectoryState, motion: MotionAnnotation): TrajectoryState {
+  if (motion.kind === 'lateral') {
+    return { ...state, lateralSum: state.lateralSum + (motion.direction === 'right' ? 1 : -1) };
+  }
+  if (motion.kind === 'spin') {
+    return { ...state, spinSum: state.spinSum + (motion.direction === 'clockwise' ? 1 : -1) };
+  }
+  return state;
+}
+
 function motionsMatch(a: MotionAnnotation, b: MotionAnnotation): boolean {
-  if (a.kind !== b.kind) return false;
-  if (a.kind === 'limb_arc' && b.kind === 'limb_arc') {
-    return a.limb === b.limb && a.direction === b.direction;
+  return motionSignature(a) === motionSignature(b);
+}
+
+function motionSignature(motion: MotionAnnotation): string {
+  switch (motion.kind) {
+    case 'lateral':
+      return `${motion.kind}:${motion.direction}`;
+    case 'spin':
+      return `${motion.kind}:${motion.direction}`;
+    case 'limb_arc':
+      return `${motion.kind}:${motion.limb}:${motion.direction}`;
+    case 'linear':
+      return `${motion.kind}:${motion.angle_degrees}:${motion.limb ?? 'body'}`;
+    default:
+      return assertNever(motion);
   }
-  if (a.kind === 'linear' && b.kind === 'linear') {
-    return a.angle_degrees === b.angle_degrees && a.limb === b.limb;
-  }
-  return (a as { direction: string }).direction === (b as { direction: string }).direction;
 }

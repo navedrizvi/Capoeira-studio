@@ -1,19 +1,19 @@
 import type { BodyPart, CanonicalPose, JointName, MotionAnnotation, MotionLimb, MovementParameters, Stance } from './types.js';
 import { flipGingaSide } from './stance.js';
 import { JOINT_NAMES } from './types.js';
+import { assertNever } from '../fp/exhaustive.js';
+import { optionalPropertyFromUndefined } from '../fp/optional.js';
 
 export function mirrorPose(pose: CanonicalPose): CanonicalPose {
-  const mirroredJoints: CanonicalPose['joints'] = {} as any;
-
-  for (const jointName of JOINT_NAMES) {
+  const mirroredJoints = Object.fromEntries(JOINT_NAMES.map((jointName) => {
     const mirroredName = getMirroredJointName(jointName);
     const originalJoint = pose.joints[jointName];
-    mirroredJoints[mirroredName] = {
+    return [mirroredName, {
       x: -originalJoint.x,
       y: originalJoint.y,
       z: originalJoint.z,
-    };
-  }
+    }];
+  })) as CanonicalPose['joints'];
 
   return {
     ...pose,
@@ -49,29 +49,33 @@ export function mirrorDirection(direction: MovementParameters['direction']): Mov
 }
 
 export function mirrorMotion(motion: MotionAnnotation): MotionAnnotation {
-  if (motion.kind === 'lateral') {
-    return { kind: 'lateral', direction: motion.direction === 'left' ? 'right' : 'left' };
+  switch (motion.kind) {
+    case 'lateral':
+      return { kind: 'lateral', direction: motion.direction === 'left' ? 'right' : 'left' };
+    case 'spin':
+      return { kind: 'spin', direction: mirrorSpinDirection(motion.direction) };
+    case 'linear': {
+      const limb = mirrorLimb(motion.limb);
+      return {
+        kind: 'linear',
+        angle_degrees: 180 - motion.angle_degrees,
+        ...optionalPropertyFromUndefined('limb', limb),
+      };
+    }
+    case 'limb_arc': {
+      const mirrored: MotionAnnotation = {
+        kind: 'limb_arc',
+        limb: mirrorLimb(motion.limb),
+        direction: mirrorSpinDirection(motion.direction),
+      };
+      if (motion.arc_position !== undefined) {
+        mirrored.arc_position = (180 - motion.arc_position + 360) % 360;
+      }
+      return mirrored;
+    }
+    default:
+      return assertNever(motion);
   }
-  if (motion.kind === 'spin') {
-    return { kind: 'spin', direction: mirrorSpinDirection(motion.direction) };
-  }
-  if (motion.kind === 'linear') {
-    return {
-      kind: 'linear',
-      angle_degrees: 180 - motion.angle_degrees,
-      limb: mirrorLimb(motion.limb),
-    };
-  }
-
-  const mirrored: MotionAnnotation = {
-    kind: 'limb_arc',
-    limb: mirrorLimb(motion.limb),
-    direction: mirrorSpinDirection(motion.direction),
-  };
-  if (motion.arc_position !== undefined) {
-    mirrored.arc_position = (180 - motion.arc_position + 360) % 360;
-  }
-  return mirrored;
 }
 
 export function mirrorLimb(limb: MotionLimb): MotionLimb;
@@ -91,7 +95,10 @@ function mirrorStance(stance: Stance): Stance {
   if (stance.id === 'llb') {
     return { id: 'rlb', ginga_side: 'right_back' };
   }
-  return { ...stance, ginga_side: flipGingaSide(stance.ginga_side) };
+  return {
+    id: stance.id,
+    ...optionalPropertyFromUndefined('ginga_side', flipGingaSide(stance.ginga_side)),
+  };
 }
 
 function mirrorSpinDirection(direction: 'clockwise' | 'counter_clockwise'): 'clockwise' | 'counter_clockwise' {
