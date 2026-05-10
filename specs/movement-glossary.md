@@ -31,13 +31,19 @@ Naming note: `step_fienta` and `step_fienta_step_forward` still render with the 
 
 ## Pending README Rows (WIP)
 
+All rows below are authored via the **Visual Pose Ingest (VPI)** pipeline —
+see `tasks.md` §Phase 2 → Visual Pose Ingest Pipeline. `Chapa` is the VPI.7
+proof-of-concept; the rest roll out under VPI.8. Do not hand-author these
+via prose-to-LLM coordinate placement; that path is deprecated for new
+kicks.
+
 | Name | Parity | Notes |
 | --- | --- | --- |
 | Martelo - front leg - land sideways | contextual | Round kick family |
 | Martelo - front leg - land back | contextual | |
 | Martelo - back leg - land sideways | contextual | |
 | Martelo - back leg - land back | contextual | |
-| Chapa | same | Side/push kick |
+| Chapa | same | Side/push kick — VPI proof of concept |
 | Armada | opposite | Spinning kick |
 | Meia Lua de Compasso - two hands | opposite | |
 | Meia Lua de Compasso - one hand | opposite | |

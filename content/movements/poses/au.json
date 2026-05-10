@@ -7,6 +7,16 @@
       "stance": {
         "id": "transient"
       },
+      "description": {
+        "body_shape": "Neutral standing preparation: both feet grounded and parallel at hip width, legs straight, torso upright; arms raised outward and upward into a wide Y shape with wrists above the head.",
+        "weight": "both_feet",
+        "facing": "forward",
+        "landmarks": [
+          "feet_parallel_hip_width",
+          "torso_upright",
+          "arms_raised_wide_Y"
+        ]
+      },
       "joints": {
         "head": {
           "x": 0,
@@ -112,6 +122,17 @@
       "stance": {
         "id": "transient"
       },
+      "description": {
+        "body_shape": "Tipped-sideways entry onto one hand: the right hand plants on the floor as the body tilts into the cartwheel line; both legs sweep overhead in a C shape while the free left arm lifts above the head, trailing the tilt.",
+        "weight": "hands",
+        "facing": "right",
+        "landmarks": [
+          "right_hand_planted",
+          "legs_arcing_overhead_C_shape",
+          "free_arm_trailing_high",
+          "body_tilted_sideways"
+        ]
+      },
       "joints": {
         "head": {
           "x": 0.22,
@@ -216,6 +237,17 @@
       "stance": {
         "id": "transient"
       },
+      "description": {
+        "body_shape": "Peak inversion: both hands planted on the floor bearing full weight, pelvis stacked above the shoulders with the torso vertical; legs open straight upward in a wide vertical straddle.",
+        "weight": "hands",
+        "facing": "inverted",
+        "landmarks": [
+          "both_hands_planted",
+          "pelvis_above_shoulders",
+          "torso_vertical_inverted",
+          "legs_wide_straddle_vertical"
+        ]
+      },
       "joints": {
         "head": {
           "x": 0,
@@ -318,6 +350,17 @@
       "role": "exit_tilt",
       "stance": {
         "id": "transient"
+      },
+      "description": {
+        "body_shape": "Tipped-sideways exit onto the other hand: the left hand catches the floor as the body rotates down out of the inversion; the legs sweep down toward the landing side while the free right arm stays lifted above the head.",
+        "weight": "hands",
+        "facing": "left",
+        "landmarks": [
+          "left_hand_planted",
+          "legs_sweeping_down_to_landing_side",
+          "free_arm_raised_high",
+          "body_tilted_sideways"
+        ]
       },
       "joints": {
         "head": {
@@ -423,6 +466,17 @@
       "stance": {
         "id": "transient"
       },
+      "description": {
+        "body_shape": "Standing recovery on the far side: both feet grounded and parallel at hip width with the body displaced laterally from the entry; torso upright with arms still extended outward and upward in a wide Y as the momentum settles.",
+        "weight": "both_feet",
+        "facing": "forward",
+        "landmarks": [
+          "feet_parallel_hip_width",
+          "torso_upright",
+          "arms_raised_wide_Y",
+          "body_shifted_to_landing_side"
+        ]
+      },
       "joints": {
         "head": {
           "x": 0.22,
@@ -527,6 +581,17 @@
       "stance": {
         "id": "transient"
       },
+      "description": {
+        "body_shape": "Peak inversion on one supporting hand: the right hand alone bears weight on the floor while the left hand lifts outward at roughly shoulder height; pelvis stacks above the supporting shoulder with legs open in a vertical straddle.",
+        "weight": "hands",
+        "facing": "inverted",
+        "landmarks": [
+          "right_hand_planted",
+          "left_hand_lifted_sideways",
+          "pelvis_above_support_shoulder",
+          "legs_wide_straddle_vertical"
+        ]
+      },
       "joints": {
         "head": {
           "x": 0,
@@ -629,6 +694,17 @@
       "role": "one_hand_exit",
       "stance": {
         "id": "transient"
+      },
+      "description": {
+        "body_shape": "One-hand exit: the same right hand that anchored the peak stays grounded as the body rotates down on the landing side; the legs sweep down and the free left arm remains lifted overhead throughout the descent.",
+        "weight": "hands",
+        "facing": "left",
+        "landmarks": [
+          "right_hand_stays_planted",
+          "legs_sweeping_down_to_landing_side",
+          "free_arm_raised_high",
+          "same_support_throughout"
+        ]
       },
       "joints": {
         "head": {
@@ -734,6 +810,17 @@
       "stance": {
         "id": "transient"
       },
+      "description": {
+        "body_shape": "No-hand aerial entry: the body tips sideways into the cartwheel arc without planting any hand; both hands and both feet lift clear of the ground with the legs beginning to sweep overhead and the free arms opening outward to commit into flight.",
+        "weight": "transient",
+        "facing": "right",
+        "landmarks": [
+          "no_hand_planted",
+          "all_limbs_airborne",
+          "legs_arcing_overhead_C_shape",
+          "body_tilted_sideways"
+        ]
+      },
       "joints": {
         "head": {
           "x": 0.22,
@@ -837,6 +924,18 @@
       "stance": {
         "id": "transient"
       },
+      "description": {
+        "body_shape": "Aerial peak inversion: the body floats fully upside-down in flight with pelvis above shoulders, legs opened into a wide vertical straddle; both hands reach outward at shoulder height and nothing touches the floor.",
+        "weight": "transient",
+        "facing": "inverted",
+        "landmarks": [
+          "fully_airborne",
+          "pelvis_above_shoulders",
+          "hands_reach_outward_shoulder_height",
+          "legs_wide_straddle_vertical",
+          "no_ground_contact"
+        ]
+      },
       "joints": {
         "head": {
           "x": 0,
@@ -938,6 +1037,17 @@
       "role": "aerial_exit",
       "stance": {
         "id": "transient"
+      },
+      "description": {
+        "body_shape": "Aerial exit: the body falls out of the inversion mid-air with all four limbs still clear of the ground; legs sweep down toward the landing side while the arms open to absorb the upcoming touchdown.",
+        "weight": "transient",
+        "facing": "left",
+        "landmarks": [
+          "all_limbs_airborne",
+          "legs_sweeping_down_to_landing_side",
+          "arms_opening_to_land",
+          "no_ground_contact"
+        ]
       },
       "joints": {
         "head": {

@@ -1,0 +1,170 @@
+[
+  {
+    "id": "GINGA_RLB",
+    "label": "Ginga (right leg back)",
+    "role": "ginga_stance",
+    "stance": "rlb"
+  },
+  {
+    "id": "GINGA_LLB",
+    "label": "Ginga (left leg back)",
+    "role": "ginga_stance",
+    "stance": "llb"
+  },
+  {
+    "id": "AU_CP2",
+    "label": "Au standing preparation",
+    "role": "start_exit",
+    "stance": "transient"
+  },
+  {
+    "id": "AU_CP3",
+    "label": "Au one-hand entry",
+    "role": "entry_tilt",
+    "stance": "transient"
+  },
+  {
+    "id": "AU_CP4",
+    "label": "Au inverted support",
+    "role": "inversion",
+    "stance": "transient"
+  },
+  {
+    "id": "AU_CP5",
+    "label": "Au one-hand exit",
+    "role": "exit_tilt",
+    "stance": "transient"
+  },
+  {
+    "id": "AU_CP6",
+    "label": "Au standing recovery",
+    "role": "step_exit",
+    "stance": "transient"
+  },
+  {
+    "id": "AU_DE_UMA_MAO_CP4",
+    "label": "Au one-hand peak",
+    "role": "one_hand_inversion",
+    "stance": "transient"
+  },
+  {
+    "id": "AU_DE_UMA_MAO_CP5",
+    "label": "Au one-hand exit",
+    "role": "one_hand_exit",
+    "stance": "transient"
+  },
+  {
+    "id": "AU_SEM_MAO_CP3",
+    "label": "Au sem mao aerial entry",
+    "role": "aerial_entry",
+    "stance": "transient"
+  },
+  {
+    "id": "AU_SEM_MAO_CP4",
+    "label": "Au sem mao aerial peak",
+    "role": "aerial_inversion",
+    "stance": "transient"
+  },
+  {
+    "id": "AU_SEM_MAO_CP5",
+    "label": "Au sem mao aerial exit",
+    "role": "aerial_exit",
+    "stance": "transient"
+  },
+  {
+    "id": "PARALELA",
+    "label": "upright parallel base",
+    "role": "step_feint",
+    "stance": "transient"
+  },
+  {
+    "id": "COCORINHA",
+    "label": "Cocorinha - squat evasion",
+    "role": "evasion",
+    "stance": "cocorinha"
+  },
+  {
+    "id": "ESQUIVA_DE_LADO",
+    "label": "Esquiva de Lado",
+    "role": "evasion",
+    "stance": "esquiva_lado"
+  },
+  {
+    "id": "STEP_FIENTA",
+    "label": "right leg step in",
+    "role": "step_feint",
+    "stance": "transient"
+  },
+  {
+    "id": "STEP_FIENTA_BACK",
+    "label": "left leg step back",
+    "role": "step_back",
+    "stance": "transient"
+  },
+  {
+    "id": "STANDING_PARALLEL_PRE_KICK",
+    "label": "right leg step in",
+    "role": "kick_prepare",
+    "stance": "transient"
+  },
+  {
+    "id": "CHAMBER_LEFT_KNEE_FORWARD",
+    "label": "Meia Lua leg lift",
+    "role": "kick_start",
+    "stance": "transient"
+  },
+  {
+    "id": "MLF_CP5",
+    "label": "Meia Lua landing",
+    "role": "kick_recovery",
+    "stance": "transient"
+  },
+  {
+    "id": "EXTENDED_LEFT_LEG_FOLLOW_THROUGH",
+    "label": "Meia Lua side extension",
+    "role": "kick_follow_through",
+    "stance": "transient"
+  },
+  {
+    "id": "CROSS_STEP_RIGHT_TO_LEFT",
+    "label": "Queixada cross step (right leg step forward)",
+    "role": "kick_prepare",
+    "stance": "transient"
+  },
+  {
+    "id": "MLF_CP4",
+    "label": "{kick} arc",
+    "role": "kick_peak",
+    "stance": "transient"
+  },
+  {
+    "id": "LINEAR_PUSH_KICK_IMPACT",
+    "label": "{kick} impact",
+    "role": "kick_start",
+    "stance": "transient"
+  },
+  {
+    "id": "LINEAR_PUSH_KICK_LANDING",
+    "label": "{kick} landing",
+    "role": "kick_recovery",
+    "stance": "transient"
+  },
+  {
+    "id": "KICK_IMPACT_HORIZONTAL_ARC",
+    "label": "Queixada impact",
+    "role": "kick_start",
+    "stance": "transient"
+  },
+  {
+    "id": "KICK_PEAK_HORIZONTAL_ARC",
+    "label": "queixada arc",
+    "role": "kick_peak",
+    "stance": "transient"
+  },
+  {
+    "id": "KICK_LOAD_OPPOSITE_HIP",
+    "label": "Queixada loading",
+    "role": "kick_start",
+    "stance": "transient"
+  }
+]

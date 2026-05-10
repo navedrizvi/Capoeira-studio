@@ -9,6 +9,7 @@
       "stance": {
         "id": "transient"
       },
+      "description": null,
       "phase": {
         "momentum": "maintaining",
         "rhythm": "Ginga middle beat — upright parallel step."
@@ -20,6 +21,17 @@
       "role": "evasion",
       "stance": {
         "id": "cocorinha"
+      },
+      "description": {
+        "body_shape": "Closed squat evasion: both feet grounded at roughly hip width, knees bent wide, hips dropped low so pelvis is close to the floor; head stays centered over the squat and both hands gather near the face in a compact guard.",
+        "weight": "both_feet",
+        "facing": "forward",
+        "landmarks": [
+          "deep_squat",
+          "knees_bent_wide",
+          "hips_dropped_low",
+          "hands_gathered_guard"
+        ]
       },
       "joints": {
         "head": {
@@ -123,6 +135,17 @@
       "role": "evasion",
       "stance": {
         "id": "esquiva_lado"
+      },
+      "description": {
+        "body_shape": "Low side evasion: both feet grounded at asymmetric depth with the torso profiled to one side, hips dropped; the head tilts off the attack line while both hands fold up into a raised guard near the face.",
+        "weight": "both_feet",
+        "facing": "left",
+        "landmarks": [
+          "deep_side_evasion",
+          "torso_profiled_sideways",
+          "head_off_line",
+          "hands_folded_high_guard"
+        ]
       },
       "joints": {
         "head": {
@@ -229,6 +252,7 @@
       "stance": {
         "id": "transient"
       },
+      "description": null,
       "phase": {
         "entrada": "Show the right-leg step-in before dropping into Esquiva de Lado.",
         "momentum": "creating",
@@ -244,6 +268,7 @@
       "stance": {
         "id": "transient"
       },
+      "description": null,
       "phase": {
         "entrada": "Step back from the forward feint into the return line.",
         "momentum": "recovering",

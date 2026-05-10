@@ -11,6 +11,18 @@
         "id": "rlb",
         "ginga_side": "right_back"
       },
+      "description": {
+        "body_shape": "Right-leg-back ginga: left foot forward on centerline, right foot planted back in depth with weight carried across both legs; hips lowered into a long crouch over the forward leg. Left arm rises across the face in high guard while the right arm sweeps low across the hip.",
+        "weight": "both_feet",
+        "facing": "forward",
+        "landmarks": [
+          "left_leg_forward",
+          "right_leg_back_deep",
+          "left_arm_high_guard",
+          "right_arm_low_sweep",
+          "low_crouch"
+        ]
+      },
       "joints": {
         "head": {
           "x": 0.05,
@@ -122,6 +134,18 @@
         "id": "llb",
         "ginga_side": "left_back"
       },
+      "description": {
+        "body_shape": "Left-leg-back ginga: right foot forward on centerline, left foot planted back in depth with weight carried across both legs; hips lowered into a long crouch over the forward leg. Right arm rises across the face in high guard while the left arm sweeps low across the hip.",
+        "weight": "both_feet",
+        "facing": "forward",
+        "landmarks": [
+          "right_leg_forward",
+          "left_leg_back_deep",
+          "right_arm_high_guard",
+          "left_arm_low_sweep",
+          "low_crouch"
+        ]
+      },
       "joints": {
         "head": {
           "x": -0.05,
@@ -231,6 +255,16 @@
       "stance": {
         "id": "transient"
       },
+      "description": {
+        "body_shape": "Neutral standing preparation: both feet grounded and parallel at hip width, legs straight, torso upright; arms raised outward and upward into a wide Y shape with wrists above the head.",
+        "weight": "both_feet",
+        "facing": "forward",
+        "landmarks": [
+          "feet_parallel_hip_width",
+          "torso_upright",
+          "arms_raised_wide_Y"
+        ]
+      },
       "joints": {
         "head": {
           "x": 0,
@@ -336,6 +370,17 @@
       "stance": {
         "id": "transient"
       },
+      "description": {
+        "body_shape": "Tipped-sideways entry onto one hand: the right hand plants on the floor as the body tilts into the cartwheel line; both legs sweep overhead in a C shape while the free left arm lifts above the head, trailing the tilt.",
+        "weight": "hands",
+        "facing": "right",
+        "landmarks": [
+          "right_hand_planted",
+          "legs_arcing_overhead_C_shape",
+          "free_arm_trailing_high",
+          "body_tilted_sideways"
+        ]
+      },
       "joints": {
         "head": {
           "x": 0.22,
@@ -440,6 +485,17 @@
       "stance": {
         "id": "transient"
       },
+      "description": {
+        "body_shape": "Peak inversion: both hands planted on the floor bearing full weight, pelvis stacked above the shoulders with the torso vertical; legs open straight upward in a wide vertical straddle.",
+        "weight": "hands",
+        "facing": "inverted",
+        "landmarks": [
+          "both_hands_planted",
+          "pelvis_above_shoulders",
+          "torso_vertical_inverted",
+          "legs_wide_straddle_vertical"
+        ]
+      },
       "joints": {
         "head": {
           "x": 0,
@@ -542,6 +598,17 @@
       "role": "exit_tilt",
       "stance": {
         "id": "transient"
+      },
+      "description": {
+        "body_shape": "Tipped-sideways exit onto the other hand: the left hand catches the floor as the body rotates down out of the inversion; the legs sweep down toward the landing side while the free right arm stays lifted above the head.",
+        "weight": "hands",
+        "facing": "left",
+        "landmarks": [
+          "left_hand_planted",
+          "legs_sweeping_down_to_landing_side",
+          "free_arm_raised_high",
+          "body_tilted_sideways"
+        ]
       },
       "joints": {
         "head": {
@@ -647,6 +714,17 @@
       "stance": {
         "id": "transient"
       },
+      "description": {
+        "body_shape": "Standing recovery on the far side: both feet grounded and parallel at hip width with the body displaced laterally from the entry; torso upright with arms still extended outward and upward in a wide Y as the momentum settles.",
+        "weight": "both_feet",
+        "facing": "forward",
+        "landmarks": [
+          "feet_parallel_hip_width",
+          "torso_upright",
+          "arms_raised_wide_Y",
+          "body_shifted_to_landing_side"
+        ]
+      },
       "joints": {
         "head": {
           "x": 0.22,
@@ -751,6 +829,17 @@
       "stance": {
         "id": "transient"
       },
+      "description": {
+        "body_shape": "Peak inversion on one supporting hand: the right hand alone bears weight on the floor while the left hand lifts outward at roughly shoulder height; pelvis stacks above the supporting shoulder with legs open in a vertical straddle.",
+        "weight": "hands",
+        "facing": "inverted",
+        "landmarks": [
+          "right_hand_planted",
+          "left_hand_lifted_sideways",
+          "pelvis_above_support_shoulder",
+          "legs_wide_straddle_vertical"
+        ]
+      },
       "joints": {
         "head": {
           "x": 0,
@@ -853,6 +942,17 @@
       "role": "one_hand_exit",
       "stance": {
         "id": "transient"
+      },
+      "description": {
+        "body_shape": "One-hand exit: the same right hand that anchored the peak stays grounded as the body rotates down on the landing side; the legs sweep down and the free left arm remains lifted overhead throughout the descent.",
+        "weight": "hands",
+        "facing": "left",
+        "landmarks": [
+          "right_hand_stays_planted",
+          "legs_sweeping_down_to_landing_side",
+          "free_arm_raised_high",
+          "same_support_throughout"
+        ]
       },
       "joints": {
         "head": {
@@ -958,6 +1058,17 @@
       "stance": {
         "id": "transient"
       },
+      "description": {
+        "body_shape": "No-hand aerial entry: the body tips sideways into the cartwheel arc without planting any hand; both hands and both feet lift clear of the ground with the legs beginning to sweep overhead and the free arms opening outward to commit into flight.",
+        "weight": "transient",
+        "facing": "right",
+        "landmarks": [
+          "no_hand_planted",
+          "all_limbs_airborne",
+          "legs_arcing_overhead_C_shape",
+          "body_tilted_sideways"
+        ]
+      },
       "joints": {
         "head": {
           "x": 0.22,
@@ -1061,6 +1172,18 @@
       "stance": {
         "id": "transient"
       },
+      "description": {
+        "body_shape": "Aerial peak inversion: the body floats fully upside-down in flight with pelvis above shoulders, legs opened into a wide vertical straddle; both hands reach outward at shoulder height and nothing touches the floor.",
+        "weight": "transient",
+        "facing": "inverted",
+        "landmarks": [
+          "fully_airborne",
+          "pelvis_above_shoulders",
+          "hands_reach_outward_shoulder_height",
+          "legs_wide_straddle_vertical",
+          "no_ground_contact"
+        ]
+      },
       "joints": {
         "head": {
           "x": 0,
@@ -1162,6 +1285,17 @@
       "role": "aerial_exit",
       "stance": {
         "id": "transient"
+      },
+      "description": {
+        "body_shape": "Aerial exit: the body falls out of the inversion mid-air with all four limbs still clear of the ground; legs sweep down toward the landing side while the arms open to absorb the upcoming touchdown.",
+        "weight": "transient",
+        "facing": "left",
+        "landmarks": [
+          "all_limbs_airborne",
+          "legs_sweeping_down_to_landing_side",
+          "arms_opening_to_land",
+          "no_ground_contact"
+        ]
       },
       "joints": {
         "head": {
@@ -1273,6 +1407,7 @@
       "stance": {
         "id": "transient"
       },
+      "description": null,
       "phase": {
         "momentum": "maintaining",
         "rhythm": "Ginga middle beat — upright parallel step."
@@ -1284,6 +1419,17 @@
       "role": "evasion",
       "stance": {
         "id": "cocorinha"
+      },
+      "description": {
+        "body_shape": "Closed squat evasion: both feet grounded at roughly hip width, knees bent wide, hips dropped low so pelvis is close to the floor; head stays centered over the squat and both hands gather near the face in a compact guard.",
+        "weight": "both_feet",
+        "facing": "forward",
+        "landmarks": [
+          "deep_squat",
+          "knees_bent_wide",
+          "hips_dropped_low",
+          "hands_gathered_guard"
+        ]
       },
       "joints": {
         "head": {
@@ -1387,6 +1533,17 @@
       "role": "evasion",
       "stance": {
         "id": "esquiva_lado"
+      },
+      "description": {
+        "body_shape": "Low side evasion: both feet grounded at asymmetric depth with the torso profiled to one side, hips dropped; the head tilts off the attack line while both hands fold up into a raised guard near the face.",
+        "weight": "both_feet",
+        "facing": "left",
+        "landmarks": [
+          "deep_side_evasion",
+          "torso_profiled_sideways",
+          "head_off_line",
+          "hands_folded_high_guard"
+        ]
       },
       "joints": {
         "head": {
@@ -1498,6 +1655,7 @@
       "stance": {
         "id": "transient"
       },
+      "description": null,
       "phase": {
         "entrada": "Show the right-leg step-in before dropping into Esquiva de Lado.",
         "momentum": "creating",
@@ -1518,6 +1676,7 @@
       "stance": {
         "id": "transient"
       },
+      "description": null,
       "phase": {
         "entrada": "Step back from the forward feint into the return line.",
         "momentum": "recovering",
@@ -1536,6 +1695,17 @@
       ],
       "stance": {
         "id": "transient"
+      },
+      "description": {
+        "body_shape": "Upright parallel base: both feet grounded at hip width, legs straight and weight balanced equally; torso vertical with arms held slightly forward in a relaxed ready guard at shoulder-to-chest height.",
+        "weight": "both_feet",
+        "facing": "forward",
+        "landmarks": [
+          "feet_parallel_hip_width",
+          "legs_straight",
+          "torso_vertical",
+          "arms_relaxed_ready_guard"
+        ]
       },
       "joints": {
         "head": {
@@ -1640,6 +1810,17 @@
       "stance": {
         "id": "transient"
       },
+      "description": {
+        "body_shape": "Single-leg chamber: right foot planted as the sole base, left leg lifted with the knee drawn high and the foot rising above knee height; torso stays upright over the support leg as the kick prepares to unfold.",
+        "weight": "right_foot",
+        "facing": "forward",
+        "landmarks": [
+          "right_leg_support",
+          "left_knee_lifted_high",
+          "left_foot_above_knee",
+          "torso_over_support_leg"
+        ]
+      },
       "joints": {
         "head": {
           "x": 0.1,
@@ -1742,6 +1923,17 @@
       "role": "kick_recovery",
       "stance": {
         "id": "transient"
+      },
+      "description": {
+        "body_shape": "Landing recovery after the circular kick: both feet planted at hip width with the kicking leg returned to the ground, torso upright and arms back at a relaxed guard; weight redistributes across both feet as the rotation settles.",
+        "weight": "both_feet",
+        "facing": "forward",
+        "landmarks": [
+          "kick_leg_landed",
+          "feet_parallel_hip_width",
+          "torso_recovered_upright",
+          "arms_relaxed_guard"
+        ]
       },
       "joints": {
         "head": {
@@ -1846,6 +2038,17 @@
       "stance": {
         "id": "transient"
       },
+      "description": {
+        "body_shape": "Circular kick follow-through: right foot stays anchored while the left leg crosses the body laterally with the knee still bent mid-arc; both hands lift outward around shoulder height to balance the spin as the kick continues past its peak.",
+        "weight": "right_foot",
+        "facing": "forward",
+        "landmarks": [
+          "right_leg_support",
+          "left_leg_crossed_lateral",
+          "knee_still_bent_mid_arc",
+          "arms_balancing_outward"
+        ]
+      },
       "joints": {
         "head": {
           "x": -0.02,
@@ -1949,6 +2152,17 @@
       "stance": {
         "id": "transient"
       },
+      "description": {
+        "body_shape": "Cross-step preparation for Queixada: right leg steps forward across the body while the left leg remains planted behind; torso twists to load the upcoming arc and both hands rise into a folded guard in front of the face.",
+        "weight": "both_feet",
+        "facing": "left",
+        "landmarks": [
+          "right_foot_crosses_forward",
+          "left_foot_base_behind",
+          "torso_twisted_loaded",
+          "hands_folded_high_guard"
+        ]
+      },
       "joints": {
         "head": {
           "x": -0.05,
@@ -2051,6 +2265,18 @@
       "role": "kick_peak",
       "stance": {
         "id": "transient"
+      },
+      "description": {
+        "body_shape": "Circular kick peak: right foot anchored while the left leg sweeps across the body at face height, nearly straight along the arc; torso leans away from the kicking leg as both arms extend outward as counterweight.",
+        "weight": "right_foot",
+        "facing": "forward",
+        "landmarks": [
+          "right_leg_support",
+          "left_leg_arcing_at_face_height",
+          "leg_nearly_straight_on_arc",
+          "torso_counterbalance_away",
+          "arms_extended_outward"
+        ]
       },
       "joints": {
         "head": {
@@ -2156,6 +2382,17 @@
       "stance": {
         "id": "transient"
       },
+      "description": {
+        "body_shape": "Linear push-kick impact moment: right foot anchored as the sole base with the left leg held in a chambered front position at the instant of contact; torso stays upright over the support leg as the kick drives outward toward the target line.",
+        "weight": "right_foot",
+        "facing": "forward",
+        "landmarks": [
+          "right_leg_support",
+          "left_knee_chambered_forward",
+          "kick_impact_moment",
+          "torso_over_support_leg"
+        ]
+      },
       "phase": {
         "momentum": "maintaining",
         "rhythm": "Impact moment."
@@ -2175,6 +2412,17 @@
       "stance": {
         "id": "transient"
       },
+      "description": {
+        "body_shape": "Linear push-kick landing: both feet return to parallel at hip width as the kicking leg retracts and re-plants; torso upright, arms back to a relaxed ready guard, weight rebalanced evenly across both feet.",
+        "weight": "both_feet",
+        "facing": "forward",
+        "landmarks": [
+          "feet_parallel_hip_width",
+          "torso_vertical",
+          "arms_relaxed_ready_guard",
+          "post_kick_recovery"
+        ]
+      },
       "phase": {
         "momentum": "recovering",
         "rhythm": "Landing."
@@ -2187,6 +2435,17 @@
       "role": "kick_start",
       "stance": {
         "id": "transient"
+      },
+      "description": {
+        "body_shape": "Horizontal-arc kick impact moment: right foot anchored while the kicking leg drives through the horizontal arc at the instant of contact; body weight stays centered over the support leg and torso remains upright as the arc extends outward.",
+        "weight": "right_foot",
+        "facing": "forward",
+        "landmarks": [
+          "right_leg_support",
+          "kicking_leg_on_horizontal_line",
+          "impact_moment_on_arc",
+          "torso_over_support_leg"
+        ]
       },
       "phase": {
         "momentum": "maintaining",
@@ -2201,6 +2460,17 @@
       "stance": {
         "id": "transient"
       },
+      "description": {
+        "body_shape": "Horizontal-arc kick peak: right foot anchored as the left leg reaches the apex of the outside-to-inside sweep; the kicking leg crosses the body at face height nearly straight along the arc, with the torso angled to counterbalance.",
+        "weight": "right_foot",
+        "facing": "forward",
+        "landmarks": [
+          "right_leg_support",
+          "left_leg_peak_arc",
+          "leg_nearly_straight_at_face_height",
+          "torso_counterbalance_away"
+        ]
+      },
       "phase": {
         "momentum": "maintaining",
         "rhythm": "Peak moment of the outside-to-inside kick."
@@ -2213,6 +2483,17 @@
       "role": "kick_start",
       "stance": {
         "id": "transient"
+      },
+      "description": {
+        "body_shape": "Queixada loading across the body: right foot anchored while the left leg winds back and across the body along the 9:30 line; torso twists over the load and the hips coil before uncoiling outward into the arc.",
+        "weight": "right_foot",
+        "facing": "forward",
+        "landmarks": [
+          "right_leg_support",
+          "left_leg_loaded_across_body",
+          "hips_coiled_9_30_line",
+          "torso_twisted_loaded"
+        ]
       },
       "phase": {
         "momentum": "maintaining",

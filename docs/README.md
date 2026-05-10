@@ -31,3 +31,7 @@ These files preserve older product, MVP, hosting, ops, and tech-stack thinking. 
 - `old-deprecated-*`
 
 When a historical doc conflicts with `../README.md` or `../specs/`, trust the live implementation docs.
+
+## Quarantined / Archived Docs
+
+The `old-deprecated-v1/v1.5/v2/v3-LLM_DO_NOT_TOUCH` folders have been moved to `../.archive/docs/` for auditing; they are excluded from agent context.

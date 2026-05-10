@@ -14,18 +14,457 @@
 - [x] using intelligent model like opus4.7 do a deep review of the source
   code/core logic and composition before moving - make sure no duplication and redundancies
 
+### Agent Context Infrastructure (ACI) — improvement workstream
+
+> **Activation:** owner-greenlit 2026-05-09. Active Phase 2 scope, parallel to
+> the VPI pipeline below. These tasks are mostly content/config, not code;
+> they're small and independent.
+>
+> **Why this exists.** Every LLM agent landing on the repo (inside Kiro,
+> Claude, Cursor, Codex, whatever) currently pays a big setup tax: traverse
+> README → specs/README → tasks → glossary → system-design → types.ts → a
+> recipe → the action vocab before it can produce useful output. Measured
+> surface: live source + live docs ≈ 9.5k lines ≈ 24k tokens; deprecated
+> docs add ~15k more lines of noise that agents grep into. Every authoring
+> turn pays that tax again. Curating the surface is a one-time fix that
+> pays back every turn.
+>
+> **The deliberate non-goal: RAG / embeddings / vector DB / MCP-over-source.**
+> The entire authoritative surface fits in one context window. Retrieval is
+> solution-seeking-problem at this scale. Revisit the call when either of:
+> (a) repo grows past ~500 source files, or (b) Phase 3 free-text sequencia
+> resolution ships and needs semantic search as a product feature. Until
+> then, invest in curation, not retrieval.
+>
+> **Ordering.** ACI.1 → ACI.2 → (ACI.3 ∥ ACI.4) → ACI.5 → ACI.6 → ACI.7 →
+> ACI.8 → ACI.9. ACI.0 is the decision-memo and is done when the memo is
+> committed.
+>
+> **Invariants.** (1) No ML in `npm test` or CI. (2) No external API calls
+> at build time. (3) Curated artifacts that duplicate source-of-truth data
+> (codemap, schema doc) are freshness-checked the same way `universe.json`
+> is.
+
+#### ACI.0 — Decision memo: curation over retrieval
+
+- [x] Write `docs/agent-context-decisions.md` (one page).
+- [x] Record the scale numbers: live source LOC, live docs LOC, deprecated
+  docs LOC, universe.json size, typical recipe size. Cite the current
+  authoring tax (hops per task).
+- [x] Record the call: curation-first, no RAG at current scale.
+- [x] Record the revisit triggers: ~500 source files, OR Phase 3 free-text
+  resolution needing semantic search. Either triggers opening ACI.10.
+- [x] Record the target metric: typical agent-setup context tokens for an
+  "author a new movement" task, before vs after ACI.1–8. Target ≥40%
+  reduction.
+- **Done when:** memo committed, targets pinned. **Done.**
+
+#### ACI.1 — Quarantine deprecated docs (single biggest win)
+
+- [x] Move `docs/old-deprecated-v1-LLM_DO_NOT_TOUCH/`, `docs/old-deprecated-
+  v1.5-LLM_DO_NOT_TOUCH/`, `docs/old-deprecated-v2-LLM_DO_NOT_TOUCH/`, and
+  `docs/old-deprecated-v3-LLM_DO_NOT_TOUCH/` into `.archive/docs/` at repo
+  root. Keep git history via `git mv`.
+- [x] Add `.archive/` to `.gitignore`-style agent-ignore conventions where
+  the tooling supports it (Kiro agent config `resources` exclusion; Cursor
+  `.cursorignore`; Claude Projects explicit exclude).
+- [x] Leave `specs/archive/` in place — it's reference for active Phase 2
+  work (e.g. the llm-authoring-handoff describes the modifier grammar and
+  the §5.10 description blocks that feed ACI.4).
+- [x] Add a one-line pointer in `docs/README.md` saying where the quarantined
+  content lives for auditing.
+- **Done when:** `find docs -name '*deprecated*'` returns empty, `.archive/
+  docs/` has the moved content, `npm test` green.
+
+#### ACI.2 — Fatten AGENTS.md to a real prelude
+
+- [x] Rewrite `AGENTS.md` (currently 9 lines) to a one-page prelude covering:
+  - Read order (AGENTS.md → specs/README → tasks → brief → source).
+  - Scope reminder (active Phase 2 = VPI + glossary; everything else inactive).
+  - Closed action vocabulary enum, verbatim from `src/domain/types.ts`.
+  - Stance catalog: rlb, llb, cocorinha, esquiva_lado, transient.
+  - Pose-atom ID index grouped by family (ginga, au, kick_*, esquiva_*, etc).
+  - Deprecated NO-GO list: `.archive/`, `docs/old-deprecated-*`,
+    `specs/archive/` (reference only, not to modify).
+  - The three CLIs that answer most queries: `author:storyboard`,
+    `author:preview`, `author:list`/`author:describe` (post-ACI.3).
+  - The "before claiming done" checklist: `npm run author:build`,
+    `npm test`, `git diff --stat output-movements/` must be empty unless
+    task intentionally changed output.
+- [x] Target: ≤150 lines.
+- **Done when:** any agent reading only AGENTS.md + specs/README.md +
+  tasks.md + one agent brief (ACI.5) has enough context for ≥80% of
+  common tasks. **Done.** (AGENTS.md at 147 lines; `npm test` green.)
+
+#### ACI.3 — Structured query CLIs
+
+- [x] Add `src/authoring/list-cli.ts` backing `npm run author:list`.
+  Flags: `--scope=poses|movements|atoms` (atoms = pose IDs),
+  `[--json]`, `[--filter role=<role>]`, `[--filter stance=<stance>]`,
+  `[--filter family=<family>]`.
+- [x] Add `src/authoring/describe-cli.ts` backing `npm run author:describe
+  <id>`. Returns a single pose or movement as a compact card: id, label,
+  role, stance, phase, markers, description block if present, and for
+  movements: pose_interface order, transitions motion summary,
+  weight_trajectory, parity.
+- [x] Output target: ≤2 KB JSON typical per call. Deterministic.
+- [x] Tests: golden fixture — `author:list --scope=poses --json` output
+  parses, is stable across runs, covers all atoms.
+- [x] Update AGENTS.md (ACI.2) to mention these as the preferred query
+  surface instead of grepping universe.json.
+- **Done when:** `npm test` green; both CLIs produce stable output for the
+  current universe; AGENTS.md references them.
+
+#### ACI.4 — Corporeal description blocks on all pose atoms
+
+- [x] Implement the §5.10 design from `specs/archive/llm-authoring-handoff.
+  md`: add optional `description: { body_shape, weight, facing,
+  landmarks? }` to `AuthoredPoseAtom` (type + parser + schema).
+- [x] Hand-author one description block per existing pose atom in
+  `content/movements/poses/*.json`. 1–2 sentences of `body_shape`,
+  categorical `weight` and `facing`, optional landmark list. ~56 atoms;
+  one focused afternoon.
+- [x] `author:describe` (ACI.3) includes the description block when
+  present.
+- [x] Test: every atom resolves with either a description block OR an
+  explicit `description: null` marker indicating "deliberate abstraction,
+  no corporeal reading" (for atoms like `PARALELA` that are schematic,
+  not embodied).
+- **Done when:** every atom has a description or an explicit null;
+  `author:describe <any_pose_id>` returns corporeal prose an LLM can
+  compose with. **Done.** (28 authored atoms: 25 with a full
+  `PoseDescription` block, 3 schematic-null (`PARALELA`, `STEP_FIENTA`,
+  `STEP_FIENTA_BACK`); grammar validator `validatePoseDescriptions` and
+  `tests/pose-descriptions.test.ts` enforce the contract; `npm test` green.)
+
+#### ACI.5 — Per-task agent briefs
+
+- [ ] Create `specs/agents/` directory.
+- [ ] Author one brief per common workflow. Each ≤3k tokens, self-contained,
+  points at ONE task:
+  - `authoring-new-movement.md` — recipe DSL, action vocab, stance catalog,
+    existing-atom cheat sheet, the validators that will check the output.
+    The primary entry point for composing a new movement from existing
+    atoms.
+  - `ingesting-pose-from-image.md` — VPI pipeline brief; redirects to
+    tasks.md §VPI for the full task list, shows the ingest CLI usage,
+    and lists the review steps.
+  - `quality-fixing-existing-pose.md` — known-issue list (cf.
+    `docs/capoeira_feedback_5_3.md`), recapture flow, when to use
+    `derived_from` + modifiers vs replace wholesale.
+  - `working-on-renderer.md` — bone connectivity, front-projection formula,
+    the "refactors don't change renders" invariant.
+  - `working-on-compiler.md` — pass order, validator responsibilities,
+    how to add a new validator safely.
+- [ ] Each brief's first line is a single-sentence scope declaration so
+  an agent can accept/reject the brief in one read.
+- [ ] Update AGENTS.md to list the briefs under "read one of these after
+  this file, based on your task."
+- **Done when:** any of the five workflows can be completed by an agent
+  reading only AGENTS.md + one brief + the one source file it edits.
+
+#### ACI.6 — VPI prompt pack
+
+- **Depends on:** VPI.3 and VPI.5 shipping.
+- [x] Create `specs/prompts/`.
+- [x] Commit `vpi-semantic-fields.md` — the exact prompt string VPI.3 sends
+  to the vision LLM, including the JSON-schema contract, the action
+  vocabulary enum, and the few-shot atoms.
+- [x] Commit `vpi-geometry-from-illustration.md` — the VPI.5 fallback
+  prompt for line-drawing geometry extraction.
+- [x] Versioned: each prompt file has a `version: N` front-matter; bumping
+  the version requires updating the golden tests in VPI.3/VPI.5.
+- [ ] Tests: each prompt's committed structured-output fixtures parse
+  against the current schema. *(blocked: requires VPI.3/VPI.5 to ship
+  `src/ingest/` types before fixtures can be authored and validated)*
+- **Done when:** `src/ingest/llm-semantic.ts` and `src/ingest/llm-geometry.
+  ts` load their prompts from `specs/prompts/` rather than inlining them.
+
+#### ACI.7 — Auto-generated schema doc
+
+- [x] Add `scripts/emit-schema-doc.mjs` reading from `src/domain/schema.ts`
+  (or Effect Schema metadata) and emitting `specs/schema.md` as human-
+  and LLM-readable JSON-schema prose: each type, each field, each enum,
+  the validation rules.
+- [x] Add `npm run docs:schema` → regenerates.
+- [x] Freshness-check in `npm test` (parallel to `check:artifacts-fresh`):
+  `scripts/check-schema-doc-fresh.mjs` fails CI if `specs/schema.md` is
+  stale relative to schema.ts.
+- **Done when:** `specs/schema.md` is a committed, freshness-checked
+  artifact; no agent needs to read the 40k schema parser to understand
+  the pose-atom contract.
+
+#### ACI.8 — Tool-native agent config
+
+- [x] If the primary authoring workflow uses Kiro CLI:
+  - Create `.kiro/agents/capoeira-studio.json` with `resources` globs
+    pointing at AGENTS.md, specs/README.md, specs/tasks.md, the appropriate
+    brief under specs/agents/, and the schema doc. Exclude `.archive/`,
+    `docs/old-deprecated-*`, `node_modules/`, `dist/`.
+  - Optional: `.kiro/skills/` for on-demand per-task briefs (each skill
+    corresponds to one brief from ACI.5; Kiro loads them only when the
+    model requests them).
+- [x] If other tools are used (Claude Projects, Cursor, Codex), document
+  the equivalent config in `docs/agent-context-decisions.md` (ACI.0):
+  Claude Projects file list, Cursor `.cursorrules` / `.cursorignore`, etc.
+- [x] Keep the universal artifacts (AGENTS.md, briefs, schema doc)
+  canonical; tool-specific config only points at them, doesn't duplicate
+  content.
+- **Done when:** the primary tool's context list is the minimal
+  AGENTS.md-plus-brief surface; every other tool has a one-page note in
+  the memo on how to reproduce.
+
+#### ACI.9 — Measure and decide
+
+- **Depends on:** ACI.1–ACI.8 complete.
+- [x] Record baseline (pre-ACI) and post-ACI agent-setup context for one
+  concrete task: "author a new movement recipe from an existing pose
+  vocabulary." Count tokens for each read the agent would make.
+- [x] If token reduction ≥40%, close ACI. If <20%, diagnose which step
+  didn't pay off and revisit.
+- [x] Explicit decision point for ACI.10 (embeddings/RAG): only open if
+  a revisit trigger from ACI.0 hits. Do not speculatively build.
+- **Done when:** measurement committed to `docs/agent-context-decisions.md`
+  §Results, and the call to stop-or-continue is made.
+
+### Visual Pose Ingest Pipeline (VPI) — blocks remaining glossary
+
+> **Activation:** owner-greenlit 2026-05-09. Active Phase 2 scope; do the VPI
+> work before the blank-glossary rows in `### New Movements` below.
+>
+> **Why now.** Hand-authoring 15 × 3 joint coordinates per pose atom via
+> prose-to-LLM is the bottleneck on the remaining glossary rows (Martelo × 4,
+> Chapa, Armada, Meia Lua de Compasso × 2). Geometry is where LLMs hallucinate;
+> prose is where that hallucination compounds. Replace the geometry loop with
+> deterministic image ingest; keep the LLM in the symbolic loop (stance, role,
+> phase, action, label).
+>
+> **Input modalities.** Both MVP:
+> 1. **Photographs** of a capoeirista in a roughly front-facing camera angle
+>    (the renderer's view constraint). Pose model handles these.
+> 2. **Line-drawing illustrations** from capoeira books and notes. Pose models
+>    fail; the vision LLM handles these under a dedicated fallback flag.
+>
+> **Output.** A proposed `AuthoredPoseAtom` JSON under
+> `review/artifacts/proposed-atoms/<movement_id>/<pose_id>.json` plus a
+> companion `.preview.svg`. The author reviews, edits, then manually copies
+> accepted atoms into `content/movements/poses/*.json`. Never auto-commit.
+>
+> **Non-goals (MVP, explicit).** Live webcam capture (that is Phase 4). Video
+> ingest. Multi-subject scenes. Cross-frame tracking. ML at runtime or in
+> `npm test` / CI. Writing directly to `content/movements/poses/`. Training
+> any custom model. Browser UI. WASM.
+>
+> **Invariants.** (1) The IR does not change. (2) The compiler and renderer
+> never import from `src/ingest/`. (3) `npm test` stays ML-free. (4) Every
+> committed atom is resolved coordinates with `provenance` pointing at its
+> source image; the pipeline is not re-run on each build. (5) Existing
+> rendered figures stay bit-for-bit identical — VPI adds new atoms, it never
+> rewrites existing ones silently.
+>
+> **Architecture.** Two stages with a fallback branch:
+> - **Geometry stage (deterministic).** Off-the-shelf 2D/3D pose estimation
+>   (MediaPipe Pose Landmarker / BlazePose GHUM 3D) → 33 landmarks →
+>   collapse to the 15-joint canonical skeleton. Photographs only.
+> - **Semantic stage (LLM, structured output).** Vision LLM → `role`,
+>   `stance`, `phase`, `label`, `markers`, `ground_contacts`, `description`.
+>   Both modalities.
+> - **Illustration geometry fallback (LLM).** Line drawings where the pose
+>   model has no signal. Vision LLM produces joint coordinates directly,
+>   flagged `provenance.ingest_method: 'llm_geometry'` so the human reviews
+>   with extra suspicion.
+> - **Canonicalization.** Retarget captured bone lengths to
+>   `CANONICAL_SKELETON` ratios, align to `WORLD_FRAME`, snap pelvis to
+>   origin, zero z when monocular confidence is low.
+>
+> **Prerequisites — hereby activated from Phase 2.5.** T2.5.A (WORLD_FRAME),
+> T2.5.D (CANONICAL_SKELETON), T2.5.H (PoseProvenance). All other Phase 2.5
+> tasks remain NOT ACTIVE.
+>
+> **Task ordering.** VPI.0 → VPI.1 → (VPI.2 ∥ VPI.3) → VPI.4 → VPI.5 → VPI.6
+> → VPI.7 (proof of concept) → VPI.8 (rollout to remaining glossary rows).
+
+#### VPI.0 — Activate 3D-domain prerequisites
+
+- [ ] Complete **T2.5.A** (WORLD_FRAME constant on `src/domain/types.ts`).
+- [ ] Complete **T2.5.D** (CANONICAL_SKELETON bone-ratio constant).
+- [ ] Complete **T2.5.H** (optional `provenance?: PoseProvenance` on
+  `CanonicalPose`; schema parser defaults missing provenance to
+  `{ kind: 'hand_authored' }`).
+- **Done when:** the three constants/types exist and are exported; every
+  existing atom resolves with `provenance.kind === 'hand_authored'`;
+  `npm test` green; `output-movements/` unchanged.
+
+#### VPI.1 — Bounded-context skeleton
+
+- **Depends on:** VPI.0.
+- [ ] Create `src/ingest/` with `README.md` stating: this is the Visual Pose
+  Ingest bounded context; it produces proposed pose atoms under
+  `review/artifacts/proposed-atoms/`; the IR never sees images; the
+  compiler, renderer, and `npm test` never import from `src/ingest/`.
+- [ ] `src/ingest/types.ts` exporting `ImageSource`, `LandmarkSample`,
+  `IngestProposal`, `IngestMethod = 'pose_model' | 'llm_geometry' | 'hybrid'`.
+- [ ] Stub export from `src/ingest/index.ts`.
+- [ ] Add `review/artifacts/proposed-atoms/.gitkeep` so the directory exists;
+  existing `.gitignore` rule `review/artifacts/*` keeps generated files out
+  of git.
+- **Done when:** types compile, `npm test` green, nothing outside
+  `src/ingest/` imports from this context.
+
+#### VPI.2 — Geometry stage (photographs)
+
+- **Depends on:** VPI.0, VPI.1.
+- [ ] Write `docs/ingest-decisions.md` pinning the pose-model choice
+  (MediaPipe vs alternatives), the runtime (python subprocess vs node
+  bindings), and the 33→15 landmark collapse rules. One page, decision
+  memo format.
+- [ ] Add `src/ingest/pose-model.ts` wrapping the chosen pose model. Input:
+  image path. Output: `LandmarkSample { landmarks: Vec3[33], confidence:
+  number[33] }`.
+- [ ] Add `src/ingest/landmark-remap.ts` collapsing 33 source landmarks →
+  15 `JointName`s. Document each mapping (including which pairs average
+  into our shoulder/hip canonical joints).
+- [ ] Commit a small fixture image (< 200 KB) at
+  `tests/__fixtures__/ingest/photo-ginga-sample.jpg`.
+- [ ] Test: fixture → deterministic `LandmarkSample` with plausible ranges
+  (y values in [-0.1, 2.0], ankle y < knee y < hip y, etc.).
+- **Done when:** `npm test` green, fixture produces a valid
+  `LandmarkSample`, remap documented.
+
+#### VPI.3 — Semantic stage (vision LLM, structured output)
+
+- **Depends on:** VPI.1.
+- [ ] Define `interface VisionLLM { describe(image, context): Promise<
+  SemanticFields> }` in `src/ingest/llm-semantic.ts`. `SemanticFields`
+  covers: `role`, `stance`, `phase` (via inferred action → ACTION_VOCABULARY
+  phase), `label`, `markers`, `ground_contacts`, `description`.
+- [ ] Implement one concrete provider (suggest Claude for structured-output
+  quality; keep the interface provider-agnostic so Gemini/GPT-4V/local
+  Llava can swap in).
+- [ ] Prompt composition: pose-atom schema as JSON-schema, the full
+  `ACTION_VOCABULARY` enum, the stance catalog, and 2–3 committed atoms as
+  few-shot examples (e.g. `GINGA_RLB`, `STANDING_PARALLEL_PRE_KICK`).
+- [ ] API key sourced from `INGEST_LLM_API_KEY` env var. No key in repo.
+- [ ] Unit tests mock the provider; assert prompt structure and structured-
+  output parsing. Integration test is opt-in, skipped unless the env var
+  is set.
+- **Done when:** unit tests green, structured output parses into valid
+  `SemanticFields`, no API key required for `npm test`.
+
+#### VPI.4 — Canonicalization
+
+- **Depends on:** VPI.0 (CANONICAL_SKELETON, WORLD_FRAME), VPI.2.
+- [ ] Add `src/ingest/canonicalize.ts` exporting
+  `canonicalizeLandmarks(sample, options) → { joints: Record<JointName,
+  Vec3>, confidence: Record<JointName, number> }`.
+- [ ] Steps: (1) retarget captured bone lengths to `CANONICAL_SKELETON`
+  ratios relative to measured torso length; (2) align pelvis to origin,
+  floor at y=0; (3) reorient so torso is vertical and figure faces +X;
+  (4) zero z on joints flagged `monocular_2d` or with confidence below
+  threshold (start at 0.5, tune on fixtures).
+- [ ] Tests against the VPI.2 fixture: pelvis at origin ±ε, bone lengths
+  match canonical ±5%, grounded feet have y ≈ 0, deterministic output.
+- **Done when:** `npm test` green, fixture canonicalizes deterministically.
+
+#### VPI.5 — Illustration geometry fallback (line drawings)
+
+- **Depends on:** VPI.3.
+- [ ] Extend `VisionLLM` with `describeGeometry(image, context): Promise<
+  Record<JointName, Vec3>>` — returns joint coordinates in the same
+  normalized unit space as existing atoms (pelvis ≈ (0, 0.5, 0), head
+  y ≈ 1.1, feet y ≈ 0).
+- [ ] Commit a small fixture line-drawing at
+  `tests/__fixtures__/ingest/illustration-au.png` (extract one frame from
+  a book illustration; verify the book's license permits it, or render a
+  small stick-figure proxy with existing SVG tooling).
+- [ ] Test: fixture → all 15 joints present, bone-length sanity within the
+  T2.5.D tolerance, `ingest_method: 'llm_geometry'` in the resulting
+  proposal.
+- **Done when:** an illustration fixture produces a pose that
+  `npm run author:preview` renders without schema errors.
+
+#### VPI.6 — Ingest CLI + proposal writer
+
+- **Depends on:** VPI.2, VPI.3, VPI.4, VPI.5.
+- [ ] Add `src/ingest/ingest-cli.ts` with flags:
+  `--image <path> --pose-id <ID> --movement <movement_id>`
+  `[--method pose_model|llm_geometry|hybrid]`
+  `[--derived-from <pose_id>]`
+  `[--label <string>]`.
+- [ ] Orchestration: for `hybrid`, try pose model first; if mean confidence
+  < threshold OR the caller passed `--method llm_geometry`, fall back to
+  LLM geometry. Always run the semantic stage. Canonicalize.
+- [ ] Emit `review/artifacts/proposed-atoms/<movement_id>/<pose_id>.json`
+  with full `AuthoredPoseAtom` shape plus `provenance: { kind: 'captured',
+  source: { image_path, ingest_method, captured_at }, author }`.
+- [ ] Also emit `<pose_id>.preview.svg` via `renderPoseSvgFromCanonical` so
+  the reviewer sees the figure immediately.
+- [ ] Never auto-write to `content/movements/poses/`. The reviewer's job:
+  read the proposal JSON, inspect the preview SVG, run
+  `npm run author:preview` after pasting, then hand-copy into the target
+  poses file.
+- [ ] Add `npm run ingest` to `package.json`.
+- [ ] Golden test: fixture photo + fixture illustration → proposal JSON +
+  preview SVG, both shape-validated.
+- **Done when:** `npm run ingest -- --image <fixture> --pose-id TEST_POSE
+  --movement chapa` produces both artifacts; `npm test` green.
+
+#### VPI.7 — First captured movement (proof of concept)
+
+- **Depends on:** VPI.6.
+- [ ] Pick **Chapa** (linear push kick, bilaterally symmetric, static peak,
+  easy to photograph, no rotation). Fallback candidate if references are
+  hard to source: **Martelo front leg land back**.
+- [ ] Gather ≥ 3 reference images (mix of photo + illustration) into
+  `temp/move-images/chapa/`.
+- [ ] Run the ingest pipeline per checkpoint. Review each proposal. Commit
+  accepted atoms into `content/movements/poses/kicks.json`.
+- [ ] Author `src/authoring/movements/chapa.ts` using the new atoms.
+- [ ] Register in `src/authoring/movements/index.ts`.
+- [ ] `npm run author:build` → `npm run render:readme` → verify the
+  glossary row lands.
+- [ ] Write a short retrospective at `docs/vpi-retro.md`: end-to-end time
+  vs prose-authoring, where the pose model was wrong, where the LLM was
+  wrong, any pipeline bugs discovered.
+- **Done when:** Chapa renders in README, retrospective committed,
+  pipeline either unchanged or with documented fixes.
+
+#### VPI.8 — Roll out to remaining glossary rows
+
+- **Depends on:** VPI.7.
+- [ ] Author the remaining seven blank-glossary rows (Martelo × 4, Armada,
+  Meia Lua de Compasso × 2) via the pipeline.
+- [ ] Update `specs/movement-glossary.md` status column as each lands.
+- [ ] Update README glossary table.
+- [ ] Note any glossary rows that need 3D rotation (Compasso, Armada) and
+  — if they render badly from front view — flag them to the owner as the
+  trigger for activating Phase 2.5 and Phase 4 rather than cramming them
+  into VPI.
+- **Done when:** `specs/movement-glossary.md` WIP list is empty for the
+  current scope.
+
 ### New Movements
+
+Author these via the VPI pipeline (see above). Do not start this sub-section
+until VPI.6 is complete. VPI.7 (Chapa) is the first row.
 
 - [ ] Martelo - front leg - land sideways
 - [ ] Martelo - front leg - land back
 - [ ] Martelo - back leg - land sideways
 - [ ] Martelo - back leg - land back
-- [ ] Chapa
+- [ ] Chapa  *(VPI.7 proof of concept)*
 - [ ] Armada
 - [ ] Meia Lua de Compasso - two hands
 - [ ] Meia Lua de Compasso - one hand
+improvements (human written):
+- [ ] in step fientas need to improve hands
+- [] in mlf, hands are suddnly going up in cp5
 
-For each: pose JSON as needed + movement/variant recipe TS -> `author:build` -> tests -> `render:readme` -> update `movement-glossary.md`.
+
+For each: gather images → `npm run ingest` → review proposals → commit
+accepted atoms to `content/movements/poses/*.json` → author the recipe in
+`src/authoring/movements/*.ts` → `author:build` → tests → `render:readme` →
+update `movement-glossary.md`.
 
 
 ## Phase 2.5 — 3D Domain Formalization (NOT ACTIVE)

@@ -32,6 +32,19 @@ export type PoseDescription = {
   landmarks?: string[];
 };
 
+/**
+ * Corporeal description on an authored pose atom.
+ *
+ * Always authored explicitly — every atom must declare either a
+ * {@link PoseDescription} block or the literal `null` value. A missing
+ * field is treated as an authoring error by the grammar validator.
+ *
+ * `null` is the "deliberate abstraction" marker: the pose is a schematic
+ * label (e.g. `PARALELA`, `STEP_FIENTA`) that derives its geometry from a
+ * parent and carries no distinct corporeal reading of its own.
+ */
+export type PoseDescriptionField = PoseDescription | null;
+
 export type PoseModifier =
   | { op: 'translate_joint'; joint: JointName; delta: Partial<Vec3> }
   | { op: 'rotate_limb'; root: JointName; tip: JointName; degrees: number; axis: 'x' | 'y' | 'z' }
@@ -41,7 +54,7 @@ export type PoseModifier =
 export type AuthoredPoseAtom =
   & Pick<CanonicalPose, 'id' | 'label' | 'role' | 'stance' | 'phase'>
   & Partial<Pick<CanonicalPose, 'derived_from' | 'joints' | 'body' | 'angles' | 'markers' | 'suppress_panel_motion'>>
-  & { modifiers?: PoseModifier[]; validation_exceptions?: ValidationException[]; description?: PoseDescription };
+  & { modifiers?: PoseModifier[]; validation_exceptions?: ValidationException[]; description?: PoseDescriptionField };
 
 export type PoseAtomsFile = {
   pose_atoms: AuthoredPoseAtom[];

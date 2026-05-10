@@ -8,6 +8,17 @@
       "stance": {
         "id": "transient"
       },
+      "description": {
+        "body_shape": "Upright parallel base: both feet grounded at hip width, legs straight and weight balanced equally; torso vertical with arms held slightly forward in a relaxed ready guard at shoulder-to-chest height.",
+        "weight": "both_feet",
+        "facing": "forward",
+        "landmarks": [
+          "feet_parallel_hip_width",
+          "legs_straight",
+          "torso_vertical",
+          "arms_relaxed_ready_guard"
+        ]
+      },
       "joints": {
         "head": {
           "x": 0,
@@ -110,6 +121,17 @@
       "role": "kick_start",
       "stance": {
         "id": "transient"
+      },
+      "description": {
+        "body_shape": "Single-leg chamber: right foot planted as the sole base, left leg lifted with the knee drawn high and the foot rising above knee height; torso stays upright over the support leg as the kick prepares to unfold.",
+        "weight": "right_foot",
+        "facing": "forward",
+        "landmarks": [
+          "right_leg_support",
+          "left_knee_lifted_high",
+          "left_foot_above_knee",
+          "torso_over_support_leg"
+        ]
       },
       "joints": {
         "head": {
@@ -214,6 +236,17 @@
       "stance": {
         "id": "transient"
       },
+      "description": {
+        "body_shape": "Landing recovery after the circular kick: both feet planted at hip width with the kicking leg returned to the ground, torso upright and arms back at a relaxed guard; weight redistributes across both feet as the rotation settles.",
+        "weight": "both_feet",
+        "facing": "forward",
+        "landmarks": [
+          "kick_leg_landed",
+          "feet_parallel_hip_width",
+          "torso_recovered_upright",
+          "arms_relaxed_guard"
+        ]
+      },
       "joints": {
         "head": {
           "x": 0,
@@ -316,6 +349,17 @@
       "role": "kick_follow_through",
       "stance": {
         "id": "transient"
+      },
+      "description": {
+        "body_shape": "Circular kick follow-through: right foot stays anchored while the left leg crosses the body laterally with the knee still bent mid-arc; both hands lift outward around shoulder height to balance the spin as the kick continues past its peak.",
+        "weight": "right_foot",
+        "facing": "forward",
+        "landmarks": [
+          "right_leg_support",
+          "left_leg_crossed_lateral",
+          "knee_still_bent_mid_arc",
+          "arms_balancing_outward"
+        ]
       },
       "joints": {
         "head": {
@@ -420,6 +464,17 @@
       "stance": {
         "id": "transient"
       },
+      "description": {
+        "body_shape": "Cross-step preparation for Queixada: right leg steps forward across the body while the left leg remains planted behind; torso twists to load the upcoming arc and both hands rise into a folded guard in front of the face.",
+        "weight": "both_feet",
+        "facing": "left",
+        "landmarks": [
+          "right_foot_crosses_forward",
+          "left_foot_base_behind",
+          "torso_twisted_loaded",
+          "hands_folded_high_guard"
+        ]
+      },
       "joints": {
         "head": {
           "x": -0.05,
@@ -522,6 +577,18 @@
       "role": "kick_peak",
       "stance": {
         "id": "transient"
+      },
+      "description": {
+        "body_shape": "Circular kick peak: right foot anchored while the left leg sweeps across the body at face height, nearly straight along the arc; torso leans away from the kicking leg as both arms extend outward as counterweight.",
+        "weight": "right_foot",
+        "facing": "forward",
+        "landmarks": [
+          "right_leg_support",
+          "left_leg_arcing_at_face_height",
+          "leg_nearly_straight_on_arc",
+          "torso_counterbalance_away",
+          "arms_extended_outward"
+        ]
       },
       "joints": {
         "head": {
@@ -627,6 +694,17 @@
       "stance": {
         "id": "transient"
       },
+      "description": {
+        "body_shape": "Linear push-kick impact moment: right foot anchored as the sole base with the left leg held in a chambered front position at the instant of contact; torso stays upright over the support leg as the kick drives outward toward the target line.",
+        "weight": "right_foot",
+        "facing": "forward",
+        "landmarks": [
+          "right_leg_support",
+          "left_knee_chambered_forward",
+          "kick_impact_moment",
+          "torso_over_support_leg"
+        ]
+      },
       "phase": {
         "momentum": "maintaining",
         "rhythm": "Impact moment."
@@ -641,6 +719,17 @@
       "stance": {
         "id": "transient"
       },
+      "description": {
+        "body_shape": "Linear push-kick landing: both feet return to parallel at hip width as the kicking leg retracts and re-plants; torso upright, arms back to a relaxed ready guard, weight rebalanced evenly across both feet.",
+        "weight": "both_feet",
+        "facing": "forward",
+        "landmarks": [
+          "feet_parallel_hip_width",
+          "torso_vertical",
+          "arms_relaxed_ready_guard",
+          "post_kick_recovery"
+        ]
+      },
       "phase": {
         "momentum": "recovering",
         "rhythm": "Landing."
@@ -653,6 +742,17 @@
       "role": "kick_start",
       "stance": {
         "id": "transient"
+      },
+      "description": {
+        "body_shape": "Horizontal-arc kick impact moment: right foot anchored while the kicking leg drives through the horizontal arc at the instant of contact; body weight stays centered over the support leg and torso remains upright as the arc extends outward.",
+        "weight": "right_foot",
+        "facing": "forward",
+        "landmarks": [
+          "right_leg_support",
+          "kicking_leg_on_horizontal_line",
+          "impact_moment_on_arc",
+          "torso_over_support_leg"
+        ]
       },
       "phase": {
         "momentum": "maintaining",
@@ -667,6 +767,17 @@
       "stance": {
         "id": "transient"
       },
+      "description": {
+        "body_shape": "Horizontal-arc kick peak: right foot anchored as the left leg reaches the apex of the outside-to-inside sweep; the kicking leg crosses the body at face height nearly straight along the arc, with the torso angled to counterbalance.",
+        "weight": "right_foot",
+        "facing": "forward",
+        "landmarks": [
+          "right_leg_support",
+          "left_leg_peak_arc",
+          "leg_nearly_straight_at_face_height",
+          "torso_counterbalance_away"
+        ]
+      },
       "phase": {
         "momentum": "maintaining",
         "rhythm": "Peak moment of the outside-to-inside kick."
@@ -679,6 +790,17 @@
       "role": "kick_start",
       "stance": {
         "id": "transient"
+      },
+      "description": {
+        "body_shape": "Queixada loading across the body: right foot anchored while the left leg winds back and across the body along the 9:30 line; torso twists over the load and the hips coil before uncoiling outward into the arc.",
+        "weight": "right_foot",
+        "facing": "forward",
+        "landmarks": [
+          "right_leg_support",
+          "left_leg_loaded_across_body",
+          "hips_coiled_9_30_line",
+          "torso_twisted_loaded"
+        ]
       },
       "phase": {
         "momentum": "maintaining",

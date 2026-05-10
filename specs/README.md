@@ -20,9 +20,25 @@ Forward-looking design (read before Phase 2.5, Phase 4, or Phase 5 work — NOT 
 
 ## Scope
 
-**Phase 2 is active:** complete the blank README glossary rows (see `tasks.md`). Don't expand into Phase 3 browser work, animation, ML, parser, database, or anything not in the explicit glossary list.
+**Phase 2 is active.** Three workstreams, runnable in parallel for (0) and (1):
 
-**Phase 2.5 (3D Domain Formalization), Phase 4 (Kinesthetic Authoring), and Phase 5 (Rust/WASM Domain Kernel Exploration) are planned but NOT active.** They exist in `tasks.md` so we don't lose the design context. Do not start them without owner greenlight. If you're a quick agent landing in the repo, work Phase 2 only.
+0. **Agent Context Infrastructure (ACI)** — curate the repo surface so
+   agents stop paying a setup tax every turn. Non-goal: RAG/embeddings
+   (overkill at this scale). See `tasks.md` §Phase 2 → Agent Context
+   Infrastructure.
+1. **Visual Pose Ingest (VPI) pipeline** — authoring-time image-to-pose
+   ingest under `src/ingest/`. Unblocks the remaining blank glossary rows.
+   See `tasks.md` §Phase 2 → Visual Pose Ingest Pipeline.
+2. **Blank README glossary rows** — authored via VPI once VPI.6 is
+   complete. See `tasks.md` §Phase 2 → New Movements.
+
+**ML is allowed only in VPI authoring-time tooling** (`src/ingest/`). The IR
+(`content/movements/universe.json`), the compiler, the renderer, the CLI,
+and `npm test` stay ML-free and deterministic. Don't expand into Phase 3
+browser work, animation, parser, database, or anything not in the explicit
+glossary list.
+
+**Phase 2.5 (3D Domain Formalization), Phase 4 (Kinesthetic Authoring), and Phase 5 (Rust/WASM Domain Kernel Exploration) are planned but NOT active.** They exist in `tasks.md` so we don't lose the design context. Do not start them without owner greenlight. VPI activates T2.5.A, T2.5.D, and T2.5.H as prerequisites; all other Phase 2.5 tasks remain inactive. If you're a quick agent landing in the repo, work Phase 2 (ACI/VPI/glossary) only.
 
 ## Rules
 

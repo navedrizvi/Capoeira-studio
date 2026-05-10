@@ -9,6 +9,18 @@
         "id": "rlb",
         "ginga_side": "right_back"
       },
+      "description": {
+        "body_shape": "Right-leg-back ginga: left foot forward on centerline, right foot planted back in depth with weight carried across both legs; hips lowered into a long crouch over the forward leg. Left arm rises across the face in high guard while the right arm sweeps low across the hip.",
+        "weight": "both_feet",
+        "facing": "forward",
+        "landmarks": [
+          "left_leg_forward",
+          "right_leg_back_deep",
+          "left_arm_high_guard",
+          "right_arm_low_sweep",
+          "low_crouch"
+        ]
+      },
       "joints": {
         "head": {
           "x": 0.05,
@@ -119,6 +131,18 @@
       "stance": {
         "id": "llb",
         "ginga_side": "left_back"
+      },
+      "description": {
+        "body_shape": "Left-leg-back ginga: right foot forward on centerline, left foot planted back in depth with weight carried across both legs; hips lowered into a long crouch over the forward leg. Right arm rises across the face in high guard while the left arm sweeps low across the hip.",
+        "weight": "both_feet",
+        "facing": "forward",
+        "landmarks": [
+          "right_leg_forward",
+          "left_leg_back_deep",
+          "right_arm_high_guard",
+          "left_arm_low_sweep",
+          "low_crouch"
+        ]
       },
       "joints": {
         "head": {

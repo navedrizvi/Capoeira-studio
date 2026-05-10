@@ -1,0 +1,16 @@
+{
+  "name": "capoeira-studio",
+  "description": "Capoeira Studio authoring and rendering pipeline agent context",
+  "resources": [
+    "file://AGENTS.md",
+    "file://specs/README.md",
+    "file://specs/tasks.md",
+    "file://specs/schema.md",
+    "file://specs/system-design.md",
+    "file://specs/agents/**/*.md",
+    "file://src/domain/types.ts",
+    "file://src/authoring/types.ts",
+    "file://src/authoring/movements/index.ts",
+    "file://content/movements/poses/*.json"
+  ]
+}

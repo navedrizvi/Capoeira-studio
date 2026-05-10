@@ -62,6 +62,7 @@ export function validateTechniqueGrammar(recipes: MovementRecipe[], catalog: Pos
   validateKickOrder(recipes);
   validateDoubleLoadPolicy(recipes);
   validateGlobalOptionality(catalog.rawPoseAtoms);
+  validatePoseDescriptions(catalog.rawPoseAtoms);
 }
 
 function validateMovementParity(
@@ -186,6 +187,67 @@ function validateGlobalOptionality(poses: AuthoredPoseAtom[]): void {
   const optionalPose = poses.find((pose) => pose.markers?.some((marker) => marker.kind === 'optional'));
   if (optionalPose) {
     fail(`${optionalPose.id} carries a global optional marker; movement-local optionality belongs in recipes`);
+  }
+}
+
+const POSE_DESCRIPTION_WEIGHTS: ReadonlySet<string> = new Set([
+  'left_foot',
+  'right_foot',
+  'both_feet',
+  'hands',
+  'transient',
+]);
+
+const POSE_DESCRIPTION_FACINGS: ReadonlySet<string> = new Set([
+  'forward',
+  'left',
+  'right',
+  'inverted',
+]);
+
+/**
+ * ACI.4: every authored pose atom must declare either a well-formed
+ * {@link PoseDescription} block or the literal `null` value. The null
+ * marker signals a deliberately abstract, schematic atom (e.g. `PARALELA`,
+ * `STEP_FIENTA`) that derives its geometry from a parent and carries no
+ * distinct corporeal reading of its own.
+ *
+ * A missing `description` field is an authoring error — the binary choice
+ * must be explicit so the authoring surface stays LLM-legible.
+ */
+function validatePoseDescriptions(poses: AuthoredPoseAtom[]): void {
+  for (const pose of poses) {
+    if (!('description' in pose)) {
+      fail(
+        `${pose.id} is missing the 'description' field; author either a PoseDescription block or 'description: null' for deliberately abstract atoms`,
+      );
+    }
+    const description = pose.description;
+    if (description === null) continue;
+    if (description === undefined) {
+      fail(
+        `${pose.id}.description is undefined; use null for deliberately abstract atoms or author a full description block`,
+      );
+    }
+    if (typeof description !== 'object') {
+      fail(`${pose.id}.description must be an object or null`);
+    }
+    if (typeof description.body_shape !== 'string' || description.body_shape.trim().length === 0) {
+      fail(`${pose.id}.description.body_shape must be a non-empty string`);
+    }
+    if (!POSE_DESCRIPTION_WEIGHTS.has(description.weight)) {
+      fail(
+        `${pose.id}.description.weight must be one of left_foot|right_foot|both_feet|hands|transient`,
+      );
+    }
+    if (!POSE_DESCRIPTION_FACINGS.has(description.facing)) {
+      fail(`${pose.id}.description.facing must be one of forward|left|right|inverted`);
+    }
+    if (description.landmarks !== undefined) {
+      if (!Array.isArray(description.landmarks) || description.landmarks.some((l) => typeof l !== 'string')) {
+        fail(`${pose.id}.description.landmarks must be an array of strings`);
+      }
+    }
   }
 }
 

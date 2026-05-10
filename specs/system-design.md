@@ -138,6 +138,22 @@ npm test                          # Front-end + back-end + freshness
 
 Upcoming phases are designed but NOT yet active. Agents touching renderer, projector, schema, pose-atom code, or capture code should know they exist so new work aligns with the planned shape.
 
+**Phase 2 — Visual Pose Ingest (VPI, active from 2026-05-09).** A new
+authoring-time bounded context lives under `src/ingest/`. It ingests static
+images (photographs + line-drawing illustrations) and emits proposed
+`AuthoredPoseAtom`s under `review/artifacts/proposed-atoms/`. The geometry
+stage is a deterministic off-the-shelf pose model (MediaPipe / BlazePose);
+the semantic stage is a vision LLM producing structured output against the
+pose-atom schema; a fallback branch lets the LLM produce geometry for line
+drawings that defeat the pose model. **The IR does not change.** The
+compiler, renderer, and `npm test` never import from `src/ingest/`;
+ML lives in authoring-time tooling only. VPI activates T2.5.A
+(WORLD_FRAME), T2.5.D (CANONICAL_SKELETON), and T2.5.H (PoseProvenance) as
+prerequisites; the rest of Phase 2.5 remains inactive. VPI is a sibling of
+the planned Phase 4 capture context — same DDD discipline (author owns
+semantics, geometry is delegated), different input modality (static
+images vs webcam). See `tasks.md` §Phase 2 → Visual Pose Ingest Pipeline.
+
 **Phase 2.5 — 3D Domain Formalization.** The domain is nominally 3D (`Vec3` on every joint) but effectively 2D (`project.ts` ignores `z`, `MovementParameters.view` has one case, no world frame, no anthropometric canon). Phase 2.5 adds: a `WORLD_FRAME` constant (+X right, +Y up, +Z toward viewer, floor y=0), an optional pelvis `root: { translation, yaw_deg }` on `CanonicalPose`, a `CANONICAL_SKELETON` bone-ratio constant, a view-aware `project.ts` (`front | side | three_quarter | top`), a `PoseProvenance` value object on `CanonicalPose`, and a derived-ground-contact service. Invariant: front-view renders stay bit-for-bit identical. See `tasks.md` §Phase 2.5 for atomic tasks (T2.5.A–T2.5.J).
 
 **Phase 4 — Kinesthetic Authoring.** A new bounded context (`src/capture/`) that ingests sensor data (MediaPipe MVP, IMU suit later) → canonicalized `PoseTrack` → author-marked checkpoints → `AuthoredPoseAtom[]` feeding the existing compiler. **The IR does not change.** Capture is purely a new front-end for pose-atom authoring. Rationale: hand-placing 15 × 3 numbers per pose doesn't scale past the current glossary; capture delegates geometry to the body while the author retains semantic ownership (what's the peak, what's the load).
