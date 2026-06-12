@@ -953,72 +953,72 @@
       ],
       "joints": {
         "head": {
-          "x": 0.543498892755457,
-          "y": 0.7298850574712643
-        },
-        "neck": {
-          "x": 0.5158177791838026,
-          "y": 0.6532567049808429
-        },
-        "left_shoulder": {
-          "x": 0.46440999683644413,
-          "y": 0.6053639846743295
-        },
-        "right_shoulder": {
-          "x": 0.5830433407149636,
-          "y": 0.6819923371647509
-        },
-        "left_elbow": {
-          "x": 0.4762733312242961,
+          "x": 0.567225561531161,
           "y": 0.7011494252873564
         },
+        "neck": {
+          "x": 0.5395444479595065,
+          "y": 0.6293103448275862
+        },
+        "left_shoulder": {
+          "x": 0.46836444163239477,
+          "y": 0.6149425287356322
+        },
+        "right_shoulder": {
+          "x": 0.6146788990825688,
+          "y": 0.6149425287356322
+        },
+        "left_elbow": {
+          "x": 0.48022777602024674,
+          "y": 0.7729885057471264
+        },
         "right_elbow": {
-          "x": 0.5830433407149636,
-          "y": 0.7969348659003831
+          "x": 0.713540018981335,
+          "y": 0.5622605363984674
         },
         "left_wrist": {
-          "x": 0.5355900031635559,
-          "y": 0.7394636015325671
+          "x": 0.49604555520404936,
+          "y": 0.9310344827586207
         },
         "right_wrist": {
           "x": 0.6146788990825688,
-          "y": 0.921455938697318
+          "y": 0.6819923371647509
         },
         "pelvis": {
-          "x": 0.3576399873457767,
-          "y": 0.5239463601532568
+          "x": 0.43672888326478965,
+          "y": 0.36590038314176254
         },
         "left_hip": {
-          "x": 0.3180955393862702,
-          "y": 0.5095785440613028
+          "x": 0.48022777602024674,
+          "y": 0.36590038314176254
         },
         "right_hip": {
-          "x": 0.39718443530528313,
-          "y": 0.5478927203065134
+          "x": 0.3932299905093325,
+          "y": 0.36590038314176254
         },
         "left_knee": {
-          "x": 0.22714330907940528,
-          "y": 0.3467432950191571
+          "x": 0.6779500158177791,
+          "y": 0.21743295019157094
         },
         "right_knee": {
-          "x": 0.5158177791838026,
-          "y": 0.3084291187739464
+          "x": 0.17573552673204684,
+          "y": 0.29406130268199226
         },
         "left_ankle": {
-          "x": 0.14805441316039233,
-          "y": 0.15517241379310331
+          "x": 0.8796267004112622,
+          "y": 0.06896551724137934
         },
         "right_ankle": {
-          "x": 0.6621322366339766,
-          "y": 0.4760536398467434
+          "x": 0.32204998418222086,
+          "y": 0.08333333333333326
         }
       },
       "body": {
         "ground_contacts": [
-          "right_hand"
+          "left_hand"
         ],
         "airborne_parts": [
-          "left_hand",
+          "right_hand",
           "left_foot",
           "right_foot"
         ]
@@ -3610,100 +3610,100 @@
         "source": {
           "image_path": "temp/move-images/beija-flor/impact-right.png",
           "ingest_method": "hybrid",
-          "captured_at": "2026-05-10T17:31:21.075Z"
+          "captured_at": "2026-05-10T22:30:58.840Z"
         },
         "author": "vpi-cli"
       },
       "joints": {
         "head": {
-          "x": -0.12,
-          "y": 0.42,
-          "z": 0
-        },
-        "neck": {
-          "x": -0.05,
-          "y": 0.58,
-          "z": 0
-        },
-        "right_shoulder": {
-          "x": 0.08,
-          "y": 0.68,
-          "z": 0
-        },
-        "left_shoulder": {
-          "x": -0.22,
-          "y": 0.52,
-          "z": 0
-        },
-        "right_elbow": {
-          "x": 0.05,
+          "x": -0.18,
           "y": 0.48,
           "z": 0
         },
+        "neck": {
+          "x": -0.11,
+          "y": 0.63,
+          "z": 0
+        },
+        "right_shoulder": {
+          "x": 0.07,
+          "y": 0.66,
+          "z": 0
+        },
+        "left_shoulder": {
+          "x": -0.3,
+          "y": 0.66,
+          "z": 0
+        },
+        "right_elbow": {
+          "x": 0.04,
+          "y": 0.33,
+          "z": 0
+        },
         "left_elbow": {
-          "x": -0.22,
-          "y": 0.28,
+          "x": -0.55,
+          "y": 0.77,
           "z": 0
         },
         "right_wrist": {
-          "x": -0.1,
-          "y": 0.4,
+          "x": 0,
+          "y": 0,
           "z": 0
         },
         "left_wrist": {
           "x": -0.3,
-          "y": 0.02,
+          "y": 0.52,
           "z": 0
         },
         "pelvis": {
-          "x": 0.35,
-          "y": 0.85,
+          "x": 0.15,
+          "y": 1.18,
           "z": 0
         },
         "right_hip": {
-          "x": 0.45,
-          "y": 0.88,
+          "x": 0.04,
+          "y": 1.18,
           "z": 0
         },
         "left_hip": {
-          "x": 0.25,
-          "y": 0.8,
+          "x": 0.26,
+          "y": 1.18,
           "z": 0
         },
         "right_knee": {
-          "x": 0.68,
-          "y": 1.22,
+          "x": -0.46,
+          "y": 1.49,
           "z": 0
         },
         "left_knee": {
-          "x": -0.05,
-          "y": 1.3,
+          "x": 0.81,
+          "y": 1.33,
           "z": 0
         },
         "right_ankle": {
-          "x": 0.88,
-          "y": 1.62,
+          "x": -0.97,
+          "y": 1.8,
           "z": 0
         },
         "left_ankle": {
-          "x": -0.42,
-          "y": 0.95,
+          "x": 0.44,
+          "y": 1.77,
           "z": 0
         }
       },
       "body": {
         "ground_contacts": [
-          "left_hand"
+          "right_hand"
         ],
         "airborne_parts": [
-          "right_hand",
+          "left_hand",
           "right_foot",
           "left_foot"
         ]
       },
       "angles": {
         "rotation_degrees": -90,
-        "notes": "High-quality VPI final: pose-model source-proportion draft, structured Gemini correction, and rendered preview critique. Critique decision: accept. Rendered preview keeps the one-hand support on viewer-right, matching the source support side. Extended source leg remains long and high instead of being compressed. Opposite leg stays chambered with the ankle reaching viewer-right, matching the source negative-space shape. Torso tilt and free-arm tuck are close enough for acceptance without further deltas."
+        "notes": "High-quality VPI final: pose-model source-proportion draft, structured Gemini 3.1 Pro correction, rendered preview critique, and uniform project-envelope normalization. Human acceptance preserved the stronger CP3 silhouette while remapping the support arm: the figure-left hand is the planted support hand and the figure-right hand is tucked near the chest. The figure-left/viewer-right leg stays long and reaches up and to the right. The right leg remains chambered with the knee pointing left and the foot trailing."
       },
       "phase": {
         "momentum": "maintaining",

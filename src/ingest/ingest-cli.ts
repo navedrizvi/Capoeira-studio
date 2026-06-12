@@ -44,6 +44,7 @@ async function main(): Promise<void> {
       'landmarks-json': { type: 'string' },
       'correction-json': { type: 'string' },
       'critique-json': { type: 'string' },
+      'review-focus': { type: 'string' },
       'confidence-threshold': { type: 'string', default: '0.5' },
     },
   });
@@ -79,6 +80,7 @@ async function main(): Promise<void> {
       ...(values['landmarks-json'] === undefined ? {} : { landmarksJson: values['landmarks-json'] }),
       ...(values['correction-json'] === undefined ? {} : { correctionJson: values['correction-json'] }),
       ...(values['critique-json'] === undefined ? {} : { critiqueJson: values['critique-json'] }),
+      ...(values['review-focus'] === undefined ? {} : { reviewFocus: values['review-focus'] }),
       ...(values['derived-from'] === undefined ? {} : { derivedFrom: values['derived-from'] }),
     });
     for (const artifactPath of result.paths) {
@@ -151,6 +153,7 @@ type HighQualityPipelineInput = {
   landmarksJson?: string;
   correctionJson?: string;
   critiqueJson?: string;
+  reviewFocus?: string;
   derivedFrom?: string;
 };
 
@@ -203,6 +206,7 @@ async function runHighQualityPipeline(input: HighQualityPipelineInput): Promise<
     draftPose: initialPreviewPose,
     draftPreviewSvg: initialPreviewSvg,
     proportionReport,
+    ...(input.reviewFocus === undefined ? {} : { reviewFocus: input.reviewFocus }),
   });
 
   const correctedProposal = buildIngestProposal({
@@ -244,6 +248,7 @@ async function runHighQualityPipeline(input: HighQualityPipelineInput): Promise<
     correctedPose: correctedPreviewPose,
     correctedPreviewSvg,
     proportionReport: finalProportionReport,
+    ...(input.reviewFocus === undefined ? {} : { reviewFocus: input.reviewFocus }),
   });
   const critiquePath = artifactPath(input.outRoot, input.movementId, `${input.poseId}.critique.json`);
   await writeFile(critiquePath, `${JSON.stringify(critique, null, 2)}\n`, 'utf8');
@@ -337,6 +342,7 @@ async function loadHighQualityCorrection(input: {
   draftPose: AuthoredPoseAtom;
   draftPreviewSvg: string;
   proportionReport: ReturnType<typeof buildSourceProportionReport>;
+  reviewFocus?: string;
 }): Promise<ReturnType<typeof parseHighQualityCorrection>> {
   const sidecar = input.explicitPath ?? await findSidecar(`${input.imagePath}.correction.json`);
   if (sidecar) return parseHighQualityCorrection(await readStructuredOutput(sidecar));
@@ -350,6 +356,7 @@ async function loadHighQualityCorrection(input: {
     draft_pose: input.draftPose,
     draft_preview_svg: input.draftPreviewSvg,
     proportion_report: input.proportionReport,
+    ...(input.reviewFocus === undefined ? {} : { review_focus: input.reviewFocus }),
   });
 }
 
@@ -362,6 +369,7 @@ async function loadPreviewCritique(input: {
   correctedPose: AuthoredPoseAtom;
   correctedPreviewSvg: string;
   proportionReport: ReturnType<typeof buildSourceProportionReport>;
+  reviewFocus?: string;
 }): Promise<ReturnType<typeof parsePreviewCritique>> {
   const sidecar = input.explicitPath ?? await findSidecar(`${input.imagePath}.critique.json`);
   if (sidecar) return parsePreviewCritique(await readStructuredOutput(sidecar));
@@ -374,6 +382,7 @@ async function loadPreviewCritique(input: {
     corrected_pose: input.correctedPose,
     corrected_preview_svg: input.correctedPreviewSvg,
     proportion_report: input.proportionReport,
+    ...(input.reviewFocus === undefined ? {} : { review_focus: input.reviewFocus }),
   });
 }
 

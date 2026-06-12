@@ -88,7 +88,7 @@ export class GeminiVisionLLM implements VisionLLM, GeometryVisionLLM, LandmarkVi
     this.endpoint = options.endpoint
       ?? process.env.INGEST_GEMINI_ENDPOINT
       ?? 'https://generativelanguage.googleapis.com/v1beta/models';
-    this.maxTokens = options.maxTokens ?? 4096;
+    this.maxTokens = options.maxTokens ?? readMaxTokensFromEnv();
     this.fetchImpl = options.fetchImpl ?? fetch;
   }
 
@@ -261,6 +261,16 @@ function selectModelForQuality(quality: 'high' | 'budget'): string {
   return process.env.INGEST_GEMINI_MODEL_BUDGET ?? GEMINI_MODEL_LADDER.budget;
 }
 
+function readMaxTokensFromEnv(): number {
+  const raw = process.env.INGEST_GEMINI_MAX_TOKENS;
+  if (raw === undefined) return 16384;
+  const parsed = Number.parseInt(raw, 10);
+  if (!Number.isFinite(parsed) || parsed <= 0) {
+    throw new Error(`INGEST_GEMINI_MAX_TOKENS must be a positive integer; got ${raw}`);
+  }
+  return parsed;
+}
+
 function contextBlock(context: SemanticPromptContext): string {
   return [
     '<context>',
@@ -276,19 +286,17 @@ function highQualityCorrectionPrompt(context: HighQualityCorrectionContext): str
     'You are the high-quality Visual Pose Ingest correction stage for Capoeira Studio.',
     'Correct the draft 15-joint pose and semantic fields so the rendered pose matches the source image while preserving the visible person\'s relative proportions.',
     'Pay special attention to height envelope, torso length/slope, hip width, upper/lower leg lengths, arm reach, one-hand support, and major negative-space shapes.',
+    reviewFocusLine(context),
     'Return deterministic JSON that matches the supplied schema. Do not write prose outside JSON.',
     contextBlock({ movement_id: context.movement_id, pose_id: context.pose_id }),
     '<current_semantic_fields>',
     JSON.stringify(context.semantic, null, 2),
     '</current_semantic_fields>',
-    '<draft_pose>',
-    JSON.stringify(context.draft_pose, null, 2),
-    '</draft_pose>',
-    '<draft_preview_svg>',
-    context.draft_preview_svg,
-    '</draft_preview_svg>',
+    '<draft_pose_compact>',
+    JSON.stringify(compactPoseForPrompt(context.draft_pose)),
+    '</draft_pose_compact>',
     '<proportion_report>',
-    JSON.stringify(context.proportion_report, null, 2),
+    JSON.stringify(compactProportionReportForPrompt(context.proportion_report)),
     '</proportion_report>',
   ].join('\n');
 }
@@ -298,6 +306,7 @@ function previewCritiquePrompt(context: PreviewCritiqueContext): string {
     'You are the final high-quality Visual Pose Ingest preview reviewer for Capoeira Studio.',
     'Compare the source image with the rendered preview SVG and return either accept or a bounded joint-delta patch.',
     'Critique form and proportions: height envelope, source leg length, knee/ankle reach, torso slope, support hand, free arm reach, and major negative-space shapes.',
+    reviewFocusLine(context),
     'Use patch only for minor deltas; each axis delta must stay within +/-0.35 project-space units.',
     'Return deterministic JSON that matches the supplied schema. Do not write prose outside JSON.',
     contextBlock({ movement_id: context.movement_id, pose_id: context.pose_id }),
@@ -311,6 +320,33 @@ function previewCritiquePrompt(context: PreviewCritiqueContext): string {
     JSON.stringify(context.proportion_report, null, 2),
     '</proportion_report>',
   ].join('\n');
+}
+
+function compactPoseForPrompt(pose: { joints?: unknown; body?: unknown; angles?: unknown; description?: unknown }): Record<string, unknown> {
+  return {
+    joints: pose.joints,
+    body: pose.body,
+    angles: pose.angles,
+    description: pose.description,
+  };
+}
+
+function compactProportionReportForPrompt(report: HighQualityCorrectionContext['proportion_report']): Record<string, unknown> {
+  return {
+    contract: report.contract,
+    source: report.source,
+    initial_project_space: report.initial_project_space,
+    corrected_project_space: report.corrected_project_space,
+    ratio_checks: report.ratio_checks,
+  };
+}
+
+function reviewFocusLine(context: HighQualityCorrectionContext | PreviewCritiqueContext): string | undefined {
+  if (context.review_focus) return `Task-specific review focus: ${context.review_focus}`;
+  if (context.movement_id === 'beija_flor') {
+    return 'Task-specific review focus for Beija-flor CP3: the figure-left hand is the planted support hand and the figure-right hand is tucked/free near the chest. Preserve the strong existing CP3 silhouette while mapping the hands. The figure-left leg appears on viewer-right in the source image and must stay straighter and longer after normalization, not shortened into a stubby chamber.';
+  }
+  return undefined;
 }
 
 async function toGeminiImagePart(image: ImageSource): Promise<{
@@ -342,11 +378,21 @@ function isGeminiTextPart(value: unknown): value is GeminiPart {
 function parseJsonObject(text: string): unknown {
   try {
     return JSON.parse(text);
-  } catch {
+  } catch (directError) {
     const start = text.indexOf('{');
     const end = text.lastIndexOf('}');
     if (start >= 0 && end > start) {
-      return JSON.parse(text.slice(start, end + 1));
+      const candidate = text.slice(start, end + 1);
+      try {
+        return JSON.parse(candidate);
+      } catch (candidateError) {
+        throw new Error([
+          `VPI provider response contained malformed JSON object (length=${candidate.length}).`,
+          `Direct parse error: ${directError instanceof Error ? directError.message : String(directError)}.`,
+          `Object parse error: ${candidateError instanceof Error ? candidateError.message : String(candidateError)}.`,
+          `Response excerpt: ${candidate.slice(0, 1200)}...${candidate.slice(-300)}`,
+        ].join(' '));
+      }
     }
     throw new Error(`VPI provider response did not contain a JSON object (length=${text.length}): ${text.slice(0, 500)}...${text.slice(-100)}`);
   }

@@ -78,6 +78,7 @@ export type CritiqueCheckResult = (typeof CRITIQUE_CHECK_RESULTS)[number];
 export type HighQualityCorrectionContext = {
   movement_id: string;
   pose_id: string;
+  review_focus?: string;
   semantic: SemanticFields;
   draft_pose: AuthoredPoseAtom;
   draft_preview_svg: string;
@@ -87,6 +88,7 @@ export type HighQualityCorrectionContext = {
 export type PreviewCritiqueContext = {
   movement_id: string;
   pose_id: string;
+  review_focus?: string;
   corrected_pose: AuthoredPoseAtom;
   corrected_preview_svg: string;
   proportion_report: SourceProportionReport;
@@ -316,4 +318,3 @@ function axisDegrees(from: Vec3, to: Vec3): number {
 function distance(a: Vec3, b: Vec3): number {
   return Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z);
 }
-
