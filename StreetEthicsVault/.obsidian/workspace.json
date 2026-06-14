@@ -1,0 +1,291 @@
+{
+  "main": {
+    "id": "97aa9929224a0111",
+    "type": "split",
+    "children": [
+      {
+        "id": "92f44fd1996e486a",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "a2267db7b5baf7d5",
+            "type": "leaf",
+            "pinned": true,
+            "state": {
+              "type": "juggl_view",
+              "state": {},
+              "pinned": true,
+              "icon": "lucide-ghost",
+              "title": "juggl_view"
+            }
+          },
+          {
+            "id": "e45abc8149cef5c7",
+            "type": "leaf",
+            "state": {
+              "type": "markdown",
+              "state": {
+                "file": "07 — Primary Works/A Thousand Plateaus.md",
+                "mode": "source",
+                "source": false
+              },
+              "icon": "lucide-file",
+              "title": "A Thousand Plateaus"
+            }
+          },
+          {
+            "id": "b4bf65ed12cfa6d9",
+            "type": "leaf",
+            "state": {
+              "type": "markdown",
+              "state": {
+                "file": "02 — Spinozan Concepts/What a Body Can Do.md",
+                "mode": "source",
+                "source": false
+              },
+              "icon": "lucide-file",
+              "title": "What a Body Can Do"
+            }
+          },
+          {
+            "id": "93a40330b1dc2cbc",
+            "type": "leaf",
+            "state": {
+              "type": "graph",
+              "state": {},
+              "icon": "lucide-git-fork",
+              "title": "Graph view"
+            }
+          }
+        ],
+        "currentTab": 2
+      }
+    ],
+    "direction": "vertical"
+  },
+  "left": {
+    "id": "9f91cb988e65c7f6",
+    "type": "split",
+    "children": [
+      {
+        "id": "ea752a575b3acf07",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "588e700739cc2979",
+            "type": "leaf",
+            "state": {
+              "type": "file-explorer",
+              "state": {
+                "sortOrder": "alphabetical",
+                "autoReveal": false
+              },
+              "icon": "lucide-folder-closed",
+              "title": "Files"
+            }
+          },
+          {
+            "id": "800dcdda92f6695b",
+            "type": "leaf",
+            "state": {
+              "type": "search",
+              "state": {
+                "query": "",
+                "matchingCase": false,
+                "explainSearch": false,
+                "collapseAll": false,
+                "extraContext": false,
+                "sortOrder": "alphabetical"
+              },
+              "icon": "lucide-search",
+              "title": "Search"
+            }
+          },
+          {
+            "id": "074fde7d879c3a48",
+            "type": "leaf",
+            "state": {
+              "type": "bookmarks",
+              "state": {},
+              "icon": "lucide-bookmark",
+              "title": "Bookmarks"
+            }
+          }
+        ]
+      }
+    ],
+    "direction": "horizontal",
+    "width": 300,
+    "collapsed": true
+  },
+  "right": {
+    "id": "a8a771df99060cd8",
+    "type": "split",
+    "children": [
+      {
+        "id": "1167f211a380f0d9",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "385f720728a444e6",
+            "type": "leaf",
+            "state": {
+              "type": "backlink",
+              "state": {
+                "collapseAll": false,
+                "extraContext": false,
+                "sortOrder": "alphabetical",
+                "showSearch": false,
+                "searchQuery": "",
+                "backlinkCollapsed": false,
+                "unlinkedCollapsed": true
+              },
+              "icon": "links-coming-in",
+              "title": "Backlinks"
+            }
+          },
+          {
+            "id": "0815bf6747da0594",
+            "type": "leaf",
+            "state": {
+              "type": "outgoing-link",
+              "state": {
+                "linksCollapsed": false,
+                "unlinkedCollapsed": true
+              },
+              "icon": "links-going-out",
+              "title": "Outgoing links"
+            }
+          },
+          {
+            "id": "c7cd2a15028f9086",
+            "type": "leaf",
+            "state": {
+              "type": "tag",
+              "state": {
+                "sortOrder": "frequency",
+                "useHierarchy": true,
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-tags",
+              "title": "Tags"
+            }
+          },
+          {
+            "id": "ab74a8edba59871e",
+            "type": "leaf",
+            "state": {
+              "type": "all-properties",
+              "state": {
+                "sortOrder": "frequency",
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-archive",
+              "title": "All properties"
+            }
+          },
+          {
+            "id": "ab0e7f241bfb36a1",
+            "type": "leaf",
+            "state": {
+              "type": "outline",
+              "state": {
+                "followCursor": false,
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-list",
+              "title": "Outline"
+            }
+          },
+          {
+            "id": "abd4c2bffdf28736",
+            "type": "leaf",
+            "state": {
+              "type": "juggl_nodes",
+              "state": {},
+              "icon": "lucide-ghost",
+              "title": "juggl_nodes"
+            }
+          },
+          {
+            "id": "49584381c2fccc1d",
+            "type": "leaf",
+            "state": {
+              "type": "juggl_style",
+              "state": {},
+              "icon": "lucide-ghost",
+              "title": "juggl_style"
+            }
+          },
+          {
+            "id": "c0892c6d57e4244e",
+            "type": "leaf",
+            "state": {
+              "type": "juggl_nodes",
+              "state": {},
+              "icon": "ag-node-list",
+              "title": "Juggl nodes"
+            }
+          },
+          {
+            "id": "e0346d164032d289",
+            "type": "leaf",
+            "state": {
+              "type": "juggl_style",
+              "state": {},
+              "icon": "ag-style",
+              "title": "Juggl style"
+            }
+          }
+        ]
+      }
+    ],
+    "direction": "horizontal",
+    "width": 300,
+    "collapsed": true
+  },
+  "left-ribbon": {
+    "hiddenItems": {
+      "switcher:Open quick switcher": false,
+      "graph:Open graph view": false,
+      "canvas:Create new canvas": false,
+      "daily-notes:Open today's daily note": false,
+      "templates:Insert template": false,
+      "command-palette:Open command palette": false,
+      "bases:Create new base": false,
+      "juggl:Juggl global graph": false
+    }
+  },
+  "active": "b4bf65ed12cfa6d9",
+  "lastOpenFiles": [
+    "08 — My Syntheses/Synthesis — Street Ethics in Contemporary Culture.md",
+    "00 — Maps of Content/MOC — A Street Ethics.md",
+    "03 — Deleuze-Guattari Concepts/Haecceity.md",
+    "01 — Thinkers/Marcel Proust.md",
+    "07 — Primary Works/Proust and Signs.md",
+    "03 — Deleuze-Guattari Concepts/War Machine.md",
+    "10 — Sufism & the Antinomian/The Rind and the Tavern.md",
+    "10 — Sufism & the Antinomian/The Malamatiyya (Path of Blame).md",
+    "10 — Sufism & the Antinomian/The Eternal Return (The Vicious Circle).md",
+    "06 — Afro-Brazilian Cosmology/Kongo Cosmogram (dikenga - kalunga).md",
+    "10 — Sufism & the Antinomian/Sufism (Tariqa & Fana).md",
+    "10 — Sufism & the Antinomian/Rubaiyat of Omar Khayyam.md",
+    "09 — Sound, Trance & the Underground/Detroit Techno.md",
+    "06 — Afro-Brazilian Cosmology/The Black Atlantic as Territory-Machine.md",
+    "02 — Spinozan Concepts/Affect (Joy and Sadness).md",
+    "05 — Capoeira/Jogo Bonito.md",
+    "02 — Spinozan Concepts/Ethology.md",
+    "03 — Deleuze-Guattari Concepts/Assemblage.md",
+    "03 — Deleuze-Guattari Concepts/Arms and Jewelry.md",
+    "03 — Deleuze-Guattari Concepts/Order-Word.md",
+    "05 — Capoeira/Capoeira Song (Ladainha & Corrido).md",
+    "09 — Sound, Trance & the Underground/Qawwali and the Sufi Sema.md",
+    "03 — Deleuze-Guattari Concepts/Micropolitics and Macropolitics.md",
+    "04 — Figures & Archetypes/Zé Pilintra.md",
+    "06 — Afro-Brazilian Cosmology/Ìwà (Character).md",
+    "03 — Deleuze-Guattari Concepts/Becoming-Imperceptible.md"
+  ]
+}
