@@ -24,6 +24,7 @@ Spinoza's wager: there is no transcendent Good, only good and bad *encounters*, 
 
 ## The affects and the path
 - [[Affect (Joy and Sadness)]] · [[Active and Passive Affects]] · [[Common Notions]] · [[Three Kinds of Knowledge]]
+- [[Religion and the Imagination]] — why Spinoza praises the pious ignorant: imaginative religion as second-best ethics, and the license for *sung* philosophy
 
 ## The practical turn (from [[Spinoza — Practical Philosophy]])
 - [[Ethics vs Morality]] · [[Ethology]]

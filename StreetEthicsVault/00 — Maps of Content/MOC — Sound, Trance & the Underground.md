@@ -23,6 +23,10 @@ A new register: **underground music as a war machine of trance** — the dancefl
 - [[The Underground (Rave as War Machine)]] — smooth space, the pack, capture
 - [[Sampling (Music as Assemblage)]] · [[Assemblage]] — the track as a relation of swapped parts
 
+## The sound itself (Deleuzian sound-design)
+- [[Line and Grid (Smooth and Striated in Sound)]] — the continuous line (Goa/Angola) vs the discrete grid (Berlin/Regional); dissolve vs drive; one slider
+- [[The Nomad and the Metallurgist (in Sound)]] — Goa as the nomad's open field, deep techno as the smith's forged metal; the berimbau as the seam
+
 ## Bridges
 [[War Machine]] · [[Hold the Street, Not the Fort]] · [[Holey Space]] · [[Faciality]] · [[Body without Organs]] · [[Incorporação]] · [[The Black Atlantic as Territory-Machine]] · [[The Roda]]
 

@@ -13,4 +13,4 @@ aliases:
 
 Only *imperfectly* controlled by the [[Apparatus of Capture|State]] (which needs his weapons), the smith has historically allied with nomads and rebellious peasants. The surface reads his subsoil world as theft and betrayal — [[The Mark of Cain]]. Image: [[Strike (Eisenstein)|Eisenstein's Strike]], bodies rising from a mined field.
 
-He **holds neither street nor fort; he bores through.** His persistence mechanism is **the vein**: he holds together by following the [[Machinic Phylum|matter-flow]] beneath both the open steppe and the walled city, connecting them from below. See [[Holey Space]].
+He **holds neither street nor fort; he bores through.** His persistence mechanism is **the vein**: he holds together by following the [[Machinic Phylum|matter-flow]] beneath both the open steppe and the walled city, connecting them from below. See [[Holey Space]], and — for the audible version — [[The Nomad and the Metallurgist (in Sound)|deep techno as the smith's forged sound]].
