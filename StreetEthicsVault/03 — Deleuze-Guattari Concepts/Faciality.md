@@ -16,3 +16,5 @@ A sharp opposition for the vault: [[Ìtùtù (the Cool)|ìtùtù]] (the cool) an
 - **Possession** *dissolves* it — the medium's molar face "goes other," the orixá's face replacing the person's: a de-facialization, a step toward [[Becoming-Imperceptible|the imperceptible]].
 
 One completes the mask; the other undoes it. Both refuse to present the captured, legible face the [[Apparatus of Capture|State]] reads. A third instance: the underground DJ "[[Erik Davis|freed from the gravity of faces and fixed names]]" and the masked, anonymous [[Underground Resistance]] collective — facelessness as a refusal of the star-system and a move toward [[Becoming-Imperceptible|the imperceptible]]; the dancefloor itself dissolves the face in [[Trance (Ego-Death on the Dancefloor)|trance]]. See [[Order-Word]].
+
+See also: [[Style (the Stammer)]] — style as the face going other, the aesthetic name for becoming.

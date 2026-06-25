@@ -20,3 +20,5 @@ In Plateau-10 terms, the *cavalo* is a **[[Body without Organs|body without orga
 So **[[Zé Pilintra|Zé Pilintra's]] incorporation is one instance of this template; [[The Roda|the roda]] is its secular-combat cousin.** Possession is the **deified conatus, scheduled and repeatable** (a [[Haecceity|haecceity]] recurs) — and a danced refutation of the Cartesian subject: the *we* of multiplicity over the *I* of being.
 
 **Honest edge — do not flatten into [[Three Kinds of Knowledge|beatitude]].** Spinoza's third kind of knowledge is contemplative, intellectual, solitary (the mind's adequate idea of itself in God). Incorporação is collective, embodied, force-channeling — closer to ecstasy than contemplation. The conatus *structure* maps; the *phenomenology* does not. The Afro-Brazilian thing is wilder than Spinoza's serene blessedness — beatitude with drums and a force riding the spine.
+
+See also: [[The Baroque (Operative Function)]] and [[Expression]] — possession as a fold unfurling, not a spirit entering from outside.

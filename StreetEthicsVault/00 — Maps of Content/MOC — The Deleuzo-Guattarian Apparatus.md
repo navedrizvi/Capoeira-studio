@@ -35,6 +35,10 @@ The conceptual machinery of [[A Thousand Plateaus]] used across this vault. (The
 ## The warrior's expression
 - [[Arms and Jewelry]] · [[Esprit de Corps]]
 
+## The fold (Leibniz & the Baroque)
+- [[The Fold]] · [[The Baroque (Operative Function)]] · [[The Monad (Point of View)]] — interiority without a transcendent soul; the harmony caveat
+- [[Style (the Stammer)]] — style as the fold in the medium; the aesthetic name for becoming
+
 ## Rhythm & territory
 - [[Refrain]] (Plateau 11) — territory, milieu, and the call to the cosmos · [[The Off-Beat]]
 - [[Deterritorialization and Reterritorialization]] — the territory machine (its diaspora-scale case: [[The Black Atlantic as Territory-Machine]])

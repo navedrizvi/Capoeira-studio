@@ -17,3 +17,5 @@ aliases:
 This is the [[Ethology|ethology]] of [[Spinoza — Practical Philosophy]] restated as **becoming**, and it makes the [[Expressionism in Philosophy]] machinery finally usable for embodied material. The mapping is exact: longitude = the [[Characteristic Relation]] (motion/rest) plus the [[Extensive Parts]] that enter it; latitude = the [[Intensive Essence]] (degree of power) plus its [[Affect (Joy and Sadness)|affects]].
 
 So a body becomes definable *ethologically*: in [[Capoeira]], the [[Ginga|ginga]] and the sequence are its **longitude**, the [[Axé|axé]] it can channel is its **latitude**. A body in [[Incorporação|possession]] likewise. This single move closes the gap between the [[Conatus]] notes and the [[Incorporação]] note without forcing it. See [[Becoming-Animal]], [[Haecceity]].
+
+See also: [[The Fold]] — the inside-cartography complementing longitude/latitude's outside.

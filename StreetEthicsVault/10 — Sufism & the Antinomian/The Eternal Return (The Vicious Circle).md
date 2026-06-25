@@ -18,3 +18,5 @@ Its force is **the dissolution of identity.** To will the return of everything i
 So the vault's circles are all eternal-return machines: the [[The Roda|roda]], the whirling *[[Qawwali and the Sufi Sema|sema]]*, the *dhikr* ring, the [[The Underground (Rave as War Machine)|dancefloor]], the [[Kongo Cosmogram (dikenga - kalunga)|cosmogram]] — turning until the self dissolves into pure recurrence. Affirmation here is **amor fati**, kin to [[Conatus|conatus]] (the yes-saying to one's own being), to *[[Sufism (Tariqa & Fana)|fana]]*, and to [[Becoming-Imperceptible|becoming-imperceptible]].
 
 **Honest edge:** Klossowski insists the return demands *goallessness* — Nietzsche's own use of it to ground a project was, he says, a "conscious deception." The circle affirms; it does not aim.
+
+See also: [[The Monad (Point of View)]] — compossibility and the forking series, the selective circle in a Leibnizian key.

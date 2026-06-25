@@ -34,27 +34,17 @@
             }
           },
           {
-            "id": "b4bf65ed12cfa6d9",
+            "id": "93a40330b1dc2cbc",
             "type": "leaf",
             "state": {
               "type": "markdown",
               "state": {
-                "file": "02 — Spinozan Concepts/What a Body Can Do.md",
+                "file": "03 — Deleuze-Guattari Concepts/The Baroque (Operative Function).md",
                 "mode": "source",
                 "source": false
               },
               "icon": "lucide-file",
-              "title": "What a Body Can Do"
-            }
-          },
-          {
-            "id": "93a40330b1dc2cbc",
-            "type": "leaf",
-            "state": {
-              "type": "graph",
-              "state": {},
-              "icon": "lucide-git-fork",
-              "title": "Graph view"
+              "title": "The Baroque (Operative Function)"
             }
           }
         ],
@@ -115,8 +105,7 @@
       }
     ],
     "direction": "horizontal",
-    "width": 300,
-    "collapsed": true
+    "width": 300
   },
   "right": {
     "id": "a8a771df99060cd8",
@@ -259,8 +248,9 @@
       "juggl:Juggl global graph": false
     }
   },
-  "active": "b4bf65ed12cfa6d9",
+  "active": "93a40330b1dc2cbc",
   "lastOpenFiles": [
+    "02 — Spinozan Concepts/What a Body Can Do.md",
     "08 — My Syntheses/Synthesis — Street Ethics in Contemporary Culture.md",
     "00 — Maps of Content/MOC — A Street Ethics.md",
     "03 — Deleuze-Guattari Concepts/Haecceity.md",
@@ -285,7 +275,6 @@
     "09 — Sound, Trance & the Underground/Qawwali and the Sufi Sema.md",
     "03 — Deleuze-Guattari Concepts/Micropolitics and Macropolitics.md",
     "04 — Figures & Archetypes/Zé Pilintra.md",
-    "06 — Afro-Brazilian Cosmology/Ìwà (Character).md",
-    "03 — Deleuze-Guattari Concepts/Becoming-Imperceptible.md"
+    "06 — Afro-Brazilian Cosmology/Ìwà (Character).md"
   ]
 }

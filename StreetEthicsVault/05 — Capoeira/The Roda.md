@@ -14,3 +14,5 @@ The [[Extensive Parts|extensive parts]] — this opponent, that exchange — flo
 On the [[Kongo Cosmogram (dikenga - kalunga)|Kongo]] reading the roda *is* a cosmogram: the dancing circle traces the dikenga, and to go inverted (the [[Engolo|engolo]] root gesture) is to cross the kalunga line. The roda and the Candomblé *barracão* are the same circle — see [[Philosophy of Dance]]. See [[Movement Vocabulary]].
 
 And the roda's *corrido* — the sung [[Refrain|refrain]] in call-and-response — is the same machine as the [[Qawwali and the Sufi Sema|qawwali]] chorus, the Sufi *dhikr*, and the [[The Underground (Rave as War Machine)|techno dancefloor]]: the **sung circle** that repeats a body into [[Trance (Ego-Death on the Dancefloor)|trance]].
+
+See also: [[The Monad (Point of View)]] — the whole game folded into each player's point of view.

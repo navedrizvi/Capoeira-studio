@@ -28,6 +28,7 @@ Spinoza's wager: there is no transcendent Good, only good and bad *encounters*, 
 
 ## The practical turn (from [[Spinoza — Practical Philosophy]])
 - [[Ethics vs Morality]] · [[Ethology]]
+- [[Expression]] — the through-line of the Spinoza book and [[The Fold]] (to express is to unfold what is enveloped)
 
 ## Thinkers
 [[Baruch Spinoza]] · [[Gilles Deleuze]] · (contrast: [[Thomas Hobbes]])

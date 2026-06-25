@@ -17,3 +17,5 @@ The cut is [[Puissance and Pouvoir|puissance vs pouvoir]]:
 [[Malícia]] keeps the floreio in puissance (the *aú* that is really a feint). Floreios are the **[[Arms and Jewelry|jewelry of the war machine]]** — ornament that *is* a mode of power, not a supplement to it. At their height, an [[Exu]] gesture, [[Machinic Phylum|axé moving]]. The test isn't the move; it's whether it's *emerging* or being *quoted*. See [[What a Body Can Do]].
 
 > Trained, floreios are the slow expansion of [[What a Body Can Do|what a body can do]]; played, they are **either the crossroads opening, or a man admiring his own shape while a foot finds his base**.
+
+See also: [[Style (the Stammer)]] — the floreio as the fold in the move.
