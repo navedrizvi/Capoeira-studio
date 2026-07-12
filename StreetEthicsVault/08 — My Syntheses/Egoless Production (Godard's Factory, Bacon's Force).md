@@ -1,0 +1,23 @@
+---
+tags:
+  - synthesis
+aliases:
+  - "egoless production"
+  - "Godard's factory"
+  - "Bacon's force"
+  - "the artist as factory"
+---
+
+# Egoless Production (Godard's Factory, Bacon's Force)
+
+Two images [[Gilles Deleuze|Deleuze]] uses for the artist who has deleted the sovereign author — and what makes a person actually *live* them.
+
+**The two images.** Godard thinks of himself not as a director/author but as a **production factory**: there is no Godard-behind-the-films who has visions and expresses them, only a *site where films are produced*, and "Godard" is the name for its output. (The [[A Thousand Plateaus|D&G]] move from *Anti-Oedipus*: desire is not a *theatre* that represents an absent object but a **factory** that produces the real — the molar "I" a byproduct the factory throws off.) Deleuze's **Francis Bacon** (*The Logic of Sensation*) is the complementary image: the painter does not express a vision but **conducts and traps a force**. The canvas is never blank — it is already full of cliché, the figurative given; Bacon makes catastrophe on it (the "diagram") and *seizes* the involuntary form, painting the **sensation/force** and not the figure ("the scream, not the horror"), working *against* his own intention, letting the hand outrun the head. Godard deletes the author by making *production* primary; Bacon by making *reception of force* primary. In both, the work is not something a self does — it *passes through* a self that is, at the limit, only the site of the passage.
+
+**Why it is Spinozist.** The "author" was always a fiction of the [[Three Kinds of Knowledge|first kind of knowledge]] — mistaking the *effect* (I had the thought, I made the film) for the *cause*, inserting a free sovereign "I" into a gap actually filled by infinite determination (the [[Ethics vs Morality|free-will illusion]]). To live as a factory is to stop mistaking yourself for a cause and grasp production as a [[Characteristic Relation|relation]] at its [[Intensive Essence|degree of power]] **[[Expression|expressing]]** — unfolding — what it envelops. Bacon's "fight the cliché" is the passage from an inadequate to an adequate idea; and, crucially, it is **[[Active and Passive Affects|active]]** — not being *battered* by force (a sad passion, being a mere effect) but becoming its **[[Common Notions|adequate cause]]**, a better conductor, *increasing* the power of acting. The factory and the diagram are what [[Affect (Joy and Sadness)|joy]] looks like as a method: the maximal expression of a degree of power with the molar ego subtracted as dead weight.
+
+**Why it needs the body (the Afro / capoeira principle).** This is **secular [[Incorporação (Possession)|incorporação]]**: the artist mounted by the work the way the *cavalo* is mounted by the orixá — the [[Body without Organs|BwO]] traversed by an intensity it does not own, "the *we* of multiplicity over the *I* of being." But you cannot *will* the ego away. What makes the state possible is **[[Corpo Fechado|corpo fechado]]** — the body sealed and prepared "with prudence," forged to conduct the current without shattering (the unprepared vessel is the [[Body without Organs|botched BwO]], the broken medium). The factory runs *only because the body was forged*: the trained hand that can let accident outrun intention precisely because the technique is so deep it no longer needs the head. [[Malícia|Malícia]] is the same — the game plays itself through the prepared player; the [[Floreios|floreio]] at its height is "the body as conductor of [[Axé|axé]]," the impersonal, distributed force that passes through bodies and is owned by none.
+
+**To the bone.** These people stopped locating themselves as the *source* and relocated as the *relation*. Spinoza gives the permission (the self was never a cause; doing this adequately is joy and power, not loss); Afro-Brazilian practice gives the bodily *technology* (empty the molar I, seal the vessel, become a conductor); capoeira gives the *daily forging* ([[Oral Transmission|the ten thousand reps]]) that makes it repeatable rather than a lucky ecstasy. Godard did not *decide* to be a factory; he forged a relation powerful enough that the ego became optional.
+
+**Honest edge.** Easily romanticized into "kill the ego, let the work flow" — which slides toward the [[Body without Organs|empty/botched BwO]]: burnout, dissolution, the artist who mistakes *being battered* by force for *conducting* it. Spinoza's guardrail: the aim is **more adequate power of acting**, not less self. The factory is good only as *joyful* production; the cool ([[Ìtùtù (the Cool)|ìtùtù]]) and the sealed body are there so the conductor is not consumed by the current.

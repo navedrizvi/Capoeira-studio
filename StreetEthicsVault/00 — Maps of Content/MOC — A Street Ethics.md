@@ -35,6 +35,9 @@ The four registers above are not parallel claims — they are **one** claim, and
 ## The honest edge (do not romanticize)
 The [[War Machine|war machine]] can take war as its object; [[Respeito]] can *compel* the killing it was meant to prevent; the [[The Blunder|supple line]] runs crueler than the rigid one; and the [[Body without Organs|BwO]] can be botched — the uninitiated medium, the badly-mounted horse, the overdose of force. The beatitude and the blade live in the same body. See [[Micropolitics and Macropolitics|microfascism]].
 
+## The ethics of work
+- [[Egoless Production (Godard's Factory, Bacon's Force)]] — the producer relocated from *source* to *relation*: Godard-as-factory and Bacon-as-force-conductor as secular [[Incorporação (Possession)|incorporação]], read through Spinozist adequacy and the forged body.
+
 ## Your move → [[Synthesis — Street Ethics in Contemporary Culture]]
 Carry this into the contemporary cultures you know. Candidate sites: scenes/subcultures, code communities and FP "elitism," movement practices, nightlife. Ask of each: *what relation persists, what is the fort, what is the blunder, where is the jewelry?*
 

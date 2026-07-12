@@ -22,3 +22,5 @@ So **[[Zé Pilintra|Zé Pilintra's]] incorporation is one instance of this templ
 **Honest edge — do not flatten into [[Three Kinds of Knowledge|beatitude]].** Spinoza's third kind of knowledge is contemplative, intellectual, solitary (the mind's adequate idea of itself in God). Incorporação is collective, embodied, force-channeling — closer to ecstasy than contemplation. The conatus *structure* maps; the *phenomenology* does not. The Afro-Brazilian thing is wilder than Spinoza's serene blessedness — beatitude with drums and a force riding the spine.
 
 See also: [[The Baroque (Operative Function)]] and [[Expression]] — possession as a fold unfurling, not a spirit entering from outside.
+
+See also: [[Egoless Production (Godard's Factory, Bacon's Force)]] — Godard-as-factory and Bacon-as-force-conductor as *secular* incorporação.
