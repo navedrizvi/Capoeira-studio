@@ -24,7 +24,9 @@ Mad Mike Banks's description of the 303 as “like a musician in my band” name
 
 Detroit's appropriation of European machine imagery is transformative rather than derivative. The man-machine becomes an ensemble problem: how can electronic instruments extend funk, jazz, and Black technical intelligence? “Hi-tech jazz” names one answer.
 
-## Minimalism and reprogramming
+## Minimalism, inhabitable sound, and reprogramming
+
+Jeff Mills describes minimal electronic tracks as sound-spaces that may be allowed to run through ordinary life rather than functioning only as finished commodities. He also describes leaving incomplete sequences running for extended durations so that machines disclose small variations through drift. [[Music Is the Message — Jeff Mills and Machine Drift]] connects this practice to distributed authorship, architectural listening, and the track as an evolving milieu.
 
 Robert Hood's minimalism concentrates attention on drums, bass, groove, pressure, and small changes inside repetition. [[Detroit Minimalism and the Meta-Track]] and [[Techno Aesthetics (Contained Force and Reprogramming)]] treat subtraction as a way of redistributing perceptual weight rather than simply using fewer sounds.
 

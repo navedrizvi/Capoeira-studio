@@ -1,13 +1,27 @@
 ---
 layer: source
+tags:
+  - work
+  - deleuze
+  - signs
 aliases:
-  - "Proust et les signes"
+  - "Proust and Signs"
 ---
 
 # *Proust and Signs* — Gilles Deleuze
 
-Deleuze reads Proust's novel as an apprenticeship in signs. Worldly, amorous, sensuous, and artistic signs do not disclose themselves equally; they require interpretation, and the interpreter is transformed by learning how different signs compel thought.
+Deleuze reads Proust's novel as an apprenticeship in signs. Thought does not begin only from voluntary reflection; it is compelled when a sign cannot be assimilated to an established interpretation.
 
-For this vault, the work matters to [[The Blunder]]. Social fields are organized by minor signals whose force is not reducible to explicit content. A gesture may signify position, permission, exclusion, or failed tact even when it appears empty outside the field.
+## Different regimes of signs
 
-The comparison has limits. Proustian society cannot serve as a universal model for street, ritual, or institutional danger. It contributes a theory of sign-reading, not an equivalence of stakes.
+Worldly signs organize status and belonging. Amorous signs provoke interpretation through concealment and uncertainty. Sensuous signs activate involuntary memory. Artistic signs disclose a more adequate relation between difference and expression.
+
+The interpreter therefore does not apply one neutral code. Each field requires a different competence, and learning consists partly in discovering what kind of sign one has encountered.
+
+## Relation to the blunder
+
+[[The Blunder]] develops the worldly-sign problem in practical terms. A gesture, tone, delay, posture, or failed response may reveal that someone has misunderstood a field's tacit organization. The act can be objectively minor while becoming socially decisive because it discloses position, tact, permission, or exclusion.
+
+This does not make salons, streets, initiatory institutions, and dangerous encounters equivalent. Proust contributes a theory of compelled interpretation and differentiated signs. Historical stakes, sanctions, and bodily risks must be supplied by the field under analysis.
+
+See [[Regimes of Signs]], [[Malícia]], and [[Method — Reading an Assemblage]].

@@ -1,5 +1,10 @@
 ---
 layer: source
+tags:
+  - work
+  - deleuze
+  - leibniz
+  - baroque
 aliases:
   - "The Fold"
   - "Le Pli"
@@ -7,8 +12,16 @@ aliases:
 
 # *The Fold: Leibniz and the Baroque* — Gilles Deleuze
 
-Deleuze treats the Baroque less as a bounded historical style than as an operation that produces folds, inflections, and layered relations between matter and interiority. The book supplies a topology in which an inside can be formed through the folding of an outside rather than installed as a separate substance.
+Deleuze treats the Baroque less as a bounded style than as an operation of folding, inflection, envelopment, and layered continuity between matter and interiority.
 
-[[Folded Interiority]] takes from this work the concepts of curvature, envelopment, and point of view. It rejects the use of Leibnizian pre-established harmony as a model for social or bodily composition. Real encounters remain conflictual, contingent, and capable of failure.
+## An inside formed from the outside
 
-The source does not authorize translating ritual possession, protected bodies, or sonic modulation directly into Leibnizian terms. Those are separate fields that may enter a formal comparison only under [[Method — Relation without Equivalence|Relation without Equivalence]].
+The fold provides a topology in which an interior need not be a sealed substance. Habit, memory, perception, and point of view can be understood as ways an outside is taken up, curved, and organized within a body.
+
+[[Folded Interiority]] uses this operation to explain how encounters become posture, disposition, skill, or vulnerability. A boundary is neither a rigid wall nor unlimited openness; it is a selective curvature through which forces are admitted, retained, transformed, or refused.
+
+## Conflict against harmony
+
+The source also contains a Leibnizian problem of harmony, but social and bodily composition cannot be modeled as pre-established coordination. Real encounters fail, injure, misalign, and require repair. The fold is therefore retained as an operation of interior formation while pre-established harmony is rejected as a political model.
+
+The source does not authorize direct translations of [[Corpo Fechado]], [[Incorporação (Possession)|possession]], or sonic modulation into Leibnizian terms. Those comparisons must remain formal, partial, and governed by [[Method — Relation without Equivalence|Relation without Equivalence]].

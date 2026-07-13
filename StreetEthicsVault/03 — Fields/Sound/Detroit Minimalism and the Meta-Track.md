@@ -30,6 +30,8 @@ The form is less a sequence of events than a **field of pressure**. The listener
 
 ## Repetition with micro-evolution
 
+Jeff Mills supplies a particularly strong version of this principle. A sequence can be prepared and then allowed to run for prolonged periods so that tiny fluctuations, timing differences, and technical drift become audible. The producer returns not as the author of each event but as the listener who decides whether variation has become form. See [[Music Is the Message — Jeff Mills and Machine Drift]].
+
 Minimalism makes the question "what counts as difference?" audible. A one-decibel gain shift, shortened tail, displaced hat, or altered delay feedback can reorganize the entire field because there are few competing elements. Repetition is not the absence of development; it is the microscope under which development becomes perceptible.
 
 This is why patience and negative space are compositional materials. The producer does not fill time but **tunes attention**. The cool surface allows force to accumulate below it.

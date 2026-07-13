@@ -1,14 +1,26 @@
 ---
 layer: source
+tags:
+  - work
+  - nietzsche
+  - klossowski
+  - repetition
 aliases:
   - "Nietzsche and the Vicious Circle"
-  - "Nietzsche et le cercle vicieux"
 ---
 
 # *Nietzsche and the Vicious Circle* — Pierre Klossowski
 
-Klossowski interprets Nietzsche through fluctuating impulses, the instability of personal identity, and the selective force of recurrence. Eternal return is treated less as a simple cosmological repetition than as a thought that tests the coherence of the subject who would affirm it.
+Klossowski reads Nietzsche through impulses, fluctuating intensities, simulacra, identity, and eternal return. The self is not treated as an indivisible origin of action but as a provisional organization imposed on competing forces.
 
-[[Repetition Selects]] retains the problem of selection while refusing to declare every circle, loop, ritual, or dance an instance of eternal return. Recurrence in a musical pattern, a training practice, and a devotional form must be analyzed through their own operations and institutions.
+## Identity and recurrence
 
-The source is therefore used as a philosophical provocation: repetition may expose what a form can bear, but it does not supply a universal explanation of all repeated practices.
+The “vicious circle” destabilizes the idea that recurrence simply returns the same conscious individual. What returns tests identities, habits, and interpretations by exposing them to repetition and variation. Recurrence becomes selective: some organizations can sustain repetition, while others decompose or return only as masks.
+
+This is one source for [[Repetition Selects]]. In rhythmic practice, the useful question is not whether a loop is metaphysically identical each time, but what repetition amplifies, suppresses, habituates, or transforms in bodies and relations.
+
+## Limits of transfer
+
+Klossowski's Nietzsche cannot function as a universal explanation of ritual cycles, possession, devotional repetition, the roda, or electronic trance. Those fields possess different ontologies, institutions, and aims. The comparison is strongest at the level of recurrence, identity, and selection, and must follow [[Method — Relation without Equivalence|Relation without Equivalence]].
+
+See [[Rhythm as Governance]], [[Trance and Altered Subjectivity]], and [[Refrain]].
