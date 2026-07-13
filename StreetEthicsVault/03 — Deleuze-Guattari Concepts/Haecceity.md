@@ -8,8 +8,10 @@ aliases:
 
 # Haecceity
 
-A mode of individuation that is **not** a subject or a thing but an *event*: a particular combination of speeds, slownesses, and [[Capacity to be Affected|affects]] — "a season, a winter, an hour." Bodies defined by [[Longitude and Latitude|longitude and latitude]] rather than by form or person (Plateau 10).
+A haecceity is an individuation by relations of speed, slowness, season, atmosphere, and affect rather than by a stable subject or substance: an hour, a winter, a particular night, a game at this tempo with these tensions.
 
-[[Zé Pilintra|Zé Pilintra's]] white-suit "thisness" — the malandro *haecceity* that persists across the bodies of mediums who incorporate him — is a cultic instance. So is a single [[The Roda|roda]] or rite, individuated by its composition of speeds and affects, not by *who* is in it. This is also why the [[Incorporação|deified conatus]] can be "**scheduled and repeatable**": a haecceity is not a unique individual but a recurring *event-type* — the same five-o'clock-in-the-evening can return, the same orixá can descend again, because what recurs is a longitude-and-latitude, not a person.
+A single [[The Roda|roda]], club night, weather-system, or passage of music can be approached as a haecceity because its identity lies partly in the event's composition rather than in a list of participants.
 
-See also: [[The Monad (Point of View)]] — individuation by point of view, its Leibnizian cousin.
+The concept may illuminate the repeatability of ritual forms, but it should not be used to define an orixá or spirit as merely an “event-type.” [[Incorporação (Possession)|Possession]] belongs to practitioner ontologies and institutions that exceed this philosophical lens. Haecceity describes one aspect of event-individuation; it does not decide what or who is present.
+
+See [[Longitude and Latitude]] and [[Comparative Method — Relation without Equivalence]].

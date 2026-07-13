@@ -8,6 +8,12 @@ aliases:
 
 # Candomblé and Umbanda
 
-Afro-Brazilian religions. **Candomblé** preserves the West African orixá traditions (Yoruba, Fon, Bantu) with relative purity — [[Exu]], [[Axé]], initiation, the terreiro. **Umbanda** (early 20th c., Brazilian) syncretizes orixás with Catholic saints, Kardecist spiritism, and Indigenous and *[[Povo da Rua|malandro]]* spirits — the home of [[Zé Pilintra]] as a malandro entity.
+Candomblé and Umbanda are distinct Afro-Brazilian religious formations with multiple internal nations, lineages, regional histories, ritual authorities, and theological vocabularies.
 
-Its central rite is [[Incorporação|incorporação]] (the orixá mounts the *cavalo*), called by the [[Refrain|toque]] and structured by the [[Kongo Cosmogram (dikenga - kalunga)|dikenga]]. The cosmological substrate beneath [[Capoeira]]'s [[Corpo Fechado]] and [[Malícia]], and the territorialized pole of [[Philosophy of Dance]]. See also [[Catimbó-Jurema]].
+**Candomblé** developed through Yoruba, Fon-Ewe, Central African, and other diasporic traditions in Brazil. It is not adequately described as preserving a single “pure” African religion; it is a historical re-composition formed under slavery, Catholic domination, urban change, and lineage-specific ritual practice.
+
+**Umbanda** emerged in twentieth-century Brazil through varied combinations of Afro-Brazilian religion, Kardecist spiritism, Catholicism, Indigenous figures, nationalism, and local spirit lines. [[Zé Pilintra]] is especially associated with Umbanda, Jurema, and related contexts rather than being an orixá.
+
+Terminology must remain specific. Candomblé commonly discusses the manifestation or possession of initiated persons by orixás, voduns, or inquices according to nation and house. Umbanda often uses *incorporação* for relations with spirit entities. The two should not be compressed into one template of “the orixá mounts the horse.”
+
+See [[Incorporação (Possession)]], [[Axé]], [[Catimbó-Jurema]], and [[Comparative Method — Relation without Equivalence]].

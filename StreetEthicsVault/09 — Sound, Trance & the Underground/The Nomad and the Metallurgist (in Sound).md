@@ -9,14 +9,35 @@ aliases:
 
 # The Nomad and the Metallurgist (in Sound)
 
-A sharper carve than [[Line and Grid (Smooth and Striated in Sound)|line/grid]], because [[The Metallurgist|metallurgist]] and [[The Nomad|nomad]] are *not* an opposition — they are D&G's **affiliated pair**, two operations on one matter-flow.
+The nomad and metallurgist are best used as **two production operations**, not names for genres or cultures.
 
-**Deep underground techno is the metallurgist's sound.** The [[The Metallurgist|metallurgist]] follows the [[Machinic Phylum|machinic phylum]] — the flow of matter-movement — drawing out what the material itself can do; metal is the privileged matter because it *conducts*, carrying intensity through both smooth and striated. Deep techno is metallurgy made audible: timbre-led, not melody-led — the machine heard *as* machine, the 909 hi-hat, the metallic clang, the kick as a struck anvil, the gray-steel palette (Mills, Surgeon, Sandwell District). The producer doesn't write melody onto a grid; he *follows the phylum*, chasing what the modular and the distortion-chain want to become. And it is forged in [[Holey Space|holey space]] — literally: [[Berlin Techno (Tresor)|Tresor]] a vault, [[Underground Resistance|Submerge]] underground, Berghain a power plant. It is *made in* and *sounds like* the struck industrial cavity.
+## Metallurgical operation: follow material thresholds
 
-**Goa is the nomad's sound.** The [[The Nomad|nomad]] occupies open [[Smooth and Striated Space|smooth space]] by following *variable trajectories* — and [[Goa Trance|Goa's]] rolling filament is a path across open terrain, not a worked material. The timbre is organic-psychedelic (liquid 303, vaporous pads, landscape samples), a sound of the open field — sunrise as the far horizon, the jungle as the literal smooth space of the rite. The nomad moves *across* the milieu; he does not forge it.
+The metallurgist follows a matter-flow and discovers singularities in material. In sound this means working with:
 
-**The dissolve is already in D&G.** The metallurgist *follows* the nomad — supplies his weapons ([[Arms and Jewelry]]), lives at the edge of his smooth space (in holey space), and the phylum the smith follows is *itself nomadic*. So techno and Goa aren't two camps but the **smith and the nomad of one [[War Machine|war machine]]**: the nomad moves across the matter-flow, the smith draws intensity out of it. Allies along the same flow.
+- resonance approaching instability;
+- distortion and saturation changing harmonic behavior;
+- feedback, delay, and room becoming active components;
+- a machine's sequencer, envelope, accent, slide, latency, and nonlinearities;
+- samples stretched, cut, or layered until new traits emerge.
 
-**In capoeira the seam is visible.** [[Capoeira Regional and Angola|Regional]] is the metallurgist: [[Mestre Bimba|Bimba]] *forged* a system — tempered technique, the struck *sequência*, the body hardened like steel — technique-as-metallurgy. [[Capoeira Regional and Angola|Angola]] is the nomad: the open improvised traversal, the continuous [[Ginga|ginga]] path, [[Malícia|mandinga]] as variable trajectory across the game. And the **[[The Berimbau (and the Bateria)|berimbau]] is the seam itself** — a *forged metal string* (smith) producing a *continuous modulating line* (nomad) for an *open improvised traversal* (nomad) built from *tempered technique* (smith). Every roda runs both because the instrument *is* both: the metallic string sings the nomadic line. See [[Line and Grid (Smooth and Striated in Sound)]].
+Techno's industrial timbres make this operation audible, but metallurgy is not limited to metallic sound. A liquid psytrance patch or an acoustic instrument can be worked metallurgically whenever the producer follows what the material can do. See [[Sound Design as Following the Material]].
 
-See also: [[The Baroque (Operative Function)]] (timbral density as folding) and [[Style (the Stammer)]] (the machine made to stammer).
+## Nomadic operation: trace a variable trajectory
+
+The nomadic operation follows a path whose local relations matter more than a fixed destination: evolving automation, modulating lines, unequal loops, improvisation, and transitions that discover their route while moving.
+
+This operation can occur inside a grid and inside a studio full of fixed equipment. “Nomadic” does not mean geographically exotic, institution-free, or politically liberatory.
+
+## Affiliation
+
+A producer often forges a conductive body and then sends a variable line through it. The two operations are affiliated:
+
+1. open a material threshold;
+2. trace a trajectory through the new field;
+3. record the result;
+4. rework the material in response.
+
+The distinction from [[Line and Grid (Smooth and Striated in Sound)]] is now clear: line/grid concerns perceptual organization of time; nomad/metallurgist concerns how the producer relates to trajectory and material.
+
+[[The Berimbau (and the Bateria)|The berimbau]] can be a useful image of forged material carrying a changing line, but it should not become proof that capoeira lineages map onto D&G's pair.

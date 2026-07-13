@@ -10,8 +10,25 @@ aliases:
 
 # The Underground (Rave as War Machine)
 
-The synthesis note for the music cluster: the rave / club / soundsystem read through the [[War Machine|war machine]].
+“War machine” is a heuristic for some underground music formations: mobile crews, informal distribution, temporary occupation, anonymity, technical ingenuity, and resistance to commercial or police control. It is not the essence of every rave, club, or soundsystem.
 
-The underground party is **nomadic and smooth-spatial** — a jungle clearing, an abandoned [[Berlin Techno (Tresor)|vault]], a [[Underground Resistance|subterranean]] hub — holding [[Hold the Street, Not the Fort|the street, not the fort]], needing only "permeable law enforcement." It is a **[[The Pack|pack]]**: a [[Faciality|faceless]] crowd and a faceless DJ ("freed from the gravity of faces and fixed names"), bound by [[Contagion and Filiation|contagion]] not filiation, individuated as a [[Haecceity|haecceity]] (this night, these speeds and affects) rather than by who attends. Its rite is [[Trance (Ego-Death on the Dancefloor)|ego-death]]; its instrument the [[Refrain|refrain]]; its sound a [[Sampling (Music as Assemblage)|sampled assemblage]].
+## Mobility and infrastructure
 
-It runs the same persistence drama as [[Capoeira]]: a [[Ethics vs Morality|war-machine ethics]] in derelict space, **[[Apparatus of Capture|captured]]** the moment it succeeds — the grid arrives, the cops crack down, the investors move in, the scene is [[Institutionalization of Capoeira|institutionalized]] (Goa's hotels, Tresor's museum door, the festival brand). The underground persists only by staying [[Becoming-Imperceptible|imperceptible]] and moving on — [[Deterritorialization and Reterritorialization|deterritorializing]] to the next ruin.
+An event may occupy a clearing, warehouse, basement, club, radio frequency, record shop, server, or label network. Even the most temporary party depends on relatively fixed supports:
+
+- sound equipment, transport, power, and technical labor;
+- organizers, door workers, artists, cleaners, harm-reduction practices, and care;
+- communication networks, money, permissions or tactical evasion;
+- local knowledge and relations with neighbors, owners, or authorities.
+
+The underground therefore lives through a rhythm of street and fort, not mobility alone. [[Underground Resistance|Submerge]], Tresor, labels, shops, and recurring venues show that durable infrastructure can protect a minor practice as well as capture it.
+
+## Opacity and collective individuation
+
+A crowd can become a [[Haecceity|haecceity]]—this room, this pressure, this sequence, this hour—without erasing the people inside it. Masks, aliases, darkness, and the reduced visibility of the DJ can resist celebrity [[Faciality]], but opacity must not remove accountability for harassment, exploitation, exclusion, unsafe conditions, or informal hierarchy.
+
+## Capture
+
+Police repression, licensing, real-estate pressure, branding, tourism, platform dependence, and investment can transform a scene. Capture is not simply “what happens when success arrives.” Recognition can preserve archives, pay labor, and secure space; refusal can protect autonomy or produce precarity. The question is which relations the institution enables and which it replaces.
+
+See [[Hold the Street, Not the Fort]], [[Institutionalization of Capoeira]], [[Techno Aesthetics (Contained Force and Reprogramming)]], and [[Comparative Method — Relation without Equivalence]].

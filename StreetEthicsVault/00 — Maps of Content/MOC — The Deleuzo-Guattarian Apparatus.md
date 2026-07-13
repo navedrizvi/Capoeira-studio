@@ -5,6 +5,8 @@ tags:
 
 # MOC — The Deleuzo-Guattarian Apparatus
 
+Method guardrail: [[Comparative Method — Relation without Equivalence]].
+
 The conceptual machinery of [[A Thousand Plateaus]] used across this vault. (The keystone is **Plateau 10** — see [[Longitude and Latitude]], the bridge to [[MOC — Spinozan Ethics]].)
 
 ## The method

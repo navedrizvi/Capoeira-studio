@@ -9,6 +9,12 @@ aliases:
 
 # Nsibidi
 
-The **ideographic secret writing** of the Ejagham (Cross River, Nigeria/Cameroon) — a script of signs legible in full only to initiates of the [[Ekpe (Leopard Society)|Ekpe]] society ([[Robert Farris Thompson|Thompson]], *[[Flash of the Spirit]]*). It crossed the [[Kongo Cosmogram (dikenga - kalunga)|kalunga]] and reterritorialized in Cuba as *anaforuana* (Abakuá).
+Nsibidi is a graphic and performative sign system associated with Cross River societies and, in important forms, with [[Ekpe (Leopard Society)|Ekpe]] institutions. Knowledge of signs can be distributed by status, initiation, context, medium, and performance. Related sign traditions traveled into the Atlantic world, including Abakuá *anaforuana* in Cuba.
 
-Read against D&G it is a **minor semiotics — a smooth-space writing against striated State script**: meaning encrypted, distributed, available only to the pack. This is the **highest-leverage Thompson hook**, because it gives capoeira's core gesture a sibling: **[[Malícia|mandinga]] (dance concealing fight) is the same technique as nsibidi (sign concealing meaning).** Concealment and disclosure as a single act — the [[War Machine|war machine]] keeping its knowledge unreadable to [[Apparatus of Capture|capture]]. The [[Corpo Fechado|closed body]] is this logic worn on the skin. See [[Ekpe (Leopard Society)]].
+The vault uses nsibidi to think about **controlled disclosure**: signs can communicate while preserving layered access. This can illuminate [[The Secret]], opacity, and institutional knowledge.
+
+The comparison to [[Malícia]] is formal, not identity. A deceptive movement and an initiated sign can both manage visibility, but they belong to different practices, histories, and obligations. Calling them “the same technique” would strip nsibidi of its institutional and semantic specificity.
+
+Likewise, “minor semiotics” is a philosophical lens rather than a native description. Ekpe authority can itself be hierarchical, juridical, and regulatory; secrecy is not automatically anti-State or liberatory.
+
+See [[Comparative Method — Relation without Equivalence]].

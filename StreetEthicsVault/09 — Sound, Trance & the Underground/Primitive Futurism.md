@@ -8,10 +8,26 @@ aliases:
   - "archaic revival"
 ---
 
-# Primitive Futurism
+# Primitive Futurism (A Critical Term)
 
-The paradox at the heart of underground electronic music: **the newest technology used to reach the most ancient state.** [[Erik Davis]] names it *ecstatic digital primitivism* — technofreaks poach the info-tech that speeds up "progress" and make an about-face toward the archaic, dragging the machine into the jungle to make it mimic shamanic trance (*[[Sampling Paradise (Erik Davis)|Sampling Paradise]]*). His [[Goa Trance|Goa]] DJ Goa Gil: music has gone "a complete cycle" — from ancient tribal drumming back to tribal trance techno. The synthetic loop is built to do what the drum did: dissolve the ego, open the body to the force.
+“Ecstatic digital primitivism” is [[Erik Davis]]'s description of a countercultural operation in which electronic technology is used to imagine archaic, tribal, shamanic, or premodern forms of trance. The phrase records a real self-understanding in Goa and rave discourse—and it also carries the hazards of primitivism.
 
-This is the **temporal form of the vault's persistence-by-[[Characteristic Relation|relation]]**: the *form* (the trance rite) persists by passing through utterly new *matter* (silicon, samplers, the 808) — the [[Conatus|conatus]] of a ritual that survives by changing everything except its relation.
+## The archaic-future circuit
 
-And it has a **mirror**. Where [[Goa Trance|Goa]] is freaks reaching *back* to the archaic through technology, [[Detroit Techno|Detroit]]'s Afrofuturism projects *forward* from the ruins through it — [[The Black Atlantic as Territory-Machine|the Black Atlantic]] in a future tense. Same paradox, opposite vectors — and opposite *depths*: Detroit deterritorialized the future of a sound from inside a ruin it never chose; Goa deterritorialized bodies, the commodity form, and the party as such (see [[Goa Trance|the deterritorialization case]]). Neither outranks the other; they cut along different axes. See [[Trance (Ego-Death on the Dancefloor)|Trance]], [[Refrain]], [[The Nomad and the Metallurgist (in Sound)]].
+The productive insight is that technical modernity does not move in one direction. Samplers, sequencers, amplified repetition, global travel, and media networks can be used to seek collective ritual, altered attention, and imagined return. New matter can carry old or invented ritual forms.
+
+But “the ancient state,” “the tribe,” and “shamanism” are not universal human essences waiting beneath technology. They may be romantic projections assembled through tourism, colonial fantasy, selective borrowing, and uneven mobility.
+
+## Detroit is a different problem
+
+[[Detroit Techno]] should not be placed on the other end of a simple backward/forward mirror. [[Black Secret Technology — Detroit Techno and the Information Age|Williams]] and [[TechniColor — Race, Technology, and Everyday Life|*TechniColor*]] ground Detroit futurity in Black technical labor, auto-industry collapse, migration, electronic mediation, science fiction, and global capital.
+
+Drexciya further folds past and future: the Middle Passage, oceanic mutation, internal migration, and worldwide transmission become a future-origin that cannot restore an untouched home. This is an aesthetic of reprogramming, not generic “primitive futurism.”
+
+## Comparative use
+
+The useful shared question is limited:
+
+> How do scenes use technical repetition to construct relations to histories, futures, bodies, and collective ritual?
+
+The answer must remain scene-specific. See [[Comparative Method — Relation without Equivalence]] and [[Trance and Altered Subjectivity]].

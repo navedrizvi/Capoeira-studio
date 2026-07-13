@@ -10,8 +10,31 @@ aliases:
 
 # The Black Atlantic as Territory-Machine
 
-The macro-frame of *[[Flash of the Spirit]]*: [[Robert Farris Thompson|Thompson]] traces five African civilizations — Yoruba, Kongo, Ejagham, Mande, Fon — across the Atlantic, so the book's very structure is a map of [[Deterritorialization and Reterritorialization|deterritorialization and reterritorialization]] running over three centuries.
+[[Robert Farris Thompson|Thompson's]] *[[Flash of the Spirit]]* traces aesthetic and philosophical continuities and transformations associated with Yoruba, Kongo, Ejagham, Mande, Fon, and diasporic worlds. The book can be read beside deterritorialization and reterritorialization, but historical violence must govern the comparison.
 
-Read this way, Thompson is less a content source than a **historical instance of the D&G territory apparatus**. The Atlantic is the literal **[[Smooth and Striated Space|smooth space]] of forced flight**; the [[Kongo Cosmogram (dikenga - kalunga)|kalunga]] *is* the Middle Passage; and [[Candomblé and Umbanda|Candomblé]], [[Capoeira]], Vodou, Santería, and Abakuá ([[Ekpe (Leopard Society)|Ekpe]]) are the **reterritorializations** — African forms re-coded into new territories under concealment. The whole [[Philosophy of Dance|danced metaphysics]] is one long [[The Three Lines|line of flight]] that survived by reterritorializing. It wears [[The Mark of Cain|the mark of Cain]] at civilizational scale: the surface read the entire reterritorialized world as sorcery.
+## Forced displacement and recomposition
 
-**Honest edges.** (1) Thompson *over-unifies* — "the Black Atlantic aesthetic" as one coherent system is partly his construction, criticized for projecting more continuity than the evidence carries; hold the strong claims ([[Kongo Cosmogram (dikenga - kalunga)|cosmogram]] persistence) apart from the suggestive diasporic gestures. (2) Your [[Mestre Bimba|Bimba]]/[[Capoeira Regional and Angola|Regional]] lineage deliberately *backgrounded* this substrate, so Thompson is **recovery, not supplement**. (3) Thompson gives the aesthetic-cosmological floor; [[T.J. Desch-Obi|Desch-Obi]] gives the martial genealogy — two legs, neither doing the other's job.
+The Atlantic slave trade was not a smooth space of liberating movement and not a line of flight. It was an apparatus of capture that violently reorganized bodies, kinship, labor, language, religion, and territory.
+
+Diasporic practices such as Candomblé, Vodou, Santería, Abakuá, and capoeira were produced through survival, concealment, memory, innovation, conflict, and new alliances under specific colonial and national regimes. “Reterritorialization” can describe aspects of this recomposition only if it does not imply that intact African forms were simply moved and recoded.
+
+## Continuity without purity
+
+Thompson's great value is to make African intellectual and aesthetic agency visible across the Atlantic. His risk is over-unification: continuities can become one coherent “Black Atlantic aesthetic” that underplays rupture, internal difference, and new-world invention.
+
+The vault should therefore distinguish:
+
+- documented historical transmission;
+- plausible formal continuity;
+- later reconstruction or recovery;
+- speculative philosophical comparison.
+
+[[T.J. Desch-Obi|Desch-Obi]] and Thompson answer different questions: martial genealogy and aesthetic-cosmological continuity. Neither should be made to prove the other's claims.
+
+## Drexciya and mutated return
+
+[[Black Secret Technology — Detroit Techno and the Information Age|Williams's]] reading of Drexciya links slavery, oceanic mutation, internal migration, global techno circulation, and a future journey toward Africa. “Home” is not an untouched origin recovered but a fabulated relation produced through history, technology, and memory.
+
+This is where [[Techno Aesthetics (Contained Force and Reprogramming)|reprogramming]] meets the Black Atlantic: not escape from history, but the construction of a future from materials marked by capture.
+
+See [[Deterritorialization and Reterritorialization]] and [[Comparative Method — Relation without Equivalence]].

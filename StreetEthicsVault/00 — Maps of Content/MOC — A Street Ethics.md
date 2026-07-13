@@ -8,37 +8,55 @@ aliases:
 
 # MOC — A Street Ethics
 
-**The through-line of the whole project.** One claim, stated four ways:
+**The through-line of the whole project:**
 
-> To persist is to hold a *relation*, not a point. The fort guards a position and dies when it is taken; the street holds a space by moving through it and survives because it has no single point to lose.
+> A body, practice, or scene persists by repeatedly recomposing a relation across changing parts. Street ethics is the practical art of regulating the thresholds through which that relation opens, closes, moves, shelters itself, and changes.
 
-## The single argument across registers
-- **Ontology** ([[Spinoza]]): a body is a [[Characteristic Relation]] through which [[Extensive Parts]] flow; [[Conatus|persistence]] is of the relation, not the matter.
-- **Politics** ([[A Thousand Plateaus|D&G]]): [[Hold the Street, Not the Fort]] — the [[War Machine|war machine]] holds [[Smooth and Striated Space|smooth space]]; the [[Apparatus of Capture|State]] holds the fort.
-- **Practice** ([[Capoeira]]): the [[The Roda|roda]] renews its bodies every game; what persists is the [[Jogo Bonito|jogo]], transmitted by [[Contagion and Filiation|contagion]].
-- **Cosmology** ([[MOC — Afro-Brazilian Cosmology]]): [[Zé Pilintra]] is the **deified [[Conatus|conatus]] of the criminalized** — killed, dispersed, yet recomposed in body after body. And [[Incorporação|possession]] is that same conatus made ritual: the orixá claims a body for the length of a rite. See [[Philosophy of Dance]] — where the whole argument is *danced* rather than argued.
-- **Sound** ([[MOC — Sound, Trance & the Underground]]): the [[The Underground (Rave as War Machine)|underground rave]] is the [[The Roda|roda]] in another key — a [[The Pack|pack]] in [[Holey Space|holey space]], [[Faciality|faceless]], reaching [[Trance (Ego-Death on the Dancefloor)|ego-death]] through the [[Refrain|refrain]], [[Apparatus of Capture|captured]] the moment it succeeds. [[Primitive Futurism|Primitive futurism]] is persistence-by-relation in a *temporal* key: the archaic rite surviving by passing through the newest matter.
-- **Mysticism** ([[MOC — Sufism & the Antinomian]]): the [[The Malamatiyya (Path of Blame)|malamati]] hides holiness under blame and the [[The Rind and the Tavern|rind]] drinks against the clergy — sanctity as [[War Machine|war machine]], the [[Zé Pilintra|un-saintly saint]] in Sufi dress. And every circle here — roda, *sema*, *dhikr*, dancefloor, cosmogram — is one [[The Eternal Return (The Vicious Circle)|eternal-return]] wheel: it turns until the self dissolves (*fana*) and keeps only the [[Becoming-Imperceptible|becoming]].
+This is a working philosophical synthesis, not the claim that all traditions in the vault express one hidden doctrine. Begin with [[Comparative Method — Relation without Equivalence]].
 
-## The keystone (where the two halves meet)
-The four registers above are not parallel claims — they are **one** claim, and [[A Thousand Plateaus|D&G]]'s Plateau 10 is the hinge that fuses them. [[Longitude and Latitude]] defines a body by its relations of speed/slowness (**longitude** = [[Characteristic Relation]] + [[Extensive Parts]]) and its affects at a degree of power (**latitude** = [[Intensive Essence]] + [[Axé]]) — the [[Ethology|ethology]] of [[Spinoza]] restated as **becoming**. This is what lets the abstract [[Expressionism in Philosophy|Spinozan]] ontology *touch the dancing body*: [[Incorporação|possession]] is [[Becoming-Animal|becoming-animal read straight]], the [[Corpo Fechado|closed body]] is a programmed [[Body without Organs|BwO]], and [[Malícia|malícia]] at its limit is [[Becoming-Imperceptible|becoming-imperceptible]]. The ontology half and the practice half are the same body, mapped twice.
+## One problem across several registers
 
-## The recurring conversions
-- [[Puissance and Pouvoir]] ⇄ [[Floreios]] (immanent vs display)
-- [[Ethics vs Morality]] ⇄ [[Respeito]] and the [[The 1890 Criminalization of Capoeira|penal code]]
-- [[The Mark of Cain]] ⇄ [[Corpo Fechado]] and [[The Maltas]]
-- [[Segmentarity]] ⇄ [[Malícia]] and [[The Malandro]]
-- [[Arms and Jewelry]] ⇄ [[Jogo Bonito]]
-- [[Faciality]] ⇄ [[Ìtùtù (the Cool)|the cool]] (the perfected mask) and [[Incorporação|possession]] (the dissolved face)
-- [[The Secret]] ⇄ [[Nsibidi]], [[Ekpe (Leopard Society)|the leopard society]], and [[Malícia|mandinga]] as concealment
+- **Ontology** ([[Baruch Spinoza|Spinoza]]): an individual persists through a [[Characteristic Relation]] composed among changing [[Extensive Parts]]. [[Conatus]] explains perseverance, but does not by itself tell us whether what perseveres is ethically good.
+- **Politics** ([[A Thousand Plateaus|D&G]]): [[Hold the Street, Not the Fort]] contrasts mobile tactical occupation with fixation. [[Institutionalization of Capoeira]] supplies the correction: some relations need scaffolds, archives, rooms, lineages, and rules in order not to disappear.
+- **Practice** ([[Capoeira]]): the [[The Roda|roda]] renews its players while transmitting ways of timing, attention, deception, beauty, and restraint. [[Malícia]], [[Corpo Fechado]], [[Ìtùtù (the Cool)|ìtùtù]], [[Respeito]], and [[Jogo Bonito]] are arts of threshold modulation, not interchangeable virtues.
+- **Cosmology** ([[MOC — Afro-Brazilian Cosmology]]): [[Axé]], [[Incorporação (Possession)|incorporação]], [[Minkisi (nkisi)|minkisi]], and [[Encruzilhada]] describe worlds of efficacy, presence, mediation, and crossing that cannot be reduced to Spinoza or D&G. Philosophical comparison is useful only while their ritual and historical specificity remains active.
+- **Sound** ([[MOC — Sound, Trance & the Underground]]): tracks, sets, instruments, rooms, and crowds form temporal and machinic relations. [[Temporal Abstraction (Warping, Groove, and the Virtual Track)|Temporal abstraction]] extracts structure; [[Grid, Groove, and Gesture]] re-embodies it; [[Detroit Minimalism and the Meta-Track|minimalism]] concentrates force; [[Machine Kinship (The Instrument as Bandmate)|machine kinship]] distributes agency without erasing responsibility.
+- **Mysticism** ([[MOC — Sufism & the Antinomian]]): Sufi practices offer historically Islamic accounts of remembrance, discipline, annihilation, subsistence, secrecy, poetry, and blame. Their resonance with street ethics lies in concealed virtue, repeated practice, and suspicion of public sanctity—not in being another name for the same trance machine.
 
-## The honest edge (do not romanticize)
-The [[War Machine|war machine]] can take war as its object; [[Respeito]] can *compel* the killing it was meant to prevent; the [[The Blunder|supple line]] runs crueler than the rigid one; and the [[Body without Organs|BwO]] can be botched — the uninitiated medium, the badly-mounted horse, the overdose of force. The beatitude and the blade live in the same body. See [[Micropolitics and Macropolitics|microfascism]].
+## The keystone: a controlled translation
+
+[[Longitude and Latitude]] provides a strong bridge between Spinozan ethology and D&G's account of bodies as relations of speed, slowness, and affective capacity. It helps the vault ask what a body can do without defining it only by form or identity.
+
+The bridge is not an equation. [[Axé]] is not “latitude”; possession is not “becoming read straight”; [[Corpo Fechado]] is not literally a programmed [[Body without Organs|BwO]]. These are philosophical translations whose remainders must remain visible.
+
+## The ethical criterion
+
+Persistence becomes an ethics only when the relation is evaluated:
+
+> Does it increase shared capacity through compatible relations, or does it preserve itself by transferring decomposition, precarity, silence, or danger onto weaker bodies?
+
+This question tests [[Malícia]] against [[Ìwà (Character)|ìwà]], opacity against accountability, the pack against its informal hierarchy, and the institution against the relation it claims to preserve.
+
+## Recurring tensions
+
+- street ⇄ fort: mobility and protective form
+- contagion ⇄ filiation: living transmission and lineage
+- opacity ⇄ accountability: unreadability and answerability
+- opening ⇄ closure: capacity and selective permeability
+- puissance ⇄ pouvoir: immanent capacity and organized authority
+- arms ⇄ jewelry: efficacy and expression
+- human ⇄ machine: responsibility and distributed agency
+
+## The honest edge
+
+War machines can become violent organizations; supple relations can become microfascist; respect can harden into honor compulsion; secrecy can protect abuse; institutional recognition can both preserve and extract; trance can compose a crowd or damage a body. The vault's task is not to romanticize the margin but to discriminate among relations.
 
 ## The ethics of work
-- [[Egoless Production (Godard's Factory, Bacon's Force)]] — the producer relocated from *source* to *relation*: Godard-as-factory and Bacon-as-force-conductor as secular [[Incorporação (Possession)|incorporação]], read through Spinozist adequacy and the forged body.
 
-## Your move → [[Synthesis — Street Ethics in Contemporary Culture]]
-Carry this into the contemporary cultures you know. Candidate sites: scenes/subcultures, code communities and FP "elitism," movement practices, nightlife. Ask of each: *what relation persists, what is the fort, what is the blunder, where is the jewelry?*
+- [[Egoless Production (Godard's Factory, Bacon's Force)]] — the artist as constructor of an apparatus for forces rather than sovereign origin.
+- [[Sound Design as Following the Material]] — technique as following singularities without surrendering judgment.
+- [[Mixing as Composition of Capacities]] — composition as coexistence among sonic bodies.
+- [[Techno Aesthetics (Contained Force and Reprogramming)]] — Black technical aesthetics grounded in mediation, labor, history, and reprogramming.
+- [[Philosophical Audit — Street Ethics Vault]] — corrections, tensions, and open problems.
 
 — [[Home]]

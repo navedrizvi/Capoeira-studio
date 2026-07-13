@@ -7,10 +7,12 @@ aliases:
   - "cosmogram"
 ---
 
-# Kongo Cosmogram (*dikenga* / *kalunga*)
+# Kongo Cosmogram (*Dikenga* / *Kalunga*)
 
-From [[Robert Farris Thompson|Thompson's]] Kongo material (*[[Flash of the Spirit]]*). The **dikenga** is the Kongo cosmogram: a cross within a circle marking the four moments of the sun — dawn, noon, dusk, midnight = birth, life, death, rebirth. The living world sits above, the dead below, divided by the **kalunga** line: water, the ocean — and after 1500, the **Middle Passage** itself.
+In [[Robert Farris Thompson|Thompson's]] account of Kongo thought, the *dikenga* is a circular-cross figure associated with the sun's movement, life, death, the ancestors, and cyclical transformation. The *kalunga* line can mark a boundary between worlds and is associated with water and the ocean.
 
-To dance the circle is to trace the cosmogram. To **invert** (the *aú*, the headstand) is to cross the kalunga line and touch the dead — see [[Engolo]]. The [[The Roda|roda]] and the Candomblé *barracão* are the **same circle**: the cosmogram, the [[Encruzilhada|crossroads]] drawn on the ground, where worlds meet.
+The Atlantic and Middle Passage gave water, crossing, death, and ancestry devastating new historical meanings in Kongo-diasporic contexts. The cosmogram should not be reduced to a single fixed diagram or treated as a universal key to every diasporic circle.
 
-The cosmological floor under [[Philosophy of Dance]], under [[Corpo Fechado]] (a body porous to the world below), and under [[Holey Space]] (the subsoil as the realm of the dead — the [[The Mark of Cain|mark of Cain]] reread as the underworld).
+Circular dance, inversion, crossroads, and relations between living and dead can be compared with the [[The Roda|roda]] or other performance spaces where historical and ethnographic evidence supports the connection. Similar shape alone does not establish identity: a roda and a Candomblé *barracão* are not “the same circle.”
+
+See [[Philosophy of Dance]], [[Engolo]], and [[Comparative Method — Relation without Equivalence]].

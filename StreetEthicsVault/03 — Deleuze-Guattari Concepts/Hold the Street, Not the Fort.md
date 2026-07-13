@@ -6,10 +6,17 @@ aliases:
   - "hold the fort"
 ---
 
-# "Hold the Street, Not the Fort"
+# “Hold the Street, Not the Fort”
 
-**Attribution matters:** this is [[Brian Massumi]]'s phrase, from his Translator's Foreword to [[A Thousand Plateaus]], glossing [[Nomos and Logos|nomos/logos]]. *Not* a Deleuze–Guattari sentence. It compresses the whole [[War Machine|war machine]] / [[Apparatus of Capture|State]] opposition.
+This is [[Brian Massumi]]'s phrase from the Translator's Foreword to [[A Thousand Plateaus]], not a sentence written by Deleuze and Guattari. It condenses a contrast between mobile distribution in open space and entrenched defense of a fixed position.
 
-**The fort** persists by fixation and defense — hold a point, defend the perimeter, [[Smooth and Striated Space|striate]] the ground inside the walls. **The street** persists by circulation, speed, the capacity to reappear anywhere — you hold a space by moving through it, points subordinate to trajectory ([[Differential Relation|dx/dy held while terms vanish]]).
+As a tactical maxim:
 
-[[Minoritarian and Majoritarian|Minoritarian]] logic: take the fort and you have *become majoritarian* — captured, centered, no longer in becoming. The minority's only real persistence is the street. The [[The Maltas|maltas]] are the historical instance.
+- **fort logic** concentrates identity, authority, memory, and defense in a point that can be occupied or captured;
+- **street logic** persists through circulation, distributed competence, replaceable positions, and the ability to reappear.
+
+But the phrase is not a universal command to reject institutions. Streets require maintenance, shelter, memory, resources, and sometimes defended places. [[Institutionalization of Capoeira]] shows the fuller problem: create forms that house a living relation without making the form its final purpose.
+
+The best question is therefore not “street or fort?” but:
+
+> **What kind of fort still lets the street pass through it?**

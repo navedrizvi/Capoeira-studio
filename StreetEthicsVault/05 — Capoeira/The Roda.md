@@ -7,12 +7,22 @@ aliases:
 
 # The Roda
 
-The circle in which [[Capoeira]] is played — the live demonstration of the whole ontology. Two bodies that are nothing but [[Characteristic Relation|relations of speed and slowness]], each [[Capacity to be Affected|affecting and being affected]], each holding its own relation while testing and decomposing the other's.
+The roda is the social, musical, spatial, and ethical event in which capoeira becomes actual. It includes players, bateria, singers, observers, teachers, lineage rules, place, mood, and the specific risks of the game.
 
-The [[Extensive Parts|extensive parts]] — this opponent, that exchange — flow through and are wholly renewed; no game is composed of the same matter twice. What persists is the **[[Jogo Bonito|jogo]]**: the [[Characteristic Relation|relation]], the [[Differential Relation|differential]], transmitted by [[Contagion and Filiation|contagion]]. Where [[Floreios]] erupt for the move that *answered*, and where [[Axé]] moves.
+## A persisting relation
 
-On the [[Kongo Cosmogram (dikenga - kalunga)|Kongo]] reading the roda *is* a cosmogram: the dancing circle traces the dikenga, and to go inverted (the [[Engolo|engolo]] root gesture) is to cross the kalunga line. The roda and the Candomblé *barracão* are the same circle — see [[Philosophy of Dance]]. See [[Movement Vocabulary]].
+Players and exchanges change, but a roda can preserve recognizable relations of timing, response, hierarchy, permission, deception, care, and beauty. This makes it a strong example for [[Characteristic Relation]]—provided the philosophical model does not erase the people and institutions that sustain it.
 
-And the roda's *corrido* — the sung [[Refrain|refrain]] in call-and-response — is the same machine as the [[Qawwali and the Sufi Sema|qawwali]] chorus, the Sufi *dhikr*, and the [[The Underground (Rave as War Machine)|techno dancefloor]]: the **sung circle** that repeats a body into [[Trance (Ego-Death on the Dancefloor)|trance]].
+The jogo does not persist by substituting anonymous bodies. It is renewed through trained participants whose histories, injuries, ranks, responsibilities, and styles matter.
 
-See also: [[The Monad (Point of View)]] — the whole game folded into each player's point of view.
+## Musical authority
+
+The [[The Berimbau (and the Bateria)|berimbau and bateria]] organize tempo, game type, entry, interruption, and collective attention. Authority here is neither absent nor simply bureaucratic; it is embodied, musical, lineage-specific, and contestable.
+
+The [[Capoeira Song (Ladainha & Corrido)|corrido]] comments on the game and gathers a chorus. Comparisons with qawwali, *dhikr*, or dance music are useful at the formal level of repetition and collective timing, not as claims that the practices have one telos.
+
+## Circle and cosmogram
+
+[[Robert Farris Thompson|Thompson's]] Kongo material and [[Kongo Cosmogram (dikenga - kalunga)|dikenga]] provide a suggestive diasporic reading of circular movement, inversion, life/death, and crossing. The roda should not automatically be declared a cosmogram, nor equated with a Candomblé *barracão*. Historical genealogy, regional lineage, ritual function, and practitioner interpretation must be established rather than inferred from shape alone.
+
+See [[Philosophy of Dance]], [[Jogo Bonito]], [[Malícia]], and [[Comparative Method — Relation without Equivalence]].

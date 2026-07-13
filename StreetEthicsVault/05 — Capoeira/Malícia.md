@@ -8,10 +8,22 @@ aliases:
 
 # Malícia
 
-Capoeira's cunning — reading the game, sensing the trap, deceiving to create. The meta-virtue that runs the others.
+Malícia is capoeira's practical intelligence of intention, timing, deception, invitation, danger, and possibility. It includes reading the other player while making one's own line difficult to read.
 
-Philosophically it is **practical reason in the Spinozist register**: the formation of [[Common Notions]], the connoisseurship of encounters — reading *faster than the other body* which movements compose and which decompose, and acting on the read ([[Ethology]]). It is also the [[The Maltas|street's]] version of salon tact: hypertrophied **[[Segmentarity|supple-segmentary]]** perception, attuned to [[The Blunder|the blunder]].
+## Perception and invention
 
-It can deploy [[Corpo Fechado]] and [[Respeito]] as **masks** — which is why it is **[[Exu]]'s faculty**, the trickster who deceives to open the way. Its affective floor is [[Ìtùtù (the Cool)|ìtùtù]] (the cool: reading without being read); its semiotic form is [[Nsibidi]] (the sign that conceals its meaning — disguised combat as encrypted writing, a case of [[The Secret|the secret]]); and its limit is [[Becoming-Imperceptible|becoming-imperceptible]] — present yet unreadable, the move no one can see coming. Keeps [[Floreios]] in [[Puissance and Pouvoir|puissance]]. See [[Movement Vocabulary|mandinga]].
+The Spinozan comparison is useful when malícia is treated as knowledge of encounters: learning which movements compose, threaten, expose, or redirect bodies. But malícia is not simply rational adequacy. It can be intuitive, theatrical, habitual, social, and strategically misleading.
 
-See also: [[Style (the Stammer)]] — malícia as style, the deforming move that makes the body stammer.
+Connections:
+
+- [[Ìtùtù (the Cool)|ìtùtù]] — maintaining composure while perceiving;
+- [[Corpo Fechado]] — regulating vulnerability and appearance;
+- [[The Blunder]] and [[Segmentarity]] — sensitivity to small changes in the field;
+- [[The Off-Beat]] — acting through displaced expectation;
+- [[Jogo Bonito]] — making tactical intelligence expressive rather than merely destructive.
+
+[[Exu]], [[Nsibidi]], and [[The Secret]] can sharpen aspects of crossroads, signification, and opacity, but malícia should not be declared “Exu's faculty” or reduced to encrypted writing. These are comparisons across distinct traditions.
+
+## Intelligence is not virtue
+
+Malícia can protect, teach, play, evade, humiliate, manipulate, or prey. It becomes an ethics only through [[Respeito]] and [[Ìwà (Character)|character]]. The question is not whether a move is clever, but what relation the cleverness makes possible.

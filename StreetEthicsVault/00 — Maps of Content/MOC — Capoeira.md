@@ -5,6 +5,8 @@ tags:
 
 # MOC — Capoeira
 
+Method guardrail: [[Comparative Method — Relation without Equivalence]].
+
 [[Capoeira]] as the lived laboratory of [[MOC — A Street Ethics|street ethics]] — a [[War Machine|war machine]] criminalized, hunted, captured, and still persisting.
 
 ## The game

@@ -9,18 +9,35 @@ aliases:
   - "cavalo"
 ---
 
-# Incorporação (Possession)
+# Incorporação and Possession
 
-In [[Candomblé and Umbanda|Candomblé]] the dancer is the *cavalo* (horse); the orixá **mounts**. The molar "I" empties; the body becomes a vehicle traversed by an impersonal force. **Possession is the [[Conatus|conatus]] structure made ritual.**
+“Possession” is an external comparative term covering practices that participants may describe through different vocabularies. In Umbanda, *incorporação* commonly concerns the medium's relation with spirit entities. In Candomblé, manifestation by orixás, voduns, or inquices is governed by nation, lineage, initiation, ritual office, music, and house-specific knowledge. These practices should not be treated as one generic event.
 
-Mapped onto the [[Expressionism in Philosophy]] machinery exactly: the orixá is an **[[Intensive Essence|intensive essence]]** — an eternal degree of power that does not itself exist in duration; it descends and claims the dancer's **[[Extensive Parts|extensive parts]]** (this body, these limbs) under a **[[Characteristic Relation|characteristic relation]]** (this dance, this [[Refrain|toque]]) *for the length of the rite*, then departs and releases the parts. The same sentence as [[Axé]]: the eternal intensity passes into existence for the length of one song, then releases its parts back into the next body.
+## A distributed event
 
-In Plateau-10 terms, the *cavalo* is a **[[Body without Organs|body without organs]]**: the molar "I" emptied, the organism opened into a field of intensity that the orixá's descent fills — defined now by its [[Longitude and Latitude|longitude and latitude]] (the dance it moves through, the [[Axé|force]] it can hold) rather than by the person. Possession is [[Becoming-Animal|becoming]] read straight.
+Possession is not adequately described as a private ego simply disappearing. The event can involve:
 
-So **[[Zé Pilintra|Zé Pilintra's]] incorporation is one instance of this template; [[The Roda|the roda]] is its secular-combat cousin.** Possession is the **deified conatus, scheduled and repeatable** (a [[Haecceity|haecceity]] recurs) — and a danced refutation of the Cartesian subject: the *we* of multiplicity over the *I* of being.
+- a deity or spirit understood as genuinely present;
+- an initiated or trained body;
+- drumming, song, language, clothing, substances, and spatial order;
+- ritual authorities who recognize, regulate, and interpret the event;
+- a community with obligations before and after the manifestation.
 
-**Honest edge — do not flatten into [[Three Kinds of Knowledge|beatitude]].** Spinoza's third kind of knowledge is contemplative, intellectual, solitary (the mind's adequate idea of itself in God). Incorporação is collective, embodied, force-channeling — closer to ecstasy than contemplation. The conatus *structure* maps; the *phenomenology* does not. The Afro-Brazilian thing is wilder than Spinoza's serene blessedness — beatitude with drums and a force riding the spine.
+Agency is therefore distributed, but not anonymous. The event belongs to a cosmology and institution that determine who or what is present, what the body can do, and how the relation is cared for.
 
-See also: [[The Baroque (Operative Function)]] and [[Expression]] — possession as a fold unfurling, not a spirit entering from outside.
+## Philosophical translations and their limits
 
-See also: [[Egoless Production (Godard's Factory, Bacon's Force)]] — Godard-as-factory and Bacon-as-force-conductor as *secular* incorporação.
+Spinozan and Deleuzian concepts can illuminate selected dimensions:
+
+- [[Longitude and Latitude]] directs attention to the event's movement-relations and affective capacities;
+- [[Haecceity]] can describe the individuation of a particular ritual event;
+- [[Body without Organs]] raises questions about organization, intensity, preparation, and prudence;
+- [[Expression]] helps think presence as enacted through bodies rather than represented from outside.
+
+None of these concepts defines the deity, spirit, or ritual reality. An orixá is not an [[Intensive Essence|intensive essence]] in disguise; the medium is not simply a BwO; possession is not “becoming read straight.” Those were stimulating but totalizing equations.
+
+## Comparative value
+
+The practice challenges the Cartesian image of a self-contained subject and shows that personhood, agency, memory, and efficacy can be relationally organized. That challenge should be received without translating the event into secular metaphor.
+
+See [[Candomblé and Umbanda]], [[Axé]], [[Trance and Altered Subjectivity]], and [[Comparative Method — Relation without Equivalence]].

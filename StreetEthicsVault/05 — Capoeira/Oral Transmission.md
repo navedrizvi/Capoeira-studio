@@ -9,8 +9,19 @@ aliases:
 
 # Oral Transmission
 
-Capoeira's philosophy, ethics, and aesthetics pass **mouth-to-ear and body-to-body**, not through written doctrine — in the [[Capoeira Song (Ladainha & Corrido)|songs]], the [[The Berimbau (and the Bateria)|berimbau]], the correction of a *ginga* by a hand, the lived [[The Roda|roda]]. You do not read capoeira; you *catch* it.
+Capoeira is transmitted through bodies, voices, demonstrations, corrections, games, stories, recordings, books, and institutions. “Oral” should therefore name the priority of situated performance and embodied relation, not the absence of writing.
 
-So oral transmission is [[Contagion and Filiation|contagion, not filiation]]: knowledge that propagates by alliance and proximity rather than by archive or certificate — the [[The Pack|pack's]] mode, the [[War Machine|war machine's]] mode of knowing, smooth and unwritten, against the [[Apparatus of Capture|State's]] writing and record. (It shares an edge with [[The Secret|the secret]]: the *malícia* in a lyric carries double meanings only the initiated hear — a soft cousin of [[Nsibidi|nsibidi]].)
+A player learns by:
 
-The same mode runs the parallel traditions: the Sufi *silsila* (the master-to-disciple chain) and the [[Qawwali and the Sufi Sema|qawwali]] repertoire; the West African **griot's** sung archive; and even the [[Detroit Techno|techno]] underground's unwritten craft — DAT tapes swapped hand to hand, the [[Sampling (Music as Assemblage)|sample]] passed and re-passed, the DJ's knowledge "[[Erik Davis|made of information]]" yet never textbooked. Aesthetics as a living [[Characteristic Relation|relation]] transmitted, not a doctrine stored — the [[Institutionalization of Capoeira|diploma is filiation; the song is contagion]].
+- hearing and joining [[Capoeira Song (Ladainha & Corrido)|songs]];
+- responding to the [[The Berimbau (and the Bateria)|berimbau]];
+- receiving physical and verbal correction;
+- watching timing, posture, danger, and style;
+- entering the [[The Roda|roda]] under a lineage's expectations;
+- studying historical and written materials that may themselves change practice.
+
+[[Contagion and Filiation]] helps describe two simultaneous dimensions. Skill and sensibility are caught through proximity and participation, while names, lineages, teachers, archives, and obligations organize transmission. Neither dimension is sufficient alone.
+
+Comparisons to Sufi companionship, griot practice, or underground music craft are formal and partial. A DAT tape, a qawwali repertoire, and a capoeira song do not belong to one mode of knowledge simply because they are learned socially.
+
+The central claim is modest: **knowledge can reside in a repeatable relation among bodies and signs, not only in propositions stored in a text.**

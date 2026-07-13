@@ -5,6 +5,8 @@ tags:
 
 # MOC — Afro-Brazilian Cosmology
 
+Method guardrail: [[Comparative Method — Relation without Equivalence]].
+
 The cosmological register beneath the philosophy and the form — its West/Central **African roots** (Yoruba, Kongo, Ejagham, Mande) and their **Atlantic reterritorializations** (see [[The Black Atlantic as Territory-Machine|The Black Atlantic]]).
 
 ## Forces & figures

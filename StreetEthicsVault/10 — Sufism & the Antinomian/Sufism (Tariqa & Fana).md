@@ -10,12 +10,29 @@ aliases:
   - "tasawwuf"
 ---
 
-# Sufism (Tariqa & Fana)
+# Sufism (Ṭarīqa, Fanāʾ, and Baqāʾ)
 
-The mystical-ascetic interior of Islam (*tasawwuf*): the **path** (*ṭarīqa*) toward direct experience of the Divine, beneath the outer law. Its practice is **dhikr** (the repeated remembrance of God's names — the [[Refrain|refrain]] as devotional technique) and *samāʿ* (audition); its goal is **fana** — annihilation of the ego-self in God (and *baqā*, subsistence in Him after). See [[Qawwali and the Sufi Sema]].
+*Sufism* (*taṣawwuf*) names diverse Islamic traditions of ethical discipline, remembrance, love, knowledge, and proximity to God. It is not simply a path “beneath” or outside Islamic law. Sufi traditions have related to jurisprudence, theology, institutions, and political authority in many different ways.
 
-Two hooks the vault needs:
-- **The ṭarīqa is a [[The Pack|pack]] propagated by [[Contagion and Filiation|contagion, not filiation]].** An order transmits through the *silsila* (the master-to-disciple chain) and *suhba* (companionship): you *catch* the state from the *shaykh* the way a capoeirista catches the form ([[Oral Transmission]]). The shaykh is the pack's [[The Anomalous|anomalous]] — the borderline figure through whom *baraka* passes. Historically the orders were also literal [[War Machine|war machines]]: anti-colonial resistance fought under Sufi brotherhoods.
-- **Fana is [[Trance (Ego-Death on the Dancefloor)|ego-death]]** in another tongue — the molar "I" dissolved, a [[Body without Organs|BwO]] traversed by the divine, [[Becoming-Imperceptible|becoming-imperceptible]] in God.
+## Practice and transmission
 
-Its antinomian currents — [[The Malamatiyya (Path of Blame)|the malamati]], the *qalandar*, the *rind* — push this against the respectable clergy ([[The Rind and the Tavern]]). **Caveat:** keep the [[Three Kinds of Knowledge|beatitude distinction]] — *fana* is ecstatic union, not Spinoza's serene contemplative blessedness.
+A *ṭarīqa* is both a path and, historically, an organized lineage or order. Transmission combines:
+
+- **silsila** — authorized chains connecting teachers and communities;
+- **ṣuḥba** — companionship and formation through sustained presence;
+- **dhikr** — remembrance of God through repeated words, breath, attention, or movement;
+- **samāʿ** — audition, where accepted, under specific devotional and legal frameworks.
+
+The vault's [[Contagion and Filiation|contagion/filiation]] distinction is useful only if both sides remain. Lineage is not dead paperwork, and affective transmission does not abolish authorization, doctrine, or obligation.
+
+## Fanāʾ and baqāʾ
+
+*Fanāʾ* is commonly translated as annihilation or passing-away of the ego or self in relation to God; *baqāʾ* names subsistence or abiding after that passing-away. These terms have different meanings across authors and schools. They are not simply “ego-death” in a psychedelic or dancefloor sense.
+
+[[Trance and Altered Subjectivity]] compares the reorganization of selfhood across practices while preserving the theological difference: *fanāʾ* is oriented toward God and formed within a disciplined religious life.
+
+## Antinomian edges
+
+[[The Malamatiyya (Path of Blame)|Malamati]], qalandar, and poetic [[The Rind and the Tavern|rind]] currents criticize reputation, hypocrisy, and spiritual vanity. They are not the essence of Sufism, and transgressive poetry cannot be read automatically as literal behavior or modern political rebellion.
+
+Some Sufi networks participated in anti-colonial resistance; others cooperated with states, withdrew from politics, or took other positions. “War machine” is therefore a limited historical comparison, not the nature of the *ṭarīqa*.

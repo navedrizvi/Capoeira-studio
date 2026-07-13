@@ -6,8 +6,15 @@ aliases:
   - "filiation"
 ---
 
-# Contagion vs Filiation
+# Contagion and Filiation
 
-The two ways a multiplicity propagates. **Filiation** = descent, lineage, inheritance, the family tree, the certificate — vertical, the [[Apparatus of Capture|State's]] mode. **Contagion** = catching, epidemic, alliance across kinds — horizontal, the [[The Pack|pack's]] mode.
+D&G distinguish two tendencies by which multiplicities propagate:
 
-Decisive for [[Institutionalization of Capoeira|how capoeira survives]]: you do **not** inherit the form like a name or a rank; you **catch** it — from the mestre's body, in the [[The Roda|roda]], by [[Affect (Joy and Sadness)|affective contagion]] until your body holds the [[Characteristic Relation|relation]]. The diplomas are filiation; the corporeality is contagion — and so is the philosophy itself, passed by [[Oral Transmission|oral transmission]] in the [[Capoeira Song (Ladainha & Corrido)|songs]] rather than written down. The Sufi [[Sufism (Tariqa & Fana)|ṭarīqa]] runs on the same logic: the *silsila* is a filiative chain on paper, but the living transmission of the state from *shaykh* to disciple is contagion.
+- **filiation** — descent, lineage, inheritance, authorized succession;
+- **contagion / alliance** — transversal transmission across established lines, often through encounter and participation.
+
+The distinction is not a moral binary. Lineages can preserve memory, responsibility, and technique; contagions can spread violence, fashion, or empty imitation. Most living traditions combine both.
+
+In [[Capoeira]], corporeal knowledge is caught through proximity, repetition, correction, song, and play, while lineages, names, academies, and teacher relations also matter. The error begins when a certificate claims to substitute for embodied competence—or when a romance of spontaneous contagion erases teaching and obligation.
+
+A Sufi [[Sufism (Tariqa & Fana)|ṭarīqa]] similarly joins *silsila* and companionship. The chain is not merely “on paper,” and the lived state is not free-floating contagion. The philosophical value of the pair is to ask how authorization and transformation interact.

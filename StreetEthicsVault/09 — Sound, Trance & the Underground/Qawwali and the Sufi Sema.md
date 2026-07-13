@@ -10,10 +10,32 @@ aliases:
   - "Sufi trance"
 ---
 
-# Qawwali and the Sufi Sema
+# Qawwali and Sufi Samāʿ
 
-The devotional trance-musics of Sufism. **Qawwali** (South Asia; Nusrat Fateh Ali Khan its great voice): a lead singer recites, a second improvises call-and-response, and then *commands the chorus to sing a* **hypnotic [[Refrain|refrain]]** — repetition and variation built up until the music turns hypnotic, carrying singer and listener into **hal** (the trance state) and toward **fana** (annihilation of the ego in the Divine). The **sema** — the Mevlevi whirling dervishes, after [[Rumi]] — reaches the same **wajd** (ecstasy) through turning: the [[Sufism (Tariqa & Fana)|Sufi path's]] body-circle, a [[The Eternal Return (The Vicious Circle)|wheel of recurrence]] that spins the self away. Genesis P-Orridge already saw it: the early rave was "dancing like a **dervish**" to reach an ecstatic religious state ([[Erik Davis]]).
+This note places several distinct practices in relation without treating them as one universal trance form.
 
-Two connections the vault needs:
-1. The qawwali refrain *commanded over a chorus* is the **[[Refrain|refrain]] + [[Order-Word|order-word]] + collective [[Assemblage|assemblage]] of enunciation** at once — the same machine as the [[The Roda|roda's]] *[[Capoeira Song (Ladainha & Corrido)|corrido]]* and the Candomblé [[Refrain|toque]]: the **sung circle** that opens the body to the force. And like the [[Capoeira Song (Ladainha & Corrido)|ladainha]] (and the West African griot), qawwali carries its **philosophy in the sung poetry** — Rumi and Bulleh Shah toward *fana* — taught by [[Oral Transmission|oral transmission]], not written doctrine.
-2. Its arc (slow ambient → driving → trance) and its goal (**fana** = [[Trance (Ego-Death on the Dancefloor)|ego-death]]) are structurally the [[Goa Trance|Goa]] night and the [[Incorporação|possession]] rite. Repetition is the technology of transcendence — drum, tabla, or 808.
+## Qawwali
+
+Qawwali is a South Asian devotional performance tradition associated especially with Chishti Sufi settings. Lead and supporting voices, handclaps, melodic improvisation, poetic text, and repeated phrases can intensify attention and affect. The poetry carries theology, longing, praise, and memory; the social setting, language, shrine or gathering, performers, and listeners are part of the event.
+
+## Samāʿ and the Mevlevi sema
+
+*Samāʿ* broadly concerns audition or listening within Sufi practice and has been accepted, regulated, criticized, or rejected differently across communities. The Mevlevi *sema* is a particular disciplined ceremony associated with the legacy of [[Rumi]], not a generic synonym for all Sufi music or whirling.
+
+*Wajd* names finding, ecstasy, or an intensified state in some Sufi vocabularies. It should not be collapsed into [[Sufism (Tariqa & Fana)|fanāʾ]], which is a larger problem of selfhood and relation to God.
+
+## Comparative use
+
+Qawwali, the [[Capoeira Song (Ladainha & Corrido)|corrido]], ritual *toques*, and electronic dance music can be compared at the level of:
+
+- call-and-response;
+- repetition with variation;
+- collective timing;
+- oral or sung transmission;
+- shifts in attention and bodily coordination.
+
+They do not therefore have the same meaning or telos. A [[Refrain]] is a formal tool for hearing recurrence; it is not a theory that explains away theology, lineage, language, and ritual obligation.
+
+The comparison to rave culture recorded by [[Erik Davis]] belongs to the history of countercultural interpretation. It tells us how ravers understood themselves; it does not establish that a rave is a Sufi ceremony.
+
+See [[Trance and Altered Subjectivity]] and [[Comparative Method — Relation without Equivalence]].

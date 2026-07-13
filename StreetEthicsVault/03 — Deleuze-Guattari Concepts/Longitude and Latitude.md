@@ -10,12 +10,13 @@ aliases:
 
 # Longitude and Latitude
 
-[[A Thousand Plateaus]], Plateau 10 — and the **keystone that joins the two halves of this vault.** D&G (crediting [[Baruch Spinoza|Spinoza]] explicitly) define a body on the [[Body without Organs|plane of consistency]] not by form, organs, or function but by two axes:
-- **Longitude** — the set of relations of *motion and rest, speed and slowness* among its particles. The kinetic axis.
-- **Latitude** — the set of *intensive affects* it can have at a given degree of power. The dynamic axis.
+In Plateau 10 of [[A Thousand Plateaus]], D&G define a body on a plane of consistency through two axes:
 
-This is the [[Ethology|ethology]] of [[Spinoza — Practical Philosophy]] restated as **becoming**, and it makes the [[Expressionism in Philosophy]] machinery finally usable for embodied material. The mapping is exact: longitude = the [[Characteristic Relation]] (motion/rest) plus the [[Extensive Parts]] that enter it; latitude = the [[Intensive Essence]] (degree of power) plus its [[Affect (Joy and Sadness)|affects]].
+- **longitude** — relations of motion and rest, speed and slowness among particles or parts;
+- **latitude** — the affects a body is capable of at a given degree of power.
 
-So a body becomes definable *ethologically*: in [[Capoeira]], the [[Ginga|ginga]] and the sequence are its **longitude**, the [[Axé|axé]] it can channel is its **latitude**. A body in [[Incorporação|possession]] likewise. This single move closes the gap between the [[Conatus]] notes and the [[Incorporação]] note without forcing it. See [[Becoming-Animal]], [[Haecceity]].
+This is one of the vault's strongest bridges to Spinozan [[Ethology]]. Longitude resonates with [[Characteristic Relation]] and changing [[Extensive Parts]]; latitude resonates with degree of power and [[Capacity to be Affected|affective capacity]]. The relation is a strong interpretive homology, not a perfect term-for-term identity.
 
-See also: [[The Fold]] — the inside-cartography complementing longitude/latitude's outside.
+In capoeira, the concept can direct attention to movement relations, timing, distance, rhythm, endurance, and affective range. It does not translate [[Axé]] into “latitude,” nor does it exhaust the ritual, historical, or ethical meaning of a body.
+
+Used carefully, longitude/latitude helps replace the question “what is this body?” with “how is it composed, and what can it do?” See [[Comparative Method — Relation without Equivalence]].

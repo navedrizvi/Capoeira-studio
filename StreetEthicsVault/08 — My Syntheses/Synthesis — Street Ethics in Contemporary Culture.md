@@ -19,7 +19,8 @@ tags:
 - *(your scenes / subcultures here)*
 - *FP communities & "elitism"* — code as [[Smooth and Striated Space|smooth vs striated]]; taste as [[The Blunder|supple segmentation]]; the open-source [[The Pack|pack]] vs the [[Apparatus of Capture|platform]].
 - *Movement practice / OneWheel / capoeira* — [[What a Body Can Do]] literalized.
-- *Nightlife / festival floors* — [[Affect (Joy and Sadness)|joy]] as composition, the floor as [[The Roda|roda]].
+- *Nightlife / festival floors* — [[Affect (Joy and Sadness)|joy]] as composition, the floor as [[The Roda|roda]]; [[Detroit Minimalism and the Meta-Track|the set]] as a persisting relation through changing records.
+- *Electronic production* — [[The Studio as Pack (Distributed Production)|the studio as pack]], [[Temporal Abstraction (Warping, Groove, and the Virtual Track)|the track as temporal relation]], and [[Machine Kinship (The Instrument as Bandmate)|machine kinship]] without sovereign authorship.
 
 ## Open problems to think through
 - Is the [[Differential Relation]] model too clean for messy social persistence?

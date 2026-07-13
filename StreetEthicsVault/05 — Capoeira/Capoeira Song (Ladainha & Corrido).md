@@ -9,10 +9,22 @@ aliases:
   - "capoeira music"
 ---
 
-# Capoeira Song (Ladainha & Corrido)
+# Capoeira Song (Ladainha, Chula, and Corrido)
 
-Capoeira's vocal music carries the whole tradition. The **ladainha** is the opening solo litany — a sung lament/story by the senior player, often improvised, invoking history (slavery, Palmares, Zumbi), God, the sea, betrayal, *malandragem*. The **chula / louvação** is the call-and-response salutation that follows ("*Iê, viva meu mestre…*"), thanking the lineage. The **corrido** is the running call-and-response during the game — the soloist sings a line, the *coro* answers a [[Refrain|refrain]] — commenting on, teasing, warning, and teaching the players in real time.
+Capoeira's vocal music carries history, commentary, lineage, humor, danger, and ethical instruction.
 
-The decisive point: **the philosophy is in the poetry.** Capoeira's ethics, cosmology, [[Malícia|malícia]], and history are not written in treatises but *sung* — learned in the body, in the circle, by singing them. The lyrics encode proverbs, double meanings, and lessons in [[Ethics vs Morality|how to move through a dangerous world]] — [[Ethology|an ethology in verse]].
+- **Ladainha** — an opening solo narrative or reflection, especially associated with Angola rodas.
+- **Chula / louvação** — salutations and call-and-response following the ladainha in many lineages.
+- **Corrido** — shorter call-and-response songs that accompany and comment on the game.
 
-This is the same machine as [[Qawwali and the Sufi Sema|qawwali]] — Sufi mystical philosophy (Rumi, Bulleh Shah) carried in sung poetry toward *fana* — and as the West African **griot** (the [[The Off-Beat|Mande]] *jeli*) who holds a people's history and ethics in song. The soloist-and-*coro* form is the [[Order-Word|collective assemblage of enunciation]]: the roda singing itself. Its philosophical license is [[Religion and the Imagination|Spinoza's]]: ethics carried in the *first kind of knowledge* still composes bodies. See [[Oral Transmission]], [[The Berimbau (and the Bateria)]].
+Terminology and sequence vary by lineage. The songs are not a single written doctrine, but neither are they an untouched oral archive. They are composed, remembered, altered, recorded, published, and disputed.
+
+## Philosophy in performance
+
+Songs can transmit proverbs, historical names, warnings, double meanings, religious references, praise, and practical advice. Their meaning is activated by who sings, what is happening in the game, and how the chorus responds. The song is therefore both text and intervention.
+
+Qawwali, griot traditions, work songs, church call-and-response, and other sung pedagogies can provide formal comparisons: philosophy or memory may be carried through poetry, repetition, and communal reply. These are not “the same machine.” Their languages, authorities, histories, and ends differ.
+
+The [[Order-Word|collective assemblage of enunciation]] is useful here when it expands authorship rather than erases it: a corrido may have a composer and still become the roda's current speech through collective performance.
+
+See [[Oral Transmission]], [[The Berimbau (and the Bateria)]], [[Refrain]], and [[Comparative Method — Relation without Equivalence]].
