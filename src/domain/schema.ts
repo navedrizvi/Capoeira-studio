@@ -536,8 +536,8 @@ function parseMovementDescription(value: unknown, movementPath: string): Movemen
   const path = `${movementPath}.description`;
   if (!isRecord(value)) fail(`${path} must be an object when present`);
   const landing = readString(value, 'landing_intent', path);
-  if (landing !== 'same_side' && landing !== 'opposite_side' && landing !== 'inverted_recovery' && landing !== 'cyclic') {
-    fail(`${path}.landing_intent must be same_side, opposite_side, inverted_recovery, or cyclic`);
+  if (landing !== 'same_side' && landing !== 'opposite_side' && landing !== 'paralela' && landing !== 'inverted_recovery' && landing !== 'cyclic') {
+    fail(`${path}.landing_intent must be same_side, opposite_side, paralela, inverted_recovery, or cyclic`);
   }
   return {
     intent: readString(value, 'intent', path),
@@ -946,6 +946,17 @@ function resolveMirror(universe: CapoeiraUniverse, movement: Movement): Resolved
       ...optionalPropertyFromUndefined('motion', motion ? mirrorMotion(motion) : undefined),
     };
   });
+  const mirroredAnnotations = source.checkpoint_annotations?.map((annotation) => {
+    const { display_motion, ...fields } = annotation;
+    return {
+      ...fields,
+      pose: `${fields.pose}_MIRROR`,
+      ...optionalPropertyFromUndefined(
+        'display_motion',
+        display_motion && display_motion !== 'suppress' ? mirrorMotion(display_motion) : display_motion,
+      ),
+    };
+  });
   return {
     ...movement,
     parameters: { ...movement.parameters, direction: mirrorDirection(source.parameters.direction) },
@@ -957,6 +968,7 @@ function resolveMirror(universe: CapoeiraUniverse, movement: Movement): Resolved
     },
     weight_trajectory: deriveWeightTrajectory(mirroredTransitions),
     ...optionalPropertyFromUndefined('transitions', mirroredTransitions),
+    ...optionalPropertyFromUndefined('checkpoint_annotations', mirroredAnnotations),
   };
 }
 

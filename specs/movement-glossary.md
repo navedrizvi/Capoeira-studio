@@ -39,6 +39,10 @@ Naming note: `step_fienta` and `step_fienta_step_forward` still render with the 
 | `queixada_left` | Queixada (left) | opposite | Done (mirror) |
 | `cocorinha` | Cocorinha | contextual | Quality fix — hand position |
 | `bencao` | Bênção | same | Quality fix — needs chamber revision |
+| `martelo_front_sideways` | Martelo - front leg - land in paralela | opposite | Rendered for review |
+| `martelo_front_back` | Martelo - front leg - land back | opposite | Rendered for review |
+| `martelo_back_sideways` | Martelo - back leg - land in paralela | same | Rendered for review |
+| `martelo_back_back` | Martelo - back leg - land back | same | Rendered for review |
 
 ## Pending README Rows (WIP)
 
@@ -50,10 +54,6 @@ kicks.
 
 | Name | Parity | Notes |
 | --- | --- | --- |
-| Martelo - front leg - land sideways | contextual | Round kick family |
-| Martelo - front leg - land back | contextual | |
-| Martelo - back leg - land sideways | contextual | |
-| Martelo - back leg - land back | contextual | |
 | Chapa | same | Side/push kick — VPI proof of concept |
 | Armada | opposite | Spinning kick |
 | Meia Lua de Compasso - two hands | opposite | |

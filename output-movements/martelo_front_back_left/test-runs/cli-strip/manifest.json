@@ -1,0 +1,77 @@
+{
+  "id": "martelo_front_back_left",
+  "name": "Martelo - front leg - land back (left)",
+  "renderer": "stick-figure-svg",
+  "output_mode": "strip",
+  "generated_views": [
+    "front"
+  ],
+  "cp_order": "reverse",
+  "domain_contract": "pose_atoms -> reversible_movement_function -> resolved_render_view",
+  "projection_scope": "global_universe",
+  "pose_atoms": [
+    {
+      "id": "GINGA_LLB_MIRROR",
+      "ordinal": 6,
+      "slug": "martelo_front_back_left-cp6-ginga-llb-mirror",
+      "label": "Ginga (right leg back)",
+      "role": "ginga_stance",
+      "files": {}
+    },
+    {
+      "id": "MARTELO_LEFT_IMPACT_MIRROR",
+      "ordinal": 5,
+      "slug": "martelo_front_back_left-cp5-martelo-left-impact-mirror",
+      "label": "Impact",
+      "role": "kick_peak",
+      "files": {}
+    },
+    {
+      "id": "MARTELO_LEFT_CHAMBER_MIRROR",
+      "ordinal": 4,
+      "slug": "martelo_front_back_left-cp4-martelo-left-chamber-mirror",
+      "label": "Turn side-on",
+      "role": "kick_prepare",
+      "files": {}
+    },
+    {
+      "id": "MARTELO_LEFT_LIFT_MIRROR",
+      "ordinal": 3,
+      "slug": "martelo_front_back_left-cp3-martelo-left-lift-mirror",
+      "label": "Lift the knee",
+      "role": "kick_prepare",
+      "files": {}
+    },
+    {
+      "id": "PARALELA_MIRROR",
+      "ordinal": 2,
+      "slug": "martelo_front_back_left-cp2-paralela-mirror",
+      "label": "Parallel base",
+      "role": "step_feint",
+      "files": {}
+    },
+    {
+      "id": "GINGA_RLB_MIRROR",
+      "ordinal": 1,
+      "slug": "martelo_front_back_left-cp1-ginga-rlb-mirror",
+      "label": "Ginga (left leg back)",
+      "role": "ginga_stance",
+      "files": {}
+    }
+  ],
+  "strips": {
+    "front": "martelo_front_back_left-front-strip.svg"
+  },
+  "movement_id": "martelo_front_back_left",
+  "movement_name": "Martelo - front leg - land back (left)",
+  "pose_interface": {
+    "entry": "GINGA_RLB",
+    "through": [
+      "PARALELA",
+      "MARTELO_LEFT_LIFT",
+      "MARTELO_LEFT_CHAMBER",
+      "MARTELO_LEFT_IMPACT"
+    ],
+    "exit": "GINGA_LLB"
+  }
+}

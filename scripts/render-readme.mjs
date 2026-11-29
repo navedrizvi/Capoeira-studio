@@ -16,6 +16,10 @@ const README_RENDER_ROWS = [
   { id: 'step_fienta_step_forward', label: 'Step Fienta - Step Forward', alt: 'Step Fienta Step Forward front pose strip' },
   { id: 'queixada', label: 'Queixada', alt: 'Queixada front pose strip' },
   { id: 'bencao', label: 'Bênção', alt: 'Bencao front pose strip' },
+  { id: 'martelo_front_sideways', label: 'Martelo - front leg - land in paralela', alt: 'Front-leg Martelo landing in paralela before returning to ginga' },
+  { id: 'martelo_front_back', label: 'Martelo - front leg - land back', alt: 'Front-leg Martelo ending with the kicking leg back' },
+  { id: 'martelo_back_sideways', label: 'Martelo - back leg - land in paralela', alt: 'Back-leg Martelo landing in paralela before returning to ginga' },
+  { id: 'martelo_back_back', label: 'Martelo - back leg - land back', alt: 'Back-leg Martelo ending with the kicking leg back' },
 ];
 
 const SOUTHPAW_RENDER_ROWS = [
@@ -31,13 +35,13 @@ const SOUTHPAW_RENDER_ROWS = [
   { id: 'step_fienta_step_forward', outId: 'step_fienta_step_forward_left', label: 'Step Fienta - Step Forward', alt: 'Step Fienta Step Forward (left) front pose strip' },
   { id: 'queixada', outId: 'queixada_left', label: 'Queixada', alt: 'Queixada (left) front pose strip' },
   { id: 'bencao', outId: 'bencao_left', label: 'Bênção', alt: 'Bencao (left) front pose strip' },
+  { id: 'martelo_front_sideways', outId: 'martelo_front_sideways_left', label: 'Martelo - front leg - land in paralela', alt: 'Mirrored front-leg Martelo landing in paralela before returning to ginga' },
+  { id: 'martelo_front_back', outId: 'martelo_front_back_left', label: 'Martelo - front leg - land back', alt: 'Mirrored front-leg Martelo ending with the kicking leg back' },
+  { id: 'martelo_back_sideways', outId: 'martelo_back_sideways_left', label: 'Martelo - back leg - land in paralela', alt: 'Mirrored back-leg Martelo landing in paralela before returning to ginga' },
+  { id: 'martelo_back_back', outId: 'martelo_back_back_left', label: 'Martelo - back leg - land back', alt: 'Mirrored back-leg Martelo ending with the kicking leg back' },
 ];
 
 const README_TODO_ROWS = [
-  'Martelo - front leg - land sideways',
-  'Martelo - front leg - land back',
-  'Martelo - back leg - land sideways',
-  'Martelo - back leg - land back',
   'Chapa',
   'Armada',
   'Meia Lua de Compasso - two hands',
@@ -107,21 +111,21 @@ const MOVEMENT_META = {
     translation: 'blessing (an ironic name)',
     note: 'A straight front push-kick delivered with the sole of the foot, as if pushing the opponent away. The name is ironic: oral tradition records that enslaved Brazilians were made to bow and receive "blessings" from slave owners, and the kick is delivered from that same bowed posture — the forced blessing turned into a weapon that moves the one giving it.',
   },
-  'Martelo - front leg - land sideways': {
-    translation: 'hammer (roundhouse) — front leg, sideways landing',
-    note: 'Martelo means "hammer." It is a direct roundhouse kick struck with the instep or shin, hammering the target. Central to Mestre Bimba\'s Regional vocabulary, which integrated harder, more linear striking alongside the older circular Angola kicks. This variant kicks with the front leg and lands to the side.',
+  'Martelo - front leg - land in paralela': {
+    translation: 'hammer (roundhouse) — front leg into paralela',
+    note: 'Martelo means "hammer" and is part of the Capoeira Regional vocabulary. This version lands in paralela, then moves the original front leg back for the next ginga.',
   },
   'Martelo - front leg - land back': {
     translation: 'hammer (roundhouse) — front leg, landing back',
-    note: 'Same hammer kick — front-leg roundhouse with the instep/shin — landing back in ginga rather than continuing across. Keeps the player in the same ginga-side they started, useful for repeated pressure on the same line.',
+    note: 'The original front foot becomes the rear foot on landing. The next ginga starts on the opposite side.',
   },
-  'Martelo - back leg - land sideways': {
-    translation: 'hammer (roundhouse) — back leg, sideways landing',
-    note: 'Back-leg variant of the hammer kick. The back leg has more distance to travel and carries more rotational power; landing sideways commits the player past the midline and rotates the stance.',
+  'Martelo - back leg - land in paralela': {
+    translation: 'hammer (roundhouse) — back leg into paralela',
+    note: 'The original rear foot lands beside the support foot in paralela, then returns behind it for the next ginga.',
   },
   'Martelo - back leg - land back': {
     translation: 'hammer (roundhouse) — back leg, landing back',
-    note: 'Back-leg hammer that returns to the starting ginga side instead of rotating through. A tighter, more compact martelo — often used when space is short or when the player wants to keep the original ginga-side cadence.',
+    note: 'The original rear foot returns behind the support foot. Ginga resumes on the starting side.',
   },
   'Chapa': {
     translation: 'plate / sole of the foot (side / push kick)',

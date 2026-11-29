@@ -172,5 +172,41 @@
     "label": "Queixada loading",
     "role": "kick_start",
     "stance": "transient"
+  },
+  {
+    "id": "MARTELO_LEFT_LIFT",
+    "label": "Raised knee",
+    "role": "kick_prepare",
+    "stance": "transient"
+  },
+  {
+    "id": "MARTELO_LEFT_CHAMBER",
+    "label": "Side-on chamber",
+    "role": "kick_prepare",
+    "stance": "transient"
+  },
+  {
+    "id": "MARTELO_LEFT_IMPACT",
+    "label": "Forward Martelo impact",
+    "role": "kick_peak",
+    "stance": "transient"
+  },
+  {
+    "id": "MARTELO_RIGHT_LIFT",
+    "label": "Raised knee",
+    "role": "kick_prepare",
+    "stance": "transient"
+  },
+  {
+    "id": "MARTELO_RIGHT_CHAMBER",
+    "label": "Side-on chamber",
+    "role": "kick_prepare",
+    "stance": "transient"
+  },
+  {
+    "id": "MARTELO_RIGHT_IMPACT",
+    "label": "Forward Martelo impact",
+    "role": "kick_peak",
+    "stance": "transient"
   }
 ]

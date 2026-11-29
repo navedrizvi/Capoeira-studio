@@ -44,7 +44,7 @@ Open the generated `index.html` in the output directory, or inspect the SVG stri
 
 **Action Vocabulary** — A closed set of corporeal verbs classified by phase (entry → setup → load → peak → impact → recovery → exit). The grammar that makes recipes readable and validators generic. You can't invent a new action without a type-level change.
 
-**Stance / Parity** — The composition connector. Every movement enters and exits a ginga-side state (right-leg-back or left-leg-back). `start_end_parity: 'same' | 'opposite'` is the type signature that determines whether two movements can be composed in sequence. This is the roda's logic: what can follow what.
+**Stance / Parity** — `same` and `opposite` relate a movement’s entry and exit ginga sides. Martelo can land in paralela before its final ginga checkpoint. A sequencia checks the exit and entry stances at each join.
 
 **Sequencia** — An ordered composition of movement refs. The domain validates stance compatibility at each join, collapses shared connector poses, and produces a stance trace. A sequencia is what you trained yesterday, written down before you forget it.
 
@@ -135,10 +135,10 @@ Orthodox stance (RLB):
 | Step Fienta - Step Forward | <img src="output-movements/step_fienta_step_forward/test-runs/cli-strip/step_fienta_step_forward-front-strip.svg" alt="Step Fienta Step Forward front pose strip"> |
 | Queixada | <img src="output-movements/queixada/test-runs/cli-strip/queixada-front-strip.svg" alt="Queixada front pose strip"> |
 | Bênção | <img src="output-movements/bencao/test-runs/cli-strip/bencao-front-strip.svg" alt="Bencao front pose strip"> |
-| Martelo - front leg - land sideways |  |
-| Martelo - front leg - land back |  |
-| Martelo - back leg - land sideways |  |
-| Martelo - back leg - land back |  |
+| Martelo - front leg - land in paralela | <img src="output-movements/martelo_front_sideways/test-runs/cli-strip/martelo_front_sideways-front-strip.svg" alt="Front-leg Martelo landing in paralela before returning to ginga"> |
+| Martelo - front leg - land back | <img src="output-movements/martelo_front_back/test-runs/cli-strip/martelo_front_back-front-strip.svg" alt="Front-leg Martelo ending with the kicking leg back"> |
+| Martelo - back leg - land in paralela | <img src="output-movements/martelo_back_sideways/test-runs/cli-strip/martelo_back_sideways-front-strip.svg" alt="Back-leg Martelo landing in paralela before returning to ginga"> |
+| Martelo - back leg - land back | <img src="output-movements/martelo_back_back/test-runs/cli-strip/martelo_back_back-front-strip.svg" alt="Back-leg Martelo ending with the kicking leg back"> |
 | Chapa |  |
 | Armada |  |
 | Meia Lua de Compasso - two hands |  |
@@ -160,6 +160,10 @@ Southpaw stance (LFB)- read right to left:
 | Step Fienta - Step Forward | <img src="output-movements/step_fienta_step_forward_left/test-runs/cli-strip/step_fienta_step_forward_left-front-strip.svg" alt="Step Fienta Step Forward (left) front pose strip"> |
 | Queixada | <img src="output-movements/queixada_left/test-runs/cli-strip/queixada_left-front-strip.svg" alt="Queixada (left) front pose strip"> |
 | Bênção | <img src="output-movements/bencao_left/test-runs/cli-strip/bencao_left-front-strip.svg" alt="Bencao (left) front pose strip"> |
+| Martelo - front leg - land in paralela | <img src="output-movements/martelo_front_sideways_left/test-runs/cli-strip/martelo_front_sideways_left-front-strip.svg" alt="Mirrored front-leg Martelo landing in paralela before returning to ginga"> |
+| Martelo - front leg - land back | <img src="output-movements/martelo_front_back_left/test-runs/cli-strip/martelo_front_back_left-front-strip.svg" alt="Mirrored front-leg Martelo ending with the kicking leg back"> |
+| Martelo - back leg - land in paralela | <img src="output-movements/martelo_back_sideways_left/test-runs/cli-strip/martelo_back_sideways_left-front-strip.svg" alt="Mirrored back-leg Martelo landing in paralela before returning to ginga"> |
+| Martelo - back leg - land back | <img src="output-movements/martelo_back_back_left/test-runs/cli-strip/martelo_back_back_left-front-strip.svg" alt="Mirrored back-leg Martelo ending with the kicking leg back"> |
 
 ### Cultural Notes
 
@@ -177,10 +181,10 @@ Brief capoeira-cultural and historical context for each movement above. When a n
 - **Step Fienta - Step Forward — feint step, committing forward.** The forward-committed variant of the feint step: the same malícia, but with the feint followed by a deliberate advance that closes distance on the opponent.
 - **Queixada — jaw / jawbone (strike).** An outside crescent kick named for its target — the opponent's jaw. Structurally the mirror of the meia lua de frente (it sweeps outside-to-inside instead of inside-to-outside) and one of the foundational kicks codified in Mestre Bimba's Capoeira Regional.
 - **Bênção — blessing (an ironic name).** A straight front push-kick delivered with the sole of the foot, as if pushing the opponent away. The name is ironic: oral tradition records that enslaved Brazilians were made to bow and receive "blessings" from slave owners, and the kick is delivered from that same bowed posture — the forced blessing turned into a weapon that moves the one giving it.
-- **Martelo - front leg - land sideways — hammer (roundhouse) — front leg, sideways landing.** Martelo means "hammer." It is a direct roundhouse kick struck with the instep or shin, hammering the target. Central to Mestre Bimba's Regional vocabulary, which integrated harder, more linear striking alongside the older circular Angola kicks. This variant kicks with the front leg and lands to the side.
-- **Martelo - front leg - land back — hammer (roundhouse) — front leg, landing back.** Same hammer kick — front-leg roundhouse with the instep/shin — landing back in ginga rather than continuing across. Keeps the player in the same ginga-side they started, useful for repeated pressure on the same line.
-- **Martelo - back leg - land sideways — hammer (roundhouse) — back leg, sideways landing.** Back-leg variant of the hammer kick. The back leg has more distance to travel and carries more rotational power; landing sideways commits the player past the midline and rotates the stance.
-- **Martelo - back leg - land back — hammer (roundhouse) — back leg, landing back.** Back-leg hammer that returns to the starting ginga side instead of rotating through. A tighter, more compact martelo — often used when space is short or when the player wants to keep the original ginga-side cadence.
+- **Martelo - front leg - land in paralela — hammer (roundhouse) — front leg into paralela.** Martelo means "hammer" and is part of the Capoeira Regional vocabulary. This version lands in paralela, then moves the original front leg back for the next ginga.
+- **Martelo - front leg - land back — hammer (roundhouse) — front leg, landing back.** The original front foot becomes the rear foot on landing. The next ginga starts on the opposite side.
+- **Martelo - back leg - land in paralela — hammer (roundhouse) — back leg into paralela.** The original rear foot lands beside the support foot in paralela, then returns behind it for the next ginga.
+- **Martelo - back leg - land back — hammer (roundhouse) — back leg, landing back.** The original rear foot returns behind the support foot. Ginga resumes on the starting side.
 - **Chapa — plate / sole of the foot (side / push kick).** Chapa names the striking surface: the flat sole ("plate") of the foot. A side/push kick used to create distance, stop an incoming advance, or pry open an opponent's guard. The naming convention — naming the kick by the part of the body that strikes — is common in capoeira's kick vocabulary.
 - **Armada — armed (the body weaponized by rotation).** A full 360° spinning outside crescent kick. The name literally means "armed" — the body is turned into a weapon through the rotation itself. Also called meia-lua de costas ("back half-moon"), and one of the signature kicks of Capoeira Regional.
 - **Meia Lua de Compasso - two hands — compass half-moon (two-handed support).** Named for the drafting compass: the supporting hand plants on the ground as the pivot (the compass's fixed leg) while the kicking leg swings out in a wide half-moon arc (the drawing leg). The two-handed version — both hands posted — is the teaching-standard form, and the safer, more stable entry into what is arguably capoeira's most iconic kick.

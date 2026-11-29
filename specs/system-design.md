@@ -128,7 +128,7 @@ npm test                          # Front-end + back-end + freshness
 - **One source of truth per fact.** Pose anatomy in JSON. Movement composition in TS. Everything else derived.
 - **Action vocabulary is closed.** `MovementAction = keyof typeof ACTION_VOCABULARY`. New actions require a type-level change.
 - **Movement-local optionality.** `required` on checkpoints, not global pose atoms.
-- **Stance is the composition connector.** `start_end_parity` is the type signature for sequencia composition.
+- **Stance is the composition connector.** The compiler checks `start_end_parity` against the endpoint poses. The sequencia resolver matches the exit and entry stances at each join.
 - **The IR is committed.** Freshness-checked. Back-end never touches source files.
 - **Refactors don't change renders.** The back-end's output is the compatibility surface.
 - **Transition `motion` renders on the PREVIOUS panel.** The `transition` field on checkpoint N describes the motion arriving at N. The compiler stores it as `transitions[N-1]`. The renderer draws `transitions[i]` on `panel[i]`. **To show an arrow on CP3, put `transition.motion` on CP4 in the recipe sequence.** This is not a bug — it's the semantic contract: a transition belongs to the edge between two poses, indexed by the source.

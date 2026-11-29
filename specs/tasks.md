@@ -917,10 +917,10 @@ until VPI.6 is complete. VPI.7 (Chapa) is the first row. Each row needs
 its `impact_primitive` set per IMP.5 before the rendered glossary row is
 accepted.
 
-- [ ] Martelo - front leg - land sideways                *(primitive: `chambered_diagonal`)*
-- [ ] Martelo - front leg - land back                    *(primitive: `chambered_diagonal`)*
-- [ ] Martelo - back leg - land sideways                 *(primitive: `chambered_diagonal`)*
-- [ ] Martelo - back leg - land back                     *(primitive: `chambered_diagonal`)*
+- [ ] Martelo - front leg - land in paralela *(rendered for owner review, primitive pending)*
+- [ ] Martelo - front leg - land back *(rendered for owner review, primitive pending)*
+- [ ] Martelo - back leg - land in paralela *(rendered for owner review, primitive pending)*
+- [ ] Martelo - back leg - land back *(rendered for owner review, primitive pending)*
 - [ ] Chapa                                              *(VPI.7 proof of concept; primitive: `thrust`)*
 - [ ] Armada                                             *(primitive: `spin`)*
 - [ ] Meia Lua de Compasso - two hands                   *(primitive: `spin`)*

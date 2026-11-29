@@ -7,6 +7,7 @@ import cocorinha from './cocorinha.js';
 import esquivaDeLado from './esquiva_de_lado.js';
 import ginga from './ginga.js';
 import gingaCocorinha from './ginga_cocorinha.js';
+import { marteloBackBack, marteloBackSideways, marteloFrontBack, marteloFrontSideways } from './martelo.js';
 import meiaLuaDeFrente from './meia_lua_de_frente.js';
 import queixada from './queixada.js';
 import stepFienta from './step_fienta.js';
@@ -27,6 +28,10 @@ export const movementDefinitions: MovementDefinition[] = [
   esquivaDeLado,
   stepFienta,
   stepFientaStepForward,
+  marteloFrontSideways,
+  marteloFrontBack,
+  marteloBackSideways,
+  marteloBackBack,
 ];
 
 export const movementRecipes = movementDefinitions.filter((definition) => definition.type === 'movement');

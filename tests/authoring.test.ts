@@ -8,6 +8,8 @@ import { movementDefinitions } from '../src/authoring/movements/index.js';
 import type { MovementRecipe } from '../src/authoring/types.js';
 import { universeMetadata } from '../src/authoring/universeMetadata.js';
 import { parseCapoeiraUniverseJson, resolveMovement } from '../src/domain/schema.js';
+import { resolveSequencia } from '../src/domain/sequencia.js';
+import { renderMovementStripSvg } from '../src/render/svgRenderer.js';
 import { expectPresent } from './helpers.js';
 
 test('authoring compiler regenerates the committed universe read model', async () => {
@@ -15,6 +17,60 @@ test('authoring compiler regenerates the committed universe read model', async (
   const committed = JSON.parse(await readFile('content/movements/universe.json', 'utf8')) as unknown;
 
   assert.deepEqual(JSON.parse(JSON.stringify(compiled)), committed);
+});
+
+test('Martelo variants keep their stepping leg, support foot, and actual landing when mirrored', async () => {
+  const universe = parseCapoeiraUniverseJson(await compileAuthoredUniverse());
+  const variants = [
+    { id: 'martelo_front_sideways', frontLeg: true, landsInParalela: true, exits: ['llb', 'rlb'] },
+    { id: 'martelo_front_back', frontLeg: true, landsInParalela: false, exits: ['llb', 'rlb'] },
+    { id: 'martelo_back_sideways', frontLeg: false, landsInParalela: true, exits: ['rlb', 'llb'] },
+    { id: 'martelo_back_back', frontLeg: false, landsInParalela: false, exits: ['rlb', 'llb'] },
+  ];
+
+  for (const { id, frontLeg, landsInParalela, exits } of variants) {
+    for (const [side, suffix] of ['', '_left'].entries()) {
+      const movement = resolveMovement(universe, `${id}${suffix}`);
+      const supportFoot = frontLeg === (side === 0) ? 'right_foot' : 'left_foot';
+      const [ginga, paralela, lift, chamber, impact, landing] = movement.pose_atoms;
+      const liftPose = expectPresent(lift);
+      const chamberPose = expectPresent(chamber);
+      const impactPose = expectPresent(impact);
+      const landingPose = expectPresent(landing);
+      const exitPose = expectPresent(movement.pose_atoms.at(-1));
+
+      assert.equal(movement.pose_atoms.length, landsInParalela ? 7 : 6, id);
+      assert.match(expectPresent(ginga).id, /^GINGA_RLB(?:_MIRROR)?$/);
+      assert.match(expectPresent(paralela).id, /^PARALELA(?:_MIRROR)?$/);
+      for (const pose of [liftPose, chamberPose, impactPose]) assert.deepEqual(pose.body.ground_contacts, [supportFoot], id);
+      assert.equal(Math.abs(liftPose.angles.rotation_degrees), 0, id);
+      assert.ok(Math.abs(chamberPose.angles.rotation_degrees) < Math.abs(impactPose.angles.rotation_degrees), id);
+      const kickingAnkle = supportFoot === 'right_foot' ? impactPose.joints.left_ankle : impactPose.joints.right_ankle;
+      assert.ok(kickingAnkle.z > impactPose.joints.pelvis.z, id);
+      assert.ok(kickingAnkle.y > impactPose.joints.head.y, id);
+      assert.deepEqual(movement.checkpoint_annotations?.map((cp) => cp.action),
+        ['base_entry', 'paralela', 'lift', 'chamber', 'impact', ...(landsInParalela ? ['recovery'] : []), 'base_exit']);
+      assert.deepEqual(movement.checkpoint_annotations?.filter((cp) => typeof cp.display_motion === 'object').map((cp) => cp.action),
+        ['impact']);
+      const strip = renderMovementStripSvg(movement, 'front');
+      assert.equal(strip.match(/class="motion-annotation"/g)?.length, 1, id);
+      const impactPanel = strip.split(`data-panel-id="${impactPose.id}"`)[1]?.split('data-panel-id=')[0] ?? '';
+      assert.match(impactPanel, /data-motion-kind="linear"/, id);
+      assert.equal(exitPose.stance.id, exits[side], id);
+      assert.match(exitPose.id, /^GINGA_[LR]LB(?:_MIRROR)?$/);
+      if (landsInParalela) {
+        assert.match(landingPose.id, /^PARALELA(?:_MIRROR)?$/);
+        assert.deepEqual([...landingPose.body.ground_contacts].sort(), ['left_foot', 'right_foot']);
+        assert.equal(landingPose.joints.left_ankle.z, landingPose.joints.right_ankle.z);
+      }
+    }
+  }
+
+  const sequencia = resolveSequencia(universe, {
+    id: 'martelo_into_au', movement_refs: ['martelo_front_sideways', 'au_left'],
+  });
+  assert.equal(expectPresent(sequencia.stance_trace[0]).exit_stance.id, 'llb');
+  assert.equal(expectPresent(sequencia.stance_trace[1]).entry_stance.id, 'llb');
 });
 
 test('compiler derives movement interface, inverse, and transitions from recipe order', async () => {

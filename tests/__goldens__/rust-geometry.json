@@ -2296,6 +2296,474 @@
           "right_hand"
         ]
       }
+    },
+    {
+      "id": "MARTELO_LEFT_LIFT",
+      "label": "Raised knee",
+      "role": "kick_prepare",
+      "markers": [],
+      "joints": {
+        "head": {
+          "x": 0.5257038911736792,
+          "y": 0.2222222222222222
+        },
+        "neck": {
+          "x": 0.5257038911736792,
+          "y": 0.289272030651341
+        },
+        "left_shoulder": {
+          "x": 0.44463777285669087,
+          "y": 0.3084291187739464
+        },
+        "right_shoulder": {
+          "x": 0.6067700094906675,
+          "y": 0.3084291187739464
+        },
+        "left_elbow": {
+          "x": 0.4169566592850364,
+          "y": 0.42337164750957845
+        },
+        "right_elbow": {
+          "x": 0.6186333438785194,
+          "y": 0.4137931034482758
+        },
+        "left_wrist": {
+          "x": 0.4485922176526416,
+          "y": 0.3563218390804599
+        },
+        "right_wrist": {
+          "x": 0.5711800063271116,
+          "y": 0.2701149425287357
+        },
+        "pelvis": {
+          "x": 0.5257038911736792,
+          "y": 0.5287356321839081
+        },
+        "left_hip": {
+          "x": 0.4822049984182221,
+          "y": 0.5383141762452108
+        },
+        "right_hip": {
+          "x": 0.5692027839291364,
+          "y": 0.5383141762452108
+        },
+        "left_knee": {
+          "x": 0.4604555520404935,
+          "y": 0.41618773946360166
+        },
+        "right_knee": {
+          "x": 0.5593166719392597,
+          "y": 0.7346743295019157
+        },
+        "left_ankle": {
+          "x": 0.4485922176526416,
+          "y": 0.5862068965517242
+        },
+        "right_ankle": {
+          "x": 0.567225561531161,
+          "y": 0.921455938697318
+        }
+      },
+      "body": {
+        "ground_contacts": [
+          "right_foot"
+        ],
+        "airborne_parts": [
+          "left_hand",
+          "right_hand",
+          "left_foot"
+        ]
+      }
+    },
+    {
+      "id": "MARTELO_LEFT_CHAMBER",
+      "label": "Side-on chamber",
+      "role": "kick_prepare",
+      "markers": [],
+      "joints": {
+        "head": {
+          "x": 0.6107244542866181,
+          "y": 0.26053639846743293
+        },
+        "neck": {
+          "x": 0.5889750079088896,
+          "y": 0.3275862068965518
+        },
+        "left_shoulder": {
+          "x": 0.5632711167352104,
+          "y": 0.3347701149425286
+        },
+        "right_shoulder": {
+          "x": 0.6127016766845934,
+          "y": 0.34195402298850575
+        },
+        "left_elbow": {
+          "x": 0.4841822208161974,
+          "y": 0.3275862068965518
+        },
+        "right_elbow": {
+          "x": 0.6225877886744701,
+          "y": 0.44013409961685823
+        },
+        "left_wrist": {
+          "x": 0.4090477696931351,
+          "y": 0.289272030651341
+        },
+        "right_wrist": {
+          "x": 0.6225877886744701,
+          "y": 0.36111111111111105
+        },
+        "pelvis": {
+          "x": 0.5387535590003164,
+          "y": 0.5383141762452108
+        },
+        "left_hip": {
+          "x": 0.5098861119898765,
+          "y": 0.5383141762452108
+        },
+        "right_hip": {
+          "x": 0.567225561531161,
+          "y": 0.5431034482758621
+        },
+        "left_knee": {
+          "x": 0.4742961088263208,
+          "y": 0.3994252873563219
+        },
+        "right_knee": {
+          "x": 0.5656437836127808,
+          "y": 0.73227969348659
+        },
+        "left_ankle": {
+          "x": 0.426842771274913,
+          "y": 0.5383141762452108
+        },
+        "right_ankle": {
+          "x": 0.567225561531161,
+          "y": 0.921455938697318
+        }
+      },
+      "body": {
+        "ground_contacts": [
+          "right_foot"
+        ],
+        "airborne_parts": [
+          "left_hand",
+          "right_hand",
+          "left_foot"
+        ]
+      }
+    },
+    {
+      "id": "MARTELO_LEFT_IMPACT",
+      "label": "Forward Martelo impact",
+      "role": "kick_peak",
+      "markers": [],
+      "joints": {
+        "head": {
+          "x": 0.7016766845934831,
+          "y": 0.31800766283524906
+        },
+        "neck": {
+          "x": 0.6502689022461245,
+          "y": 0.36925287356321834
+        },
+        "left_shoulder": {
+          "x": 0.6146788990825688,
+          "y": 0.36590038314176254
+        },
+        "right_shoulder": {
+          "x": 0.6482916798481493,
+          "y": 0.378831417624521
+        },
+        "left_elbow": {
+          "x": 0.5051407782347358,
+          "y": 0.34243295019157083
+        },
+        "right_elbow": {
+          "x": 0.6384055678582727,
+          "y": 0.4832375478927202
+        },
+        "left_wrist": {
+          "x": 0.4153748813666561,
+          "y": 0.2701149425287357
+        },
+        "right_wrist": {
+          "x": 0.6522461246440999,
+          "y": 0.403256704980843
+        },
+        "pelvis": {
+          "x": 0.5573394495412844,
+          "y": 0.5579501915708812
+        },
+        "left_hip": {
+          "x": 0.5276811135716546,
+          "y": 0.5416666666666667
+        },
+        "right_hip": {
+          "x": 0.5719708952863017,
+          "y": 0.5660919540229885
+        },
+        "left_knee": {
+          "x": 0.5110724454286618,
+          "y": 0.3395593869731801
+        },
+        "right_knee": {
+          "x": 0.5490351154697881,
+          "y": 0.7380268199233717
+        },
+        "left_ankle": {
+          "x": 0.5217494463777286,
+          "y": 0.14319923371647503
+        },
+        "right_ankle": {
+          "x": 0.567225561531161,
+          "y": 0.921455938697318
+        }
+      },
+      "body": {
+        "ground_contacts": [
+          "right_foot"
+        ],
+        "airborne_parts": [
+          "left_hand",
+          "right_hand",
+          "left_foot"
+        ]
+      }
+    },
+    {
+      "id": "MARTELO_RIGHT_LIFT",
+      "label": "Raised knee",
+      "role": "kick_prepare",
+      "markers": [],
+      "joints": {
+        "head": {
+          "x": 0.4663872192344195,
+          "y": 0.2222222222222222
+        },
+        "neck": {
+          "x": 0.4663872192344195,
+          "y": 0.289272030651341
+        },
+        "right_shoulder": {
+          "x": 0.5474533375514078,
+          "y": 0.3084291187739464
+        },
+        "left_shoulder": {
+          "x": 0.3853211009174312,
+          "y": 0.3084291187739464
+        },
+        "right_elbow": {
+          "x": 0.5751344511230623,
+          "y": 0.42337164750957845
+        },
+        "left_elbow": {
+          "x": 0.37345776652957924,
+          "y": 0.4137931034482758
+        },
+        "right_wrist": {
+          "x": 0.543498892755457,
+          "y": 0.3563218390804599
+        },
+        "left_wrist": {
+          "x": 0.4209111040809871,
+          "y": 0.2701149425287357
+        },
+        "pelvis": {
+          "x": 0.4663872192344195,
+          "y": 0.5287356321839081
+        },
+        "right_hip": {
+          "x": 0.5098861119898765,
+          "y": 0.5383141762452108
+        },
+        "left_hip": {
+          "x": 0.42288832647896235,
+          "y": 0.5383141762452108
+        },
+        "right_knee": {
+          "x": 0.5316355583676052,
+          "y": 0.41618773946360166
+        },
+        "left_knee": {
+          "x": 0.432774438468839,
+          "y": 0.7346743295019157
+        },
+        "right_ankle": {
+          "x": 0.543498892755457,
+          "y": 0.5862068965517242
+        },
+        "left_ankle": {
+          "x": 0.4248655488769377,
+          "y": 0.921455938697318
+        }
+      },
+      "body": {
+        "ground_contacts": [
+          "left_foot"
+        ],
+        "airborne_parts": [
+          "right_hand",
+          "left_hand",
+          "right_foot"
+        ]
+      }
+    },
+    {
+      "id": "MARTELO_RIGHT_CHAMBER",
+      "label": "Side-on chamber",
+      "role": "kick_prepare",
+      "markers": [],
+      "joints": {
+        "head": {
+          "x": 0.3813666561214805,
+          "y": 0.26053639846743293
+        },
+        "neck": {
+          "x": 0.4031161024992091,
+          "y": 0.3275862068965518
+        },
+        "right_shoulder": {
+          "x": 0.42881999367288837,
+          "y": 0.3347701149425286
+        },
+        "left_shoulder": {
+          "x": 0.37938943372350525,
+          "y": 0.34195402298850575
+        },
+        "right_elbow": {
+          "x": 0.5079088895919013,
+          "y": 0.3275862068965518
+        },
+        "left_elbow": {
+          "x": 0.3695033217336286,
+          "y": 0.44013409961685823
+        },
+        "right_wrist": {
+          "x": 0.5830433407149636,
+          "y": 0.289272030651341
+        },
+        "left_wrist": {
+          "x": 0.3695033217336286,
+          "y": 0.36111111111111105
+        },
+        "pelvis": {
+          "x": 0.4533375514077823,
+          "y": 0.5383141762452108
+        },
+        "right_hip": {
+          "x": 0.4822049984182221,
+          "y": 0.5383141762452108
+        },
+        "left_hip": {
+          "x": 0.4248655488769377,
+          "y": 0.5431034482758621
+        },
+        "right_knee": {
+          "x": 0.5177950015817779,
+          "y": 0.3994252873563219
+        },
+        "left_knee": {
+          "x": 0.426447326795318,
+          "y": 0.73227969348659
+        },
+        "right_ankle": {
+          "x": 0.5652483391331857,
+          "y": 0.5383141762452108
+        },
+        "left_ankle": {
+          "x": 0.4248655488769377,
+          "y": 0.921455938697318
+        }
+      },
+      "body": {
+        "ground_contacts": [
+          "left_foot"
+        ],
+        "airborne_parts": [
+          "right_hand",
+          "left_hand",
+          "right_foot"
+        ]
+      }
+    },
+    {
+      "id": "MARTELO_RIGHT_IMPACT",
+      "label": "Forward Martelo impact",
+      "role": "kick_peak",
+      "markers": [],
+      "joints": {
+        "head": {
+          "x": 0.29041442581461563,
+          "y": 0.31800766283524906
+        },
+        "neck": {
+          "x": 0.34182220816197406,
+          "y": 0.36925287356321834
+        },
+        "right_shoulder": {
+          "x": 0.3774122113255299,
+          "y": 0.36590038314176254
+        },
+        "left_shoulder": {
+          "x": 0.3437994305599494,
+          "y": 0.378831417624521
+        },
+        "right_elbow": {
+          "x": 0.4869503321733629,
+          "y": 0.34243295019157083
+        },
+        "left_elbow": {
+          "x": 0.35368554254982604,
+          "y": 0.4832375478927202
+        },
+        "right_wrist": {
+          "x": 0.5767162290414426,
+          "y": 0.2701149425287357
+        },
+        "left_wrist": {
+          "x": 0.33984498576399874,
+          "y": 0.403256704980843
+        },
+        "pelvis": {
+          "x": 0.43475166086681427,
+          "y": 0.5579501915708812
+        },
+        "right_hip": {
+          "x": 0.46440999683644413,
+          "y": 0.5416666666666667
+        },
+        "left_hip": {
+          "x": 0.4201202151217969,
+          "y": 0.5660919540229885
+        },
+        "right_knee": {
+          "x": 0.48101866497943685,
+          "y": 0.3395593869731801
+        },
+        "left_knee": {
+          "x": 0.4430559949383106,
+          "y": 0.7380268199233717
+        },
+        "right_ankle": {
+          "x": 0.47034166403037014,
+          "y": 0.14319923371647503
+        },
+        "left_ankle": {
+          "x": 0.4248655488769377,
+          "y": 0.921455938697318
+        }
+      },
+      "body": {
+        "ground_contacts": [
+          "left_foot"
+        ],
+        "airborne_parts": [
+          "right_hand",
+          "left_hand",
+          "right_foot"
+        ]
+      }
     }
   ],
   "mirrored_poses": [
@@ -5456,6 +5924,663 @@
         "rhythm": "Beat 3.5"
       },
       "derived_from": "EXTENDED_LEFT_LEG_FOLLOW_THROUGH"
+    },
+    {
+      "id": "MARTELO_LEFT_LIFT_MIRROR",
+      "label": "Raised knee",
+      "role": "kick_prepare",
+      "markers": [],
+      "stance": {
+        "id": "transient"
+      },
+      "provenance": {
+        "kind": "captured",
+        "source": {
+          "image_path": "owner attachment (2026-11-28): Screenshot 2026-11-28 at 7.36.50 PM.png",
+          "ingest_method": "llm_geometry",
+          "captured_at": "2026-11-29T03:43:15.325Z"
+        },
+        "author": "Codex (owner screenshot review)"
+      },
+      "joints": {
+        "head": {
+          "x": -0.075,
+          "y": 1.48,
+          "z": 0.02
+        },
+        "neck": {
+          "x": -0.075,
+          "y": 1.34,
+          "z": 0
+        },
+        "right_shoulder": {
+          "x": 0.13,
+          "y": 1.3,
+          "z": 0.015
+        },
+        "left_shoulder": {
+          "x": -0.28,
+          "y": 1.3,
+          "z": -0.015
+        },
+        "right_elbow": {
+          "x": 0.2,
+          "y": 1.06,
+          "z": 0.1
+        },
+        "left_elbow": {
+          "x": -0.31,
+          "y": 1.08,
+          "z": 0.13
+        },
+        "right_wrist": {
+          "x": 0.12,
+          "y": 1.2,
+          "z": 0.24
+        },
+        "left_wrist": {
+          "x": -0.19,
+          "y": 1.38,
+          "z": 0.28
+        },
+        "pelvis": {
+          "x": -0.075,
+          "y": 0.84,
+          "z": 0
+        },
+        "right_hip": {
+          "x": 0.035,
+          "y": 0.82,
+          "z": 0.02
+        },
+        "left_hip": {
+          "x": -0.185,
+          "y": 0.82,
+          "z": -0.02
+        },
+        "right_knee": {
+          "x": 0.09,
+          "y": 1.075,
+          "z": 0.38
+        },
+        "left_knee": {
+          "x": -0.16,
+          "y": 0.41,
+          "z": 0.01
+        },
+        "right_ankle": {
+          "x": 0.12,
+          "y": 0.72,
+          "z": 0.27
+        },
+        "left_ankle": {
+          "x": -0.18,
+          "y": 0.02,
+          "z": 0.015
+        }
+      },
+      "body": {
+        "ground_contacts": [
+          "left_foot"
+        ],
+        "airborne_parts": [
+          "right_hand",
+          "left_hand",
+          "right_foot"
+        ]
+      },
+      "angles": {
+        "rotation_degrees": 0,
+        "notes": "Intermediate pose for review. The knee is raised with the torso still facing forward."
+      },
+      "phase": {
+        "momentum": "creating"
+      }
+    },
+    {
+      "id": "MARTELO_LEFT_CHAMBER_MIRROR",
+      "label": "Side-on chamber",
+      "role": "kick_prepare",
+      "markers": [],
+      "stance": {
+        "id": "transient"
+      },
+      "provenance": {
+        "kind": "captured",
+        "source": {
+          "image_path": "owner attachment (2026-11-28): Screenshot 2026-11-28 at 7.36.50 PM.png",
+          "ingest_method": "llm_geometry",
+          "captured_at": "2026-11-29T03:43:15.547Z"
+        },
+        "author": "Codex (owner screenshot review)"
+      },
+      "joints": {
+        "head": {
+          "x": -0.29,
+          "y": 1.4,
+          "z": 0.09
+        },
+        "neck": {
+          "x": -0.235,
+          "y": 1.26,
+          "z": 0.035
+        },
+        "right_shoulder": {
+          "x": -0.17,
+          "y": 1.245,
+          "z": 0.15
+        },
+        "left_shoulder": {
+          "x": -0.295,
+          "y": 1.23,
+          "z": -0.12
+        },
+        "right_elbow": {
+          "x": 0.03,
+          "y": 1.26,
+          "z": 0.11
+        },
+        "left_elbow": {
+          "x": -0.32,
+          "y": 1.025,
+          "z": 0.02
+        },
+        "right_wrist": {
+          "x": 0.22,
+          "y": 1.34,
+          "z": 0.08
+        },
+        "left_wrist": {
+          "x": -0.32,
+          "y": 1.19,
+          "z": 0.22
+        },
+        "pelvis": {
+          "x": -0.108,
+          "y": 0.82,
+          "z": 0
+        },
+        "right_hip": {
+          "x": -0.035,
+          "y": 0.82,
+          "z": 0.115
+        },
+        "left_hip": {
+          "x": -0.18,
+          "y": 0.81,
+          "z": -0.095
+        },
+        "right_knee": {
+          "x": 0.055,
+          "y": 1.11,
+          "z": 0.43
+        },
+        "left_knee": {
+          "x": -0.176,
+          "y": 0.415,
+          "z": 0.035
+        },
+        "right_ankle": {
+          "x": 0.175,
+          "y": 0.82,
+          "z": 0.29
+        },
+        "left_ankle": {
+          "x": -0.18,
+          "y": 0.02,
+          "z": 0.015
+        }
+      },
+      "body": {
+        "ground_contacts": [
+          "left_foot"
+        ],
+        "airborne_parts": [
+          "right_hand",
+          "left_hand",
+          "right_foot"
+        ]
+      },
+      "angles": {
+        "rotation_degrees": 55,
+        "notes": "Intermediate pose for review. The folded leg stays raised as the hips and shoulders turn."
+      },
+      "phase": {
+        "momentum": "creating"
+      }
+    },
+    {
+      "id": "MARTELO_LEFT_IMPACT_MIRROR",
+      "label": "Forward Martelo impact",
+      "role": "kick_peak",
+      "markers": [],
+      "stance": {
+        "id": "transient"
+      },
+      "provenance": {
+        "kind": "captured",
+        "source": {
+          "image_path": "owner attachment (2026-11-28): Screenshot 2026-11-28 at 7.36.25 PM.png",
+          "ingest_method": "llm_geometry",
+          "captured_at": "2026-11-29T03:43:15.768Z"
+        },
+        "author": "Codex (owner screenshot review)"
+      },
+      "joints": {
+        "head": {
+          "x": -0.52,
+          "y": 1.28,
+          "z": 0.105
+        },
+        "neck": {
+          "x": -0.39,
+          "y": 1.173,
+          "z": 0.035
+        },
+        "right_shoulder": {
+          "x": -0.3,
+          "y": 1.18,
+          "z": 0.186
+        },
+        "left_shoulder": {
+          "x": -0.385,
+          "y": 1.153,
+          "z": -0.161
+        },
+        "right_elbow": {
+          "x": -0.023,
+          "y": 1.229,
+          "z": 0.126
+        },
+        "left_elbow": {
+          "x": -0.36,
+          "y": 0.935,
+          "z": -0.027
+        },
+        "right_wrist": {
+          "x": 0.204,
+          "y": 1.38,
+          "z": 0.083
+        },
+        "left_wrist": {
+          "x": -0.395,
+          "y": 1.102,
+          "z": 0.185
+        },
+        "pelvis": {
+          "x": -0.155,
+          "y": 0.779,
+          "z": 0
+        },
+        "right_hip": {
+          "x": -0.08,
+          "y": 0.813,
+          "z": 0.125
+        },
+        "left_hip": {
+          "x": -0.192,
+          "y": 0.762,
+          "z": -0.09
+        },
+        "right_knee": {
+          "x": -0.038,
+          "y": 1.235,
+          "z": 0.342
+        },
+        "left_knee": {
+          "x": -0.134,
+          "y": 0.403,
+          "z": 0.04
+        },
+        "right_ankle": {
+          "x": -0.065,
+          "y": 1.645,
+          "z": 0.604
+        },
+        "left_ankle": {
+          "x": -0.18,
+          "y": 0.02,
+          "z": 0.015
+        }
+      },
+      "body": {
+        "ground_contacts": [
+          "left_foot"
+        ],
+        "airborne_parts": [
+          "right_hand",
+          "left_hand",
+          "right_foot"
+        ]
+      },
+      "angles": {
+        "rotation_degrees": 80,
+        "notes": "Owner screenshot at 7:36:25 PM for the front silhouette and the 7:36:50 PM screenshot for the oblique check. Depth is an estimate from the two views."
+      },
+      "phase": {
+        "momentum": "maintaining"
+      }
+    },
+    {
+      "id": "MARTELO_RIGHT_LIFT_MIRROR",
+      "label": "Raised knee",
+      "role": "kick_prepare",
+      "markers": [],
+      "stance": {
+        "id": "transient"
+      },
+      "provenance": {
+        "kind": "hand_authored"
+      },
+      "joints": {
+        "head": {
+          "x": 0.075,
+          "y": 1.48,
+          "z": 0.02
+        },
+        "neck": {
+          "x": 0.075,
+          "y": 1.34,
+          "z": 0
+        },
+        "right_shoulder": {
+          "x": 0.28,
+          "y": 1.3,
+          "z": -0.015
+        },
+        "left_shoulder": {
+          "x": -0.13,
+          "y": 1.3,
+          "z": 0.015
+        },
+        "right_elbow": {
+          "x": 0.31,
+          "y": 1.08,
+          "z": 0.13
+        },
+        "left_elbow": {
+          "x": -0.2,
+          "y": 1.06,
+          "z": 0.1
+        },
+        "right_wrist": {
+          "x": 0.19,
+          "y": 1.38,
+          "z": 0.28
+        },
+        "left_wrist": {
+          "x": -0.12,
+          "y": 1.2,
+          "z": 0.24
+        },
+        "pelvis": {
+          "x": 0.075,
+          "y": 0.84,
+          "z": 0
+        },
+        "right_hip": {
+          "x": 0.185,
+          "y": 0.82,
+          "z": -0.02
+        },
+        "left_hip": {
+          "x": -0.035,
+          "y": 0.82,
+          "z": 0.02
+        },
+        "right_knee": {
+          "x": 0.16,
+          "y": 0.41,
+          "z": 0.01
+        },
+        "left_knee": {
+          "x": -0.09,
+          "y": 1.075,
+          "z": 0.38
+        },
+        "right_ankle": {
+          "x": 0.18,
+          "y": 0.02,
+          "z": 0.015
+        },
+        "left_ankle": {
+          "x": -0.12,
+          "y": 0.72,
+          "z": 0.27
+        }
+      },
+      "body": {
+        "ground_contacts": [
+          "right_foot"
+        ],
+        "airborne_parts": [
+          "left_hand",
+          "right_hand",
+          "left_foot"
+        ]
+      },
+      "angles": {
+        "rotation_degrees": 0,
+        "notes": "Intermediate pose for review. The knee is raised with the torso still facing forward."
+      },
+      "phase": {
+        "momentum": "creating"
+      },
+      "derived_from": "MARTELO_LEFT_LIFT"
+    },
+    {
+      "id": "MARTELO_RIGHT_CHAMBER_MIRROR",
+      "label": "Side-on chamber",
+      "role": "kick_prepare",
+      "markers": [],
+      "stance": {
+        "id": "transient"
+      },
+      "provenance": {
+        "kind": "hand_authored"
+      },
+      "joints": {
+        "head": {
+          "x": 0.29,
+          "y": 1.4,
+          "z": 0.09
+        },
+        "neck": {
+          "x": 0.235,
+          "y": 1.26,
+          "z": 0.035
+        },
+        "right_shoulder": {
+          "x": 0.295,
+          "y": 1.23,
+          "z": -0.12
+        },
+        "left_shoulder": {
+          "x": 0.17,
+          "y": 1.245,
+          "z": 0.15
+        },
+        "right_elbow": {
+          "x": 0.32,
+          "y": 1.025,
+          "z": 0.02
+        },
+        "left_elbow": {
+          "x": -0.03,
+          "y": 1.26,
+          "z": 0.11
+        },
+        "right_wrist": {
+          "x": 0.32,
+          "y": 1.19,
+          "z": 0.22
+        },
+        "left_wrist": {
+          "x": -0.22,
+          "y": 1.34,
+          "z": 0.08
+        },
+        "pelvis": {
+          "x": 0.108,
+          "y": 0.82,
+          "z": 0
+        },
+        "right_hip": {
+          "x": 0.18,
+          "y": 0.81,
+          "z": -0.095
+        },
+        "left_hip": {
+          "x": 0.035,
+          "y": 0.82,
+          "z": 0.115
+        },
+        "right_knee": {
+          "x": 0.176,
+          "y": 0.415,
+          "z": 0.035
+        },
+        "left_knee": {
+          "x": -0.055,
+          "y": 1.11,
+          "z": 0.43
+        },
+        "right_ankle": {
+          "x": 0.18,
+          "y": 0.02,
+          "z": 0.015
+        },
+        "left_ankle": {
+          "x": -0.175,
+          "y": 0.82,
+          "z": 0.29
+        }
+      },
+      "body": {
+        "ground_contacts": [
+          "right_foot"
+        ],
+        "airborne_parts": [
+          "left_hand",
+          "right_hand",
+          "left_foot"
+        ]
+      },
+      "angles": {
+        "rotation_degrees": -55,
+        "notes": "Intermediate pose for review. The folded leg stays raised as the hips and shoulders turn."
+      },
+      "phase": {
+        "momentum": "creating"
+      },
+      "derived_from": "MARTELO_LEFT_CHAMBER"
+    },
+    {
+      "id": "MARTELO_RIGHT_IMPACT_MIRROR",
+      "label": "Forward Martelo impact",
+      "role": "kick_peak",
+      "markers": [],
+      "stance": {
+        "id": "transient"
+      },
+      "provenance": {
+        "kind": "hand_authored"
+      },
+      "joints": {
+        "head": {
+          "x": 0.52,
+          "y": 1.28,
+          "z": 0.105
+        },
+        "neck": {
+          "x": 0.39,
+          "y": 1.173,
+          "z": 0.035
+        },
+        "right_shoulder": {
+          "x": 0.385,
+          "y": 1.153,
+          "z": -0.161
+        },
+        "left_shoulder": {
+          "x": 0.3,
+          "y": 1.18,
+          "z": 0.186
+        },
+        "right_elbow": {
+          "x": 0.36,
+          "y": 0.935,
+          "z": -0.027
+        },
+        "left_elbow": {
+          "x": 0.023,
+          "y": 1.229,
+          "z": 0.126
+        },
+        "right_wrist": {
+          "x": 0.395,
+          "y": 1.102,
+          "z": 0.185
+        },
+        "left_wrist": {
+          "x": -0.204,
+          "y": 1.38,
+          "z": 0.083
+        },
+        "pelvis": {
+          "x": 0.155,
+          "y": 0.779,
+          "z": 0
+        },
+        "right_hip": {
+          "x": 0.192,
+          "y": 0.762,
+          "z": -0.09
+        },
+        "left_hip": {
+          "x": 0.08,
+          "y": 0.813,
+          "z": 0.125
+        },
+        "right_knee": {
+          "x": 0.134,
+          "y": 0.403,
+          "z": 0.04
+        },
+        "left_knee": {
+          "x": 0.038,
+          "y": 1.235,
+          "z": 0.342
+        },
+        "right_ankle": {
+          "x": 0.18,
+          "y": 0.02,
+          "z": 0.015
+        },
+        "left_ankle": {
+          "x": 0.065,
+          "y": 1.645,
+          "z": 0.604
+        }
+      },
+      "body": {
+        "ground_contacts": [
+          "right_foot"
+        ],
+        "airborne_parts": [
+          "left_hand",
+          "right_hand",
+          "left_foot"
+        ]
+      },
+      "angles": {
+        "rotation_degrees": -80,
+        "notes": "Owner screenshot at 7:36:25 PM for the front silhouette and the 7:36:50 PM screenshot for the oblique check. Depth is an estimate from the two views."
+      },
+      "phase": {
+        "momentum": "maintaining"
+      },
+      "derived_from": "MARTELO_LEFT_IMPACT"
     }
   ]
 }

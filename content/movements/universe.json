@@ -2630,6 +2630,453 @@
         "rhythm": "Beat 3.5"
       },
       "notes": "Refined loading pose, 9:30 position."
+    },
+    {
+      "id": "MARTELO_LEFT_LIFT",
+      "label": "Raised knee",
+      "role": "kick_prepare",
+      "stance": {
+        "id": "transient"
+      },
+      "markers": [],
+      "description": {
+        "body_shape": "The left knee lifts in front with the left ankle tucked under it. The shoulders still face forward and the right foot stays planted.",
+        "weight": "right_foot",
+        "facing": "forward",
+        "landmarks": [
+          "left_knee_raised",
+          "shoulders_forward",
+          "right_foot_planted"
+        ]
+      },
+      "joints": {
+        "head": {
+          "x": 0.075,
+          "y": 1.48,
+          "z": 0.02
+        },
+        "neck": {
+          "x": 0.075,
+          "y": 1.34,
+          "z": 0
+        },
+        "left_shoulder": {
+          "x": -0.13,
+          "y": 1.3,
+          "z": 0.015
+        },
+        "right_shoulder": {
+          "x": 0.28,
+          "y": 1.3,
+          "z": -0.015
+        },
+        "left_elbow": {
+          "x": -0.2,
+          "y": 1.06,
+          "z": 0.1
+        },
+        "right_elbow": {
+          "x": 0.31,
+          "y": 1.08,
+          "z": 0.13
+        },
+        "left_wrist": {
+          "x": -0.12,
+          "y": 1.2,
+          "z": 0.24
+        },
+        "right_wrist": {
+          "x": 0.19,
+          "y": 1.38,
+          "z": 0.28
+        },
+        "pelvis": {
+          "x": 0.075,
+          "y": 0.84,
+          "z": 0
+        },
+        "left_hip": {
+          "x": -0.035,
+          "y": 0.82,
+          "z": 0.02
+        },
+        "right_hip": {
+          "x": 0.185,
+          "y": 0.82,
+          "z": -0.02
+        },
+        "left_knee": {
+          "x": -0.09,
+          "y": 1.075,
+          "z": 0.38
+        },
+        "right_knee": {
+          "x": 0.16,
+          "y": 0.41,
+          "z": 0.01
+        },
+        "left_ankle": {
+          "x": -0.12,
+          "y": 0.72,
+          "z": 0.27
+        },
+        "right_ankle": {
+          "x": 0.18,
+          "y": 0.02,
+          "z": 0.015
+        }
+      },
+      "body": {
+        "ground_contacts": [
+          "right_foot"
+        ],
+        "airborne_parts": [
+          "left_hand",
+          "right_hand",
+          "left_foot"
+        ]
+      },
+      "angles": {
+        "rotation_degrees": 0,
+        "notes": "Intermediate pose for review. The knee is raised with the torso still facing forward."
+      },
+      "phase": {
+        "momentum": "creating"
+      },
+      "provenance": {
+        "kind": "captured",
+        "source": {
+          "image_path": "owner attachment (2026-11-28): Screenshot 2026-11-28 at 7.36.50 PM.png",
+          "ingest_method": "llm_geometry",
+          "captured_at": "2026-11-29T03:43:15.325Z"
+        },
+        "author": "Codex (owner screenshot review)"
+      }
+    },
+    {
+      "id": "MARTELO_LEFT_CHAMBER",
+      "label": "Side-on chamber",
+      "role": "kick_prepare",
+      "stance": {
+        "id": "transient"
+      },
+      "markers": [],
+      "description": {
+        "body_shape": "The left leg stays folded as the hips and shoulders turn side-on. The torso begins to lean and the right foot remains the support.",
+        "weight": "right_foot",
+        "facing": "left",
+        "landmarks": [
+          "left_knee_stays_raised",
+          "torso_turns_side_on",
+          "right_foot_planted"
+        ]
+      },
+      "joints": {
+        "head": {
+          "x": 0.29,
+          "y": 1.4,
+          "z": 0.09
+        },
+        "neck": {
+          "x": 0.235,
+          "y": 1.26,
+          "z": 0.035
+        },
+        "left_shoulder": {
+          "x": 0.17,
+          "y": 1.245,
+          "z": 0.15
+        },
+        "right_shoulder": {
+          "x": 0.295,
+          "y": 1.23,
+          "z": -0.12
+        },
+        "left_elbow": {
+          "x": -0.03,
+          "y": 1.26,
+          "z": 0.11
+        },
+        "right_elbow": {
+          "x": 0.32,
+          "y": 1.025,
+          "z": 0.02
+        },
+        "left_wrist": {
+          "x": -0.22,
+          "y": 1.34,
+          "z": 0.08
+        },
+        "right_wrist": {
+          "x": 0.32,
+          "y": 1.19,
+          "z": 0.22
+        },
+        "pelvis": {
+          "x": 0.108,
+          "y": 0.82,
+          "z": 0
+        },
+        "left_hip": {
+          "x": 0.035,
+          "y": 0.82,
+          "z": 0.115
+        },
+        "right_hip": {
+          "x": 0.18,
+          "y": 0.81,
+          "z": -0.095
+        },
+        "left_knee": {
+          "x": -0.055,
+          "y": 1.11,
+          "z": 0.43
+        },
+        "right_knee": {
+          "x": 0.176,
+          "y": 0.415,
+          "z": 0.035
+        },
+        "left_ankle": {
+          "x": -0.175,
+          "y": 0.82,
+          "z": 0.29
+        },
+        "right_ankle": {
+          "x": 0.18,
+          "y": 0.02,
+          "z": 0.015
+        }
+      },
+      "body": {
+        "ground_contacts": [
+          "right_foot"
+        ],
+        "airborne_parts": [
+          "left_hand",
+          "right_hand",
+          "left_foot"
+        ]
+      },
+      "angles": {
+        "rotation_degrees": -55,
+        "notes": "Intermediate pose for review. The folded leg stays raised as the hips and shoulders turn."
+      },
+      "phase": {
+        "momentum": "creating"
+      },
+      "provenance": {
+        "kind": "captured",
+        "source": {
+          "image_path": "owner attachment (2026-11-28): Screenshot 2026-11-28 at 7.36.50 PM.png",
+          "ingest_method": "llm_geometry",
+          "captured_at": "2026-11-29T03:43:15.547Z"
+        },
+        "author": "Codex (owner screenshot review)"
+      }
+    },
+    {
+      "id": "MARTELO_LEFT_IMPACT",
+      "label": "Forward Martelo impact",
+      "role": "kick_peak",
+      "stance": {
+        "id": "transient"
+      },
+      "markers": [],
+      "description": {
+        "body_shape": "The left foot is extended high and forward of the pelvis near the middle of the front projection. The side-on torso leans clear of the leg, with one hand near the face.",
+        "weight": "right_foot",
+        "facing": "left",
+        "landmarks": [
+          "left_foot_forward",
+          "torso_side_on",
+          "right_foot_planted"
+        ]
+      },
+      "joints": {
+        "head": {
+          "x": 0.52,
+          "y": 1.28,
+          "z": 0.105
+        },
+        "neck": {
+          "x": 0.39,
+          "y": 1.173,
+          "z": 0.035
+        },
+        "left_shoulder": {
+          "x": 0.3,
+          "y": 1.18,
+          "z": 0.186
+        },
+        "right_shoulder": {
+          "x": 0.385,
+          "y": 1.153,
+          "z": -0.161
+        },
+        "left_elbow": {
+          "x": 0.023,
+          "y": 1.229,
+          "z": 0.126
+        },
+        "right_elbow": {
+          "x": 0.36,
+          "y": 0.935,
+          "z": -0.027
+        },
+        "left_wrist": {
+          "x": -0.204,
+          "y": 1.38,
+          "z": 0.083
+        },
+        "right_wrist": {
+          "x": 0.395,
+          "y": 1.102,
+          "z": 0.185
+        },
+        "pelvis": {
+          "x": 0.155,
+          "y": 0.779,
+          "z": 0
+        },
+        "left_hip": {
+          "x": 0.08,
+          "y": 0.813,
+          "z": 0.125
+        },
+        "right_hip": {
+          "x": 0.192,
+          "y": 0.762,
+          "z": -0.09
+        },
+        "left_knee": {
+          "x": 0.038,
+          "y": 1.235,
+          "z": 0.342
+        },
+        "right_knee": {
+          "x": 0.134,
+          "y": 0.403,
+          "z": 0.04
+        },
+        "left_ankle": {
+          "x": 0.065,
+          "y": 1.645,
+          "z": 0.604
+        },
+        "right_ankle": {
+          "x": 0.18,
+          "y": 0.02,
+          "z": 0.015
+        }
+      },
+      "body": {
+        "ground_contacts": [
+          "right_foot"
+        ],
+        "airborne_parts": [
+          "left_hand",
+          "right_hand",
+          "left_foot"
+        ]
+      },
+      "angles": {
+        "rotation_degrees": -80,
+        "notes": "Owner screenshot at 7:36:25 PM for the front silhouette and the 7:36:50 PM screenshot for the oblique check. Depth is an estimate from the two views."
+      },
+      "phase": {
+        "momentum": "maintaining"
+      },
+      "provenance": {
+        "kind": "captured",
+        "source": {
+          "image_path": "owner attachment (2026-11-28): Screenshot 2026-11-28 at 7.36.25 PM.png",
+          "ingest_method": "llm_geometry",
+          "captured_at": "2026-11-29T03:43:15.768Z"
+        },
+        "author": "Codex (owner screenshot review)"
+      }
+    },
+    {
+      "id": "MARTELO_RIGHT_LIFT",
+      "label": "Raised knee",
+      "role": "kick_prepare",
+      "stance": {
+        "id": "transient"
+      },
+      "derived_from": "MARTELO_LEFT_LIFT",
+      "modifiers": [
+        {
+          "op": "mirror_lr"
+        }
+      ],
+      "description": {
+        "body_shape": "The right knee lifts in front with the right ankle tucked under it. The shoulders still face forward and the left foot stays planted.",
+        "weight": "left_foot",
+        "facing": "forward",
+        "landmarks": [
+          "right_knee_raised",
+          "shoulders_forward",
+          "left_foot_planted"
+        ]
+      },
+      "phase": {
+        "momentum": "creating"
+      }
+    },
+    {
+      "id": "MARTELO_RIGHT_CHAMBER",
+      "label": "Side-on chamber",
+      "role": "kick_prepare",
+      "stance": {
+        "id": "transient"
+      },
+      "derived_from": "MARTELO_LEFT_CHAMBER",
+      "modifiers": [
+        {
+          "op": "mirror_lr"
+        }
+      ],
+      "description": {
+        "body_shape": "The right leg stays folded as the hips and shoulders turn side-on. The torso begins to lean and the left foot remains the support.",
+        "weight": "left_foot",
+        "facing": "right",
+        "landmarks": [
+          "right_knee_stays_raised",
+          "torso_turns_side_on",
+          "left_foot_planted"
+        ]
+      },
+      "phase": {
+        "momentum": "creating"
+      }
+    },
+    {
+      "id": "MARTELO_RIGHT_IMPACT",
+      "label": "Forward Martelo impact",
+      "role": "kick_peak",
+      "stance": {
+        "id": "transient"
+      },
+      "derived_from": "MARTELO_LEFT_IMPACT",
+      "modifiers": [
+        {
+          "op": "mirror_lr"
+        }
+      ],
+      "description": {
+        "body_shape": "The right foot is extended high and forward of the pelvis near the middle of the front projection. The side-on torso leans clear of the leg, with one hand near the face.",
+        "weight": "left_foot",
+        "facing": "right",
+        "landmarks": [
+          "right_foot_forward",
+          "torso_side_on",
+          "left_foot_planted"
+        ]
+      },
+      "phase": {
+        "momentum": "maintaining"
+      }
     }
   ],
   "movements": [
@@ -4083,6 +4530,636 @@
       }
     },
     {
+      "id": "martelo_front_sideways",
+      "name": "Martelo - front leg - land in paralela",
+      "kind": "reversible_pose_function",
+      "parameters": {
+        "direction": "neutral",
+        "view": "front"
+      },
+      "pose_interface": {
+        "entry": "GINGA_RLB",
+        "through": [
+          "PARALELA",
+          "MARTELO_LEFT_LIFT",
+          "MARTELO_LEFT_CHAMBER",
+          "MARTELO_LEFT_IMPACT",
+          "PARALELA"
+        ],
+        "exit": "GINGA_LLB"
+      },
+      "inverse": {
+        "id": "martelo_front_sideways_inverse",
+        "pose_interface": {
+          "entry": "GINGA_LLB",
+          "through": [
+            "PARALELA",
+            "MARTELO_LEFT_IMPACT",
+            "MARTELO_LEFT_CHAMBER",
+            "MARTELO_LEFT_LIFT",
+            "PARALELA"
+          ],
+          "exit": "GINGA_RLB"
+        }
+      },
+      "rhythm_contract": "beta_even_7",
+      "lineage_dialect": "neutral_beta",
+      "transitions": [
+        {
+          "id": "martelo_front_sideways_t1",
+          "from": "GINGA_RLB",
+          "to": "PARALELA",
+          "momentum": "creating",
+          "rhythm_count": 1,
+          "motion": {
+            "kind": "lateral",
+            "direction": "right"
+          }
+        },
+        {
+          "id": "martelo_front_sideways_t2",
+          "from": "PARALELA",
+          "to": "MARTELO_LEFT_LIFT",
+          "momentum": "creating",
+          "rhythm_count": 2
+        },
+        {
+          "id": "martelo_front_sideways_t3",
+          "from": "MARTELO_LEFT_LIFT",
+          "to": "MARTELO_LEFT_CHAMBER",
+          "momentum": "creating",
+          "rhythm_count": 3
+        },
+        {
+          "id": "martelo_front_sideways_t4",
+          "from": "MARTELO_LEFT_CHAMBER",
+          "to": "MARTELO_LEFT_IMPACT",
+          "momentum": "maintaining",
+          "rhythm_count": 4
+        },
+        {
+          "id": "martelo_front_sideways_t5",
+          "from": "MARTELO_LEFT_IMPACT",
+          "to": "PARALELA",
+          "momentum": "recovering",
+          "rhythm_count": 5
+        },
+        {
+          "id": "martelo_front_sideways_t6",
+          "from": "PARALELA",
+          "to": "GINGA_LLB",
+          "momentum": "recovering",
+          "rhythm_count": 6
+        }
+      ],
+      "checkpoint_annotations": [
+        {
+          "ordinal": 1,
+          "pose": "GINGA_RLB",
+          "action": "base_entry",
+          "required": true,
+          "markers": [],
+          "display_motion": "suppress"
+        },
+        {
+          "ordinal": 2,
+          "pose": "PARALELA",
+          "action": "paralela",
+          "required": true,
+          "markers": [],
+          "label": "Parallel base"
+        },
+        {
+          "ordinal": 3,
+          "pose": "MARTELO_LEFT_LIFT",
+          "action": "lift",
+          "required": true,
+          "markers": [],
+          "label": "Lift the knee"
+        },
+        {
+          "ordinal": 4,
+          "pose": "MARTELO_LEFT_CHAMBER",
+          "action": "chamber",
+          "required": true,
+          "markers": [],
+          "label": "Turn side-on"
+        },
+        {
+          "ordinal": 5,
+          "pose": "MARTELO_LEFT_IMPACT",
+          "action": "impact",
+          "required": true,
+          "markers": [],
+          "label": "Impact",
+          "display_motion": {
+            "kind": "linear",
+            "angle_degrees": 30,
+            "limb": "left_leg"
+          }
+        },
+        {
+          "ordinal": 6,
+          "pose": "PARALELA",
+          "action": "recovery",
+          "required": true,
+          "markers": [],
+          "label": "Land in paralela"
+        },
+        {
+          "ordinal": 7,
+          "pose": "GINGA_LLB",
+          "action": "base_exit",
+          "required": true,
+          "markers": [],
+          "display_motion": "suppress"
+        }
+      ],
+      "description": {
+        "intent": "Bring the rear foot in to support the original front leg. Land in paralela before sending the kicking leg back into ginga.",
+        "family": "martelo",
+        "landing_intent": "paralela"
+      },
+      "weight_trajectory": {
+        "net_lateral": "right",
+        "net_spin": "none",
+        "phases": [
+          {
+            "from_ordinal": 1,
+            "to_ordinal": 2,
+            "motion": {
+              "kind": "lateral",
+              "direction": "right"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "martelo_front_back",
+      "name": "Martelo - front leg - land back",
+      "kind": "reversible_pose_function",
+      "parameters": {
+        "direction": "neutral",
+        "view": "front"
+      },
+      "pose_interface": {
+        "entry": "GINGA_RLB",
+        "through": [
+          "PARALELA",
+          "MARTELO_LEFT_LIFT",
+          "MARTELO_LEFT_CHAMBER",
+          "MARTELO_LEFT_IMPACT"
+        ],
+        "exit": "GINGA_LLB"
+      },
+      "inverse": {
+        "id": "martelo_front_back_inverse",
+        "pose_interface": {
+          "entry": "GINGA_LLB",
+          "through": [
+            "MARTELO_LEFT_IMPACT",
+            "MARTELO_LEFT_CHAMBER",
+            "MARTELO_LEFT_LIFT",
+            "PARALELA"
+          ],
+          "exit": "GINGA_RLB"
+        }
+      },
+      "rhythm_contract": "beta_even_7",
+      "lineage_dialect": "neutral_beta",
+      "transitions": [
+        {
+          "id": "martelo_front_back_t1",
+          "from": "GINGA_RLB",
+          "to": "PARALELA",
+          "momentum": "creating",
+          "rhythm_count": 1,
+          "motion": {
+            "kind": "lateral",
+            "direction": "right"
+          }
+        },
+        {
+          "id": "martelo_front_back_t2",
+          "from": "PARALELA",
+          "to": "MARTELO_LEFT_LIFT",
+          "momentum": "creating",
+          "rhythm_count": 2
+        },
+        {
+          "id": "martelo_front_back_t3",
+          "from": "MARTELO_LEFT_LIFT",
+          "to": "MARTELO_LEFT_CHAMBER",
+          "momentum": "creating",
+          "rhythm_count": 3
+        },
+        {
+          "id": "martelo_front_back_t4",
+          "from": "MARTELO_LEFT_CHAMBER",
+          "to": "MARTELO_LEFT_IMPACT",
+          "momentum": "maintaining",
+          "rhythm_count": 4
+        },
+        {
+          "id": "martelo_front_back_t5",
+          "from": "MARTELO_LEFT_IMPACT",
+          "to": "GINGA_LLB",
+          "momentum": "recovering",
+          "rhythm_count": 5
+        }
+      ],
+      "checkpoint_annotations": [
+        {
+          "ordinal": 1,
+          "pose": "GINGA_RLB",
+          "action": "base_entry",
+          "required": true,
+          "markers": [],
+          "display_motion": "suppress"
+        },
+        {
+          "ordinal": 2,
+          "pose": "PARALELA",
+          "action": "paralela",
+          "required": true,
+          "markers": [],
+          "label": "Parallel base"
+        },
+        {
+          "ordinal": 3,
+          "pose": "MARTELO_LEFT_LIFT",
+          "action": "lift",
+          "required": true,
+          "markers": [],
+          "label": "Lift the knee"
+        },
+        {
+          "ordinal": 4,
+          "pose": "MARTELO_LEFT_CHAMBER",
+          "action": "chamber",
+          "required": true,
+          "markers": [],
+          "label": "Turn side-on"
+        },
+        {
+          "ordinal": 5,
+          "pose": "MARTELO_LEFT_IMPACT",
+          "action": "impact",
+          "required": true,
+          "markers": [],
+          "label": "Impact",
+          "display_motion": {
+            "kind": "linear",
+            "angle_degrees": 30,
+            "limb": "left_leg"
+          }
+        },
+        {
+          "ordinal": 6,
+          "pose": "GINGA_LLB",
+          "action": "base_exit",
+          "required": true,
+          "markers": [],
+          "display_motion": "suppress"
+        }
+      ],
+      "description": {
+        "intent": "Bring the rear foot in to support the original front leg, then land with the kicking leg behind it.",
+        "family": "martelo",
+        "landing_intent": "opposite_side"
+      },
+      "weight_trajectory": {
+        "net_lateral": "right",
+        "net_spin": "none",
+        "phases": [
+          {
+            "from_ordinal": 1,
+            "to_ordinal": 2,
+            "motion": {
+              "kind": "lateral",
+              "direction": "right"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "martelo_back_sideways",
+      "name": "Martelo - back leg - land in paralela",
+      "kind": "reversible_pose_function",
+      "parameters": {
+        "direction": "neutral",
+        "view": "front"
+      },
+      "pose_interface": {
+        "entry": "GINGA_RLB",
+        "through": [
+          "PARALELA",
+          "MARTELO_RIGHT_LIFT",
+          "MARTELO_RIGHT_CHAMBER",
+          "MARTELO_RIGHT_IMPACT",
+          "PARALELA"
+        ],
+        "exit": "GINGA_RLB"
+      },
+      "inverse": {
+        "id": "martelo_back_sideways_inverse",
+        "pose_interface": {
+          "entry": "GINGA_RLB",
+          "through": [
+            "PARALELA",
+            "MARTELO_RIGHT_IMPACT",
+            "MARTELO_RIGHT_CHAMBER",
+            "MARTELO_RIGHT_LIFT",
+            "PARALELA"
+          ],
+          "exit": "GINGA_RLB"
+        }
+      },
+      "rhythm_contract": "beta_even_7",
+      "lineage_dialect": "neutral_beta",
+      "transitions": [
+        {
+          "id": "martelo_back_sideways_t1",
+          "from": "GINGA_RLB",
+          "to": "PARALELA",
+          "momentum": "creating",
+          "rhythm_count": 1,
+          "motion": {
+            "kind": "lateral",
+            "direction": "right"
+          }
+        },
+        {
+          "id": "martelo_back_sideways_t2",
+          "from": "PARALELA",
+          "to": "MARTELO_RIGHT_LIFT",
+          "momentum": "creating",
+          "rhythm_count": 2
+        },
+        {
+          "id": "martelo_back_sideways_t3",
+          "from": "MARTELO_RIGHT_LIFT",
+          "to": "MARTELO_RIGHT_CHAMBER",
+          "momentum": "creating",
+          "rhythm_count": 3
+        },
+        {
+          "id": "martelo_back_sideways_t4",
+          "from": "MARTELO_RIGHT_CHAMBER",
+          "to": "MARTELO_RIGHT_IMPACT",
+          "momentum": "maintaining",
+          "rhythm_count": 4
+        },
+        {
+          "id": "martelo_back_sideways_t5",
+          "from": "MARTELO_RIGHT_IMPACT",
+          "to": "PARALELA",
+          "momentum": "recovering",
+          "rhythm_count": 5
+        },
+        {
+          "id": "martelo_back_sideways_t6",
+          "from": "PARALELA",
+          "to": "GINGA_RLB",
+          "momentum": "recovering",
+          "rhythm_count": 6
+        }
+      ],
+      "checkpoint_annotations": [
+        {
+          "ordinal": 1,
+          "pose": "GINGA_RLB",
+          "action": "base_entry",
+          "required": true,
+          "markers": [],
+          "display_motion": "suppress"
+        },
+        {
+          "ordinal": 2,
+          "pose": "PARALELA",
+          "action": "paralela",
+          "required": true,
+          "markers": [],
+          "label": "Parallel base"
+        },
+        {
+          "ordinal": 3,
+          "pose": "MARTELO_RIGHT_LIFT",
+          "action": "lift",
+          "required": true,
+          "markers": [],
+          "label": "Lift the knee"
+        },
+        {
+          "ordinal": 4,
+          "pose": "MARTELO_RIGHT_CHAMBER",
+          "action": "chamber",
+          "required": true,
+          "markers": [],
+          "label": "Turn side-on"
+        },
+        {
+          "ordinal": 5,
+          "pose": "MARTELO_RIGHT_IMPACT",
+          "action": "impact",
+          "required": true,
+          "markers": [],
+          "label": "Impact",
+          "display_motion": {
+            "kind": "linear",
+            "angle_degrees": 150,
+            "limb": "right_leg"
+          }
+        },
+        {
+          "ordinal": 6,
+          "pose": "PARALELA",
+          "action": "recovery",
+          "required": true,
+          "markers": [],
+          "label": "Land in paralela"
+        },
+        {
+          "ordinal": 7,
+          "pose": "GINGA_RLB",
+          "action": "base_exit",
+          "required": true,
+          "markers": [],
+          "display_motion": "suppress"
+        }
+      ],
+      "description": {
+        "intent": "Use the front foot for support. Land in paralela before returning the kicking leg to the back of ginga.",
+        "family": "martelo",
+        "landing_intent": "paralela"
+      },
+      "weight_trajectory": {
+        "net_lateral": "right",
+        "net_spin": "none",
+        "phases": [
+          {
+            "from_ordinal": 1,
+            "to_ordinal": 2,
+            "motion": {
+              "kind": "lateral",
+              "direction": "right"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "martelo_back_back",
+      "name": "Martelo - back leg - land back",
+      "kind": "reversible_pose_function",
+      "parameters": {
+        "direction": "neutral",
+        "view": "front"
+      },
+      "pose_interface": {
+        "entry": "GINGA_RLB",
+        "through": [
+          "PARALELA",
+          "MARTELO_RIGHT_LIFT",
+          "MARTELO_RIGHT_CHAMBER",
+          "MARTELO_RIGHT_IMPACT"
+        ],
+        "exit": "GINGA_RLB"
+      },
+      "inverse": {
+        "id": "martelo_back_back_inverse",
+        "pose_interface": {
+          "entry": "GINGA_RLB",
+          "through": [
+            "MARTELO_RIGHT_IMPACT",
+            "MARTELO_RIGHT_CHAMBER",
+            "MARTELO_RIGHT_LIFT",
+            "PARALELA"
+          ],
+          "exit": "GINGA_RLB"
+        }
+      },
+      "rhythm_contract": "beta_even_7",
+      "lineage_dialect": "neutral_beta",
+      "transitions": [
+        {
+          "id": "martelo_back_back_t1",
+          "from": "GINGA_RLB",
+          "to": "PARALELA",
+          "momentum": "creating",
+          "rhythm_count": 1,
+          "motion": {
+            "kind": "lateral",
+            "direction": "right"
+          }
+        },
+        {
+          "id": "martelo_back_back_t2",
+          "from": "PARALELA",
+          "to": "MARTELO_RIGHT_LIFT",
+          "momentum": "creating",
+          "rhythm_count": 2
+        },
+        {
+          "id": "martelo_back_back_t3",
+          "from": "MARTELO_RIGHT_LIFT",
+          "to": "MARTELO_RIGHT_CHAMBER",
+          "momentum": "creating",
+          "rhythm_count": 3
+        },
+        {
+          "id": "martelo_back_back_t4",
+          "from": "MARTELO_RIGHT_CHAMBER",
+          "to": "MARTELO_RIGHT_IMPACT",
+          "momentum": "maintaining",
+          "rhythm_count": 4
+        },
+        {
+          "id": "martelo_back_back_t5",
+          "from": "MARTELO_RIGHT_IMPACT",
+          "to": "GINGA_RLB",
+          "momentum": "recovering",
+          "rhythm_count": 5
+        }
+      ],
+      "checkpoint_annotations": [
+        {
+          "ordinal": 1,
+          "pose": "GINGA_RLB",
+          "action": "base_entry",
+          "required": true,
+          "markers": [],
+          "display_motion": "suppress"
+        },
+        {
+          "ordinal": 2,
+          "pose": "PARALELA",
+          "action": "paralela",
+          "required": true,
+          "markers": [],
+          "label": "Parallel base"
+        },
+        {
+          "ordinal": 3,
+          "pose": "MARTELO_RIGHT_LIFT",
+          "action": "lift",
+          "required": true,
+          "markers": [],
+          "label": "Lift the knee"
+        },
+        {
+          "ordinal": 4,
+          "pose": "MARTELO_RIGHT_CHAMBER",
+          "action": "chamber",
+          "required": true,
+          "markers": [],
+          "label": "Turn side-on"
+        },
+        {
+          "ordinal": 5,
+          "pose": "MARTELO_RIGHT_IMPACT",
+          "action": "impact",
+          "required": true,
+          "markers": [],
+          "label": "Impact",
+          "display_motion": {
+            "kind": "linear",
+            "angle_degrees": 150,
+            "limb": "right_leg"
+          }
+        },
+        {
+          "ordinal": 6,
+          "pose": "GINGA_RLB",
+          "action": "base_exit",
+          "required": true,
+          "markers": [],
+          "display_motion": "suppress"
+        }
+      ],
+      "description": {
+        "intent": "Use the front foot for support and return the original rear leg to the back of ginga.",
+        "family": "martelo",
+        "landing_intent": "same_side"
+      },
+      "weight_trajectory": {
+        "net_lateral": "right",
+        "net_spin": "none",
+        "phases": [
+          {
+            "from_ordinal": 1,
+            "to_ordinal": 2,
+            "motion": {
+              "kind": "lateral",
+              "direction": "right"
+            }
+          }
+        ]
+      }
+    },
+    {
       "id": "au_de_uma_mao",
       "name": "Au de uma mao",
       "kind": "reversible_pose_function",
@@ -4783,6 +5860,96 @@
         "exit": "GINGA_RLB_MIRROR"
       },
       "mirror_of": "step_fienta_step_forward",
+      "rhythm_contract": "beta_even_7",
+      "lineage_dialect": "neutral_beta"
+    },
+    {
+      "id": "martelo_front_sideways_left",
+      "name": "Martelo - front leg - land in paralela (left)",
+      "kind": "reversible_pose_function",
+      "parameters": {
+        "direction": "neutral",
+        "view": "front"
+      },
+      "pose_interface": {
+        "entry": "GINGA_RLB_MIRROR",
+        "through": [
+          "PARALELA_MIRROR",
+          "MARTELO_LEFT_LIFT_MIRROR",
+          "MARTELO_LEFT_CHAMBER_MIRROR",
+          "MARTELO_LEFT_IMPACT_MIRROR",
+          "PARALELA_MIRROR"
+        ],
+        "exit": "GINGA_LLB_MIRROR"
+      },
+      "mirror_of": "martelo_front_sideways",
+      "rhythm_contract": "beta_even_7",
+      "lineage_dialect": "neutral_beta"
+    },
+    {
+      "id": "martelo_front_back_left",
+      "name": "Martelo - front leg - land back (left)",
+      "kind": "reversible_pose_function",
+      "parameters": {
+        "direction": "neutral",
+        "view": "front"
+      },
+      "pose_interface": {
+        "entry": "GINGA_RLB_MIRROR",
+        "through": [
+          "PARALELA_MIRROR",
+          "MARTELO_LEFT_LIFT_MIRROR",
+          "MARTELO_LEFT_CHAMBER_MIRROR",
+          "MARTELO_LEFT_IMPACT_MIRROR"
+        ],
+        "exit": "GINGA_LLB_MIRROR"
+      },
+      "mirror_of": "martelo_front_back",
+      "rhythm_contract": "beta_even_7",
+      "lineage_dialect": "neutral_beta"
+    },
+    {
+      "id": "martelo_back_sideways_left",
+      "name": "Martelo - back leg - land in paralela (left)",
+      "kind": "reversible_pose_function",
+      "parameters": {
+        "direction": "neutral",
+        "view": "front"
+      },
+      "pose_interface": {
+        "entry": "GINGA_RLB_MIRROR",
+        "through": [
+          "PARALELA_MIRROR",
+          "MARTELO_RIGHT_LIFT_MIRROR",
+          "MARTELO_RIGHT_CHAMBER_MIRROR",
+          "MARTELO_RIGHT_IMPACT_MIRROR",
+          "PARALELA_MIRROR"
+        ],
+        "exit": "GINGA_RLB_MIRROR"
+      },
+      "mirror_of": "martelo_back_sideways",
+      "rhythm_contract": "beta_even_7",
+      "lineage_dialect": "neutral_beta"
+    },
+    {
+      "id": "martelo_back_back_left",
+      "name": "Martelo - back leg - land back (left)",
+      "kind": "reversible_pose_function",
+      "parameters": {
+        "direction": "neutral",
+        "view": "front"
+      },
+      "pose_interface": {
+        "entry": "GINGA_RLB_MIRROR",
+        "through": [
+          "PARALELA_MIRROR",
+          "MARTELO_RIGHT_LIFT_MIRROR",
+          "MARTELO_RIGHT_CHAMBER_MIRROR",
+          "MARTELO_RIGHT_IMPACT_MIRROR"
+        ],
+        "exit": "GINGA_RLB_MIRROR"
+      },
+      "mirror_of": "martelo_back_back",
       "rhythm_contract": "beta_even_7",
       "lineage_dialect": "neutral_beta"
     },

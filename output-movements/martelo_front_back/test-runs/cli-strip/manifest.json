@@ -1,0 +1,77 @@
+{
+  "id": "martelo_front_back",
+  "name": "Martelo - front leg - land back",
+  "renderer": "stick-figure-svg",
+  "output_mode": "strip",
+  "generated_views": [
+    "front"
+  ],
+  "cp_order": "source",
+  "domain_contract": "pose_atoms -> reversible_movement_function -> resolved_render_view",
+  "projection_scope": "global_universe",
+  "pose_atoms": [
+    {
+      "id": "GINGA_RLB",
+      "ordinal": 1,
+      "slug": "martelo_front_back-cp1-ginga-rlb",
+      "label": "Ginga (right leg back)",
+      "role": "ginga_stance",
+      "files": {}
+    },
+    {
+      "id": "PARALELA",
+      "ordinal": 2,
+      "slug": "martelo_front_back-cp2-paralela",
+      "label": "Parallel base",
+      "role": "step_feint",
+      "files": {}
+    },
+    {
+      "id": "MARTELO_LEFT_LIFT",
+      "ordinal": 3,
+      "slug": "martelo_front_back-cp3-martelo-left-lift",
+      "label": "Lift the knee",
+      "role": "kick_prepare",
+      "files": {}
+    },
+    {
+      "id": "MARTELO_LEFT_CHAMBER",
+      "ordinal": 4,
+      "slug": "martelo_front_back-cp4-martelo-left-chamber",
+      "label": "Turn side-on",
+      "role": "kick_prepare",
+      "files": {}
+    },
+    {
+      "id": "MARTELO_LEFT_IMPACT",
+      "ordinal": 5,
+      "slug": "martelo_front_back-cp5-martelo-left-impact",
+      "label": "Impact",
+      "role": "kick_peak",
+      "files": {}
+    },
+    {
+      "id": "GINGA_LLB",
+      "ordinal": 6,
+      "slug": "martelo_front_back-cp6-ginga-llb",
+      "label": "Ginga (left leg back)",
+      "role": "ginga_stance",
+      "files": {}
+    }
+  ],
+  "strips": {
+    "front": "martelo_front_back-front-strip.svg"
+  },
+  "movement_id": "martelo_front_back",
+  "movement_name": "Martelo - front leg - land back",
+  "pose_interface": {
+    "entry": "GINGA_RLB",
+    "through": [
+      "PARALELA",
+      "MARTELO_LEFT_LIFT",
+      "MARTELO_LEFT_CHAMBER",
+      "MARTELO_LEFT_IMPACT"
+    ],
+    "exit": "GINGA_LLB"
+  }
+}

@@ -191,7 +191,7 @@ ${startEndParity.join(', ')}
 \`\`\`
 
 \`same\` = exits the same ginga side it entered (e.g. Au).
-\`opposite\` = exits the opposite side (e.g. Ginga).
+\`opposite\` = exits the opposite ginga side.
 
 ### \`MovementParameters\`
 
@@ -256,7 +256,7 @@ mirror recipe when the mirrored movement needs a different name or id.
 4. \`action\` must be a key in \`ACTION_VOCABULARY\`.
 5. Movement ids must be unique across all recipes.
 6. Pose atom ids must be unique across all pose files.
-7. \`start_end_parity\` is validated by the sequencia composer at join points.
+7. The compiler validates \`start_end_parity\` against the endpoints. The sequencia composer checks the actual stances at joins.
 `;
 
 await writeFile(OUT_PATH, doc, 'utf8');

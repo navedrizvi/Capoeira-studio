@@ -258,7 +258,7 @@ export type MotionLimb = 'left_leg' | 'right_leg' | 'left_arm' | 'right_arm';
 export type MovementDescription = {
   intent: string;
   family?: string;
-  landing_intent: 'same_side' | 'opposite_side' | 'inverted_recovery' | 'cyclic';
+  landing_intent: 'same_side' | 'opposite_side' | 'paralela' | 'inverted_recovery' | 'cyclic';
   aliases_extended?: string[];
 };
 
