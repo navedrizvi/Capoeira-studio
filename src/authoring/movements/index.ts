@@ -3,6 +3,7 @@ import auDeUmaMao from './au_de_uma_mao.js';
 import auSemMao from './au_sem_mao.js';
 import bencao from './bencao.js';
 import beijaFlor from './beija_flor.js';
+import chapa from './chapa.js';
 import cocorinha from './cocorinha.js';
 import esquivaDeLado from './esquiva_de_lado.js';
 import ginga from './ginga.js';
@@ -32,6 +33,7 @@ export const movementDefinitions: MovementDefinition[] = [
   marteloFrontBack,
   marteloBackSideways,
   marteloBackBack,
+  chapa,
 ];
 
 export const movementRecipes = movementDefinitions.filter((definition) => definition.type === 'movement');

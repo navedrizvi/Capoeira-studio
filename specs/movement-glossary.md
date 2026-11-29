@@ -43,18 +43,23 @@ Naming note: `step_fienta` and `step_fienta_step_forward` still render with the 
 | `martelo_front_back` | Martelo - front leg - land back | opposite | Rendered for review |
 | `martelo_back_sideways` | Martelo - back leg - land in paralela | same | Rendered for review |
 | `martelo_back_back` | Martelo - back leg - land back | same | Rendered for review |
+| `chapa` | Chapa | opposite | Rendered for review — front leg, land in paralela |
+
+Chapa uses the same four combinations as Martelo: front or back kicking leg,
+with a paralela or back landing. The front-leg paralela version is authored
+as a variant of the matching Martelo recipe. The other three combinations
+can reuse their matching checkpoint sequences as they are reviewed.
 
 ## Pending README Rows (WIP)
 
 All rows below are authored via the **Visual Pose Ingest (VPI)** pipeline —
-see `tasks.md` §Phase 2 → Visual Pose Ingest Pipeline. `Chapa` is the VPI.7
-proof-of-concept; the rest roll out under VPI.8. Do not hand-author these
+see `tasks.md` §Phase 2 → Visual Pose Ingest Pipeline. The remaining rows
+roll out under VPI.8. Do not hand-author these
 via prose-to-LLM coordinate placement; that path is deprecated for new
 kicks.
 
 | Name | Parity | Notes |
 | --- | --- | --- |
-| Chapa | same | Side/push kick — VPI proof of concept |
 | Armada | opposite | Spinning kick |
 | Meia Lua de Compasso - two hands | opposite | |
 | Meia Lua de Compasso - one hand | opposite | |

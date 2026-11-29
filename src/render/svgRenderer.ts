@@ -1,5 +1,5 @@
 import { BONE_CONNECTIONS } from '../domain/types.js';
-import type { BodyPart, CanonicalPose, JointName, MotionAnnotation, PoseMarker, Transition } from '../domain/types.js';
+import type { BodyPart, CanonicalPose, JointName, MotionAnnotation, MovementCheckpointAnnotation, PoseMarker, Transition } from '../domain/types.js';
 import { roundToSvgPrecision } from '../domain/numeric.js';
 import { optionalPropertyFromUndefined } from '../fp/optional.js';
 import { computeProjectionBox, projectPose } from './project.js';
@@ -83,7 +83,13 @@ export function renderPoseSvg(pose: ProjectedPose, options: RenderOptions = {}):
 }
 
 export function renderMovementStripSvg(
-  movement: { id: string; name?: string; pose_atoms: CanonicalPose[]; transitions?: Transition[]; checkpoint_annotations?: { display_motion?: MotionAnnotation | 'suppress' }[] },
+  movement: {
+    id: string;
+    name?: string;
+    pose_atoms: CanonicalPose[];
+    transitions?: Transition[];
+    checkpoint_annotations?: Partial<Pick<MovementCheckpointAnnotation, 'action' | 'display_motion'>>[];
+  },
   view: View,
   boxOverride?: ProjectionBox,
   options: RenderOptions = {},
@@ -105,11 +111,15 @@ export function renderMovementStripSvg(
     const panelOptions = { ...renderOptions, labelOverride };
     // The motion of the transition LEAVING this panel (transitions[sourceIndex] goes from CP[sourceIndex] to CP[sourceIndex+1]).
     // Fall back to checkpoint_annotations[index].display_motion for the final panel.
-    const panelDisplayMotion = movement.checkpoint_annotations?.[sourceIndex]?.display_motion;
+    const checkpoint = movement.checkpoint_annotations?.[sourceIndex];
+    const panelDisplayMotion = checkpoint?.display_motion;
     const outgoingMotion = panelDisplayMotion === 'suppress'
       ? undefined
       : panelDisplayMotion ?? movement.transitions?.[sourceIndex]?.motion;
-    const motionOverlay = showArrows && outgoingMotion ? renderMotionAnnotation(outgoingMotion, width, height) : '';
+    const isImpactCue = checkpoint?.action === 'impact' && panelDisplayMotion !== undefined;
+    const motionOverlay = showArrows && outgoingMotion
+      ? renderMotionAnnotation(outgoingMotion, width, height, isImpactCue)
+      : '';
 
     return [
       `<g transform="translate(${x} 0)" data-panel-id="${escapeXml(pose.id)}" data-view="${escapeXml(view)}">`,
@@ -232,7 +242,7 @@ function renderPoseMarkers(markers: PoseMarker[], width: number, y: number): str
  * - spin: small circular arc with arrowhead, near the head.
  * - limb_arc: larger arc with arrowhead; legs below pelvis, arms above shoulders.
  */
-function renderMotionAnnotation(motion: MotionAnnotation, width: number, height: number): string {
+function renderMotionAnnotation(motion: MotionAnnotation, width: number, height: number, isImpactCue: boolean): string {
   const markerDef = `<defs><marker id="motion-arrow" viewBox="0 0 8 8" refX="6" refY="4" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L8 4 L0 8 z" fill="${MOTION_STROKE}"/></marker></defs>`;
   if (motion.kind === 'lateral') {
     const midY = height / 2 + 10;
@@ -271,12 +281,12 @@ function renderMotionAnnotation(motion: MotionAnnotation, width: number, height:
   }
   if (motion.kind === 'linear') {
     // Straight arrow at a given angle. 0°=right, 90°=up (math convention).
-    // Placed at the figure's mid-right area for leg kicks.
+    // The straight arrow uses the standard position in the front-view strip.
     const len = 50;
     const isLeg = motion.limb === 'left_leg' || motion.limb === 'right_leg';
+    const rad = -(motion.angle_degrees * Math.PI) / 180; // negate for SVG y-down
     const cx = width * 0.25;
     const cy = isLeg ? height / 2 + 10 : height / 2 - 30;
-    const rad = -(motion.angle_degrees * Math.PI) / 180; // negate for SVG y-down
     const x1 = round(cx - (len / 2) * Math.cos(rad));
     const y1 = round(cy - (len / 2) * Math.sin(rad));
     const x2 = round(cx + (len / 2) * Math.cos(rad));
@@ -290,10 +300,11 @@ function renderMotionAnnotation(motion: MotionAnnotation, width: number, height:
   }
   // limb_arc
   const isLeg = motion.limb === 'left_leg' || motion.limb === 'right_leg';
-  const cx = width / 2;
-  const cy = isLeg ? height - 55 : 80;
-  const r = 50;
   const cw = motion.direction === 'clockwise';
+  const sideCue = isImpactCue && isLeg;
+  const cx = sideCue ? width * (cw ? 0.25 : 0.75) : width / 2;
+  const cy = sideCue ? height / 2 + 10 : isLeg ? height - 55 : 80;
+  const r = sideCue ? 24 : 50;
 
   let path: string;
   if (motion.arc_position !== undefined) {

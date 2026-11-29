@@ -2,6 +2,7 @@ import { readFile, writeFile } from 'node:fs/promises';
 import { execFileSync } from 'node:child_process';
 import path from 'node:path';
 import fs from 'node:fs';
+import { movementDefinitions } from '../dist/src/authoring/movements/index.js';
 
 const README_RENDER_ROWS = [
   { id: 'ginga', label: 'Ginga (Paralela)', alt: 'Ginga Paralela front pose strip' },
@@ -20,6 +21,7 @@ const README_RENDER_ROWS = [
   { id: 'martelo_front_back', label: 'Martelo - front leg - land back', alt: 'Front-leg Martelo ending with the kicking leg back' },
   { id: 'martelo_back_sideways', label: 'Martelo - back leg - land in paralela', alt: 'Back-leg Martelo landing in paralela before returning to ginga' },
   { id: 'martelo_back_back', label: 'Martelo - back leg - land back', alt: 'Back-leg Martelo ending with the kicking leg back' },
+  { id: 'chapa', label: 'Chapa', alt: 'Front-leg Chapa landing in paralela before returning to ginga' },
 ];
 
 const SOUTHPAW_RENDER_ROWS = [
@@ -39,10 +41,10 @@ const SOUTHPAW_RENDER_ROWS = [
   { id: 'martelo_front_back', outId: 'martelo_front_back_left', label: 'Martelo - front leg - land back', alt: 'Mirrored front-leg Martelo ending with the kicking leg back' },
   { id: 'martelo_back_sideways', outId: 'martelo_back_sideways_left', label: 'Martelo - back leg - land in paralela', alt: 'Mirrored back-leg Martelo landing in paralela before returning to ginga' },
   { id: 'martelo_back_back', outId: 'martelo_back_back_left', label: 'Martelo - back leg - land back', alt: 'Mirrored back-leg Martelo ending with the kicking leg back' },
+  { id: 'chapa', outId: 'chapa_left', label: 'Chapa', alt: 'Mirrored front-leg Chapa landing in paralela before returning to ginga' },
 ];
 
 const README_TODO_ROWS = [
-  'Chapa',
   'Armada',
   'Meia Lua de Compasso - two hands',
   'Meia Lua de Compasso - one hand',
@@ -129,7 +131,7 @@ const MOVEMENT_META = {
   },
   'Chapa': {
     translation: 'plate / sole of the foot (side / push kick)',
-    note: 'Chapa names the striking surface: the flat sole ("plate") of the foot. A side/push kick used to create distance, stop an incoming advance, or pry open an opponent\'s guard. The naming convention — naming the kick by the part of the body that strikes — is common in capoeira\'s kick vocabulary.',
+    note: 'Chapa means "plate" and refers to the sole of the foot used in the straight push.',
   },
   'Armada': {
     translation: 'armed (the body weaponized by rotation)',
@@ -164,6 +166,52 @@ function assertMovementMetaComplete() {
       `See specs/agents/authoring-new-movement.md (Done Checklist).`,
     );
   }
+}
+
+function renderGlossaryNotes(movementById, poseAtoms) {
+  const rowsById = new Map(README_RENDER_ROWS.map((row) => [row.id, row]));
+  const poseById = new Map(poseAtoms.map((pose) => [pose.id, pose]));
+  const variants = movementDefinitions.filter((recipe) => recipe.type === 'variant' && movementById.has(recipe.id));
+  const isFamily = (id, family) => movementById.get(id)?.description?.family === family;
+  const martelos = README_RENDER_ROWS.filter(({ id }) => isFamily(id, 'martelo'));
+  const chapas = variants.filter(({ id, variant_of }) =>
+    isFamily(id, 'chapa') && isFamily(variant_of, 'martelo') && rowsById.has(variant_of));
+  const renderedChapas = chapas.filter(({ id }) => rowsById.has(id)).map(({ id, variant_of }) => {
+    const label = rowsById.get(variant_of).label.replace(/^Martelo - /, '').replace(' - ', ', ');
+    return `[${label}](output-movements/${id}/test-runs/cli-strip/${id}-front-strip.svg)`;
+  });
+  const plannedChapas = martelos.length - new Set(chapas.map(({ variant_of }) => variant_of)).size;
+  const chapaNote = [
+    'Chapa and Martelo both use either the front or back leg and land in paralela or with the kicking leg back.',
+    `Martelo shows all ${martelos.length} combinations.`,
+    renderedChapas.length ? `Chapa shows ${renderedChapas.join(' and ')} using the matching Martelo checkpoints.` : '',
+    plannedChapas > 0 ? `${plannedChapas} Chapa combinations are planned.` : '',
+  ].filter(Boolean).join(' ');
+
+  const variantsByBase = new Map();
+  for (const { id, variant_of } of variants) {
+    if (isFamily(id, 'chapa') || !rowsById.has(id) || !rowsById.has(variant_of)) continue;
+    const base = rowsById.get(variant_of).label;
+    const names = variantsByBase.get(base) ?? [];
+    names.push(rowsById.get(id).label);
+    variantsByBase.set(base, names);
+  }
+  const related = [...variantsByBase].map(([base, names]) => `${base} → ${names.join(', ')}`);
+  const switching = README_RENDER_ROWS.filter(({ id }) => {
+    const { entry, exit } = movementById.get(id).pose_interface;
+    const entrySide = poseById.get(entry)?.stance.ginga_side;
+    const exitSide = poseById.get(exit)?.stance.ginga_side;
+    return entrySide && exitSide && entrySide !== exitSide;
+  }).map(({ label }) => label);
+  const cliOnly = [...movementById.values()].filter(({ id, mirror_of }) => !mirror_of && !rowsById.has(id))
+    .map(({ id, name }) => `${name} (\`${id}\`)`);
+
+  const overview = [
+    related.length ? `**Related strips.** ${related.join('. ')}.` : '',
+    switching.length ? `**Finish on the opposite Ginga side.** ${switching.join(', ')}.` : '',
+    cliOnly.length ? `**Available via the CLI.** ${cliOnly.join(', ')}.` : '',
+  ].filter(Boolean).map((note) => `- ${note}`).join('\n');
+  return { overview, chapaNote };
 }
 
 async function main() {
@@ -276,7 +324,7 @@ async function main() {
     const resolvedLabel = existingLabels.get(id) || label;
     return `| ${resolvedLabel} | <img src="${stripPath}" alt="${alt}"> |`;
   });
-  const todoRows = README_TODO_ROWS.map((label) => `| ${label} |  |`);
+  const todoRows = README_TODO_ROWS.map((label) => `| ${label} | Planned |`);
   const orthodoxRows = [...renderedRows, ...todoRows].join('\n');
 
   const southpawHeader = '\n\nSouthpaw stance (LFB)- read right to left:\n\n| Movement | Render |\n| --- | --- |';
@@ -304,12 +352,13 @@ async function main() {
     ...README_RENDER_ROWS.map((row) => row.label),
     ...README_TODO_ROWS,
   ];
+  const { overview, chapaNote } = renderGlossaryNotes(movementById, universe.pose_atoms);
   const notesBody = notesOrder.map((label) => {
     const { translation, note } = MOVEMENT_META[label];
-    return `- **${label} — ${translation}.** ${note}`;
+    return [`- **${label} — ${translation}.**`, note, label === 'Chapa' ? chapaNote : ''].filter(Boolean).join(' ');
   }).join('\n');
 
-  const newGlossary = `${startMarker}${tableHeader}\n${orthodoxRows}${southpawHeader}\n${southpawRows}${notesPreamble}${notesBody}\n\n`;
+  const newGlossary = `${startMarker}\n\n${overview}${tableHeader}\n${orthodoxRows}${southpawHeader}\n${southpawRows}${notesPreamble}${notesBody}\n\n`;
   
   // Replace everything from startMarker to the next major section or end of file
   const nextSection = /^# /m;

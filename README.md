@@ -2,7 +2,7 @@
 
 Capoeira Studio is a local TypeScript authoring and rendering pipeline for capoeira movement diagrams. It turns small, human-authored pose atoms and movement recipes into a generated movement universe, validates the result, and renders front-view SVG pose strips for review.
 
-Start with `specs/README.md` before changing behavior. It points to the current architecture, glossary scope, and task list.
+Use the [Movement Glossary](#movement-glossary) to compare variants and open the pose strips.
 
 ## Quick Start
 
@@ -101,6 +101,8 @@ output-movements/au/au/stick-figure/
 
 ## Authoring Loop
 
+Start with `specs/README.md` for the current architecture, glossary scope, and task list.
+
 For movement or pose changes:
 
 1. Edit pose atoms in `content/movements/poses/*.json` or recipes in `src/authoring/movements/*.ts`.
@@ -118,6 +120,10 @@ Keep these rules close:
 - Add or update tests when changing compiler behavior, validations, or movement composition.
 
 ## Movement Glossary
+
+- **Related strips.** Au → Au de uma mão, Au sem mão. Ginga (Paralela) → Ginga (Cocorinha).
+- **Finish on the opposite Ginga side.** Queixada, Martelo - front leg - land in paralela, Martelo - front leg - land back, Chapa.
+- **Available via the CLI.** Cocorinha (`cocorinha`).
 
 Orthodox stance (RLB):
 
@@ -139,10 +145,10 @@ Orthodox stance (RLB):
 | Martelo - front leg - land back | <img src="output-movements/martelo_front_back/test-runs/cli-strip/martelo_front_back-front-strip.svg" alt="Front-leg Martelo ending with the kicking leg back"> |
 | Martelo - back leg - land in paralela | <img src="output-movements/martelo_back_sideways/test-runs/cli-strip/martelo_back_sideways-front-strip.svg" alt="Back-leg Martelo landing in paralela before returning to ginga"> |
 | Martelo - back leg - land back | <img src="output-movements/martelo_back_back/test-runs/cli-strip/martelo_back_back-front-strip.svg" alt="Back-leg Martelo ending with the kicking leg back"> |
-| Chapa |  |
-| Armada |  |
-| Meia Lua de Compasso - two hands |  |
-| Meia Lua de Compasso - one hand |  |
+| Chapa | <img src="output-movements/chapa/test-runs/cli-strip/chapa-front-strip.svg" alt="Front-leg Chapa landing in paralela before returning to ginga"> |
+| Armada | Planned |
+| Meia Lua de Compasso - two hands | Planned |
+| Meia Lua de Compasso - one hand | Planned |
 
 Southpaw stance (LFB)- read right to left:
 
@@ -164,6 +170,7 @@ Southpaw stance (LFB)- read right to left:
 | Martelo - front leg - land back | <img src="output-movements/martelo_front_back_left/test-runs/cli-strip/martelo_front_back_left-front-strip.svg" alt="Mirrored front-leg Martelo ending with the kicking leg back"> |
 | Martelo - back leg - land in paralela | <img src="output-movements/martelo_back_sideways_left/test-runs/cli-strip/martelo_back_sideways_left-front-strip.svg" alt="Mirrored back-leg Martelo landing in paralela before returning to ginga"> |
 | Martelo - back leg - land back | <img src="output-movements/martelo_back_back_left/test-runs/cli-strip/martelo_back_back_left-front-strip.svg" alt="Mirrored back-leg Martelo ending with the kicking leg back"> |
+| Chapa | <img src="output-movements/chapa_left/test-runs/cli-strip/chapa_left-front-strip.svg" alt="Mirrored front-leg Chapa landing in paralela before returning to ginga"> |
 
 ### Cultural Notes
 
@@ -185,7 +192,7 @@ Brief capoeira-cultural and historical context for each movement above. When a n
 - **Martelo - front leg - land back — hammer (roundhouse) — front leg, landing back.** The original front foot becomes the rear foot on landing. The next ginga starts on the opposite side.
 - **Martelo - back leg - land in paralela — hammer (roundhouse) — back leg into paralela.** The original rear foot lands beside the support foot in paralela, then returns behind it for the next ginga.
 - **Martelo - back leg - land back — hammer (roundhouse) — back leg, landing back.** The original rear foot returns behind the support foot. Ginga resumes on the starting side.
-- **Chapa — plate / sole of the foot (side / push kick).** Chapa names the striking surface: the flat sole ("plate") of the foot. A side/push kick used to create distance, stop an incoming advance, or pry open an opponent's guard. The naming convention — naming the kick by the part of the body that strikes — is common in capoeira's kick vocabulary.
+- **Chapa — plate / sole of the foot (side / push kick).** Chapa means "plate" and refers to the sole of the foot used in the straight push. Chapa and Martelo both use either the front or back leg and land in paralela or with the kicking leg back. Martelo shows all 4 combinations. Chapa shows [front leg, land in paralela](output-movements/chapa/test-runs/cli-strip/chapa-front-strip.svg) using the matching Martelo checkpoints. 3 Chapa combinations are planned.
 - **Armada — armed (the body weaponized by rotation).** A full 360° spinning outside crescent kick. The name literally means "armed" — the body is turned into a weapon through the rotation itself. Also called meia-lua de costas ("back half-moon"), and one of the signature kicks of Capoeira Regional.
 - **Meia Lua de Compasso - two hands — compass half-moon (two-handed support).** Named for the drafting compass: the supporting hand plants on the ground as the pivot (the compass's fixed leg) while the kicking leg swings out in a wide half-moon arc (the drawing leg). The two-handed version — both hands posted — is the teaching-standard form, and the safer, more stable entry into what is arguably capoeira's most iconic kick.
 - **Meia Lua de Compasso - one hand — compass half-moon (single-hand pivot).** The single-hand variant: only one hand pivots on the ground while the kicking leg sweeps the full half-moon arc. More combative, more exposed, and more demanding of axis control than the two-handed version. Often linked back through oral tradition to rabo de arraia ("stingray's tail") and ultimately to the engolo inversion vocabulary.

@@ -1,0 +1,86 @@
+{
+  "id": "chapa",
+  "name": "Chapa",
+  "renderer": "stick-figure-svg",
+  "output_mode": "strip",
+  "generated_views": [
+    "front"
+  ],
+  "cp_order": "source",
+  "domain_contract": "pose_atoms -> reversible_movement_function -> resolved_render_view",
+  "projection_scope": "global_universe",
+  "pose_atoms": [
+    {
+      "id": "GINGA_RLB",
+      "ordinal": 1,
+      "slug": "chapa-cp1-ginga-rlb",
+      "label": "Ginga (right leg back)",
+      "role": "ginga_stance",
+      "files": {}
+    },
+    {
+      "id": "PARALELA",
+      "ordinal": 2,
+      "slug": "chapa-cp2-paralela",
+      "label": "Parallel base",
+      "role": "step_feint",
+      "files": {}
+    },
+    {
+      "id": "MARTELO_LEFT_LIFT",
+      "ordinal": 3,
+      "slug": "chapa-cp3-martelo-left-lift",
+      "label": "Lift the knee",
+      "role": "kick_prepare",
+      "files": {}
+    },
+    {
+      "id": "MARTELO_LEFT_CHAMBER",
+      "ordinal": 4,
+      "slug": "chapa-cp4-martelo-left-chamber",
+      "label": "Turn side-on",
+      "role": "kick_prepare",
+      "files": {}
+    },
+    {
+      "id": "MARTELO_LEFT_IMPACT",
+      "ordinal": 5,
+      "slug": "chapa-cp5-martelo-left-impact",
+      "label": "Impact",
+      "role": "kick_peak",
+      "files": {}
+    },
+    {
+      "id": "PARALELA",
+      "ordinal": 6,
+      "slug": "chapa-cp6-paralela",
+      "label": "Land in paralela",
+      "role": "step_feint",
+      "files": {}
+    },
+    {
+      "id": "GINGA_LLB",
+      "ordinal": 7,
+      "slug": "chapa-cp7-ginga-llb",
+      "label": "Ginga (left leg back)",
+      "role": "ginga_stance",
+      "files": {}
+    }
+  ],
+  "strips": {
+    "front": "chapa-front-strip.svg"
+  },
+  "movement_id": "chapa",
+  "movement_name": "Chapa",
+  "pose_interface": {
+    "entry": "GINGA_RLB",
+    "through": [
+      "PARALELA",
+      "MARTELO_LEFT_LIFT",
+      "MARTELO_LEFT_CHAMBER",
+      "MARTELO_LEFT_IMPACT",
+      "PARALELA"
+    ],
+    "exit": "GINGA_LLB"
+  }
+}

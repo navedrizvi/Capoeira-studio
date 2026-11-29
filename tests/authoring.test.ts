@@ -55,7 +55,7 @@ test('Martelo variants keep their stepping leg, support foot, and actual landing
       const strip = renderMovementStripSvg(movement, 'front');
       assert.equal(strip.match(/class="motion-annotation"/g)?.length, 1, id);
       const impactPanel = strip.split(`data-panel-id="${impactPose.id}"`)[1]?.split('data-panel-id=')[0] ?? '';
-      assert.match(impactPanel, /data-motion-kind="linear"/, id);
+      assert.match(impactPanel, /data-motion-kind="limb_arc"/, id);
       assert.equal(exitPose.stance.id, exits[side], id);
       assert.match(exitPose.id, /^GINGA_[LR]LB(?:_MIRROR)?$/);
       if (landsInParalela) {
@@ -71,6 +71,26 @@ test('Martelo variants keep their stepping leg, support foot, and actual landing
   });
   assert.equal(expectPresent(sequencia.stance_trace[0]).exit_stance.id, 'llb');
   assert.equal(expectPresent(sequencia.stance_trace[1]).entry_stance.id, 'llb');
+});
+
+test('Chapa reuses every front-leg paralela checkpoint and shows a straight impact arrow', async () => {
+  const universe = parseCapoeiraUniverseJson(await compileAuthoredUniverse());
+
+  for (const suffix of ['', '_left']) {
+    const chapa = resolveMovement(universe, `chapa${suffix}`);
+    const martelo = resolveMovement(universe, `martelo_front_sideways${suffix}`);
+    const impact = expectPresent(chapa.pose_atoms[4]);
+
+    assert.deepEqual(chapa.pose_atoms, martelo.pose_atoms);
+    assert.deepEqual(chapa.transitions?.[3]?.motion, {
+      kind: 'linear', angle_degrees: suffix ? 150 : 30, limb: suffix ? 'right_leg' : 'left_leg',
+    });
+    const strip = renderMovementStripSvg(chapa, 'front');
+    const impactPanel = strip.split(`data-panel-id="${impact.id}"`)[1]?.split('data-panel-id=')[0] ?? '';
+    assert.equal(strip.match(/class="motion-annotation"/g)?.length, 1);
+    assert.match(impactPanel, /data-motion-kind="linear"/);
+    assert.match(impactPanel, new RegExp(`data-motion-angle="${suffix ? 150 : 30}"`));
+  }
 });
 
 test('compiler derives movement interface, inverse, and transitions from recipe order', async () => {

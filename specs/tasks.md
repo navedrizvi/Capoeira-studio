@@ -921,7 +921,7 @@ accepted.
 - [ ] Martelo - front leg - land back *(rendered for owner review, primitive pending)*
 - [ ] Martelo - back leg - land in paralela *(rendered for owner review, primitive pending)*
 - [ ] Martelo - back leg - land back *(rendered for owner review, primitive pending)*
-- [ ] Chapa                                              *(VPI.7 proof of concept; primitive: `thrust`)*
+- [ ] Chapa *(rendered for owner review, primitive pending)*
 - [ ] Armada                                             *(primitive: `spin`)*
 - [ ] Meia Lua de Compasso - two hands                   *(primitive: `spin`)*
 - [ ] Meia Lua de Compasso - one hand                    *(primitive: `spin`)*

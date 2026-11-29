@@ -15,6 +15,10 @@ const setup: MovementCheckpoint[] = [
 
 function kickCheckpoints(side: 'LEFT' | 'RIGHT'): MovementCheckpoint[] {
   const kicksLeft = side === 'LEFT';
+  const arc = {
+    kind: 'limb_arc', limb: kicksLeft ? 'left_leg' : 'right_leg',
+    direction: kicksLeft ? 'clockwise' : 'counter_clockwise', arc_position: 90,
+  } as const;
   return [
     {
       pose: `MARTELO_${side}_LIFT`, action: 'lift', label: 'Lift the knee',
@@ -22,14 +26,12 @@ function kickCheckpoints(side: 'LEFT' | 'RIGHT'): MovementCheckpoint[] {
     },
     {
       pose: `MARTELO_${side}_CHAMBER`, action: 'chamber', label: 'Turn side-on',
-      transition: { momentum: 'creating' },
+      display_motion: 'suppress', transition: { momentum: 'creating' },
     },
     {
       pose: `MARTELO_${side}_IMPACT`, action: 'impact', label: 'Impact',
-      transition: { momentum: 'maintaining' },
-      display_motion: {
-        kind: 'linear', angle_degrees: kicksLeft ? 30 : 150, limb: kicksLeft ? 'left_leg' : 'right_leg',
-      },
+      transition: { momentum: 'maintaining', motion: arc },
+      display_motion: arc,
     },
   ];
 }

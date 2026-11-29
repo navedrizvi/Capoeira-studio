@@ -4595,7 +4595,13 @@
           "from": "MARTELO_LEFT_CHAMBER",
           "to": "MARTELO_LEFT_IMPACT",
           "momentum": "maintaining",
-          "rhythm_count": 4
+          "rhythm_count": 4,
+          "motion": {
+            "kind": "limb_arc",
+            "limb": "left_leg",
+            "direction": "clockwise",
+            "arc_position": 90
+          }
         },
         {
           "id": "martelo_front_sideways_t5",
@@ -4643,7 +4649,8 @@
           "action": "chamber",
           "required": true,
           "markers": [],
-          "label": "Turn side-on"
+          "label": "Turn side-on",
+          "display_motion": "suppress"
         },
         {
           "ordinal": 5,
@@ -4653,9 +4660,10 @@
           "markers": [],
           "label": "Impact",
           "display_motion": {
-            "kind": "linear",
-            "angle_degrees": 30,
-            "limb": "left_leg"
+            "kind": "limb_arc",
+            "limb": "left_leg",
+            "direction": "clockwise",
+            "arc_position": 90
           }
         },
         {
@@ -4690,6 +4698,16 @@
             "motion": {
               "kind": "lateral",
               "direction": "right"
+            }
+          },
+          {
+            "from_ordinal": 4,
+            "to_ordinal": 5,
+            "motion": {
+              "kind": "limb_arc",
+              "limb": "left_leg",
+              "direction": "clockwise",
+              "arc_position": 90
             }
           }
         ]
@@ -4759,7 +4777,13 @@
           "from": "MARTELO_LEFT_CHAMBER",
           "to": "MARTELO_LEFT_IMPACT",
           "momentum": "maintaining",
-          "rhythm_count": 4
+          "rhythm_count": 4,
+          "motion": {
+            "kind": "limb_arc",
+            "limb": "left_leg",
+            "direction": "clockwise",
+            "arc_position": 90
+          }
         },
         {
           "id": "martelo_front_back_t5",
@@ -4800,7 +4824,8 @@
           "action": "chamber",
           "required": true,
           "markers": [],
-          "label": "Turn side-on"
+          "label": "Turn side-on",
+          "display_motion": "suppress"
         },
         {
           "ordinal": 5,
@@ -4810,9 +4835,10 @@
           "markers": [],
           "label": "Impact",
           "display_motion": {
-            "kind": "linear",
-            "angle_degrees": 30,
-            "limb": "left_leg"
+            "kind": "limb_arc",
+            "limb": "left_leg",
+            "direction": "clockwise",
+            "arc_position": 90
           }
         },
         {
@@ -4839,6 +4865,16 @@
             "motion": {
               "kind": "lateral",
               "direction": "right"
+            }
+          },
+          {
+            "from_ordinal": 4,
+            "to_ordinal": 5,
+            "motion": {
+              "kind": "limb_arc",
+              "limb": "left_leg",
+              "direction": "clockwise",
+              "arc_position": 90
             }
           }
         ]
@@ -4910,7 +4946,13 @@
           "from": "MARTELO_RIGHT_CHAMBER",
           "to": "MARTELO_RIGHT_IMPACT",
           "momentum": "maintaining",
-          "rhythm_count": 4
+          "rhythm_count": 4,
+          "motion": {
+            "kind": "limb_arc",
+            "limb": "right_leg",
+            "direction": "counter_clockwise",
+            "arc_position": 90
+          }
         },
         {
           "id": "martelo_back_sideways_t5",
@@ -4958,7 +5000,8 @@
           "action": "chamber",
           "required": true,
           "markers": [],
-          "label": "Turn side-on"
+          "label": "Turn side-on",
+          "display_motion": "suppress"
         },
         {
           "ordinal": 5,
@@ -4968,9 +5011,10 @@
           "markers": [],
           "label": "Impact",
           "display_motion": {
-            "kind": "linear",
-            "angle_degrees": 150,
-            "limb": "right_leg"
+            "kind": "limb_arc",
+            "limb": "right_leg",
+            "direction": "counter_clockwise",
+            "arc_position": 90
           }
         },
         {
@@ -5005,6 +5049,16 @@
             "motion": {
               "kind": "lateral",
               "direction": "right"
+            }
+          },
+          {
+            "from_ordinal": 4,
+            "to_ordinal": 5,
+            "motion": {
+              "kind": "limb_arc",
+              "limb": "right_leg",
+              "direction": "counter_clockwise",
+              "arc_position": 90
             }
           }
         ]
@@ -5074,7 +5128,13 @@
           "from": "MARTELO_RIGHT_CHAMBER",
           "to": "MARTELO_RIGHT_IMPACT",
           "momentum": "maintaining",
-          "rhythm_count": 4
+          "rhythm_count": 4,
+          "motion": {
+            "kind": "limb_arc",
+            "limb": "right_leg",
+            "direction": "counter_clockwise",
+            "arc_position": 90
+          }
         },
         {
           "id": "martelo_back_back_t5",
@@ -5115,7 +5175,8 @@
           "action": "chamber",
           "required": true,
           "markers": [],
-          "label": "Turn side-on"
+          "label": "Turn side-on",
+          "display_motion": "suppress"
         },
         {
           "ordinal": 5,
@@ -5125,9 +5186,10 @@
           "markers": [],
           "label": "Impact",
           "display_motion": {
-            "kind": "linear",
-            "angle_degrees": 150,
-            "limb": "right_leg"
+            "kind": "limb_arc",
+            "limb": "right_leg",
+            "direction": "counter_clockwise",
+            "arc_position": 90
           }
         },
         {
@@ -5154,6 +5216,16 @@
             "motion": {
               "kind": "lateral",
               "direction": "right"
+            }
+          },
+          {
+            "from_ordinal": 4,
+            "to_ordinal": 5,
+            "motion": {
+              "kind": "limb_arc",
+              "limb": "right_leg",
+              "direction": "counter_clockwise",
+              "arc_position": 90
             }
           }
         ]
@@ -5652,6 +5724,187 @@
       }
     },
     {
+      "id": "chapa",
+      "name": "Chapa",
+      "kind": "reversible_pose_function",
+      "parameters": {
+        "direction": "neutral",
+        "view": "front"
+      },
+      "pose_interface": {
+        "entry": "GINGA_RLB",
+        "through": [
+          "PARALELA",
+          "MARTELO_LEFT_LIFT",
+          "MARTELO_LEFT_CHAMBER",
+          "MARTELO_LEFT_IMPACT",
+          "PARALELA"
+        ],
+        "exit": "GINGA_LLB"
+      },
+      "inverse": {
+        "id": "chapa_inverse",
+        "pose_interface": {
+          "entry": "GINGA_LLB",
+          "through": [
+            "PARALELA",
+            "MARTELO_LEFT_IMPACT",
+            "MARTELO_LEFT_CHAMBER",
+            "MARTELO_LEFT_LIFT",
+            "PARALELA"
+          ],
+          "exit": "GINGA_RLB"
+        }
+      },
+      "rhythm_contract": "beta_even_7",
+      "lineage_dialect": "neutral_beta",
+      "transitions": [
+        {
+          "id": "chapa_t1",
+          "from": "GINGA_RLB",
+          "to": "PARALELA",
+          "momentum": "creating",
+          "rhythm_count": 1,
+          "motion": {
+            "kind": "lateral",
+            "direction": "right"
+          }
+        },
+        {
+          "id": "chapa_t2",
+          "from": "PARALELA",
+          "to": "MARTELO_LEFT_LIFT",
+          "momentum": "creating",
+          "rhythm_count": 2
+        },
+        {
+          "id": "chapa_t3",
+          "from": "MARTELO_LEFT_LIFT",
+          "to": "MARTELO_LEFT_CHAMBER",
+          "momentum": "creating",
+          "rhythm_count": 3
+        },
+        {
+          "id": "chapa_t4",
+          "from": "MARTELO_LEFT_CHAMBER",
+          "to": "MARTELO_LEFT_IMPACT",
+          "momentum": "maintaining",
+          "rhythm_count": 4,
+          "motion": {
+            "kind": "linear",
+            "angle_degrees": 30,
+            "limb": "left_leg"
+          }
+        },
+        {
+          "id": "chapa_t5",
+          "from": "MARTELO_LEFT_IMPACT",
+          "to": "PARALELA",
+          "momentum": "recovering",
+          "rhythm_count": 5
+        },
+        {
+          "id": "chapa_t6",
+          "from": "PARALELA",
+          "to": "GINGA_LLB",
+          "momentum": "recovering",
+          "rhythm_count": 6
+        }
+      ],
+      "checkpoint_annotations": [
+        {
+          "ordinal": 1,
+          "pose": "GINGA_RLB",
+          "action": "base_entry",
+          "required": true,
+          "markers": [],
+          "display_motion": "suppress"
+        },
+        {
+          "ordinal": 2,
+          "pose": "PARALELA",
+          "action": "paralela",
+          "required": true,
+          "markers": [],
+          "label": "Parallel base"
+        },
+        {
+          "ordinal": 3,
+          "pose": "MARTELO_LEFT_LIFT",
+          "action": "lift",
+          "required": true,
+          "markers": [],
+          "label": "Lift the knee"
+        },
+        {
+          "ordinal": 4,
+          "pose": "MARTELO_LEFT_CHAMBER",
+          "action": "chamber",
+          "required": true,
+          "markers": [],
+          "label": "Turn side-on",
+          "display_motion": "suppress"
+        },
+        {
+          "ordinal": 5,
+          "pose": "MARTELO_LEFT_IMPACT",
+          "action": "impact",
+          "required": true,
+          "markers": [],
+          "label": "Impact",
+          "display_motion": {
+            "kind": "linear",
+            "angle_degrees": 30,
+            "limb": "left_leg"
+          }
+        },
+        {
+          "ordinal": 6,
+          "pose": "PARALELA",
+          "action": "recovery",
+          "required": true,
+          "markers": [],
+          "label": "Land in paralela"
+        },
+        {
+          "ordinal": 7,
+          "pose": "GINGA_LLB",
+          "action": "base_exit",
+          "required": true,
+          "markers": [],
+          "display_motion": "suppress"
+        }
+      ],
+      "description": {
+        "intent": "Extend the sole straight forward from the shared side-on setup. Land in paralela, then return to ginga with the kicking leg back.",
+        "family": "chapa",
+        "landing_intent": "paralela"
+      },
+      "weight_trajectory": {
+        "net_lateral": "right",
+        "net_spin": "none",
+        "phases": [
+          {
+            "from_ordinal": 1,
+            "to_ordinal": 2,
+            "motion": {
+              "kind": "lateral",
+              "direction": "right"
+            }
+          },
+          {
+            "from_ordinal": 4,
+            "to_ordinal": 5,
+            "motion": {
+              "kind": "linear",
+              "angle_degrees": 30,
+              "limb": "left_leg"
+            }
+          }
+        ]
+      }
+    },
+    {
       "id": "au_left",
       "name": "Au (left)",
       "kind": "reversible_pose_function",
@@ -6017,6 +6270,29 @@
         "exit": "GINGA_RLB_MIRROR"
       },
       "mirror_of": "ginga_cocorinha",
+      "rhythm_contract": "beta_even_7",
+      "lineage_dialect": "neutral_beta"
+    },
+    {
+      "id": "chapa_left",
+      "name": "Chapa (left)",
+      "kind": "reversible_pose_function",
+      "parameters": {
+        "direction": "neutral",
+        "view": "front"
+      },
+      "pose_interface": {
+        "entry": "GINGA_RLB_MIRROR",
+        "through": [
+          "PARALELA_MIRROR",
+          "MARTELO_LEFT_LIFT_MIRROR",
+          "MARTELO_LEFT_CHAMBER_MIRROR",
+          "MARTELO_LEFT_IMPACT_MIRROR",
+          "PARALELA_MIRROR"
+        ],
+        "exit": "GINGA_LLB_MIRROR"
+      },
+      "mirror_of": "chapa",
       "rhythm_contract": "beta_even_7",
       "lineage_dialect": "neutral_beta"
     }
